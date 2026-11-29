@@ -1,9 +1,5 @@
-using Microsoft.EntityFrameworkCore;
-using MuscleCuties.Core.Domain.Workout.Planning;
 using MuscleCuties.Core.Domain.Workout.Planning.V2;
-using MuscleCuties.Infrastructure.PostgreSql.Persistence;
 using MuscleCuties.Infrastructure.PostgreSql.Workout.Session;
-using MuscleCuties.UseCases.Features.Workout.Planning;
 
 namespace MuscleCuties.Infrastructure.PostgreSql.Workout.Planning;
 
@@ -13,6 +9,7 @@ internal static class PostgresCanonicalRecoveryEvidence
     private const int UtcBoundaryAllowanceDays = 2;
     private const int RequiredRevision = 1;
 
+    /// <summary>The deload prescription the recorded recovery evidence implies.</summary>
     internal static async Task<DeloadPrescription> EvaluateAsync(PostgresDbContext context, Guid userId,
         Guid activePlanId, DateOnly today, TimeZoneInfo zone,
         IReadOnlyList<StrengthPlanPreviewSessionV020> previewSessions,

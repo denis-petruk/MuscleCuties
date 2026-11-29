@@ -5,10 +5,12 @@ using MuscleCuties.UseCases.Features.Profile.PhotoVault.Contracts;
 
 namespace MuscleCuties.Server.Profile.PhotoVault;
 
+/// <summary>The photo-vault routes: its entries and the media they point at.</summary>
 public static class PhotoVaultEndpointMappings
 {
     private const string PhotosRoute = "/api/v1/photos";
 
+    /// <summary>Registers the vault endpoints.</summary>
     public static IEndpointRouteBuilder MapPhotoVaultEndpoints(this IEndpointRouteBuilder endpoints)
     {
         var group = endpoints.MapGroup(PhotosRoute).RequireAuthorization();
@@ -19,7 +21,7 @@ public static class PhotoVaultEndpointMappings
             [FromServices] ServerPhotoVaultUseCase useCase,
             CancellationToken cancellationToken) =>
         {
-            if (!TryGetUserId(principal, out var userId))
+            if (!ApiApplication.TryGetUserId(principal, out var userId))
                 return Results.Unauthorized();
 
             try
@@ -44,7 +46,7 @@ public static class PhotoVaultEndpointMappings
             [FromServices] ServerPhotoVaultUseCase useCase,
             CancellationToken cancellationToken) =>
         {
-            if (!TryGetUserId(principal, out var userId))
+            if (!ApiApplication.TryGetUserId(principal, out var userId))
                 return Results.Unauthorized();
 
             try
@@ -70,7 +72,7 @@ public static class PhotoVaultEndpointMappings
             [FromQuery] int? offset,
             CancellationToken cancellationToken) =>
         {
-            if (!TryGetUserId(principal, out var userId))
+            if (!ApiApplication.TryGetUserId(principal, out var userId))
                 return Results.Unauthorized();
 
             var safeLimit = limit.GetValueOrDefault(50);
@@ -87,7 +89,7 @@ public static class PhotoVaultEndpointMappings
             [FromServices] ServerPhotoVaultUseCase useCase,
             CancellationToken cancellationToken) =>
         {
-            if (!TryGetUserId(principal, out var userId))
+            if (!ApiApplication.TryGetUserId(principal, out var userId))
                 return Results.Unauthorized();
 
             var download = await useCase.GetPhotoDownloadUrlAsync(userId, photoId, cancellationToken)
@@ -102,7 +104,7 @@ public static class PhotoVaultEndpointMappings
             [FromServices] ServerPhotoVaultUseCase useCase,
             CancellationToken cancellationToken) =>
         {
-            if (!TryGetUserId(principal, out var userId))
+            if (!ApiApplication.TryGetUserId(principal, out var userId))
                 return Results.Unauthorized();
 
             var deleted = await useCase.DeletePhotoAsync(userId, photoId, cancellationToken)
@@ -114,11 +116,4 @@ public static class PhotoVaultEndpointMappings
         return endpoints;
     }
 
-    private static bool TryGetUserId(ClaimsPrincipal principal, out Guid userId)
-    {
-        var subject = principal.FindFirstValue(ClaimTypes.NameIdentifier) ??
-                      principal.FindFirstValue("sub");
-
-        return Guid.TryParse(subject, out userId) && userId != Guid.Empty;
-    }
 }

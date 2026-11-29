@@ -1,11 +1,10 @@
-using Microsoft.EntityFrameworkCore;
-using MuscleCuties.Infrastructure.PostgreSql.Models.App;
-using MuscleCuties.Infrastructure.PostgreSql.Persistence;
 
 namespace MuscleCuties.Infrastructure.PostgreSql.Nutrition.Diary;
 
+/// <summary>Appends the diary's event rows, which is what other devices replay to catch up.</summary>
 internal static class PostgresNutritionDiaryEventWriter
 {
+    /// <summary>Appends the diary command events a write produced.</summary>
     public static async Task AppendAsync(
         PostgresDbContext context,
         Guid userId,

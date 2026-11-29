@@ -6,10 +6,12 @@ using MuscleCuties.UseCases.Features.Workout.Contracts;
 
 namespace MuscleCuties.Server.Workout.ActiveSession;
 
+/// <summary>The active-session routes: starting, logging sets, timing and finishing a workout.</summary>
 public static class WorkoutActiveSessionEndpointMappings
 {
     private const string SessionsRoute = "/api/v1/workouts/sessions";
 
+    /// <summary>Registers the active-session endpoints.</summary>
     public static IEndpointRouteBuilder MapWorkoutActiveSessionEndpoints(this IEndpointRouteBuilder endpoints)
     {
         var group = endpoints.MapGroup(SessionsRoute).RequireAuthorization();
@@ -17,7 +19,7 @@ public static class WorkoutActiveSessionEndpointMappings
         group.MapGet("/planned/{workoutDayId:int}/history", async (int workoutDayId, ClaimsPrincipal principal,
             [FromServices] WorkoutActiveSessionUseCase useCase, CancellationToken cancellationToken) =>
         {
-            if (!TryGetUserId(principal, out var userId)) return Results.Unauthorized();
+            if (!ApiApplication.TryGetUserId(principal, out var userId)) return Results.Unauthorized();
             try { return Results.Ok(await useCase.GetPlannedSessionHistoryAsync(userId, workoutDayId, cancellationToken).ConfigureAwait(false)); }
             catch (InvalidOperationException) { return Results.Conflict(); }
         });
@@ -25,7 +27,7 @@ public static class WorkoutActiveSessionEndpointMappings
         group.MapGet("/planned/{workoutDayId:int}", async (int workoutDayId, ClaimsPrincipal principal,
             [FromServices] WorkoutActiveSessionUseCase useCase, CancellationToken cancellationToken) =>
         {
-            if (!TryGetUserId(principal, out var userId)) return Results.Unauthorized();
+            if (!ApiApplication.TryGetUserId(principal, out var userId)) return Results.Unauthorized();
             var snapshot = await useCase.GetPlannedSessionAsync(userId, workoutDayId, cancellationToken).ConfigureAwait(false);
             return snapshot is null ? Results.NotFound() : Results.Ok(snapshot);
         });
@@ -33,7 +35,7 @@ public static class WorkoutActiveSessionEndpointMappings
         group.MapPost("/{sessionId:guid}/timing/resume", async (Guid sessionId, TimingResumeBody body,
             HttpContext context, [FromServices] WorkoutActiveSessionUseCase useCase, CancellationToken cancellationToken) =>
         {
-            if (!TryGetUserId(context.User, out var userId)) return Results.Unauthorized();
+            if (!ApiApplication.TryGetUserId(context.User, out var userId)) return Results.Unauthorized();
             try
             {
                 var result = await useCase.ResumeTimingAsync(userId, new ResumeWorkoutTimingCommand(
@@ -52,7 +54,7 @@ public static class WorkoutActiveSessionEndpointMappings
         group.MapPost("/{sessionId:guid}/timing/checkpoint", async (Guid sessionId, TimingCheckpointBody body,
             HttpContext context, [FromServices] WorkoutActiveSessionUseCase useCase, CancellationToken cancellationToken) =>
         {
-            if (!TryGetUserId(context.User, out var userId)) return Results.Unauthorized();
+            if (!ApiApplication.TryGetUserId(context.User, out var userId)) return Results.Unauthorized();
             try
             {
                 var result = await useCase.CheckpointTimingAsync(userId, new CheckpointWorkoutTimingCommand(
@@ -75,7 +77,7 @@ public static class WorkoutActiveSessionEndpointMappings
             [FromServices] WorkoutActiveSessionUseCase useCase,
             CancellationToken cancellationToken) =>
         {
-            if (!TryGetUserId(principal, out var userId))
+            if (!ApiApplication.TryGetUserId(principal, out var userId))
                 return Results.Unauthorized();
             var snapshot = await useCase.GetSessionAsync(userId, sessionId, cancellationToken).ConfigureAwait(false);
             return snapshot is null ? Results.NotFound() : Results.Ok(snapshot);
@@ -87,7 +89,7 @@ public static class WorkoutActiveSessionEndpointMappings
             [FromServices] WorkoutActiveSessionUseCase useCase,
             CancellationToken cancellationToken) =>
         {
-            if (!TryGetUserId(context.User, out var userId))
+            if (!ApiApplication.TryGetUserId(context.User, out var userId))
                 return Results.Unauthorized();
             var idempotencyKey = IdempotencyKeyResolver.Resolve(context, body.IdempotencyKey);
             try
@@ -142,7 +144,7 @@ public static class WorkoutActiveSessionEndpointMappings
             [FromServices] WorkoutActiveSessionUseCase useCase,
             CancellationToken cancellationToken) =>
         {
-            if (!TryGetUserId(context.User, out var userId))
+            if (!ApiApplication.TryGetUserId(context.User, out var userId))
                 return Results.Unauthorized();
             var idempotencyKey = IdempotencyKeyResolver.Resolve(context, body.IdempotencyKey);
             try
@@ -174,7 +176,7 @@ public static class WorkoutActiveSessionEndpointMappings
             [FromServices] WorkoutActiveSessionUseCase useCase,
             CancellationToken cancellationToken) =>
         {
-            if (!TryGetUserId(context.User, out var userId))
+            if (!ApiApplication.TryGetUserId(context.User, out var userId))
                 return Results.Unauthorized();
             var idempotencyKey = IdempotencyKeyResolver.Resolve(context, body.IdempotencyKey);
             try
@@ -214,7 +216,7 @@ public static class WorkoutActiveSessionEndpointMappings
             [FromServices] WorkoutActiveSessionUseCase useCase,
             CancellationToken cancellationToken) =>
         {
-            if (!TryGetUserId(context.User, out var userId))
+            if (!ApiApplication.TryGetUserId(context.User, out var userId))
                 return Results.Unauthorized();
             var idempotencyKey = IdempotencyKeyResolver.Resolve(context, body.IdempotencyKey);
             try
@@ -242,9 +244,8 @@ public static class WorkoutActiveSessionEndpointMappings
         return endpoints;
     }
 
-    private static bool TryGetUserId(ClaimsPrincipal principal, out Guid userId) =>
-        Guid.TryParse(principal.FindFirst("sub")?.Value, out userId) && userId != Guid.Empty;
 
+    /// <summary>The body that starts a session, naming the plan it follows and the operation id that makes a retry safe.</summary>
     public sealed record StartWorkoutSessionBody(
         string? IdempotencyKey,
         Guid SessionId,
@@ -254,10 +255,13 @@ public static class WorkoutActiveSessionEndpointMappings
         int? PlannedWorkoutDayId = null,
         WorkoutActivityDto? UnplannedActivity = null);
 
+    /// <summary>One logged set: its exercise, the reps and weight actually done, and the key that makes a re-send the same</summary>
+    /// set.</summary>
     public sealed record UpsertWorkoutSessionSetBody(
         string? IdempotencyKey,
         ActiveExerciseSetInput Set);
 
+    /// <summary>The body that closes a session, carrying the notes and the operation id.</summary>
     public sealed record FinishWorkoutSessionBody(
         string? IdempotencyKey,
         DateTime CompletedAtUtc,
@@ -267,7 +271,10 @@ public static class WorkoutActiveSessionEndpointMappings
         string? Notes = null,
         IReadOnlyList<ActiveExerciseSetInput>? FinalSets = null);
 
+    /// <summary>The body that abandons a session.</summary>
     public sealed record CancelWorkoutSessionBody(string? IdempotencyKey);
+    /// <summary>The body that resumes the session clock.</summary>
     public sealed record TimingResumeBody(string? IdempotencyKey);
+    /// <summary>A timing checkpoint: how long the interval has run and the key that keeps a retry from double counting it.</summary>
     public sealed record TimingCheckpointBody(string? IdempotencyKey, Guid IntervalId, int MeasuredSeconds, bool Pause);
 }

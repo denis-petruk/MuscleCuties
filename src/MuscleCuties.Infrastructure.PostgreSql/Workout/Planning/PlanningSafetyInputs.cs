@@ -1,9 +1,5 @@
-using System.Text.Json;
 using MuscleCuties.Core.Domain.Workout;
-using MuscleCuties.Core.Domain.Workout.Planning;
 using MuscleCuties.Core.Models.Enums.Users;
-using MuscleCuties.Core.Models.Enums.Workout;
-using MuscleCuties.Infrastructure.PostgreSql.Models.App;
 using MuscleCuties.Infrastructure.PostgreSql.Models.Catalog;
 
 namespace MuscleCuties.Infrastructure.PostgreSql.Workout.Planning;
@@ -17,6 +13,7 @@ internal static class PlanningSafetyInputs
 {
     private const string ClearedStatus = "Cleared";
 
+    /// <summary>Today in the account's zone, or nothing when the zone is unknown, so a caller can choose to refuse rather than assume UTC.</summary>
     internal static DateOnly? AccountToday(string? timeZoneId)
     {
         if (string.IsNullOrWhiteSpace(timeZoneId))
@@ -67,36 +64,22 @@ internal static class PlanningSafetyInputs
             definitions.Select(definition => new ExerciseContraindicationPattern(
                 definition.Pattern, definition.Contraindications)));
 
+    /// <summary>The injury flags that are still active.</summary>
     internal static InjuryFlag ActiveInjuryFlags(IEnumerable<WorkoutInjuryLogRecord> relevantInjuries) =>
         relevantInjuries.Aggregate(InjuryFlag.None, (flags, injury) => flags | (InjuryFlag)injury.SiteFlag);
 
+    /// <summary>The equipment a stored value names, or nothing.</summary>
     internal static Equipment? ParseEquipment(string? value) =>
         Enum.TryParse<Equipment>(value, true, out var parsed) && Enum.IsDefined(parsed) ? parsed : null;
 
+    /// <summary>The goal a stored value names, or nothing.</summary>
     internal static UserGoal? ParseGoal(string? value) =>
         Enum.TryParse<UserGoal>(value, true, out var parsed) && Enum.IsDefined(parsed) ? parsed : null;
 
+    /// <summary>The profile's training experience, or nothing when unset.</summary>
     internal static TrainingExperienceLevel? ProfileTrainingExperience(
         WorkoutAccountPlanningStateRecord? planningState, UserProfileRecord? profile) =>
         planningState?.EffectiveExperience ?? (Enum.TryParse<TrainingExperienceLevel>(
             profile?.TrainingExperienceLevel, true, out var level) && Enum.IsDefined(level) ? level : null);
 
-    internal static IReadOnlySet<int> ParseExcludedExerciseIds(string? json)
-    {
-        try
-        {
-            using var document = JsonDocument.Parse(string.IsNullOrWhiteSpace(json) ? "[]" : json);
-            if (document.RootElement.ValueKind != JsonValueKind.Array)
-                return new HashSet<int>();
-            return document.RootElement.EnumerateArray()
-                .Where(value => value.ValueKind == JsonValueKind.Number &&
-                                value.TryGetInt32(out var exerciseId) && exerciseId > 0)
-                .Select(value => value.GetInt32())
-                .ToHashSet();
-        }
-        catch (JsonException)
-        {
-            return new HashSet<int>();
-        }
-    }
 }

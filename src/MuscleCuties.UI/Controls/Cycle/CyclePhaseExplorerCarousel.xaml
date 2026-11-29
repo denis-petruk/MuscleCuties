@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<ContentView
+    x:Class="MuscleCuties.UI.Controls.Cycle.CyclePhaseExplorerCarousel"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:loc="clr-namespace:MuscleCuties.UI.Services.Localization"
+    xmlns:sharedControls="clr-namespace:MuscleCuties.UI.Controls.Shared"
+    xmlns:cycleModels="clr-namespace:MuscleCuties.UI.Models.UI.Cycle"
+    xmlns:vm="clr-namespace:MuscleCuties.UI.ViewModels.Cycle"
+    x:DataType="vm:CycleViewModel">
+
+
+    <Border Style="{StaticResource CardPrimary}">
+    <Grid RowDefinitions="Auto, Auto" RowSpacing="{StaticResource UiSpacing10}">
+
+        <!-- Header -->
+        <Grid ColumnDefinitions="*, Auto" Margin="{StaticResource UiInsets2_0}">
+            <Label
+                Text="{loc:LocalizedText Cycle_PhaseExplorer_SectionTitle}"
+                Style="{StaticResource SectionTitle}"
+                LineBreakMode="WordWrap"
+                SemanticProperties.HeadingLevel="Level2" />
+        </Grid>
+
+        <!-- Four phase rows -->
+            <VerticalStackLayout
+                Grid.Row="1"
+                Spacing="{StaticResource UiSpacing6}"
+                BindableLayout.ItemsSource="{Binding PhaseExplorerPills}">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="cycleModels:PhaseExplorerPillItem">
+                        <Border
+                            MinimumHeightRequest="{StaticResource UiDimension52}"
+                            HorizontalOptions="Fill"
+                            StrokeShape="{StaticResource UiRoundRectangleRadius16}"
+                            BackgroundColor="{Binding BackgroundColor}"
+                            Stroke="{Binding AccentColor}"
+                            StrokeThickness="{StaticResource UiStrokeWidth0}"
+                            Padding="{StaticResource UiInsets12_8}">
+                            <Grid ColumnDefinitions="Auto, *" ColumnSpacing="{StaticResource UiSpaceCompact}" VerticalOptions="Center"
+                                  AutomationProperties.IsInAccessibleTree="False">
+                                <Image
+                                    Source="{Binding IconSource}"
+                                    WidthRequest="{StaticResource UiDimension28}"
+                                    HeightRequest="{StaticResource UiDimension28}"
+                                    Aspect="AspectFit"
+                                    VerticalOptions="Center" />
+
+                                <!-- The phase name is one long word and the "now" badge is a second block:
+                                     a two-column row broke the name inside the word at accessibility
+                                     sizes, so the row wraps and the badge drops below when it must. -->
+                                <FlexLayout Grid.Column="1" Direction="Row" Wrap="Wrap"
+                                            AlignItems="Center" VerticalOptions="Center">
+                                        <Label
+                                            Margin="{StaticResource UiInsets0_0_8_0}"
+                                            Text="{Binding Name, Converter={StaticResource LocalizedStringConverter}}"
+                                            Style="{StaticResource BodyStrong}"
+                                            TextColor="{Binding TextColor}"
+                                            sharedControls:CappedTextSize.IsPhasePill="True"
+                                            LineBreakMode="WordWrap" />
+                                        <Border
+                                            IsVisible="{Binding IsActivePhase}"
+                                            BackgroundColor="{AppThemeBinding Light={StaticResource ChoiceSelectedSurfaceLight}, Dark={StaticResource ChoiceSelectedSurfaceDark}}"
+                                            StrokeShape="{StaticResource UiRoundRectangleRadius6}"
+                                            StrokeThickness="{StaticResource UiStrokeWidth0}"
+                                            Padding="{StaticResource UiInsets4_1}">
+                                            <Label
+                                                Text="{loc:LocalizedText Cycle_PhaseExplorer_NowBadge}"
+                                                Style="{StaticResource CaptionLabel}"
+                                                TextColor="{AppThemeBinding Light={StaticResource TextPrimary}, Dark={StaticResource TextPrimaryDark}}"
+                                                LineBreakMode="WordWrap" />
+                                        </Border>
+                                </FlexLayout>
+
+                                <sharedControls:CardTapTarget Grid.ColumnSpan="2"
+                                    Clicked="OnPhasePillClicked"
+                                    SemanticProperties.Description="{Binding Name, Converter={StaticResource LocalizedFormatConverter}, ConverterParameter=Cycle_PhaseExplorer_ExplorePhaseFormat}" />
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </VerticalStackLayout>
+
+    </Grid>
+    </Border>
+</ContentView>

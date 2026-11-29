@@ -1,20 +1,16 @@
-using System.Text.Json;
-using Microsoft.EntityFrameworkCore;
 using MuscleCuties.Core.Domain.Profile;
-using MuscleCuties.Infrastructure.PostgreSql.Models.App;
-using MuscleCuties.Infrastructure.PostgreSql.Persistence;
 using MuscleCuties.Infrastructure.PostgreSql.Profile.ServerProfile;
 using MuscleCuties.UseCases.Features.Profile.UnitsDisplay.Contracts;
 
 namespace MuscleCuties.Infrastructure.PostgreSql.Profile.UnitsDisplay;
 
+/// <summary>The unit choices, stored on the profile row so one read returns them with the rest of the profile.</summary>
 public sealed class PostgresProfileUnitsStore(PostgresDbContext dbContext, TimeProvider timeProvider)
     : IServerProfileUnitsStore
 {
     private const string SnapshotReason = "UnitsDisplayUpdate";
-    private const string MetricUnitSystem = "Metric";
-    private const string ImperialUnitSystem = "Imperial";
 
+    /// <summary>Loads the stored unit preference.</summary>
     public async Task<ServerProfileUnitsSnapshot?> LoadAsync(
         Guid userId,
         CancellationToken cancellationToken)
@@ -27,6 +23,7 @@ public sealed class PostgresProfileUnitsStore(PostgresDbContext dbContext, TimeP
             .ConfigureAwait(false);
     }
 
+    /// <summary>Loads the preference inside one transaction.</summary>
     private async Task<ServerProfileUnitsSnapshot?> LoadTransactionalAsync(
         Guid userId,
         CancellationToken cancellationToken)
@@ -117,6 +114,7 @@ public sealed class PostgresProfileUnitsStore(PostgresDbContext dbContext, TimeP
             profile.ConcurrencyVersion);
     }
 
+    /// <summary>Saves the unit preference.</summary>
     public async Task<SaveServerProfileUnitsResult> SaveAsync(
         SaveServerProfileUnitsRequest request,
         CancellationToken cancellationToken)
@@ -129,6 +127,7 @@ public sealed class PostgresProfileUnitsStore(PostgresDbContext dbContext, TimeP
             .ConfigureAwait(false);
     }
 
+    /// <summary>Saves the preference inside one transaction.</summary>
     private async Task<SaveServerProfileUnitsResult> SaveTransactionalAsync(
         SaveServerProfileUnitsRequest request,
         CancellationToken cancellationToken)

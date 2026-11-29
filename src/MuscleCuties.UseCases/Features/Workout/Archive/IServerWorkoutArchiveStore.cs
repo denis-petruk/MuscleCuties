@@ -1,5 +1,6 @@
 namespace MuscleCuties.UseCases.Features.Workout.Archive;
 
+/// <summary>The server-side archive read.</summary>
 public interface IServerWorkoutArchiveStore
 {
     Task<IReadOnlyList<WorkoutArchiveSummaryDto>> GetWorkoutHistoryAsync(
@@ -47,9 +48,5 @@ public interface IServerWorkoutArchiveStore
         Guid userId,
         int year,
         int month,
-        CancellationToken cancellationToken = default);
-
-    Task<IReadOnlyList<ExercisePersonalRecordDto>> GetPersonalRecordsAsync(
-        Guid userId,
         CancellationToken cancellationToken = default);
 }

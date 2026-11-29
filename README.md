@@ -1,42 +1,33 @@
-# MuscleCuties Training Platform
+<p align="center"><img src="services/static/assets/app-icon.png" width="96" height="96" alt="MuscleCuties app icon"></p>
 
-MuscleCuties is an iOS strength-training and nutrition journal in TestFlight beta. This repository contains its ASP.NET Core backend, PostgreSQL persistence layer, AWS integration template and bilingual public website.
+# MuscleCuties
 
-![The MuscleCuties cat flexing in her training studio](services/static/assets/illustrated-studio.jpg)
+MuscleCuties is an iOS app for strength training and nutrition. A workout starts with a practical question: what can you do today, with the equipment, time and experience you have? The planner uses those inputs to preview a session. When it needs more information, it tells you what to fill in before you train.
 
-## Why I built it
+**iOS · .NET MAUI · C# · ASP.NET Core · PostgreSQL · AWS Lambda**
 
-I built MuscleCuties for the women in my family. When a workout moves from Tuesday to Thursday, the harder question is what to do with the rest of the week. I wanted to give them back the time spent making those decisions, while leaving them in control of how they train.
+**Join the closed beta** — email [deniska.petruk@icloud.com](mailto:deniska.petruk@icloud.com?subject=MuscleCuties%20closed%20beta) to request an invitation.
 
-That goal shaped the planning engine. It considers the days available for training, previous sessions and recovery when it builds a plan. The app keeps the planned session separate from the work actually completed, so the next decision can reflect what happened in the gym.
+## Follow a workout through the code
 
-## Workout scheduling and session history
+| Step | Where to look | What to look for |
+| --- | --- | --- |
+| 1. Request a preview | [Workout planning endpoints](services/MuscleCuties.Server/Workout/Planning/WorkoutPlanningEndpointMappings.cs) | The HTTP boundary between the iOS app and the planning service. |
+| 2. Decide what is feasible | [Strength plan preview rule](src/MuscleCuties.Core/Domain/Workout/Planning/StrengthPlanPreviewRule.cs) | How equipment, available time and exercise familiarity shape the result. Missing inputs and a limited plan have distinct outcomes. |
+| 3. Isolate the user's data | [PostgreSQL tenant context](src/MuscleCuties.Infrastructure.PostgreSql/Persistence/PostgresTenantContext.cs) | How the persistence layer identifies the user for a database operation. |
 
-A planned workout and a completed session are separate records. The ASP.NET Core API groups rescheduling, exercise swaps and session logging in the workout session routes. The route definitions show which identifiers each operation needs, how the API determines the current user, and what the client receives. [Workout endpoints](services/MuscleCuties.Server/Workout/Session/WorkoutPlanAndSessionEndpointMappings.cs)
+## System design
 
-## Food diary operations and retry handling
+The iOS client and API share [request and response types](src/MuscleCuties.Contracts). The API delegates workflows to [UseCases](src/MuscleCuties.UseCases), which calls the domain and defines the interfaces it needs for storage. PostgreSQL adapters implement those interfaces. That boundary lets the same planning rules run independently of HTTP and database access.
 
-Copying a meal takes two calendar dates and an optional meal type. Selecting breakfast copies one meal. Leaving the meal type open copies the day. The domain rejects missing or identical dates before the request reaches storage. After a successful copy, the use case signals a change for the destination date only if the operation added entries. [Date rule](src/MuscleCuties.Core/Domain/Nutrition/DiaryCopyDates.cs) · [Copy operation](src/MuscleCuties.UseCases/Features/Nutrition/BatchAndCopy/NutritionBatchAndCopyUseCase.cs) · [Tests](tests/MuscleCuties.Core.Tests/DiaryCopyDateTests.cs)
+On the client, the [nutrition presentation mapper](src/MuscleCuties.UI/Services/Nutrition/NutritionPresentationMapper.cs) translates nutrition data for the interface. The app supports English and Russian. HealthKit access is read-only.
 
-A phone can lose its connection after PostgreSQL commits but before the response arrives. To handle a retry, the backend stores the command key, a hash of the request and its result in the same transaction as the write. Sending the same command again returns the recorded result. Reusing its key with a different payload raises a conflict. [PostgreSQL command executor](src/MuscleCuties.Infrastructure.PostgreSql/Persistence/PostgresIdempotencyExecutor.cs)
+## Explore locally
 
-## From API Gateway to PostgreSQL
-
-The AWS CloudFormation template routes an API Gateway HTTP API to a supplied Lambda alias. The alias gives the gateway a stable destination as function versions change. Inside the service, ASP.NET Core wires the use cases to EF Core and Npgsql. Running the API requires database and authentication configuration. [CloudFormation template](infra/cloudformation/http-api.yaml) · [API startup](services/MuscleCuties.Server/ApiApplication.cs) · [PostgreSQL schema](src/MuscleCuties.Infrastructure.PostgreSql/Persistence/Schema)
-
-## Run locally
-
-Build the backend and run the included domain and application tests with the .NET 10 SDK. These tests run without PostgreSQL or AWS credentials.
+Open [MuscleCuties.slnx](MuscleCuties.slnx) with the .NET 10 SDK. To explore the planner on its own, build the domain project from the repository root:
 
 ```sh
-dotnet build MuscleCuties.slnx -c Release
-dotnet test tests/MuscleCuties.Core.Tests -c Release --no-build
+dotnet build src/MuscleCuties.Core/MuscleCuties.Core.csproj -c Release
 ```
 
-To browse the bilingual site, open the landing page directly or serve it locally. The four pages share a stylesheet, preserve the chosen language across links and respect reduced-motion preferences. Contact addresses in this copy are placeholders. [Landing page](services/static/index.html)
-
-```sh
-python3 -m http.server 8000 --bind 127.0.0.1 --directory services/static
-```
-
-Open <http://localhost:8000>.
+The [iOS client](src/MuscleCuties.UI) requires macOS, Xcode and the MAUI iOS workload. Running the [API](services/MuscleCuties.Server) also requires PostgreSQL and local authentication configuration.

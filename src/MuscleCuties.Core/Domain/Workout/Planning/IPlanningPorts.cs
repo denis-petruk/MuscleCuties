@@ -1,5 +1,3 @@
-using MuscleCuties.Core.Models.Enums.Users;
-using MuscleCuties.Core.Models.Enums.Workout;
 using MuscleCuties.Core.Models.Workout.Planning;
 
 namespace MuscleCuties.Core.Domain.Workout.Planning;
@@ -23,51 +21,29 @@ public interface IPlanningCatalogPort
 }
 
 /// <summary>
-/// Explicit injury and clinical safety port validating activity contraindications and movement clearance.
-/// </summary>
-public interface IPlanningSafetyPort
-{
-    IReadOnlySet<WorkoutActivityType> EvaluateRestrictedActivities(IEnumerable<Injury>? injuries);
-    bool IsMovementPatternAllowed(MovementPattern pattern, IReadOnlySet<MovementPattern>? blockedPatterns);
-    bool IsActivityRestricted(WorkoutActivityType activity, IReadOnlySet<WorkoutActivityType>? restrictedActivities, bool hasCurrentSymptoms);
-}
-
-/// <summary>
-/// Default system-backed implementation of <see cref="IPlanningClockPort"/>.
+/// Reads the machine clock and zone so planning dates come from one injectable source.
 /// </summary>
 public sealed class SystemPlanningClockPort(TimeProvider? timeProvider = null) : IPlanningClockPort
 {
     private readonly TimeProvider _timeProvider = timeProvider ?? TimeProvider.System;
 
+    /// <summary>Today in the account's local zone, read from the injectable provider so the day can be pinned.</summary>
     public DateOnly GetCurrentLocalDate()
     {
         var localNow = _timeProvider.GetLocalNow();
         return DateOnly.FromDateTime(localNow.DateTime);
     }
 
+    /// <summary>The current UTC time from the injected clock.</summary>
     public DateTimeOffset GetUtcNow() => _timeProvider.GetUtcNow();
 }
 
 /// <summary>
-/// Default catalog-backed implementation of <see cref="IPlanningCatalogPort"/>.
+/// Supplies the built-in strength template catalog to the planning rules.
 /// </summary>
 public sealed class DefaultPlanningCatalogPort : IPlanningCatalogPort
 {
+    /// <summary>Strength templates for a week with the given number of strength days.</summary>
     public IReadOnlyList<StrengthTemplateDefinition> GetTemplatesForSchedule(int strengthDaysPerWeek) =>
         StrengthTemplateCatalog.ForSchedule(strengthDaysPerWeek);
-}
-
-/// <summary>
-/// Default rule-backed implementation of <see cref="IPlanningSafetyPort"/> delegating to reviewed safety policies.
-/// </summary>
-public sealed class DefaultPlanningSafetyPort : IPlanningSafetyPort
-{
-    public IReadOnlySet<WorkoutActivityType> EvaluateRestrictedActivities(IEnumerable<Injury>? injuries) =>
-        InjuryActivityRestrictionRule.GetBlockedActivities(injuries);
-
-    public bool IsMovementPatternAllowed(MovementPattern pattern, IReadOnlySet<MovementPattern>? blockedPatterns) =>
-        blockedPatterns is null || !blockedPatterns.Contains(pattern);
-
-    public bool IsActivityRestricted(WorkoutActivityType activity, IReadOnlySet<WorkoutActivityType>? restrictedActivities, bool hasCurrentSymptoms) =>
-        restrictedActivities?.Contains(activity) ?? hasCurrentSymptoms;
 }
