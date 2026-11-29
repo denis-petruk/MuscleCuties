@@ -1,37 +1,28 @@
-using System.Text.Json;
 using System.Text.Json.Nodes;
-using Microsoft.EntityFrameworkCore;
 using MuscleCuties.Core.Domain.Health;
-using MuscleCuties.Core.Domain.Workout.Planning;
-using MuscleCuties.Core.Models.Enums.Workout;
 using MuscleCuties.Core.Models.Workout.Planning;
-using MuscleCuties.Infrastructure.PostgreSql.Models.App;
-using MuscleCuties.Infrastructure.PostgreSql.Persistence;
-using MuscleCuties.UseCases.Features.Profile.ServerProfile;
 using MuscleCuties.Infrastructure.PostgreSql.Workout.ActiveSession;
 using MuscleCuties.Infrastructure.PostgreSql.Workout.Planning;
-using MuscleCuties.UseCases.Features.Workout.Planning;
+using MuscleCuties.UseCases.Features.Profile.ServerProfile;
 
 namespace MuscleCuties.Infrastructure.PostgreSql.Profile.ServerProfile;
 
+/// <summary>The profile as the server serves it: the stored row plus the answers and history folded into one snapshot.</summary>
 public sealed class PostgresProfileDataStore(
     PostgresDbContext dbContext,
     TimeProvider timeProvider)
     : IServerProfileDataStore
 {
     private const string ProfileUpdateReason = "ProfileUpdate";
-    private const string QuizCorrectionReason = "QuizResponseCorrection";
     private const string NutritionPreferencesReason = "NutritionPreferencesUpdate";
     private const string WorkoutPreferencesReason = "WorkoutPreferencesUpdate";
     private const string NutritionTargetsReason = "NutritionTargetsUpdate";
     private const string EmptyJsonObject = "{}";
-    private const int MinimumQuizIdentifier = 1;
     private const int MinimumExpectedProfileVersion = 1;
-    private const string ClearedInjuryStatus = "Cleared";
     private const string ProposedWorkoutPreviewStatus = "Proposed";
     private const string ExpiredWorkoutPreviewStatus = "Expired";
-    private const int DefaultBaselineSteps = 8000;
 
+    /// <summary>The account's profile snapshot, or nothing when the account has not completed onboarding.</summary>
     public async Task<ServerProfileSnapshot?> LoadAsync(Guid userId, CancellationToken cancellationToken)
     {
         if (userId == Guid.Empty)
@@ -79,49 +70,7 @@ public sealed class PostgresProfileDataStore(
         }).ConfigureAwait(false);
     }
 
-    public async Task<IReadOnlyList<ServerProfileHistoryEntry>> LoadHistoryAsync(
-        Guid userId,
-        CancellationToken cancellationToken)
-    {
-        if (userId == Guid.Empty)
-            return [];
-
-        return await ExecuteTenantTransactionAsync(userId, cancellationToken, async (transaction, token) =>
-        {
-            var rows = await dbContext.UserProfileSnapshots.AsNoTracking()
-                .Where(item => item.UserId == userId)
-                .OrderByDescending(item => item.CreatedAt)
-                .ThenByDescending(item => item.Id)
-                .Select(item => new ServerProfileHistoryEntry(item.Id, item.SnapshotReason, item.ProfileJson, item.CreatedAt))
-                .ToListAsync(token).ConfigureAwait(false);
-            await transaction.CommitAsync(token).ConfigureAwait(false);
-            return (IReadOnlyList<ServerProfileHistoryEntry>)rows.Select(SanitizeHistoryEntry).ToArray();
-        }).ConfigureAwait(false);
-    }
-
-    public async Task<IReadOnlyList<ServerQuizResponse>> LoadQuizResponsesAsync(
-        Guid userId,
-        CancellationToken cancellationToken)
-    {
-        if (userId == Guid.Empty)
-            return [];
-
-        return await ExecuteTenantTransactionAsync(userId, cancellationToken, async (transaction, token) =>
-        {
-            var rows = await dbContext.UserQuizResponses.AsNoTracking()
-                .Where(item => item.UserId == userId)
-                .OrderBy(item => item.QuizQuestionId)
-                .ThenByDescending(item => item.AnsweredAt)
-                .ThenByDescending(item => item.UserProfileSnapshotId)
-                .ThenByDescending(item => item.Id)
-                .Select(item => new ServerQuizResponse(item.QuizQuestionId, item.QuizAnswerId, item.AnsweredAt))
-                .ToListAsync(token).ConfigureAwait(false);
-            await transaction.CommitAsync(token).ConfigureAwait(false);
-            return (IReadOnlyList<ServerQuizResponse>)rows.GroupBy(item => item.QuestionId)
-                .Select(group => group.First()).OrderBy(item => item.QuestionId).ToArray();
-        }).ConfigureAwait(false);
-    }
-
+    /// <summary>Saves a profile update.</summary>
     public Task<ServerProfileWriteResult> UpdateProfileAsync(
         UpdateServerProfileRequest request,
         CancellationToken cancellationToken) => UpdateAsync(
@@ -153,39 +102,7 @@ public sealed class PostgresProfileDataStore(
                        profile.EquipmentLevel), request.EquipmentLevel is not null,
         request.SetDateOfBirth || request.ReproductiveContextJson is not null);
 
-    public async Task<ServerProfileWriteResult> CorrectQuizResponseAsync(
-        CorrectServerQuizResponseRequest request,
-        CancellationToken cancellationToken)
-    {
-        if (!ValidVersionRequest(request.UserId, request.ExpectedVersion) ||
-            request.QuestionId < MinimumQuizIdentifier || request.AnswerId < MinimumQuizIdentifier)
-            return Invalid();
-
-        return await ExecuteTenantTransactionAsync(request.UserId, cancellationToken, async (transaction, token) =>
-        {
-            await WorkoutSessionAccountLock.AcquireAsync(dbContext, request.UserId, token).ConfigureAwait(false);
-            if (await WorkoutSessionAccountLock.HasActivePreviewAsync(dbContext, request.UserId,
-                    timeProvider.GetUtcNow().UtcDateTime, token).ConfigureAwait(false)) return Conflict(request.ExpectedVersion);
-            var profile = await dbContext.UserProfiles.SingleOrDefaultAsync(
-                item => item.UserId == request.UserId, token).ConfigureAwait(false);
-            if (profile is null) return Missing();
-            if (profile.ConcurrencyVersion != request.ExpectedVersion) return Conflict(profile.ConcurrencyVersion);
-
-            var answerExists = await dbContext.QuizAnswers.AsNoTracking().AnyAsync(
-                answer => answer.Id == request.AnswerId && answer.QuestionId == request.QuestionId, token).ConfigureAwait(false);
-            if (!answerExists) return new ServerProfileWriteResult(ServerProfileWriteStatus.InvalidCatalogReference, profile.ConcurrencyVersion);
-            var now = timeProvider.GetUtcNow().UtcDateTime;
-            var snapshot = AddSnapshot(request.UserId, QuizCorrectionReason, profile, now);
-            dbContext.UserQuizResponses.Add(new UserQuizResponseRecord
-            {
-                Id = Guid.CreateVersion7(), UserId = request.UserId, QuizQuestionId = request.QuestionId,
-                QuizAnswerId = request.AnswerId, AnsweredAt = now, UserProfileSnapshotId = snapshot.Id
-            });
-            profile.UpdatedAt = now;
-            return await SaveVersionedAsync(transaction, profile, token).ConfigureAwait(false);
-        }).ConfigureAwait(false);
-    }
-
+    /// <summary>Saves the nutrition preferences.</summary>
     public Task<ServerProfileWriteResult> UpdateNutritionPreferencesAsync(
         UpdateServerNutritionPreferencesRequest request,
         CancellationToken cancellationToken) => UpdateAsync(
@@ -199,6 +116,7 @@ public sealed class PostgresProfileDataStore(
             profile.DietaryTags = request.DietaryTags;
         }, cancellationToken);
 
+    /// <summary>Saves the workout preferences.</summary>
     public async Task<ServerProfileWriteResult> UpdateWorkoutPreferencesAsync(
         UpdateServerWorkoutPreferencesRequest request,
         CancellationToken cancellationToken)
@@ -276,6 +194,7 @@ public sealed class PostgresProfileDataStore(
         }).ConfigureAwait(false);
     }
 
+    /// <summary>Saves the nutrition targets.</summary>
     public Task<ServerProfileWriteResult> UpdateNutritionTargetsAsync(
         UpdateServerNutritionTargetsRequest request,
         CancellationToken cancellationToken) => UpdateAsync(
@@ -285,6 +204,7 @@ public sealed class PostgresProfileDataStore(
         (profile, _) => profile.NutritionGoalsJson = MergeTargets(profile.NutritionGoalsJson, request.Targets),
         cancellationToken);
 
+    /// <summary>Applies one update with the version check.</summary>
     private async Task<ServerProfileWriteResult> UpdateAsync(
         Guid userId,
         int expectedVersion,
@@ -325,6 +245,7 @@ public sealed class PostgresProfileDataStore(
         return result;
     }
 
+    /// <summary>Reconciles the profile against the population safety rules.</summary>
     private async Task ApplyPopulationSafetyAsync(Guid userId, UserProfileRecord profile, DateTime nowUtc,
         CancellationToken cancellationToken)
     {
@@ -362,6 +283,7 @@ public sealed class PostgresProfileDataStore(
         }
     }
 
+    /// <summary>Writes the new version and its snapshot.</summary>
     private async Task<ServerProfileWriteResult> SaveVersionedAsync(
         Microsoft.EntityFrameworkCore.Storage.IDbContextTransaction transaction,
         UserProfileRecord profile,
@@ -381,6 +303,7 @@ public sealed class PostgresProfileDataStore(
         }
     }
 
+    /// <summary>Runs the action inside a transaction with the tenant set.</summary>
     private async Task<T> ExecuteTenantTransactionAsync<T>(
         Guid userId,
         CancellationToken cancellationToken,
@@ -403,6 +326,7 @@ public sealed class PostgresProfileDataStore(
         }, cancellationToken).ConfigureAwait(false);
     }
 
+    /// <summary>Records a snapshot of the profile as it was.</summary>
     private UserProfileSnapshotRecord AddSnapshot(
         Guid userId,
         string reason,
@@ -423,11 +347,13 @@ public sealed class PostgresProfileDataStore(
 
     private static readonly JsonSerializerOptions WebJsonOptions = new(JsonSerializerDefaults.Web);
 
+    /// <summary>Reads the stored activity answers, falling back to an empty answer set when the JSON is absent or unreadable.</summary>
     private static SavedActivityAnswersDto DeserializeAnswers(string? json) => string.IsNullOrWhiteSpace(json)
         ? new SavedActivityAnswersDto(0, [], null)
         : JsonSerializer.Deserialize<SavedActivityAnswersDto>(json, WebJsonOptions)
           ?? new SavedActivityAnswersDto(0, [], null);
 
+    /// <summary>Maps a stored profile onto its snapshot shape.</summary>
     private static ServerProfileSnapshot ToSnapshot(
         UserProfileRecord profile,
         UserRecord? user = null,
@@ -463,6 +389,7 @@ public sealed class PostgresProfileDataStore(
         profile.GluteFocus,
         DeserializeAnswers(answersJson).EquipmentCapabilities);
 
+    /// <summary>Merges new nutrition targets into the stored JSON, keeping keys the caller did not send.</summary>
     private static string MergeTargets(string currentJson, IReadOnlyDictionary<string, string> updates)
     {
         var targets = JsonNode.Parse(string.IsNullOrWhiteSpace(currentJson) ? EmptyJsonObject : currentJson) as JsonObject
@@ -472,22 +399,19 @@ public sealed class PostgresProfileDataStore(
         return targets.ToJsonString();
     }
 
-    private static ServerProfileHistoryEntry SanitizeHistoryEntry(ServerProfileHistoryEntry entry)
-    {
-        var profile = JsonNode.Parse(entry.ProfileJson) as JsonObject ?? new JsonObject();
-        profile.Remove(nameof(UserProfileRecord.ProfileImagePath));
-        return entry with { ProfileJson = profile.ToJsonString() };
-    }
-
+    /// <summary>True when the request carries a usable version.</summary>
     private static bool ValidVersionRequest(Guid userId, int expectedVersion) =>
         userId != Guid.Empty && expectedVersion >= MinimumExpectedProfileVersion;
 
+    /// <summary>The result that reports invalid input.</summary>
     private static ServerProfileWriteResult Invalid() =>
         new(ServerProfileWriteStatus.InvalidRequest, null);
 
+    /// <summary>The result that reports a missing profile.</summary>
     private static ServerProfileWriteResult Missing() =>
         new(ServerProfileWriteStatus.ProfileMissing, null);
 
+    /// <summary>The result that reports a version conflict.</summary>
     private static ServerProfileWriteResult Conflict(int? version) =>
         new(ServerProfileWriteStatus.VersionConflict, version);
 }

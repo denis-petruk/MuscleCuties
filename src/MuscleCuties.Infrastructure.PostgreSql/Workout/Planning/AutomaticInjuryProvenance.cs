@@ -1,21 +1,20 @@
-using Microsoft.EntityFrameworkCore;
-using MuscleCuties.Core.Domain.Workout.Planning;
-using MuscleCuties.Core.Models.Enums.Workout;
-using MuscleCuties.Infrastructure.PostgreSql.Persistence;
-using MuscleCuties.UseCases.Features.Workout.Planning;
 
 namespace MuscleCuties.Infrastructure.PostgreSql.Workout.Planning;
 
 // Preserve every proven causal episode, including a cleared episode overlapping
 // a still-active restriction on the same original prescription.
+/// <summary>The provenance written when an injury rule changes a plan automatically, so the change is traceable to the rule that made it.</summary>
 internal static class AutomaticInjuryProvenance
 {
+    /// <summary>One slot the automatic change touched, with the identity needed to restore it.</summary>
     internal sealed record Slot(InjuryRestorationSlotIdentity Identity, int OriginalExerciseId, int? AlternativeExerciseId,
         Guid[] EpisodeIds, IReadOnlyDictionary<DateOnly, Guid> OriginsByDate, int Sets, int OptionalSets, int Reps, int? DurationSeconds,
         bool IsOptional, bool IsRemovedByReadiness, int? AlternativeSets, int? AlternativeReps, bool AlternativeIsOptional,
         bool IsRestoredOriginal);
+    /// <summary>The evidence a restore was applied from, so a reconcile can tell whether it is still current.</summary>
     internal sealed record Evidence(string Fingerprint, IReadOnlyList<Slot> Slots);
 
+    /// <summary>The injury provenance recorded for a plan revision.</summary>
     internal static async Task<Evidence?> LoadAsync(PostgresDbContext db, Guid userId, Guid planId,
         DateOnly today, IReadOnlyList<StrengthPlanPreviewSessionV020> proposalSessions,
         StrengthPlanPreviewSourceV020 source, CancellationToken ct)
@@ -133,9 +132,12 @@ internal static class AutomaticInjuryProvenance
                 .Distinct().Order().ToArray();
             var snapshot = new Models.App.WorkoutInjuryPrescriptionRecord
             {
-                OriginalExerciseId = first.OriginalExerciseId, OriginalSets = first.OriginalSets,
-                OriginalOptionalSets = first.OriginalOptionalSets, OriginalReps = first.OriginalReps,
-                OriginalDurationSeconds = first.OriginalDurationSeconds, OriginalIsOptional = first.OriginalIsOptional,
+                OriginalExerciseId = first.OriginalExerciseId,
+                OriginalSets = first.OriginalSets,
+                OriginalOptionalSets = first.OriginalOptionalSets,
+                OriginalReps = first.OriginalReps,
+                OriginalDurationSeconds = first.OriginalDurationSeconds,
+                OriginalIsOptional = first.OriginalIsOptional,
                 OriginalIsRemovedByReadiness = first.OriginalIsRemovedByReadiness
             };
             rows.Add((new InjuryRestorationSlotIdentity(first.ScheduledDate.DayOfWeek, first.TemplateId,
@@ -213,10 +215,19 @@ internal static class AutomaticInjuryProvenance
             .ThenBy(slot => slot.Identity.SlotId, StringComparer.Ordinal).ToArray();
         var provenance = snapshots.OrderBy(row => row.Id).Select(row => new
         {
-            row.Id, row.EpisodeId, row.WorkoutDayId, row.OriginalWorkoutDayExerciseId,
-            row.OriginalExerciseId, row.OriginalPlanningSlotId, row.OriginalOriginWorkoutDayExerciseId,
-            row.OriginalSets, row.OriginalOptionalSets, row.OriginalReps, row.OriginalDurationSeconds,
-            row.OriginalIsOptional, row.OriginalIsRemovedByReadiness
+            row.Id,
+            row.EpisodeId,
+            row.WorkoutDayId,
+            row.OriginalWorkoutDayExerciseId,
+            row.OriginalExerciseId,
+            row.OriginalPlanningSlotId,
+            row.OriginalOriginWorkoutDayExerciseId,
+            row.OriginalSets,
+            row.OriginalOptionalSets,
+            row.OriginalReps,
+            row.OriginalDurationSeconds,
+            row.OriginalIsOptional,
+            row.OriginalIsRemovedByReadiness
         }).ToArray();
         return new Evidence(PlanningInputFingerprint.Hash(new { Slots = sorted, Snapshots = provenance, Omitted = omitted }), sorted);
     }

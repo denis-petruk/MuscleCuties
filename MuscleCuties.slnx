@@ -1,14 +1,11 @@
 <Solution>
-  <Folder Name="/services/">
-    <Project Path="services/MuscleCuties.Server/MuscleCuties.Server.csproj" />
-  </Folder>
-  <Folder Name="/src/">
-    <Project Path="src/MuscleCuties.Contracts/MuscleCuties.Contracts.csproj" />
-    <Project Path="src/MuscleCuties.Core/MuscleCuties.Core.csproj" />
-    <Project Path="src/MuscleCuties.Infrastructure.PostgreSql/MuscleCuties.Infrastructure.PostgreSql.csproj" />
-    <Project Path="src/MuscleCuties.UseCases/MuscleCuties.UseCases.csproj" />
-  </Folder>
-  <Folder Name="/tests/">
-    <Project Path="tests/MuscleCuties.Core.Tests/MuscleCuties.Core.Tests.csproj" />
-  </Folder>
+  <Project Path="src/MuscleCuties.Contracts/MuscleCuties.Contracts.csproj" />
+  <Project Path="src/MuscleCuties.Core/MuscleCuties.Core.csproj" />
+  <Project Path="src/MuscleCuties.DbMaintenance/MuscleCuties.DbMaintenance.csproj" />
+  <Project Path="src/MuscleCuties.Infrastructure/MuscleCuties.Infrastructure.csproj" />
+  <Project Path="src/MuscleCuties.Infrastructure.PostgreSql/MuscleCuties.Infrastructure.PostgreSql.csproj" />
+  <Project Path="src/MuscleCuties.UI/MuscleCuties.UI.csproj" />
+  <Project Path="src/MuscleCuties.UseCases/MuscleCuties.UseCases.csproj" />
+  <Project Path="services/MuscleCuties.DbMaintenance.Lambda/MuscleCuties.DbMaintenance.Lambda.csproj" />
+  <Project Path="services/MuscleCuties.Server/MuscleCuties.Server.csproj" />
 </Solution>

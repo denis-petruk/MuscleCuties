@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<ContentView
+    x:Class="MuscleCuties.UI.Controls.Nutrition.QuickFoodItemRow"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:loc="clr-namespace:MuscleCuties.UI.Services.Localization"
+    xmlns:uiModels="clr-namespace:MuscleCuties.UI.Models.UI.Nutrition;assembly=MuscleCuties.UI"
+    xmlns:vm="clr-namespace:MuscleCuties.UI.ViewModels.Nutrition;assembly=MuscleCuties.UI"
+    x:DataType="uiModels:QuickFoodItemUiModel">
+
+    <Border Padding="{StaticResource UiInsets0_12}" MinimumHeightRequest="{StaticResource PresentationMinimumTouchSize}" StrokeThickness="{StaticResource UiStrokeWidth0}">
+
+        <Grid ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="{StaticResource UiSpacing10}" RowSpacing="{StaticResource UiSpaceTight}">
+            <!-- Multi-Select Checkbox -->
+            <Grid Grid.RowSpan="2" Grid.Column="0"
+                  WidthRequest="{StaticResource PresentationMinimumTouchSize}"
+                  HeightRequest="{StaticResource PresentationMinimumTouchSize}"
+                  SemanticProperties.Description="{Binding SelectionAccessibilityText}"
+                  SemanticProperties.Hint="{Binding SelectionStateText}"
+                  VerticalOptions="Center">
+                <Grid.GestureRecognizers>
+                    <TapGestureRecognizer
+                        Command="{Binding ToggleQuickFoodSelectionCommand, Source={RelativeSource AncestorType={x:Type vm:FoodLogViewModel}}, x:DataType=vm:FoodLogViewModel}"
+                        CommandParameter="{Binding .}" />
+                </Grid.GestureRecognizers>
+                <Border Style="{StaticResource SelectionCheckbox}" HorizontalOptions="Center" VerticalOptions="Center"
+                        InputTransparent="True">
+                    <Path Data="M3 7L6 10L13 3"
+                          Stroke="{StaticResource ContrastInk}" StrokeThickness="{StaticResource UiStrokeWidth2}"
+                          HorizontalOptions="Center" VerticalOptions="Center"
+                          IsVisible="{Binding IsSelected}" />
+                </Border>
+            </Grid>
+
+            <!-- Name and details -->
+            <Grid Grid.Row="0" Grid.Column="1" RowDefinitions="Auto,Auto" RowSpacing="{StaticResource UiSpacing2}" VerticalOptions="Center">
+                <Label Grid.Row="0" Text="{Binding Name}" Style="{StaticResource CardTitle}"
+                       LineBreakMode="WordWrap" />
+                <Label Grid.Row="1" Text="{Binding Detail, Converter={StaticResource LocalizedStringConverter}}"
+                       Style="{StaticResource MutedLabel}" LineBreakMode="WordWrap" />
+            </Grid>
+            <Label Grid.Row="0" Grid.Column="2"
+                   Text="{Binding Calories, Converter={StaticResource LocalizedFormatConverter}, ConverterParameter=Nutrition_Format_CaloriesValueKcal}"
+                   Style="{StaticResource CaptionStrong}" VerticalOptions="Center" />
+            <Grid Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2"
+                  ColumnDefinitions="*,*" ColumnSpacing="{StaticResource UiSpaceTight}">
+                <Button Grid.Column="0"
+                        Style="{StaticResource ButtonSecondary}"
+                        Text="{loc:LocalizedText Common_Edit}"
+                        Command="{Binding SelectQuickFoodCommand, Source={RelativeSource AncestorType={x:Type vm:FoodLogViewModel}}, x:DataType=vm:FoodLogViewModel}"
+                        CommandParameter="{Binding .}" />
+                <Button Grid.Column="1"
+                        Style="{StaticResource ButtonSecondary}"
+                        Text="{loc:LocalizedText Nutrition_QuickFood_Log}"
+                        Command="{Binding QuickLogFoodCommand, Source={RelativeSource AncestorType={x:Type vm:FoodLogViewModel}}, x:DataType=vm:FoodLogViewModel}"
+                        CommandParameter="{Binding .}"
+                        VerticalOptions="Center" />
+            </Grid>
+        </Grid>
+    </Border>
+</ContentView>

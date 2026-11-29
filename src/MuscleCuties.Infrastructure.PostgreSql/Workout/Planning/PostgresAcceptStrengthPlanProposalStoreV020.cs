@@ -1,11 +1,4 @@
-using System.Text.Json;
-using Microsoft.EntityFrameworkCore;
-using MuscleCuties.Core.Domain.Workout.Planning;
 using MuscleCuties.Core.Domain.Health;
-using MuscleCuties.Core.Models.Enums.Workout;
-using MuscleCuties.Infrastructure.PostgreSql.Models.App;
-using MuscleCuties.Infrastructure.PostgreSql.Persistence;
-using MuscleCuties.UseCases.Features.Workout.Planning;
 using MuscleCuties.Infrastructure.PostgreSql.Workout.ActiveSession;
 using MuscleCuties.Infrastructure.PostgreSql.Workout.Session;
 
@@ -23,7 +16,6 @@ public sealed class PostgresAcceptStrengthPlanProposalStoreV020(PostgresDbContex
     private const int MinimumRepetitionCount = 1;
     private const int MondayWeekOrderOffset = 1;
     private const decimal MinimumPlannedActivityDurationMinutes = 0m;
-    private const string PlannedDurationMinuteFormat = "0";
     private const string MixedActivityPlanName = "Mixed activity plan";
     private const string RestDayName = "Rest day";
     private const string MixedScheduleInvalidCode = "ProposalMixedScheduleInvalid";
@@ -55,10 +47,12 @@ public sealed class PostgresAcceptStrengthPlanProposalStoreV020(PostgresDbContex
     private const string PlanningDateChangedCode = "PlanningDateChanged";
     private const string NoEligibleWorkoutDayCode = "NoEligibleWorkoutDay";
 
+    /// <summary>Who accepted a proposal, which is recorded because an automatic acceptance must be distinguishable in support.</summary>
     internal enum AcceptanceOrigin { User, Automatic }
 
     private static readonly JsonSerializerOptions JsonOptions = WorkoutPlanningJson.Create();
 
+    /// <summary>Accepts a proposal and applies its plan.</summary>
     public async Task<AcceptStrengthPlanProposalResultV020> AcceptAsync(Guid userId,
         AcceptStrengthPlanProposalRequestV020 request, CancellationToken cancellationToken) =>
         await dbContext.Database.CreateExecutionStrategy().ExecuteAsync(async () =>
@@ -77,6 +71,7 @@ public sealed class PostgresAcceptStrengthPlanProposalStoreV020(PostgresDbContex
         }).ConfigureAwait(false);
 
     // Caller owns the tenant transaction and account/catalog locks and commits the result.
+    /// <summary>Accepts the proposal inside the caller's transaction.</summary>
     internal async Task<AcceptStrengthPlanProposalResultV020> AcceptInCurrentTransactionAsync(Guid userId,
         AcceptStrengthPlanProposalRequestV020 request, AcceptanceOrigin origin, CancellationToken cancellationToken,
         bool injuryProvenanceValidated = false)
@@ -336,8 +331,11 @@ public sealed class PostgresAcceptStrengthPlanProposalStoreV020(PostgresDbContex
                 item => item.UserId == userId, cancellationToken).ConfigureAwait(false);
             dbContext.UserProfileSnapshots.Add(new UserProfileSnapshotRecord
             {
-                Id = Guid.CreateVersion7(), UserId = userId, SnapshotReason = "WorkoutPreferencesApply",
-                ProfileJson = JsonSerializer.Serialize(profile), CreatedAt = nowUtc
+                Id = Guid.CreateVersion7(),
+                UserId = userId,
+                SnapshotReason = "WorkoutPreferencesApply",
+                ProfileJson = JsonSerializer.Serialize(profile),
+                CreatedAt = nowUtc
             });
             profile.PreferredWorkoutActivityTypes = string.Join(',', draft.ActivityTypes
                 .Select(value => ((WorkoutActivityType)value).ToString()).OrderBy(value => value, StringComparer.Ordinal));
@@ -405,60 +403,74 @@ public sealed class PostgresAcceptStrengthPlanProposalStoreV020(PostgresDbContex
             (DaysPerWeek + scheduleSessions.Length));
         var exercises = new List<WorkoutDayExerciseRecord>();
         for (var weekIndex = 0; weekIndex < OverviewScheduleWeeks; weekIndex++)
-        for (var dayOffset = 0; dayOffset < DaysPerWeek; dayOffset++)
-        {
-            var date = weekStart.AddDays(weekIndex * DaysPerWeek + dayOffset);
-            if (date < firstDate.Value) continue;
-            var weekday = date.DayOfWeek;
-            if (!sessionsByWeekday.TryGetValue(weekday, out var sessionsForDay))
+            for (var dayOffset = 0; dayOffset < DaysPerWeek; dayOffset++)
             {
-                planDays.Add(new WorkoutDayRecord
+                var date = weekStart.AddDays(weekIndex * DaysPerWeek + dayOffset);
+                if (date < firstDate.Value) continue;
+                var weekday = date.DayOfWeek;
+                if (!sessionsByWeekday.TryGetValue(weekday, out var sessionsForDay))
                 {
-                    Id = Guid.CreateVersion7(), UserId = userId, WorkoutPlanId = plan.Id,
-                    DayOfWeek = (int)weekday, WorkoutType = nameof(WorkoutType.Rest),
-                    Name = RestDayName, WeekIndex = weekIndex, Date = date
-                });
-                continue;
-            }
-
-            foreach (var scheduledSession in sessionsForDay)
-            {
-                if (date == today && sameDayStartOrder is { } startOrder &&
-                    scheduledSession.DayOrder < startOrder) continue;
-                var activity = (WorkoutActivityType)scheduledSession.ActivityTypeId;
-                var dayId = Guid.CreateVersion7();
-                planDays.Add(new WorkoutDayRecord
-                {
-                    Id = dayId, UserId = userId, WorkoutPlanId = plan.Id,
-                    DayOfWeek = (int)weekday, WorkoutType = ToWorkoutType(activity),
-                    ActivityTypeId = scheduledSession.ActivityTypeId, DayOrder = scheduledSession.DayOrder,
-                    Name = ActivityName(activity), WeekIndex = weekIndex, Date = date,
-                    PlannedMainDurationMinutes = scheduledSession.DurationMinutes,
-                    PlannedActivityPrescriptionJson = ActivityOccurrencePrescription.Serialize(
-                        scheduledSession.OccurrencePrescription ?? proposalSnapshot.MixedActivitySchedule!.Activities
-                            .Single(decision => decision.ActivityTypeId == scheduledSession.ActivityTypeId).OriginalPrescription)
-                });
-
-                if (!IsStrengthActivity(activity) ||
-                    !strengthSessions.TryGetValue(weekday, out var strengthSession)) continue;
-
-                foreach (var slot in strengthSession.Slots.Where(slot => slot.ExerciseId.HasValue &&
-                    slot.Sets is >= MinimumExerciseSetCount &&
-                    slot.MinimumRepetitions is >= MinimumRepetitionCount))
-                    exercises.Add(new WorkoutDayExerciseRecord
+                    planDays.Add(new WorkoutDayRecord
                     {
-                        Id = Guid.CreateVersion7(), UserId = userId, WorkoutDayId = dayId,
-                        ExerciseId = slot.ExerciseId!.Value,
-                        PlanningTemplateId = strengthSession.TemplateId,
-                        PlanningTemplateVersion = strengthSession.TemplateVersion,
-                        PlanningSlotId = slot.SlotId,
-                        PlanningSessionIndex = strengthSession.SessionIndex,
-                        Sets = slot.Sets!.Value, Reps = slot.MinimumRepetitions!.Value,
-                        TargetRepetitionsInReserve = slot.RepetitionsInReserve,
-                        IsOptional = !slot.IsRequired
+                        Id = Guid.CreateVersion7(),
+                        UserId = userId,
+                        WorkoutPlanId = plan.Id,
+                        DayOfWeek = (int)weekday,
+                        WorkoutType = nameof(WorkoutType.Rest),
+                        Name = RestDayName,
+                        WeekIndex = weekIndex,
+                        Date = date
                     });
+                    continue;
+                }
+
+                foreach (var scheduledSession in sessionsForDay)
+                {
+                    if (date == today && sameDayStartOrder is { } startOrder &&
+                        scheduledSession.DayOrder < startOrder) continue;
+                    var activity = (WorkoutActivityType)scheduledSession.ActivityTypeId;
+                    var dayId = Guid.CreateVersion7();
+                    planDays.Add(new WorkoutDayRecord
+                    {
+                        Id = dayId,
+                        UserId = userId,
+                        WorkoutPlanId = plan.Id,
+                        DayOfWeek = (int)weekday,
+                        WorkoutType = ToWorkoutType(activity),
+                        ActivityTypeId = scheduledSession.ActivityTypeId,
+                        DayOrder = scheduledSession.DayOrder,
+                        Name = ActivityName(activity),
+                        WeekIndex = weekIndex,
+                        Date = date,
+                        PlannedMainDurationMinutes = scheduledSession.DurationMinutes,
+                        PlannedActivityPrescriptionJson = ActivityOccurrencePrescription.Serialize(
+                            scheduledSession.OccurrencePrescription ?? proposalSnapshot.MixedActivitySchedule!.Activities
+                                .Single(decision => decision.ActivityTypeId == scheduledSession.ActivityTypeId).OriginalPrescription)
+                    });
+
+                    if (!IsStrengthActivity(activity) ||
+                        !strengthSessions.TryGetValue(weekday, out var strengthSession)) continue;
+
+                    foreach (var slot in strengthSession.Slots.Where(slot => slot.ExerciseId.HasValue &&
+                        slot.Sets is >= MinimumExerciseSetCount &&
+                        slot.MinimumRepetitions is >= MinimumRepetitionCount))
+                        exercises.Add(new WorkoutDayExerciseRecord
+                        {
+                            Id = Guid.CreateVersion7(),
+                            UserId = userId,
+                            WorkoutDayId = dayId,
+                            ExerciseId = slot.ExerciseId!.Value,
+                            PlanningTemplateId = strengthSession.TemplateId,
+                            PlanningTemplateVersion = strengthSession.TemplateVersion,
+                            PlanningSlotId = slot.SlotId,
+                            PlanningSessionIndex = strengthSession.SessionIndex,
+                            Sets = slot.Sets!.Value,
+                            Reps = slot.MinimumRepetitions!.Value,
+                            TargetRepetitionsInReserve = slot.RepetitionsInReserve,
+                            IsOptional = !slot.IsRequired
+                        });
+                }
             }
-        }
 
         await PostgresCanonicalOccurrenceAdjustment.ApplyAsync(dbContext, userId, activePlanId,
             today, firstDate.Value, zone, proposalSnapshot.Sessions, planDays, exercises,
@@ -487,6 +499,7 @@ public sealed class PostgresAcceptStrengthPlanProposalStoreV020(PostgresDbContex
         return new AcceptStrengthPlanProposalResultV020(AcceptedStatus, plan.Id, revisionId, null);
     }
 
+    /// <summary>Reports whether an active session exists and whether its occurrence is proven.</summary>
     internal async Task<(bool Any, bool Proven)> InspectPromotionActiveSessionsAsync(Guid userId, Guid activePlanId,
         CancellationToken cancellationToken)
     {
@@ -518,6 +531,7 @@ public sealed class PostgresAcceptStrengthPlanProposalStoreV020(PostgresDbContex
             originalRows.Any(row => row.Id == exercise.Id && row.ExerciseId == exercise.ExerciseId)));
     }
 
+    /// <summary>The order a proven same-day promotion must keep.</summary>
     internal async Task<int?> FindProvenSameDayPromotionOrderAsync(Guid userId, Guid activePlanId,
         DateOnly today, IReadOnlyCollection<MixedActivityScheduleSessionV020> proposed,
         CancellationToken cancellationToken)
@@ -568,6 +582,7 @@ public sealed class PostgresAcceptStrengthPlanProposalStoreV020(PostgresDbContex
         return PromotionSameDayBoundaryRule.FindSuccessorOrder(existing, next);
     }
 
+    /// <summary>The next date the plan schedules.</summary>
     internal async Task<DateOnly?> FindNextScheduledDateAsync(Guid userId, Guid activePlanId,
         DateOnly today, bool completedToday, CancellationToken cancellationToken)
     {
@@ -584,6 +599,7 @@ public sealed class PostgresAcceptStrengthPlanProposalStoreV020(PostgresDbContex
                 .OrderBy(day => day.Date).Select(day => day.Date).FirstOrDefaultAsync(cancellationToken).ConfigureAwait(false);
     }
 
+    /// <summary>Reads a stored snapshot, answering null on unreadable JSON so a corrupt row degrades instead of failing the request.</summary>
     private static T? Deserialize<T>(string json)
     {
         try
@@ -596,12 +612,14 @@ public sealed class PostgresAcceptStrengthPlanProposalStoreV020(PostgresDbContex
         }
     }
 
+    /// <summary>The Monday of the week a date falls in, which is the anchor the plan's weeks are numbered from.</summary>
     private static DateOnly MondayOf(DateOnly date)
     {
         var offset = ((int)date.DayOfWeek - MondayWeekOrderOffset + DaysPerWeek) % DaysPerWeek;
         return date.AddDays(-offset);
     }
 
+    /// <summary>The mixed schedule the proposal carries, when it has one.</summary>
     private static bool TryGetMixedSchedule(ProposalSnapshot proposal,
         IReadOnlySet<DayOfWeek> availableWeekdays,
         out MixedActivityScheduleSessionV020[] scheduleSessions)
@@ -656,10 +674,12 @@ public sealed class PostgresAcceptStrengthPlanProposalStoreV020(PostgresDbContex
             ((decision.ScheduledSessionsPerWeek > 0) == IsScheduledDisposition(decision.Disposition)));
     }
 
+    /// <summary>True when the proposal has an activity the plan cannot store.</summary>
     private static bool ContainsUnrepresentableOtherActivity(ProposalSnapshot proposal) =>
         proposal.MixedActivitySchedule?.Sessions?.Any(session => session is not null &&
             session.ActivityTypeId == (int)WorkoutActivityType.Other) == true;
 
+    /// <summary>The strength sessions the proposal carries, when they are valid.</summary>
     private static bool TryGetStrengthSessions(IReadOnlyList<StrengthPlanPreviewSessionV020> proposalSessions,
         IReadOnlyList<MixedActivityScheduleSessionV020> scheduleSessions,
         IReadOnlySet<DayOfWeek> availableWeekdays,
@@ -694,21 +714,26 @@ public sealed class PostgresAcceptStrengthPlanProposalStoreV020(PostgresDbContex
         return true;
     }
 
+    /// <summary>True when the disposition is one the store understands.</summary>
     private static bool IsValidDisposition(string disposition) =>
         Enum.TryParse<MixedActivityScheduleDisposition>(disposition, true, out var parsed) &&
         Enum.IsDefined(parsed);
 
+    /// <summary>True when the disposition means the occurrence is scheduled.</summary>
     private static bool IsScheduledDisposition(string disposition) =>
         Enum.TryParse<MixedActivityScheduleDisposition>(disposition, true, out var parsed) &&
         parsed is MixedActivityScheduleDisposition.Scheduled or MixedActivityScheduleDisposition.PartiallyScheduled;
 
+    /// <summary>True when the activity is a strength session.</summary>
     private static bool IsStrengthActivity(WorkoutActivityType activity) => activity is
         WorkoutActivityType.StrengthHighIntensity or WorkoutActivityType.HighVolumeStrength or
         WorkoutActivityType.GeneralStrength;
 
+    /// <summary>True when the activity can be stored as a workout day.</summary>
     private static bool IsPersistableActivity(WorkoutActivityType activity) =>
         Enum.IsDefined(activity) && activity is not WorkoutActivityType.RestDay and not WorkoutActivityType.Other;
 
+    /// <summary>The stored workout type for an activity.</summary>
     private static string ToWorkoutType(WorkoutActivityType activity) => activity switch
     {
         WorkoutActivityType.StrengthHighIntensity or WorkoutActivityType.HighVolumeStrength or
@@ -721,6 +746,7 @@ public sealed class PostgresAcceptStrengthPlanProposalStoreV020(PostgresDbContex
         _ => throw new ArgumentOutOfRangeException(nameof(activity), activity, "Unsupported scheduled activity.")
     };
 
+    /// <summary>The display name of an activity.</summary>
     private static string ActivityName(WorkoutActivityType activity) => activity switch
     {
         WorkoutActivityType.HighVolumeStrength => "High volume strength",
@@ -740,6 +766,7 @@ public sealed class PostgresAcceptStrengthPlanProposalStoreV020(PostgresDbContex
         _ => throw new ArgumentOutOfRangeException(nameof(activity), activity, "Unsupported scheduled activity.")
     };
 
+    /// <summary>The inputs a proposal was generated from, frozen for the fingerprint check.</summary>
     private sealed record ProposalInputSnapshot(
         StrengthPlanPreviewRequestV020 Request,
         int ProfileVersion,
@@ -748,6 +775,7 @@ public sealed class PostgresAcceptStrengthPlanProposalStoreV020(PostgresDbContex
         bool AutomaticOrigin = false,
         DateOnly? AutomaticStartDate = null);
 
+    /// <summary>The proposal's days as stored, replayed when it is accepted.</summary>
     private sealed record ProposalSnapshot(
         string PolicyId,
         string PolicyVersion,
@@ -768,6 +796,7 @@ public sealed class PostgresAcceptStrengthPlanProposalStoreV020(PostgresDbContex
         string? SourceObservedHistoryFingerprint = null,
         long? SourceReadinessRevision = null);
 
+    /// <summary>The plan as accepted, which is what the revision row keeps.</summary>
     private sealed record AcceptedPlanSnapshot(
         ProposalSnapshot Proposal,
         IReadOnlyList<StrengthWeekdayAssignment> WeekdayAssignments,

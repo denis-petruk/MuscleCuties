@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<ContentView
+    x:Class="MuscleCuties.UI.Controls.Nutrition.MealCardView"
+    x:Name="Root"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:controls="clr-namespace:MuscleCuties.UI.Controls.Nutrition"
+    xmlns:loc="clr-namespace:MuscleCuties.UI.Services.Localization"
+    xmlns:sharedControls="clr-namespace:MuscleCuties.UI.Controls.Shared"
+    x:DataType="controls:MealCardView">
+
+    <Grid>
+        <Border
+            x:Name="MealCardSurface"
+            IsVisible="{Binding HasContent, Source={x:Reference Root}}"
+            Style="{StaticResource CardPrimary}">
+        <VerticalStackLayout Spacing="{StaticResource UiSpaceTight}">
+            <!-- The open gesture covers the card body only. Attaching it to the whole surface made
+                 the edit action share the card's tap target, so Edit meal could do nothing. -->
+            <VerticalStackLayout x:Name="MealCardTapArea" Spacing="{StaticResource UiSpaceTight}">
+                <VerticalStackLayout.GestureRecognizers>
+                    <TapGestureRecognizer
+                        Command="{Binding OpenCommand, Source={x:Reference Root}}"
+                        CommandParameter="{Binding OpenCommandParameter, Source={x:Reference Root}}" />
+                </VerticalStackLayout.GestureRecognizers>
+
+            <!-- Icon, meal type and calorie block. At accessibility sizes the calorie block is as wide as
+                 the heading, so the row wraps instead of crushing the heading into single letters. -->
+            <FlexLayout Direction="Row" Wrap="Wrap" AlignItems="Center" JustifyContent="SpaceBetween">
+                <Path
+                    Data="{Binding MealTypeIconData, Source={x:Reference Root}, Converter={StaticResource StringToGeometryConverter}}"
+                    Style="{StaticResource NutritionLineIcon}"
+                    Stroke="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryDark}}"
+                    StrokeThickness="{StaticResource UiStrokeWidth1_8}"
+                    WidthRequest="{StaticResource UiDimension20}"
+                    HeightRequest="{StaticResource UiDimension20}"
+                    FlexLayout.Shrink="0"
+                    VerticalOptions="Center" />
+
+                <Label
+                    Text="{Binding Heading, Source={x:Reference Root}}"
+                    Margin="{StaticResource UiInsets12_0_0_0}"
+                    Style="{StaticResource BodyStrong}"
+                    LineBreakMode="WordWrap"
+                    HorizontalTextAlignment="Start"
+                    FlexLayout.Grow="1"
+                    FlexLayout.Shrink="0"
+                    SemanticProperties.Description="{Binding SemanticDescription, Source={x:Reference Root}}"
+                    VerticalOptions="Center" />
+
+                <VerticalStackLayout
+                    Spacing="{StaticResource UiSpaceMicro}"
+                    Margin="{StaticResource UiInsets12_0_0_0}"
+                    VerticalOptions="Center"
+                    IsVisible="{Binding HasContent, Source={x:Reference Root}}">
+                    <Label
+                        Text="{Binding CaloriesText, Source={x:Reference Root}}"
+                        Style="{StaticResource BodyStrong}"
+                        LineBreakMode="WordWrap"
+                        HorizontalTextAlignment="End" />
+                    <Label
+                        Text="{Binding TargetShareText, Source={x:Reference Root}}"
+                        Style="{StaticResource MutedLabel}"
+                        FontSize="{StaticResource UiFontSize12}"
+                        LineBreakMode="WordWrap"
+                        HorizontalTextAlignment="End"
+                        IsVisible="{Binding HasTargetShare, Source={x:Reference Root}}" />
+                </VerticalStackLayout>
+            </FlexLayout>
+
+            <Label
+                Text="{Binding MealName, Source={x:Reference Root}}"
+                Style="{StaticResource SectionTitle}"
+                LineBreakMode="WordWrap"
+                IsVisible="{Binding HasMealName, Source={x:Reference Root}}" />
+
+            <Label
+                Text="{Binding IngredientsText, Source={x:Reference Root}}"
+                Style="{StaticResource MutedLabel}"
+                LineBreakMode="WordWrap"
+                IsVisible="{Binding HasIngredients, Source={x:Reference Root}}" />
+
+            <Label
+                Text="{Binding MacrosText, Source={x:Reference Root}}"
+                Style="{StaticResource MutedLabel}"
+                LineBreakMode="WordWrap"
+                IsVisible="{Binding HasContent, Source={x:Reference Root}}" />
+            </VerticalStackLayout>
+
+            <!-- One action row on every meal card: Edit meal when the meal is editable as one
+                 block, then the save-template star. Actions never share the macro line, so the
+                 block keeps the same anatomy with or without the edit action. The action is
+                 secondary: the page's own primary action (add food) stays the only dominant one,
+                 which a stack of equally loud primary buttons per card would break. -->
+            <FlexLayout Direction="Row" Wrap="Wrap" AlignItems="Center" JustifyContent="End"
+                  IsVisible="{Binding HasActions, Source={x:Reference Root}}">
+                    <sharedControls:MealEditAction
+                        Margin="{StaticResource UiInsets0_0_8_0}"
+                        Text="{loc:LocalizedText Nutrition_Breakdown_EditMeal}"
+                        Command="{Binding EditCommand, Source={x:Reference Root}}"
+                        CommandParameter="{Binding EditCommandParameter, Source={x:Reference Root}}"
+                        IsVisible="{Binding ShowEdit, Source={x:Reference Root}}"
+                        SemanticProperties.Description="{loc:LocalizedText Nutrition_Breakdown_EditMeal}" />
+
+                    <Border
+                        Style="{StaticResource ModalIconButton}"
+                        IsVisible="{Binding ShowTemplate, Source={x:Reference Root}}"
+                        SemanticProperties.Description="{loc:LocalizedText Nutrition_FoodLog_SaveMealTemplate}">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer
+                                Command="{Binding TemplateCommand, Source={x:Reference Root}}"
+                                CommandParameter="{Binding TemplateCommandParameter, Source={x:Reference Root}}" />
+                        </Border.GestureRecognizers>
+                        <Path
+                            Data="M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-2.9-5.6 2.9 1.1-6.2L3 9.6l6.2-.9z"
+                            Stroke="{AppThemeBinding Light={StaticResource PrimaryDark}, Dark={StaticResource SecondaryDarkText}}"
+                            StrokeThickness="{StaticResource UiStrokeWidth1_5}"
+                            StrokeLineJoin="Round"
+                            Aspect="Uniform"
+                            WidthRequest="{StaticResource UiDimension18}"
+                            HeightRequest="{StaticResource UiDimension18}"
+                            HorizontalOptions="Center"
+                            VerticalOptions="Center" />
+                    </Border>
+            </FlexLayout>
+
+            <ContentView Content="{Binding BelowContent, Source={x:Reference Root}}" />
+        </VerticalStackLayout>
+        </Border>
+
+        <!-- An empty meal group is a row, not a card. Keeping the icon and meal type gives it a
+             place in the list; the only content is the one empty statement. -->
+        <Grid
+            x:Name="EmptyMealRow"
+            IsVisible="{Binding IsEmpty, Source={x:Reference Root}}"
+            ColumnDefinitions="Auto,*,Auto"
+            ColumnSpacing="{StaticResource UiSpaceTight}"
+            Padding="{StaticResource UiInsets16_8}">
+            <Path
+                Data="{Binding MealTypeIconData, Source={x:Reference Root}, Converter={StaticResource StringToGeometryConverter}}"
+                Style="{StaticResource NutritionLineIcon}"
+                Stroke="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryDark}}"
+                StrokeThickness="{StaticResource UiStrokeWidth1_8}"
+                WidthRequest="{StaticResource UiDimension20}"
+                HeightRequest="{StaticResource UiDimension20}"
+                VerticalOptions="Center" />
+            <Label
+                Grid.Column="1"
+                Text="{Binding Heading, Source={x:Reference Root}}"
+                Style="{StaticResource BodyStrong}"
+                LineBreakMode="WordWrap"
+                VerticalOptions="Center" />
+            <Label
+                Grid.Column="2"
+                Text="{Binding MealName, Source={x:Reference Root}}"
+                Style="{StaticResource MutedLabel}"
+                HorizontalTextAlignment="End"
+                LineBreakMode="WordWrap"
+                VerticalOptions="Center" />
+        </Grid>
+    </Grid>
+</ContentView>

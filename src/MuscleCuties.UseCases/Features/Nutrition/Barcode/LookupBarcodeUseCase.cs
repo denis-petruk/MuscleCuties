@@ -1,19 +1,22 @@
-using BarcodeModel = MuscleCuties.Core.Domain.Nutrition.Barcode;
 using MuscleCuties.Core.Domain.Nutrition;
 using MuscleCuties.UseCases.Features.Nutrition.Barcode.Contracts;
 using MuscleCuties.UseCases.Features.Nutrition.CatalogSearch;
 using MuscleCuties.UseCases.Features.Nutrition.CatalogSearch.Contracts;
+using BarcodeModel = MuscleCuties.Core.Domain.Nutrition.Barcode;
 
 namespace MuscleCuties.UseCases.Features.Nutrition.Barcode;
 
+/// <summary>Resolves a barcode, refusing a malformed code before it reaches storage.</summary>
 public sealed class LookupBarcodeUseCase(IBarcodeFoodLookupStore store) : ILookupBarcodeUseCase
 {
 
+    /// <summary>Looks up a scanned barcode and reports the match or why there is none.</summary>
     public async Task<BarcodeLookupResult> ExecuteAsync(
         BarcodeLookupRequest request,
         CancellationToken cancellationToken = default) =>
         await ExecuteAsync(request, null, cancellationToken).ConfigureAwait(false);
 
+    /// <summary>Looks up a barcode value with the symbology the scanner reported.</summary>
     public async Task<BarcodeLookupResult> ExecuteAsync(
         BarcodeLookupRequest request,
         Guid? ownerUserId,
@@ -37,37 +40,11 @@ public sealed class LookupBarcodeUseCase(IBarcodeFoodLookupStore store) : ILooku
             !FoodCatalogNutritionRule.HasDisplayableNutrition(candidate))
             return new BarcodeLookupResult(false, true, barcode.NormalizedValue, null, "Food item not found for barcode.");
 
-        var dto = MapToDto(candidate);
+        var dto = FoodCatalogItemMapper.Map(candidate);
         return new BarcodeLookupResult(true, true, barcode.NormalizedValue, dto, null);
     }
 
-    private static FoodCatalogItemDto MapToDto(FoodCatalogCandidate candidate)
-    {
-        var sourceSummary = FoodCatalogProvenanceRule.Classify(candidate) switch
-        {
-            FoodCatalogSourceKind.CustomFood => "Nutrition_Source_CustomFood",
-            FoodCatalogSourceKind.UsdaFoodDataCentral => "Nutrition_Source_UsdaFoodDataCentral",
-            _ => "Nutrition_Source_LocalFood"
-        };
-
-        var item = new FoodCatalogItemDto(
-            candidate.Id,
-            candidate.Name,
-            candidate.Calories,
-            candidate.Protein,
-            candidate.Carbs,
-            candidate.Fats,
-            candidate.ServingSize,
-            candidate.ServingSizeUnit,
-            candidate.ServingOptionsJson,
-            sourceSummary,
-            string.Empty,
-            candidate.IsCustom,
-            FoodCatalogIdentity.ToKey(candidate)
-        );
-        return item with { NutritionSummary = FoodCatalogNutritionSummary.Build(item) };
-    }
-
+    /// <summary>The barcode format for the wire symbology.</summary>
     private static BarcodeFormat MapSymbology(BarcodeSymbologyDto symbology) => symbology switch
     {
         BarcodeSymbologyDto.Ean13 => BarcodeFormat.Ean13,

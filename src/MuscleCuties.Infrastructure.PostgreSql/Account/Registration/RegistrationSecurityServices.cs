@@ -1,13 +1,12 @@
 using System.Diagnostics.CodeAnalysis;
-using System.Globalization;
-using System.Security.Cryptography;
 using System.Text;
-using System.Text.Json;
 using MuscleCuties.Core.Domain.Auth;
+using MuscleCuties.Core.Services.Auth;
 using MuscleCuties.UseCases.Features.Account.Registration;
 
 namespace MuscleCuties.Infrastructure.PostgreSql.Account.Registration;
 
+/// <summary>Verifies the signed receipt an email provider returns, so a registration is only completed for a delivery the provider actually made.</summary>
 public sealed class SignedRegistrationEmailReceiptVerifier : IRegistrationEmailReceiptVerifier
 {
     private const int RegistrationPurposeValue = EmailReceiptLifetimePolicy.RegistrationPurpose;
@@ -20,6 +19,7 @@ public sealed class SignedRegistrationEmailReceiptVerifier : IRegistrationEmailR
     private readonly TimeProvider timeProvider;
     private readonly int expectedPurpose;
 
+    /// <summary>Verifies the signed receipt that proves the email was checked.</summary>
     public SignedRegistrationEmailReceiptVerifier(
         IReadOnlyDictionary<string, string> publicKeysById,
         string issuer,
@@ -34,6 +34,7 @@ public sealed class SignedRegistrationEmailReceiptVerifier : IRegistrationEmailR
         this.expectedPurpose = expectedPurpose;
     }
 
+    /// <summary>Checks the receipt's signature and that it names this address and purpose, answering false on any mismatch rather than throwing.</summary>
     public bool TryVerify(string token, string email, string challengeId, out RegistrationEmailReceipt? receipt)
     {
         receipt = null;
@@ -50,9 +51,9 @@ public sealed class SignedRegistrationEmailReceiptVerifier : IRegistrationEmailR
         {
             using var headerDocument = JsonDocument.Parse(Decode(segments[0]));
             var header = headerDocument.RootElement;
-            if (!HasExactFields(header, "alg", "kid", "typ") ||
-                !IsString(header, "alg", "RS256") || !IsString(header, "typ", "JWT") ||
-                !TryReadString(header, "kid", out var keyId) ||
+            if (!ReceiptJsonHelper.HasExactFields(header, "alg", "kid", "typ") ||
+                !ReceiptJsonHelper.IsString(header, "alg", "RS256") || !ReceiptJsonHelper.IsString(header, "typ", "JWT") ||
+                !ReceiptJsonHelper.TryGetNonemptyString(header, "kid", out var keyId) ||
                 !publicKeysById.TryGetValue(keyId, out var publicKeyPem))
                 return false;
 
@@ -67,13 +68,14 @@ public sealed class SignedRegistrationEmailReceiptVerifier : IRegistrationEmailR
 
             using var claimsDocument = JsonDocument.Parse(Decode(segments[1]));
             var claims = claimsDocument.RootElement;
-            if (!HasExactFields(claims, "iss", "aud", "email", "purpose", "challengeId", "iat", "exp", "jti") ||
-                !IsString(claims, "iss", issuer) || !IsString(claims, "aud", audience) ||
-                !IsString(claims, "email", AuthInputValidator.NormalizeEmail(email)) ||
-                !IsString(claims, "challengeId", challengeId) ||
-                !TryReadInt64(claims, "purpose", out var purpose) || purpose != expectedPurpose ||
-                !TryReadInt64(claims, "iat", out var issuedAt) || !TryReadInt64(claims, "exp", out var expiresAt) ||
-                !TryReadString(claims, "jti", out var receiptId))
+            if (!ReceiptJsonHelper.HasExactFields(claims, "iss", "aud", "email", "purpose", "challengeId", "iat", "exp", "jti") ||
+                !ReceiptJsonHelper.IsString(claims, "iss", issuer) || !ReceiptJsonHelper.IsString(claims, "aud", audience) ||
+                !ReceiptJsonHelper.IsString(claims, "email", AuthInputValidator.NormalizeEmail(email)) ||
+                !ReceiptJsonHelper.IsString(claims, "challengeId", challengeId) ||
+                !ReceiptJsonHelper.TryGetInt64(claims, "purpose", out var purpose) || purpose != expectedPurpose ||
+                !ReceiptJsonHelper.TryGetInt64(claims, "iat", out var issuedAt) ||
+                !ReceiptJsonHelper.TryGetInt64(claims, "exp", out var expiresAt) ||
+                !ReceiptJsonHelper.TryGetNonemptyString(claims, "jti", out var receiptId))
                 return false;
 
             var now = timeProvider.GetUtcNow().ToUnixTimeSeconds();
@@ -92,38 +94,7 @@ public sealed class SignedRegistrationEmailReceiptVerifier : IRegistrationEmailR
         }
     }
 
-    private static bool HasExactFields(JsonElement element, params string[] expectedFields)
-    {
-        if (element.ValueKind != JsonValueKind.Object)
-            return false;
-
-        var seen = new HashSet<string>(StringComparer.Ordinal);
-        foreach (var property in element.EnumerateObject())
-            if (!expectedFields.Contains(property.Name, StringComparer.Ordinal) || !seen.Add(property.Name))
-                return false;
-
-        return seen.Count == expectedFields.Length;
-    }
-
-    private static bool IsString(JsonElement element, string name, string expected) =>
-        TryReadString(element, name, out var actual) && string.Equals(actual, expected, StringComparison.Ordinal);
-
-    private static bool TryReadString(JsonElement element, string name, [NotNullWhen(true)] out string? value)
-    {
-        value = null;
-        if (!element.TryGetProperty(name, out var property) || property.ValueKind != JsonValueKind.String)
-            return false;
-        value = property.GetString();
-        return !string.IsNullOrWhiteSpace(value);
-    }
-
-    private static bool TryReadInt64(JsonElement element, string name, out long value)
-    {
-        value = 0;
-        return element.TryGetProperty(name, out var property) && property.ValueKind == JsonValueKind.Number &&
-               property.TryGetInt64(out value);
-    }
-
+    /// <summary>Base64url decoding for the receipt's segments, which the JWT-shaped token uses instead of standard base64.</summary>
     private static byte[] Decode(string segment)
     {
         if (segment.Length == 0 || segment.Any(character =>
@@ -134,6 +105,7 @@ public sealed class SignedRegistrationEmailReceiptVerifier : IRegistrationEmailR
     }
 }
 
+/// <summary>The password hasher used while a registration is pending, so the plain password is never held between steps.</summary>
 public sealed class Pbkdf2RegistrationPasswordHasher : IRegistrationPasswordHasher
 {
     private const int WorkFactorIterations = 600_000;
@@ -147,6 +119,7 @@ public sealed class Pbkdf2RegistrationPasswordHasher : IRegistrationPasswordHash
         RandomNumberGenerator.GetBytes(DerivedKeyLengthBytes), DummySalt, WorkFactorIterations,
         HashAlgorithmName.SHA256, DerivedKeyLengthBytes);
 
+    /// <summary>Hashes with a per-password salt and the iteration count the stored format records.</summary>
     public string HashPassword(string password)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(password);
@@ -161,6 +134,7 @@ public sealed class Pbkdf2RegistrationPasswordHasher : IRegistrationPasswordHash
             Convert.ToBase64String(salt), Convert.ToBase64String(derivedKey));
     }
 
+    /// <summary>Verifies against the stored encoding and answers false, never throwing, on a malformed value.</summary>
     public bool VerifyPassword(string password, string encodedHash)
     {
         if (string.IsNullOrEmpty(password))
@@ -190,6 +164,7 @@ public sealed class Pbkdf2RegistrationPasswordHasher : IRegistrationPasswordHash
         }
     }
 
+    /// <summary>Spends the same work as a real verification when no account matched, so response time does not reveal whether an address is registered.</summary>
     private static bool VerifyAgainstDummy(string password)
     {
         var actual = Rfc2898DeriveBytes.Pbkdf2(

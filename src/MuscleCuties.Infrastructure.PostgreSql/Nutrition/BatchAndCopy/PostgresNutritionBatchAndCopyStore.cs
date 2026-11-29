@@ -1,17 +1,13 @@
-using System.Globalization;
-using System.Security.Cryptography;
 using System.Text;
-using Microsoft.EntityFrameworkCore;
 using MuscleCuties.Core.Domain.Nutrition;
-using MuscleCuties.Infrastructure.PostgreSql.Models.App;
+using MuscleCuties.Infrastructure.PostgreSql.Common;
 using MuscleCuties.Infrastructure.PostgreSql.Models.Operations;
 using MuscleCuties.Infrastructure.PostgreSql.Nutrition.Diary;
-using MuscleCuties.Infrastructure.PostgreSql.Persistence;
 using MuscleCuties.UseCases.Features.Nutrition.BatchAndCopy;
 
 namespace MuscleCuties.Infrastructure.PostgreSql.Nutrition.BatchAndCopy;
 
-/// <summary>Executes atomic PostgreSQL batch, copy, preview-copy, and quick-add diary commands with durable idempotency.</summary>
+/// <summary>Executes atomic PostgreSQL batch, copy and preview-copy diary commands with durable idempotency.</summary>
 public sealed class PostgresNutritionBatchAndCopyStore(
     PostgresDbContext dbContext,
     PostgresIdempotencyExecutor idempotencyExecutor,
@@ -22,8 +18,8 @@ public sealed class PostgresNutritionBatchAndCopyStore(
     private const string BatchCommandPrefix = "nutrition.diary.batch:";
     private const string CopyCommandPrefix = "nutrition.diary.copy:";
     private const string CopyPreviewCommitCommandPrefix = "nutrition.diary.copy.commit:";
-    private const string QuickAddCommandPrefix = "nutrition.diary.quickadd:";
 
+    /// <summary>Reads the day's entries for a copy preview.</summary>
     public async Task<DiaryCopySnapshotDto> ReadSnapshotAsync(
         Guid userId,
         DateOnly date,
@@ -40,12 +36,13 @@ public sealed class PostgresNutritionBatchAndCopyStore(
         }, cancellationToken).ConfigureAwait(false);
     }
 
+    /// <summary>Applies the previewed copy.</summary>
     public async Task<CopyNutritionDiaryResponse> CommitPreviewedCopyAsync(
         Guid userId,
         CommitPreviewedNutritionCopyRequest request,
         CancellationToken cancellationToken)
     {
-        var commandKey = BuildCommandKey(CopyPreviewCommitCommandPrefix, request.IdempotencyKey);
+        var commandKey = IdempotencyCommandKey.Build(CopyPreviewCommitCommandPrefix, request.IdempotencyKey);
         var requestHash = PostgresIdempotencyExecutor.ComputeRequestHash(new
         {
             request.SourceDate,
@@ -130,12 +127,13 @@ public sealed class PostgresNutritionBatchAndCopyStore(
             : execution.Response;
     }
 
+    /// <summary>Saves a batch of diary changes.</summary>
     public async Task<BatchSaveNutritionDiaryResponse> BatchSaveAsync(
         Guid userId,
         BatchSaveNutritionDiaryRequest request,
         CancellationToken cancellationToken)
     {
-        var commandKey = BuildCommandKey(BatchCommandPrefix, request.IdempotencyKey);
+        var commandKey = IdempotencyCommandKey.Build(BatchCommandPrefix, request.IdempotencyKey);
         var requestHash = PostgresIdempotencyExecutor.ComputeRequestHash(new
         {
             request.Date,
@@ -223,12 +221,13 @@ public sealed class PostgresNutritionBatchAndCopyStore(
             : execution.Response;
     }
 
+    /// <summary>Copies entries between days or meals.</summary>
     public async Task<CopyNutritionDiaryResponse> CopyAsync(
         Guid userId,
         CopyNutritionDiaryRequest request,
         CancellationToken cancellationToken)
     {
-        var commandKey = BuildCommandKey(CopyCommandPrefix, request.IdempotencyKey);
+        var commandKey = IdempotencyCommandKey.Build(CopyCommandPrefix, request.IdempotencyKey);
         var requestHash = PostgresIdempotencyExecutor.ComputeRequestHash(new
         {
             request.SourceDate,
@@ -268,6 +267,7 @@ public sealed class PostgresNutritionBatchAndCopyStore(
             : execution.Response;
     }
 
+    /// <summary>Copies the selected entries and reports the result.</summary>
     private static async Task<CopyNutritionDiaryResponse> ExecuteCopyItemsCoreAsync(
         PostgresDbContext context,
         Guid userId,
@@ -389,6 +389,7 @@ public sealed class PostgresNutritionBatchAndCopyStore(
             false);
     }
 
+    /// <summary>Builds the entry snapshot for one date.</summary>
     private static async Task<DiaryCopySnapshotDto> BuildDateSnapshotCoreAsync(
         PostgresDbContext context,
         Guid userId,
@@ -421,159 +422,7 @@ public sealed class PostgresNutritionBatchAndCopyStore(
         return new DiaryCopySnapshotDto(userId, date, revisionHash, items);
     }
 
-    public async Task<QuickAddNutritionDiaryResponse> QuickAddAsync(
-        Guid userId,
-        QuickAddNutritionDiaryRequest request,
-        CancellationToken cancellationToken)
-    {
-        var commandKey = BuildCommandKey(QuickAddCommandPrefix, request.IdempotencyKey);
-        var requestHash = request.LegacyTimestampUnspecified
-            ? PostgresIdempotencyExecutor.ComputeRequestHash(new
-            {
-                request.Date,
-                request.MealType,
-                request.Name,
-                request.ServingSize,
-                request.ServingUnit,
-                request.ServingsCount,
-                request.Calories,
-                request.Protein,
-                request.Carbs,
-                request.Fat,
-                request.SourceFoodKey,
-                request.SourceVersion
-            })
-            : PostgresIdempotencyExecutor.ComputeRequestHash(new
-            {
-                request.Date,
-                request.MealType,
-                request.Name,
-                request.ServingSize,
-                request.ServingUnit,
-                request.ServingsCount,
-                request.Calories,
-                request.Protein,
-                request.Carbs,
-                request.Fat,
-                request.LoggedAtUtc,
-                request.SourceFoodKey,
-                request.SourceVersion
-            });
-
-        var execution = await idempotencyExecutor.ExecuteAsync(
-            dbContext,
-            userId,
-            commandKey,
-            requestHash,
-            async (context, ct) =>
-            {
-                await NutritionDiaryDayLock.AcquireAsync(context, userId, request.Date, ct).ConfigureAwait(false);
-                int? capturedVersion = request.SourceVersion;
-                if (!string.IsNullOrWhiteSpace(request.SourceFoodKey))
-                    capturedVersion = await VerifySourceFoodOwnershipAndVersionAsync(
-                        context,
-                        userId,
-                        request.SourceFoodKey,
-                        request.SourceVersion,
-                        ct).ConfigureAwait(false);
-
-                var nowUtc = timeProvider.GetUtcNow().UtcDateTime;
-                var log = await GetOrCreateDailyLogAsync(context, userId, request.Date, nowUtc, ct).ConfigureAwait(false);
-                var entryId = CreateDeterministicUuid(userId, commandKey, 0);
-                context.FoodItemEntries.Add(new FoodItemEntryRecord
-                {
-                    Id = entryId,
-                    UserId = userId,
-                    DailyLogId = log.Id,
-                    LocalDate = request.Date,
-                    MealType = request.MealType.ToString(),
-                    Name = request.Name.Trim(),
-                    ServingSize = request.ServingSize,
-                    ServingUnit = request.ServingUnit.Trim(),
-                    ServingsCount = request.ServingsCount,
-                    Calories = request.Calories,
-                    Protein = request.Protein,
-                    Carbs = request.Carbs,
-                    Fat = request.Fat,
-                    LoggedAtTimestamp = DateTime.SpecifyKind(request.LoggedAtUtc, DateTimeKind.Utc),
-                    CreatedAt = nowUtc,
-                    UpdatedAt = nowUtc
-                });
-                log.UpdatedAt = nowUtc;
-                await context.SaveChangesAsync(ct).ConfigureAwait(false);
-                await PostgresNutritionDiaryEventWriter.AppendAsync(context, userId, request.Date, commandKey, ct).ConfigureAwait(false);
-
-                return new QuickAddNutritionDiaryResponse(
-                    log.Id,
-                    request.Date,
-                    SnapshotPrefix + entryId.ToString("N"),
-                    request.SourceFoodKey,
-                    capturedVersion,
-                    false);
-            },
-            cancellationToken).ConfigureAwait(false);
-
-        return execution.Replayed
-            ? execution.Response with { Replayed = true }
-            : execution.Response;
-    }
-
-    private static async Task<int?> VerifySourceFoodOwnershipAndVersionAsync(
-        PostgresDbContext context,
-        Guid userId,
-        string sourceFoodKey,
-        int? expectedVersion,
-        CancellationToken cancellationToken)
-    {
-        if (TryParseCatalogId(sourceFoodKey, out var catalogId))
-        {
-            var catalogRows = await context.CatalogFoodItems
-                .FromSqlInterpolated($"SELECT * FROM catalog.food_items WHERE id = {catalogId} FOR SHARE")
-                .AsNoTracking()
-                .ToListAsync(cancellationToken)
-                .ConfigureAwait(false);
-            if (catalogRows.Count == 0)
-                throw new InvalidOperationException("Referenced canonical food item does not exist.");
-
-            var latestVersion = await context.FoodItemVersions.AsNoTracking()
-                .Where(version => version.FoodItemId == catalogId)
-                .CountAsync(cancellationToken)
-                .ConfigureAwait(false) + 1;
-            if (expectedVersion is { } expected && expected != latestVersion)
-                throw new InvalidOperationException("Referenced canonical food version is stale.");
-            return latestVersion;
-        }
-
-        if (TryParseCustomId(sourceFoodKey, out var customFoodId))
-        {
-            var customExists = await context.UserFoodItems.AsNoTracking()
-                .AnyAsync(item => item.UserId == userId && item.Id == customFoodId, cancellationToken)
-                .ConfigureAwait(false);
-            if (!customExists)
-                throw new InvalidOperationException("Referenced custom food item does not belong to this owner.");
-            return expectedVersion ?? 1;
-        }
-
-        throw new ArgumentException("Invalid source food key.", nameof(sourceFoodKey));
-    }
-
-    private static bool TryParseCatalogId(string foodKey, out int catalogId)
-    {
-        const string prefix = "catalog:";
-        catalogId = 0;
-        return foodKey.StartsWith(prefix, StringComparison.Ordinal) &&
-            int.TryParse(foodKey.AsSpan(prefix.Length), NumberStyles.None, CultureInfo.InvariantCulture, out catalogId) &&
-            catalogId > 0;
-    }
-
-    private static bool TryParseCustomId(string foodKey, out Guid customFoodId)
-    {
-        const string prefix = "custom:";
-        customFoodId = Guid.Empty;
-        return foodKey.StartsWith(prefix, StringComparison.Ordinal) &&
-            Guid.TryParseExact(foodKey.AsSpan(prefix.Length), "N", out customFoodId);
-    }
-
+    /// <summary>Returns the day's diary row, creating it when absent.</summary>
     private static async Task<DailyNutritionLogRecord> GetOrCreateDailyLogAsync(
         PostgresDbContext context,
         Guid userId,
@@ -600,14 +449,7 @@ public sealed class PostgresNutritionBatchAndCopyStore(
         return log;
     }
 
-    private static string BuildCommandKey(string prefix, string idempotencyKey)
-    {
-        var normalized = prefix + idempotencyKey.Trim();
-        return normalized.Length <= 128
-            ? normalized
-            : prefix + Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(idempotencyKey.Trim()))).ToLowerInvariant();
-    }
-
+    /// <summary>A GUID derived from the source row and day, so copying a day twice produces the same ids instead of duplicates.</summary>
     private static Guid CreateDeterministicUuid(Guid userId, string commandKey, int index)
     {
         var bytes = SHA256.HashData(Encoding.UTF8.GetBytes($"{userId:N}:{commandKey}:{index}"));
@@ -616,6 +458,7 @@ public sealed class PostgresNutritionBatchAndCopyStore(
         return new Guid(guidBytes);
     }
 
+    /// <summary>The stored identity of a snapshot entry.</summary>
     private static Guid ParseSnapshotIdentity(string identity) =>
         !string.IsNullOrWhiteSpace(identity) &&
         identity.StartsWith(SnapshotPrefix, StringComparison.Ordinal) &&
