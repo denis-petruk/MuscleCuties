@@ -1,0 +1,1451 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:loc="clr-namespace:MuscleCuties.UI.Services.Localization"
+    xmlns:sharedControls="clr-namespace:MuscleCuties.UI.Controls.Shared">
+
+    <!-- Layout and content roles remain separate from the two permitted card surfaces. -->
+    <!-- Semantic presentation roles; values retain the current iOS geometry. -->
+    <Thickness x:Key="PresentationPageHeaderPadding">20,36,20,12</Thickness>
+    <!-- 96 pt bottom = the floating tab bar (49) + home inset (34) + 13 pt breathing room. Page
+         content that ends at 32 pt is scrolled under the bar, which is what hid the check-in action. -->
+    <Thickness x:Key="PresentationPageContentPadding">20,8,20,96</Thickness>
+    <Thickness x:Key="PresentationFormPagePadding">20,12,20,32</Thickness>
+    <Thickness x:Key="PresentationAuthPagePadding">20,8,20,32</Thickness>
+    <Thickness x:Key="PresentationModalHeaderPadding">20,18,20,12</Thickness>
+    <Thickness x:Key="PresentationModalPagePadding">20,16,20,32</Thickness>
+    <Thickness x:Key="PresentationActionFooterPadding">20,12,20,36</Thickness>
+    <Thickness x:Key="PresentationInputHorizontalPadding">16,0</Thickness>
+    <x:Double x:Key="PresentationFieldSpacing">4</x:Double>
+    <x:Double x:Key="PresentationFormSpacing">16</x:Double>
+    <x:Double x:Key="PresentationDecorativeIconSize">40</x:Double>
+    <x:Double x:Key="PresentationMinimumTouchSize">44</x:Double>
+    <x:Double x:Key="PresentationInputMinimumHeight">52</x:Double>
+    <x:Double x:Key="PresentationActionButtonMinimumHeight">52</x:Double>
+    <x:Double x:Key="PresentationInputCornerRadius">12</x:Double>
+    <!-- Display roles keep scaling up to these reviewed ceilings at accessibility sizes. Body and
+         supporting text remain uncapped; page identity, section titles, compact stat labels and the
+         profile name stop growing. At AX XXL uncapped display text split long Russian words in place. -->
+    <x:Double x:Key="PresentationAccessibilityTitleMaxFontSize">40</x:Double>
+    <x:Double x:Key="PresentationAccessibilitySectionTitleMaxFontSize">36</x:Double>
+    <x:Double x:Key="PresentationAccessibilityProfileNameMaxFontSize">30</x:Double>
+    <x:Double x:Key="PresentationAccessibilityPhasePillMaxFontSize">28</x:Double>
+    <x:Double x:Key="PresentationAccessibilityCompactLabelMaxFontSize">28</x:Double>
+    <x:Double x:Key="PresentationAccessibilityCompactControlMaxFontSize">24</x:Double>
+    <x:Double x:Key="PresentationAccessibilityModalTitleMaxFontSize">32</x:Double>
+    <x:Double x:Key="PresentationAccessibilityBodyLeadMaxFontSize">36</x:Double>
+
+    <!-- One adaptive page frame: every page centers its header, body and footer within this width. -->
+    <x:Double x:Key="PageContentMaxWidth">640</x:Double>
+    <Thickness x:Key="PresentationCollectionItemMargin">0,0,0,8</Thickness>
+    <!-- A virtualized list insets its content once, on the container, so header cards and item
+         cards share one left and right edge. Item margin stays vertical rhythm only. -->
+    <Thickness x:Key="PresentationCollectionHorizontalInset">20,0,20,0</Thickness>
+    <Thickness x:Key="PresentationCollectionHeaderPadding">0,8,0,32</Thickness>
+    <Thickness x:Key="UiInsets0_8">0,8</Thickness>
+
+    <x:Int32 x:Key="WorkoutOverlayRowSpan">2</x:Int32>
+
+    <!-- Shared layout and code-behind presentation tokens -->
+
+    <Thickness x:Key="UiInsets12_8">12,8</Thickness>
+    <RoundRectangle x:Key="UiRoundRectangleRadius4" CornerRadius="4" />
+    <RoundRectangle x:Key="UiRoundRectangleRadius5" CornerRadius="5" />
+    <RoundRectangle x:Key="UiRoundRectangleRadius6" CornerRadius="6" />
+    <RoundRectangle x:Key="UiRoundRectangleRadius7" CornerRadius="7" />
+    <RoundRectangle x:Key="UiRoundRectangleRadius8" CornerRadius="8" />
+    <RoundRectangle x:Key="UiRoundRectangleRadius10" CornerRadius="10" />
+    <RoundRectangle x:Key="UiRoundRectangleRadius13" CornerRadius="13" />
+    <RoundRectangle x:Key="UiRoundRectangleRadius17" CornerRadius="17" />
+    <RoundRectangle x:Key="UiRoundRectangleRadius18" CornerRadius="18" />
+    <RoundRectangle x:Key="UiRoundRectangleRadius20" CornerRadius="20" />
+    <RoundRectangle x:Key="UiRoundRectangleRadius24" CornerRadius="24" />
+    <RoundRectangle x:Key="UiRoundRectangleRadius32" CornerRadius="32" />
+    <RoundRectangle x:Key="UiRoundRectangleRadius36" CornerRadius="36" />
+    <RoundRectangle x:Key="UiRoundRectangleRadius40" CornerRadius="40" />
+    <RoundRectangle x:Key="UiRoundRectangleRadius130" CornerRadius="130" />
+    <x:Double x:Key="UiDimension104">104</x:Double>
+    <x:Double x:Key="UiDimension110">110</x:Double>
+    <x:Double x:Key="UiDimension118">118</x:Double>
+    <x:Double x:Key="UiDimension120">120</x:Double>
+    <x:Double x:Key="UiDimension124">124</x:Double>
+    <x:Double x:Key="UiDimension132">132</x:Double>
+    <x:Double x:Key="UiDimension150">150</x:Double>
+    <x:Double x:Key="UiDimension152">152</x:Double>
+    <x:Double x:Key="UiDimension21">21</x:Double>
+    <x:Double x:Key="UiDimension220">220</x:Double>
+    <x:Double x:Key="UiDimension240">240</x:Double>
+    <x:Double x:Key="UiDimension26">26</x:Double>
+    <x:Double x:Key="UiDimension260">260</x:Double>
+    <x:Double x:Key="UiDimension32">32</x:Double>
+    <x:Double x:Key="UiDimension34">34</x:Double>
+    <x:Double x:Key="UiDimension36">36</x:Double>
+    <x:Double x:Key="UiDimension38">38</x:Double>
+    <x:Double x:Key="UiDimension40">40</x:Double>
+    <x:Double x:Key="UiDimension400">400</x:Double>
+    <x:Double x:Key="UiDimension42">42</x:Double>
+    <x:Double x:Key="UiDimension50">50</x:Double>
+    <x:Double x:Key="UiDimension64">64</x:Double>
+    <x:Double x:Key="UiDimension68">68</x:Double>
+    <x:Double x:Key="UiDimension7">7</x:Double>
+    <x:Double x:Key="UiDimension72">72</x:Double>
+    <x:Double x:Key="UiDimension76">76</x:Double>
+    <x:Double x:Key="UiDimension80">80</x:Double>
+    <x:Double x:Key="UiDimension84">84</x:Double>
+    <x:Double x:Key="UiDimension88">88</x:Double>
+    <x:Double x:Key="UiDimension9">9</x:Double>
+    <x:Double x:Key="UiDimensionMinus1">-1</x:Double>
+    <Thickness x:Key="UiInsets0_0_0_10">0,0,0,10</Thickness>
+    <Thickness x:Key="UiInsets0_0_0_12">0,0,0,12</Thickness>
+    <Thickness x:Key="UiInsets0_0_0_16">0,0,0,16</Thickness>
+    <Thickness x:Key="UiInsets0_0_0_2">0,0,0,2</Thickness>
+    <Thickness x:Key="UiInsets0_0_6_4">0,0,6,4</Thickness>
+    <Thickness x:Key="UiInsets0_0_6_6">0,0,6,6</Thickness>
+    <Thickness x:Key="UiInsets0_0_7_0">0,0,7,0</Thickness>
+    <Thickness x:Key="UiInsets0_0_8_0">0,0,8,0</Thickness>
+    <Thickness x:Key="UiInsets0_0_Minus34_0">0,0,-34,0</Thickness>
+    <Thickness x:Key="UiInsets0_10">0,10</Thickness>
+    <Thickness x:Key="UiInsets0_104_24_0">0,104,24,0</Thickness>
+    <Thickness x:Key="UiInsets0_10_0_0">0,10,0,0</Thickness>
+    <Thickness x:Key="UiInsets0_10_12_10">0,10,12,10</Thickness>
+    <Thickness x:Key="UiInsets0_12">0,12</Thickness>
+    <Thickness x:Key="UiInsets0_16">0,16</Thickness>
+    <Thickness x:Key="UiInsets0_16_0_8">0,16,0,8</Thickness>
+    <Thickness x:Key="UiInsets0_2">0,2</Thickness>
+    <Thickness x:Key="UiInsets0_20_0_12">0,20,0,12</Thickness>
+    <Thickness x:Key="UiInsets0_24">0,24</Thickness>
+    <Thickness x:Key="UiInsets0_2_0_0">0,2,0,0</Thickness>
+    <Thickness x:Key="UiInsets0_2_0_10">0,2,0,10</Thickness>
+    <Thickness x:Key="UiInsets0_2_0_2">0,2,0,2</Thickness>
+    <Thickness x:Key="UiInsets0_2_0_4">0,2,0,4</Thickness>
+    <Thickness x:Key="UiInsets0_4">0,4</Thickness>
+    <Thickness x:Key="UiInsets0_4_0_0">0,4,0,0</Thickness>
+    <Thickness x:Key="UiInsets0_6_0_0">0,6,0,0</Thickness>
+    <Thickness x:Key="UiInsets0_6_6_0">0,6,6,0</Thickness>
+    <Thickness x:Key="UiInsets0_8_0_12">0,8,0,12</Thickness>
+    <Thickness x:Key="UiInsets0_8_0_16">0,8,0,16</Thickness>
+    <Thickness x:Key="UiInsets0_Minus120_54_0">0,-120,54,0</Thickness>
+    <Thickness x:Key="UiInsets0_Minus4_0_0">0,-4,0,0</Thickness>
+    <Thickness x:Key="UiInsets10_4">10,4</Thickness>
+    <Thickness x:Key="UiInsets10_6">10,6</Thickness>
+    <Thickness x:Key="UiInsets12_0">12,0</Thickness>
+    <Thickness x:Key="UiInsets12_0_0_0">12,0,0,0</Thickness>
+    <Thickness x:Key="UiInsets16_0_16_12">16,0,16,12</Thickness>
+    <Thickness x:Key="UiInsets16_8">16,8</Thickness>
+    <Thickness x:Key="UiInsets18_0_18_12">18,0,18,12</Thickness>
+    <Thickness x:Key="UiInsets2">2</Thickness>
+    <Thickness x:Key="UiInsets20_0">20,0</Thickness>
+    <Thickness x:Key="UiInsets20_0_20_12">20,0,20,12</Thickness>
+    <Thickness x:Key="UiInsets20_0_20_16">20,0,20,16</Thickness>
+    <!-- Toast host clearance: the floating tab bar is 49 pt plus the 34 pt home inset; a toast that
+         ignores it is covered by the bar in the bottom corners. -->
+    <Thickness x:Key="UiInsets20_0_20_72">20,0,20,72</Thickness>
+    <Thickness x:Key="UiInsets20_12_20_20">20,12,20,20</Thickness>
+    <Thickness x:Key="UiInsets20_16_20_0">20,16,20,0</Thickness>
+    <Thickness x:Key="UiInsets20_16_20_16">20,16,20,16</Thickness>
+    <Thickness x:Key="UiInsets20_8_20_16">20,8,20,16</Thickness>
+    <Thickness x:Key="UiInsets22_Minus108_0_0">22,-108,0,0</Thickness>
+    <Thickness x:Key="UiInsets24_0_0_0">24,0,0,0</Thickness>
+    <Thickness x:Key="UiInsets2_0">2,0</Thickness>
+    <Thickness x:Key="UiInsets2_4_2_0">2,4,2,0</Thickness>
+    <Thickness x:Key="UiInsets2_8_2_0">2,8,2,0</Thickness>
+    <Thickness x:Key="UiInsets4_0">4,0</Thickness>
+    <Thickness x:Key="UiInsets4_1">4,1</Thickness>
+    <Thickness x:Key="UiInsets4_4_0_0">4,4,0,0</Thickness>
+    <Thickness x:Key="UiInsets4_6">4,6</Thickness>
+    <Thickness x:Key="UiInsets4_6_4_0">4,6,4,0</Thickness>
+    <Thickness x:Key="UiInsets56_0_0_0">56,0,0,0</Thickness>
+    <Thickness x:Key="UiInsets6">6</Thickness>
+    <Thickness x:Key="UiInsets60_118_0_0">60,118,0,0</Thickness>
+    <Thickness x:Key="UiInsets6_0_0_0">6,0,0,0</Thickness>
+    <Thickness x:Key="UiInsets6_2">6,2</Thickness>
+    <Thickness x:Key="UiInsets6_3">6,3</Thickness>
+    <Thickness x:Key="UiInsets8">8</Thickness>
+    <Thickness x:Key="UiInsets8_2">8,2</Thickness>
+    <Thickness x:Key="UiInsets8_3">8,3</Thickness>
+    <Thickness x:Key="UiInsets8_4">8,4</Thickness>
+    <Thickness x:Key="UiInsetsMinus34_0_0_0">-34,0,0,0</Thickness>
+    <x:Double x:Key="UiSpacing3">3</x:Double>
+    <x:Double x:Key="UiSpacing7">7</x:Double>
+    <x:Double x:Key="UiCornerRadius2">2</x:Double>
+    <x:Double x:Key="UiCornerRadius3">3</x:Double>
+    <x:Double x:Key="UiCornerRadius4">4</x:Double>
+    <x:Double x:Key="UiCornerRadius5">5</x:Double>
+    <x:Double x:Key="UiCornerRadius6">6</x:Double>
+    <x:Double x:Key="UiCornerRadius7">7</x:Double>
+    <x:Double x:Key="UiDimension1">1</x:Double>
+    <x:Double x:Key="UiDimension10">10</x:Double>
+    <x:Double x:Key="UiDimension11">11</x:Double>
+    <x:Double x:Key="UiDimension12">12</x:Double>
+    <x:Double x:Key="UiDimension13">13</x:Double>
+    <x:Double x:Key="UiDimension14">14</x:Double>
+    <x:Double x:Key="UiDimension15">15</x:Double>
+    <x:Double x:Key="UiDimension16">16</x:Double>
+    <x:Double x:Key="UiDimension17">17</x:Double>
+    <x:Double x:Key="UiDimension18">18</x:Double>
+    <x:Double x:Key="UiDimension20">20</x:Double>
+    <x:Double x:Key="UiDimension28">28</x:Double>
+    <x:Double x:Key="UiDimension4">4</x:Double>
+    <x:Double x:Key="UiDimension44">44</x:Double>
+    <x:Double x:Key="UiDimension5">5</x:Double>
+    <x:Double x:Key="UiDimension52">52</x:Double>
+    <x:Double x:Key="UiDimension6">6</x:Double>
+    <x:Double x:Key="UiDimension60">60</x:Double>
+    <x:Double x:Key="UiDimension640">640</x:Double>
+    <x:Double x:Key="ModalSheetBodyMaximumHeight">520</x:Double>
+    <x:Double x:Key="ModalSheetMaximumHeight">640</x:Double>
+    <x:Double x:Key="UiDimension8">8</x:Double>
+    <x:Double x:Key="UiDimension96">96</x:Double>
+    <x:Double x:Key="UiFontSize15">15</x:Double>
+    <x:Double x:Key="UiFontSize16">16</x:Double>
+    <x:Double x:Key="UiFontSize17">17</x:Double>
+    <x:Double x:Key="UiFontSize18">18</x:Double>
+    <x:Double x:Key="UiFontSize20">20</x:Double>
+    <x:Double x:Key="UiFontSize24">24</x:Double>
+    <x:Double x:Key="UiFontSize27">27</x:Double>
+    <x:Double x:Key="UiFontSize28">28</x:Double>
+    <Thickness x:Key="UiInsets0_0_0_24">0,0,0,24</Thickness>
+    <Thickness x:Key="UiInsets0_0_0_4">0,0,0,4</Thickness>
+    <Thickness x:Key="UiInsets0_0_0_8">0,0,0,8</Thickness>
+    <Thickness x:Key="UiInsets0_0_8_8">0,0,8,8</Thickness>
+    <Thickness x:Key="UiInsets0_12_0_0">0,12,0,0</Thickness>
+    <Thickness x:Key="UiInsets0_12_0_4">0,12,0,4</Thickness>
+    <Thickness x:Key="UiInsets0_16_0_0">0,16,0,0</Thickness>
+    <Thickness x:Key="UiInsets0_18_0_0">0,18,0,0</Thickness>
+    <Thickness x:Key="UiInsets0_8_0_0">0,8,0,0</Thickness>
+    <Thickness x:Key="UiInsets16_12">16,12</Thickness>
+    <Thickness x:Key="UiInsets8_0_0_0">8,0,0,0</Thickness>
+    <Thickness x:Key="UiInsets8_6">8,6</Thickness>
+    <x:Double x:Key="UiSpacing0">0</x:Double>
+    <x:Double x:Key="UiSpacing1">1</x:Double>
+    <x:Double x:Key="UiSpacing10">10</x:Double>
+    <x:Double x:Key="UiSpacing14">14</x:Double>
+    <x:Double x:Key="UiSpacing2">2</x:Double>
+    <x:Double x:Key="UiSpacing20">20</x:Double>
+    <x:Double x:Key="UiSpacing5">5</x:Double>
+    <x:Double x:Key="UiSpacing6">6</x:Double>
+    <x:Double x:Key="UiStrokeWidth0_5">0.5</x:Double>
+    <x:Double x:Key="UiStrokeWidth1_6">1.6</x:Double>
+    <x:Double x:Key="UiStrokeWidth1_7">1.7</x:Double>
+    <x:Double x:Key="UiStrokeWidth1_8">1.8</x:Double>
+    <x:Double x:Key="UiStrokeWidth2">2</x:Double>
+    <x:Double x:Key="UiStrokeWidth2_5">2.5</x:Double>
+    <x:Double x:Key="UiStrokeWidth3">3</x:Double>
+    <!-- Shared code-behind presentation tokens -->
+    <x:Double x:Key="UiDimension760">760</x:Double>
+    <x:Double x:Key="UiStrokeWidth1_15">1.15</x:Double>
+    <x:Double x:Key="UiStrokeWidth1_25">1.25</x:Double>
+    <x:Double x:Key="UiStrokeWidth2_8">2.8</x:Double>
+    <x:Double x:Key="UiStrokeWidth6">6</x:Double>
+    <x:Double x:Key="UiOpacityHidden">0</x:Double>
+    <x:Double x:Key="UiOpacityFull">1</x:Double>
+    <x:Double x:Key="UiOpacitySubtle">0.6</x:Double>
+    <x:Double x:Key="UiOpacityEstimatedDay">0.72</x:Double>
+    <x:Double x:Key="UiLineHeightLongForm">1.5</x:Double>
+    <x:Double x:Key="UiCharacterSpacingWide">1.1</x:Double>
+    <x:Double x:Key="UiScaleModalStart">0.97</x:Double>
+    <x:Double x:Key="UiScaleCelebrationStart">0.64</x:Double>
+    <x:Double x:Key="UiScaleCelebrationPeak">1.12</x:Double>
+    <x:Double x:Key="UiScaleCelebrationSettle">0.98</x:Double>
+    <x:Double x:Key="UiScaleSparkSmall">0.5</x:Double>
+    <x:Double x:Key="UiScaleSparkMedium">0.6</x:Double>
+    <x:Double x:Key="UiScaleSparkLarge">0.62</x:Double>
+    <x:Double x:Key="UiScaleSparkTall">0.58</x:Double>
+    <x:Double x:Key="UiScaleSparkPeak">1.35</x:Double>
+    <x:Double x:Key="UiMotionOffsetModalShow">40</x:Double>
+    <x:Double x:Key="UiMotionOffsetModalHide">20</x:Double>
+    <x:Double x:Key="UiMotionOffsetCelebrationEntry">150</x:Double>
+    <x:Double x:Key="UiMotionOffsetCelebrationExit">110</x:Double>
+    <x:Double x:Key="UiMotionRotationCelebrationStart">24</x:Double>
+    <x:Double x:Key="UiMotionRotationCelebrationSettle">10</x:Double>
+    <x:Double x:Key="UiMotionRotationCelebrationSpark">18</x:Double>
+    <x:Double x:Key="UiMotionSparkLeftTopStartX">-90</x:Double>
+    <x:Double x:Key="UiMotionSparkLeftTopStartY">-32</x:Double>
+    <x:Double x:Key="UiMotionSparkLeftBottomStartX">-76</x:Double>
+    <x:Double x:Key="UiMotionSparkLeftBottomStartY">34</x:Double>
+    <x:Double x:Key="UiMotionSparkRightTopStartX">88</x:Double>
+    <x:Double x:Key="UiMotionSparkRightTopStartY">-38</x:Double>
+    <x:Double x:Key="UiMotionSparkRightBottomStartX">74</x:Double>
+    <x:Double x:Key="UiMotionSparkRightBottomStartY">30</x:Double>
+    <x:Double x:Key="UiMotionSparkLeftTopEndX">36</x:Double>
+    <x:Double x:Key="UiMotionSparkLeftTopEndY">-78</x:Double>
+    <x:Double x:Key="UiMotionSparkLeftBottomEndX">42</x:Double>
+    <x:Double x:Key="UiMotionSparkLeftBottomEndY">76</x:Double>
+    <x:Double x:Key="UiMotionSparkRightTopEndX">-38</x:Double>
+    <x:Double x:Key="UiMotionSparkRightTopEndY">-84</x:Double>
+    <x:Double x:Key="UiMotionSparkRightBottomEndX">-44</x:Double>
+    <x:Double x:Key="UiMotionSparkRightBottomEndY">72</x:Double>
+    <x:Double x:Key="UiMotionDuration70">70</x:Double>
+    <x:Double x:Key="UiMotionDuration90">90</x:Double>
+    <x:Double x:Key="UiMotionDuration120">120</x:Double>
+    <x:Double x:Key="UiMotionDuration160">160</x:Double>
+    <x:Double x:Key="UiMotionDuration170">170</x:Double>
+    <x:Double x:Key="UiMotionDuration200">200</x:Double>
+    <x:Double x:Key="UiMotionDuration220">220</x:Double>
+    <x:Double x:Key="UiMotionDuration240">240</x:Double>
+    <x:Double x:Key="UiMotionDuration250">250</x:Double>
+    <x:Double x:Key="UiMotionDuration260">260</x:Double>
+    <x:Double x:Key="UiMotionDuration280">280</x:Double>
+    <x:Double x:Key="UiMotionDuration300">300</x:Double>
+    <x:Double x:Key="UiMotionDuration330">330</x:Double>
+    <x:Double x:Key="UiMotionDuration360">360</x:Double>
+    <Thickness x:Key="UiInsets10">10</Thickness>
+    <x:Double x:Key="UiDimension3_5">3.5</x:Double>
+    <x:Double x:Key="UiDimension280">280</x:Double>
+    <x:Double x:Key="UiOpacityCelebration">0.98</x:Double>
+    <x:Double x:Key="UiOpacitySparkPeak">0.9</x:Double>
+    <x:Double x:Key="UiScaleFull">1</x:Double>
+    <x:Double x:Key="UiScaleCropMinimum">1</x:Double>
+    <x:Double x:Key="UiScaleCropMaximum">5</x:Double>
+    <x:Double x:Key="UiMotionOffsetZero">0</x:Double>
+    <x:Double x:Key="UiMotionOffsetCelebrationSettle">24</x:Double>
+    <x:Double x:Key="UiMotionDuration340">340</x:Double>
+    <x:Double x:Key="UiMotionDuration1200">1200</x:Double>
+    <x:Double x:Key="UiScaleCompletionStart">0.75</x:Double>
+
+
+    <Style TargetType="Page" ApplyToDerivedTypes="True">
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="BackgroundColor"
+                Value="{AppThemeBinding Light={StaticResource PageBackground},
+                                        Dark={StaticResource PageBackgroundDark}}" />
+    </Style>
+
+    <Style TargetType="ActivityIndicator">
+        <Setter Property="Color"
+                Value="{AppThemeBinding Light={StaticResource Primary},
+                                        Dark={StaticResource ContrastInk}}" />
+    </Style>
+
+    <Style TargetType="Label">
+        <Setter Property="TextColor"
+                Value="{AppThemeBinding Light={StaticResource TextPrimary},
+                                        Dark={StaticResource TextPrimaryDark}}" />
+        <Setter Property="BackgroundColor" Value="Transparent" />
+        <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}" />
+        <Setter Property="FontSize" Value="{StaticResource UiFontSize17}" />
+        <Setter Property="LineBreakMode" Value="WordWrap" />
+        <Setter Property="VisualStateManager.VisualStateGroups">
+            <VisualStateGroupList>
+                <VisualStateGroup x:Name="CommonStates">
+                    <VisualState x:Name="Normal" />
+                    <VisualState x:Name="Disabled">
+                        <VisualState.Setters>
+                            <Setter Property="TextColor"
+                                    Value="{AppThemeBinding Light={StaticResource DisabledTextLight},
+                                                            Dark={StaticResource DisabledTextDark}}" />
+                        </VisualState.Setters>
+                    </VisualState>
+                </VisualStateGroup>
+            </VisualStateGroupList>
+        </Setter>
+    </Style>
+
+    <Style TargetType="Span">
+        <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}" />
+    </Style>
+
+    <Style TargetType="RadioButton">
+        <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}" />
+        <Setter Property="FontSize" Value="{StaticResource UiFontSize17}" />
+    </Style>
+
+    <Style TargetType="Border">
+        <Setter Property="BackgroundColor"
+                Value="{AppThemeBinding Light={StaticResource CardSurface},
+                                        Dark={StaticResource CardSurfaceDark}}" />
+        <Setter Property="Stroke" Value="Transparent" />
+        <Setter Property="StrokeThickness" Value="0" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="StrokeShape">
+            <Setter.Value>
+                <RoundRectangle CornerRadius="16" />
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="BoxView">
+        <Setter Property="BackgroundColor"
+                Value="{AppThemeBinding Light={StaticResource SurfaceSubtleLight},
+                                        Dark={StaticResource SurfaceSubtleDark}}" />
+        <Setter Property="HeightRequest" Value="1" />
+        <Setter Property="HorizontalOptions" Value="Fill" />
+    </Style>
+
+    <Style TargetType="Shadow">
+        <Setter Property="Radius" Value="14" />
+        <Setter Property="Opacity" Value="0.04" />
+        <Setter Property="Brush" Value="{StaticResource ShadowBrush}" />
+        <Setter Property="Offset" Value="0,2" />
+    </Style>
+
+    <Style x:Key="SubHeadline" TargetType="Label">
+        <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}" />
+        <Setter Property="FontSize" Value="{StaticResource UiFontSize24}" />
+        <Setter Property="FontAttributes" Value="{StaticResource UiFontAttributesBold}" />
+        <Setter Property="CharacterSpacing" Value="-0.2" />
+        <Setter Property="LineBreakMode" Value="WordWrap" />
+        <Setter Property="TextColor"
+                Value="{AppThemeBinding Light={StaticResource TextPrimary},
+                                        Dark={StaticResource TextPrimaryDark}}" />
+    </Style>
+
+    <!-- Approved scale: page 27 semibold, section 18, card 16, body 17, support 13, caption 12. -->
+    <Style x:Key="PageTitle" TargetType="Label" BasedOn="{StaticResource SubHeadline}">
+        <Setter Property="FontFamily" Value="{StaticResource AppFontSemibold}" />
+        <Setter Property="FontSize" Value="{StaticResource UiFontSize27}" />
+        <Setter Property="FontAttributes" Value="{StaticResource UiFontAttributesNone}" />
+        <Setter Property="LineBreakMode" Value="WordWrap" />
+    </Style>
+
+    <Style x:Key="SectionTitle" TargetType="Label">
+        <Setter Property="sharedControls:CappedTextSize.IsSectionHeading" Value="True" />
+        <Setter Property="SemanticProperties.HeadingLevel" Value="Level2" />
+        <Setter Property="FontFamily" Value="{StaticResource AppFontSemibold}" />
+        <Setter Property="FontSize" Value="{StaticResource UiFontSize18}" />
+        <Setter Property="FontAttributes" Value="{StaticResource UiFontAttributesNone}" />
+        <Setter Property="CharacterSpacing" Value="0" />
+        <Setter Property="TextColor"
+                Value="{AppThemeBinding Light={StaticResource TextPrimary},
+                                        Dark={StaticResource TextPrimaryDark}}" />
+    </Style>
+
+    <Style x:Key="CardTitle" TargetType="Label">
+        <Setter Property="FontFamily" Value="{StaticResource AppFontSemibold}" />
+        <Setter Property="FontSize" Value="{StaticResource UiFontSize16}" />
+        <Setter Property="FontAttributes" Value="{StaticResource UiFontAttributesNone}" />
+        <Setter Property="TextColor"
+                Value="{AppThemeBinding Light={StaticResource TextPrimary},
+                                        Dark={StaticResource TextPrimaryDark}}" />
+    </Style>
+
+    <Style x:Key="EyebrowLabel" TargetType="Label">
+        <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}" />
+        <Setter Property="FontSize" Value="{StaticResource UiFontSize11}" />
+        <Setter Property="FontAttributes" Value="{StaticResource UiFontAttributesBold}" />
+        <Setter Property="CharacterSpacing" Value="0.6" />
+        <Setter Property="TextColor"
+                Value="{AppThemeBinding Light={StaticResource PrimaryDark},
+                                        Dark={StaticResource SecondaryDarkText}}" />
+    </Style>
+
+    <Style x:Key="BodyLabel" TargetType="Label">
+        <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}" />
+        <Setter Property="FontSize" Value="{StaticResource UiFontSize17}" />
+        <Setter Property="LineBreakMode" Value="WordWrap" />
+        <Setter Property="TextColor"
+                Value="{AppThemeBinding Light={StaticResource TextPrimary},
+                                        Dark={StaticResource TextPrimaryDark}}" />
+    </Style>
+
+    <Style x:Key="MutedLabel" TargetType="Label">
+        <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}" />
+        <Setter Property="FontSize" Value="{StaticResource UiFontSize13}" />
+        <Setter Property="LineBreakMode" Value="WordWrap" />
+        <Setter Property="TextColor"
+                Value="{AppThemeBinding Light={StaticResource TextSecondary},
+                                        Dark={StaticResource TextSecondaryDark}}" />
+    </Style>
+
+    <Style x:Key="CaptionLabel" TargetType="Label">
+        <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}" />
+        <Setter Property="FontSize" Value="{StaticResource UiFontSize12}" />
+        <Setter Property="FontAttributes" Value="{StaticResource UiFontAttributesBold}" />
+        <Setter Property="TextColor"
+                Value="{AppThemeBinding Light={StaticResource TextSecondary},
+                                        Dark={StaticResource TextSecondaryDark}}" />
+    </Style>
+
+    <Style x:Key="FormFieldLabel" TargetType="Label">
+        <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}" />
+        <Setter Property="FontSize" Value="{StaticResource UiFontSize13}" />
+        <Setter Property="FontAttributes" Value="{StaticResource UiFontAttributesBold}" />
+        <Setter Property="LineBreakMode" Value="WordWrap" />
+        <Setter Property="TextColor"
+                Value="{AppThemeBinding Light={StaticResource TextPrimary},
+                                        Dark={StaticResource TextPrimaryDark}}" />
+    </Style>
+
+    <Style x:Key="AccentLabel" TargetType="Label">
+        <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}" />
+        <Setter Property="FontSize" Value="{StaticResource UiFontSize13}" />
+        <Setter Property="FontAttributes" Value="{StaticResource UiFontAttributesBold}" />
+        <Setter Property="LineBreakMode" Value="WordWrap" />
+        <Setter Property="TextColor"
+                Value="{AppThemeBinding Light={StaticResource PrimaryDark},
+                                        Dark={StaticResource SecondaryDarkText}}" />
+    </Style>
+
+    <Style x:Key="ErrorLabel" TargetType="Label">
+        <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}" />
+        <Setter Property="FontSize" Value="{StaticResource UiFontSize13}" />
+        <Setter Property="LineBreakMode" Value="WordWrap" />
+        <Setter Property="TextColor"
+                Value="{AppThemeBinding Light={StaticResource ErrorLight},
+                                        Dark={StaticResource ErrorDark}}" />
+    </Style>
+
+    <Style x:Key="CardPrimary" TargetType="Border">
+        <Setter Property="BackgroundColor"
+                Value="{AppThemeBinding Light={StaticResource CardSurface},
+                                        Dark={StaticResource CardSurfaceDark}}" />
+        <Setter Property="Stroke" Value="Transparent" />
+        <Setter Property="StrokeThickness" Value="{StaticResource UiStrokeWidth0}" />
+        <Setter Property="Padding" Value="{StaticResource UiInsets19}" />
+        <Setter Property="StrokeShape" Value="{StaticResource UiRoundRectangleRadius16}" />
+        <Setter Property="Shadow">
+            <Setter.Value>
+                <Shadow Brush="{StaticResource ShadowBrush}" Offset="0,2" Radius="14" Opacity="0.04" />
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="PlanFormSection" TargetType="VerticalStackLayout">
+        <Setter Property="Spacing" Value="{StaticResource UiSpaceCompact}" />
+    </Style>
+
+    <Style x:Key="PlanMetricRows" TargetType="Grid">
+        <Setter Property="ColumnDefinitions" Value="{StaticResource PlanMetricColumnWidths}" />
+        <Setter Property="ColumnSpacing" Value="{StaticResource UiSpaceCompact}" />
+        <Setter Property="RowSpacing" Value="{StaticResource UiSpaceCompact}" />
+    </Style>
+
+    <Style x:Key="PlanMetricLabel" TargetType="Label" BasedOn="{StaticResource FormFieldLabel}">
+        <Setter Property="VerticalOptions" Value="Center" />
+        <Setter Property="LineBreakMode" Value="WordWrap" />
+    </Style>
+
+    <!-- Secondary tonal card. Selected is a state of this permitted style, never a separate card design. -->
+    <Style x:Key="CardSecondary" TargetType="Border">
+        <Setter Property="BackgroundColor"
+                Value="{AppThemeBinding Light={StaticResource CardSurfaceSecondary},
+                                        Dark={StaticResource CardSurfaceSecondaryDark}}" />
+        <Setter Property="Stroke" Value="Transparent" />
+        <Setter Property="StrokeThickness" Value="{StaticResource UiStrokeWidth0}" />
+        <Setter Property="Padding" Value="{StaticResource UiInsets19}" />
+        <Setter Property="StrokeShape" Value="{StaticResource UiRoundRectangleRadius16}" />
+        <Setter Property="Shadow">
+            <Setter.Value>
+                <Shadow Brush="{StaticResource ShadowBrush}" Offset="0,1" Radius="8" Opacity="0.03" />
+            </Setter.Value>
+        </Setter>
+        <Style.Triggers>
+            <!-- Selection is a state of this permitted card, so its accessible semantics live here
+                 rather than being restated by every choice surface. Surfaces whose choice state is
+                 not exposed as IsSelected must project it through a local trigger and reuse the
+                 same Common_Selected / Common_NotSelected catalog keys. -->
+            <DataTrigger TargetType="Border" Binding="{Binding IsSelected}" Value="True">
+                <Setter Property="Stroke"
+                        Value="{AppThemeBinding Light={StaticResource ChoiceSelectedStrokeLight}, Dark={StaticResource ChoiceSelectedStrokeDark}}" />
+                <Setter Property="StrokeThickness" Value="{StaticResource UiStrokeWidth1_5}" />
+                <Setter Property="SemanticProperties.Hint" Value="{loc:LocalizedText Common_Selected}" />
+            </DataTrigger>
+            <DataTrigger TargetType="Border" Binding="{Binding IsSelected}" Value="False">
+                <Setter Property="SemanticProperties.Hint" Value="{loc:LocalizedText Common_NotSelected}" />
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- The status family's single default surface. Transient confirmations sit on this accent
+         surface so their on-accent text stays readable in both appearances. -->
+    <Style x:Key="StatusToastSurface" TargetType="Border">
+        <Setter Property="BackgroundColor"
+                Value="{AppThemeBinding Light={StaticResource PrimaryDark},
+                                        Dark={StaticResource ActionSurfaceDark}}" />
+        <Setter Property="Stroke" Value="Transparent" />
+        <Setter Property="StrokeThickness" Value="{StaticResource UiStrokeWidth0}" />
+        <Setter Property="Padding" Value="{StaticResource UiInsets12_8}" />
+        <Setter Property="StrokeShape" Value="{StaticResource UiRoundRectangleRadius16}" />
+    </Style>
+
+    <Style x:Key="PillBadge" TargetType="Border">
+        <Setter Property="HorizontalOptions" Value="Start" />
+        <Setter Property="Padding" Value="10,5" />
+        <Setter Property="StrokeThickness" Value="0" />
+        <Setter Property="Stroke" Value="Transparent" />
+        <Setter Property="StrokeShape">
+            <Setter.Value>
+                <RoundRectangle CornerRadius="999" />
+            </Setter.Value>
+        </Setter>
+        <Setter Property="BackgroundColor"
+                Value="{AppThemeBinding Light={StaticResource AccentSurface},
+                                        Dark={StaticResource AccentSurfaceDeepDark}}" />
+    </Style>
+
+
+
+    <!-- Busy states are a family with two roles: a page waiting for its data, and an inline
+         indicator sitting in a footer or beside a button. Every ActivityIndicator takes one,
+         so colour and size are no longer authored per call site. -->
+    <!-- Empty states are a message pair: a title and one line of explanation, in whatever surface
+         that screen uses. The pair is shared so the copy roles cannot drift apart. -->
+    <Style x:Key="StateEmptyTitle" TargetType="Label" BasedOn="{StaticResource CardTitle}">
+        <Setter Property="LineBreakMode" Value="WordWrap" />
+    </Style>
+
+    <Style x:Key="StateEmptyBody" TargetType="Label" BasedOn="{StaticResource MutedLabel}">
+        <Setter Property="LineBreakMode" Value="WordWrap" />
+    </Style>
+
+    <Style x:Key="StateBusyPage" TargetType="ActivityIndicator">
+        <Setter Property="Color" Value="{StaticResource Primary}" />
+        <Setter Property="HeightRequest" Value="{StaticResource UiDimension24}" />
+        <Setter Property="WidthRequest" Value="{StaticResource UiDimension24}" />
+        <Setter Property="HorizontalOptions" Value="Center" />
+        <Setter Property="Margin" Value="{StaticResource UiInsets0_24}" />
+    </Style>
+
+    <Style x:Key="StateBusyInline" TargetType="ActivityIndicator">
+        <Setter Property="Color" Value="{StaticResource Primary}" />
+        <Setter Property="HeightRequest" Value="{StaticResource UiDimension18}" />
+        <Setter Property="WidthRequest" Value="{StaticResource UiDimension18}" />
+        <Setter Property="HorizontalOptions" Value="Center" />
+    </Style>
+
+    <Style x:Key="ModalBackdrop" TargetType="BoxView">
+        <Setter Property="HeightRequest" Value="-1" />
+        <Setter Property="HorizontalOptions" Value="Fill" />
+        <Setter Property="VerticalOptions" Value="Fill" />
+        <Setter Property="BackgroundColor" Value="{StaticResource ModalScrim}" />
+    </Style>
+
+    <Style x:Key="ModalDismissTarget" TargetType="BoxView" BasedOn="{StaticResource ModalBackdrop}">
+        <Setter Property="BackgroundColor" Value="{StaticResource Transparent}" />
+    </Style>
+
+    <!-- A sheet is as tall as its content and no taller than the sheet ceiling: a body row
+         marked Auto with this cap, never a star row, which would stretch a two-line sheet to
+         the full ceiling. -->
+    <Style x:Key="ModalSheetBody" TargetType="ScrollView">
+        <Setter Property="MaximumHeightRequest" Value="{StaticResource ModalSheetBodyMaximumHeight}" />
+        <Setter Property="VerticalScrollBarVisibility" Value="Default" />
+    </Style>
+
+    <Style x:Key="DisclosureHeader" TargetType="Grid">
+        <Setter Property="Padding" Value="0,8" />
+        <Setter Property="ColumnSpacing" Value="{StaticResource UiSpaceTight}" />
+        <Setter Property="MinimumHeightRequest" Value="{StaticResource PresentationMinimumTouchSize}" />
+    </Style>
+
+    <Style x:Key="MetricValue" TargetType="Label" BasedOn="{StaticResource AccentLabel}">
+        <Setter Property="FontSize" Value="{StaticResource UiFontSize24}" />
+        <Setter Property="FontAttributes" Value="Bold" />
+        <Setter Property="VerticalOptions" Value="Center" />
+    </Style>
+
+    <Style x:Key="PlanSelectedIndicator" TargetType="Border">
+        <Setter Property="WidthRequest" Value="{StaticResource UiDimension24}" />
+        <Setter Property="HeightRequest" Value="{StaticResource UiDimension24}" />
+        <Setter Property="BackgroundColor" Value="{StaticResource Primary}" />
+        <Setter Property="Stroke" Value="{StaticResource Primary}" />
+        <Setter Property="StrokeThickness" Value="{StaticResource UiStrokeWidth0}" />
+        <Setter Property="StrokeShape" Value="{StaticResource UiRoundRectangleRadius999}" />
+        <Setter Property="HorizontalOptions" Value="End" />
+        <Setter Property="VerticalOptions" Value="Center" />
+    </Style>
+
+    <Style x:Key="PlanChoiceCheckmark" TargetType="Path">
+        <Setter Property="WidthRequest" Value="{StaticResource UiDimensionPlanCheckmark}" />
+        <Setter Property="HeightRequest" Value="{StaticResource UiDimensionPlanCheckmark}" />
+        <Setter Property="Stroke" Value="{StaticResource ContrastInk}" />
+        <Setter Property="StrokeThickness" Value="{StaticResource UiStrokeWidthPlanCheckmark}" />
+        <Setter Property="Aspect" Value="Uniform" />
+        <Setter Property="HorizontalOptions" Value="Center" />
+        <Setter Property="VerticalOptions" Value="Center" />
+    </Style>
+
+    <Style x:Key="PlanHistoryWeekCount" TargetType="Label" BasedOn="{StaticResource FormFieldLabel}">
+        <Setter Property="HorizontalTextAlignment" Value="Center" />
+    </Style>
+
+    <Style x:Key="PlanHistoryWeekCell" TargetType="VerticalStackLayout">
+        <Setter Property="HorizontalOptions" Value="Center" />
+        <Setter Property="VerticalOptions" Value="Center" />
+    </Style>
+
+    <Style x:Key="PlanStatusMessage" TargetType="Label" BasedOn="{StaticResource MutedLabel}">
+        <Setter Property="HorizontalTextAlignment" Value="Center" />
+        <Setter Property="VerticalTextAlignment" Value="Center" />
+        <Setter Property="Margin" Value="{StaticResource UiInsets14}" />
+    </Style>
+
+    <Style x:Key="PlanStickyActionContent" TargetType="VerticalStackLayout">
+        <Setter Property="Spacing" Value="{StaticResource UiSpaceTight}" />
+    </Style>
+
+    <Style x:Key="PlanStickyActionSurface" TargetType="Border">
+        <Setter Property="BackgroundColor"
+                Value="{AppThemeBinding Light={StaticResource PageBackground}, Dark={StaticResource PageBackgroundDark}}" />
+        <Setter Property="Stroke" Value="Transparent" />
+        <Setter Property="StrokeThickness" Value="{StaticResource UiStrokeWidth0}" />
+        <Setter Property="Padding" Value="{StaticResource PresentationActionFooterPadding}" />
+    </Style>
+
+    <Style x:Key="PlanStickyActionDivider" TargetType="BoxView">
+        <Setter Property="HeightRequest" Value="{StaticResource UiStrokeWidth1}" />
+        <Setter Property="BackgroundColor"
+                Value="{AppThemeBinding Light={StaticResource ActivityUnselectedStrokeLight}, Dark={StaticResource BorderSubtleDark}}" />
+    </Style>
+
+    <Style x:Key="ModalSurface" TargetType="Border" BasedOn="{StaticResource CardPrimary}">
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="MaximumWidthRequest" Value="560" />
+        <Setter Property="HorizontalOptions" Value="Fill" />
+        <Setter Property="VerticalOptions" Value="Center" />
+        <Setter Property="Stroke" Value="Transparent" />
+        <Setter Property="StrokeThickness" Value="0" />
+        <Setter Property="StrokeShape">
+            <Setter.Value>
+                <RoundRectangle CornerRadius="22" />
+            </Setter.Value>
+        </Setter>
+        <Setter Property="Shadow">
+            <Setter.Value>
+                <Shadow Brush="{StaticResource ShadowBrush}" Offset="0,8" Radius="24" Opacity="0.12" />
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+
+    <Style x:Key="ModalTitle" TargetType="Label" BasedOn="{StaticResource SubHeadline}">
+        <Setter Property="FontSize" Value="{StaticResource UiFontSize20}" />
+        <Setter Property="sharedControls:CappedTextSize.IsModalTitle" Value="True" />
+        <Setter Property="LineBreakMode" Value="WordWrap" />
+        <Setter Property="SemanticProperties.HeadingLevel" Value="Level2" />
+    </Style>
+
+    <Style x:Key="ModalSubtitle" TargetType="Label" BasedOn="{StaticResource MutedLabel}">
+    </Style>
+
+    <!-- A header icon gets its accessible action name from the instance that owns it: every Border
+         using this style sets SemanticProperties.Description from the catalog. That is the supported
+         iOS accessible name; AutomationProperties.Name is deprecated in .NET MAUI 10 and resolves to
+         the same label, so setting both would only restate the name. The style owns geometry and
+         surface only, so one page cannot silently render an icon that VoiceOver announces as an
+         unlabelled control; UiContractGuardTests fails a HeaderIconButton without a catalog name. -->
+    <Style x:Key="HeaderIconButton" TargetType="Border">
+        <Setter Property="WidthRequest" Value="{StaticResource PresentationMinimumTouchSize}" />
+        <Setter Property="HeightRequest" Value="{StaticResource PresentationMinimumTouchSize}" />
+        <Setter Property="MinimumWidthRequest" Value="{StaticResource PresentationMinimumTouchSize}" />
+        <Setter Property="MinimumHeightRequest" Value="{StaticResource PresentationMinimumTouchSize}" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="BackgroundColor"
+                Value="{AppThemeBinding Light={StaticResource SurfaceSubtleLight},
+                                        Dark={StaticResource CardSurfaceDark}}" />
+        <Setter Property="StrokeThickness" Value="0" />
+        <Setter Property="VerticalOptions" Value="Center" />
+        <Setter Property="StrokeShape">
+            <Setter.Value>
+                <RoundRectangle CornerRadius="21" />
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="ModalIconButton" TargetType="Border" BasedOn="{StaticResource HeaderIconButton}">
+        <Setter Property="BackgroundColor"
+                Value="{AppThemeBinding Light={StaticResource AccentSurface},
+                                        Dark={StaticResource AccentSurfaceDeepDark}}" />
+    </Style>
+
+    <Style x:Key="DecorativeIconSurface" TargetType="Border" BasedOn="{StaticResource ModalIconButton}">
+        <Setter Property="WidthRequest" Value="{StaticResource PresentationDecorativeIconSize}" />
+        <Setter Property="HeightRequest" Value="{StaticResource PresentationDecorativeIconSize}" />
+        <Setter Property="MinimumWidthRequest" Value="{StaticResource PresentationDecorativeIconSize}" />
+        <Setter Property="MinimumHeightRequest" Value="{StaticResource PresentationDecorativeIconSize}" />
+    </Style>
+
+    <Style x:Key="ModalCloseIcon" TargetType="Path">
+        <Setter Property="Data" Value="M6 6L18 18M18 6L6 18" />
+        <Setter Property="Stroke"
+                Value="{AppThemeBinding Light={StaticResource TextSecondary},
+                                        Dark={StaticResource TextPrimaryDark}}" />
+        <Setter Property="StrokeThickness" Value="2.2" />
+        <Setter Property="StrokeLineCap" Value="Round" />
+        <Setter Property="Aspect" Value="Uniform" />
+        <Setter Property="WidthRequest" Value="18" />
+        <Setter Property="HeightRequest" Value="18" />
+        <Setter Property="HorizontalOptions" Value="Center" />
+        <Setter Property="VerticalOptions" Value="Center" />
+    </Style>
+
+    <Style x:Key="NutritionLineIcon" TargetType="Path">
+        <Setter Property="Stroke"
+                Value="{AppThemeBinding Light={StaticResource TextSecondary},
+                                        Dark={StaticResource TextPrimaryDark}}" />
+        <Setter Property="StrokeThickness" Value="1.7" />
+        <Setter Property="StrokeLineCap" Value="Round" />
+        <Setter Property="StrokeLineJoin" Value="Round" />
+        <Setter Property="Aspect" Value="Uniform" />
+        <Setter Property="HorizontalOptions" Value="Center" />
+        <Setter Property="VerticalOptions" Value="Center" />
+    </Style>
+
+    <!-- The one hairline under a sheet header. It has to read on the modal surface itself, so it uses
+         the muted border token: SurfaceSubtleLight on a white surface disappears altogether. -->
+    <Style x:Key="ModalDivider" TargetType="BoxView">
+        <Setter Property="HeightRequest" Value="1" />
+        <Setter Property="Margin" Value="20,0" />
+        <!-- BoxView paints from Color; BackgroundColor alone leaves the rule unpainted on iOS. -->
+        <Setter Property="Color"
+                Value="{AppThemeBinding Light={StaticResource BorderMutedLight},
+                                        Dark={StaticResource BorderMutedDark}}" />
+        <Setter Property="BackgroundColor"
+                Value="{AppThemeBinding Light={StaticResource BorderMutedLight},
+                                        Dark={StaticResource BorderMutedDark}}" />
+    </Style>
+
+    <Style x:Key="WorkoutMetricValue" TargetType="Label">
+        <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}" />
+        <Setter Property="TextColor"
+                Value="{AppThemeBinding Light={StaticResource TextPrimary},
+                                        Dark={StaticResource TextPrimaryDark}}" />
+        <Setter Property="FontSize" Value="{StaticResource UiFontSize17}" />
+        <Setter Property="FontAttributes" Value="{StaticResource UiFontAttributesBold}" />
+        <Setter Property="HorizontalOptions" Value="Center" />
+        <Setter Property="HorizontalTextAlignment" Value="Center" />
+    </Style>
+
+    <Style x:Key="WorkoutMetricLabel" TargetType="Label">
+        <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}" />
+        <Setter Property="TextColor"
+                Value="{AppThemeBinding Light={StaticResource TextSecondary},
+                                        Dark={StaticResource TextSecondaryDark}}" />
+        <Setter Property="FontSize" Value="{StaticResource UiFontSize13}" />
+        <Setter Property="FontAttributes" Value="{StaticResource UiFontAttributesBold}" />
+        <Setter Property="CharacterSpacing" Value="0" />
+        <Setter Property="HorizontalOptions" Value="Center" />
+        <Setter Property="HorizontalTextAlignment" Value="Center" />
+    </Style>
+
+
+    <!-- Workout numbers keep value, unit and completion together on one tabular line. -->
+    <Style x:Key="WorkoutNumber" TargetType="Label">
+        <Setter Property="FontFamily" Value="{StaticResource AppFontSemibold}" />
+        <Setter Property="FontSize" Value="{StaticResource UiFontSize24}" />
+        <Setter Property="FontAttributes" Value="{StaticResource UiFontAttributesNone}" />
+        <Setter Property="TextColor"
+                Value="{AppThemeBinding Light={StaticResource TextPrimary},
+                                        Dark={StaticResource TextPrimaryDark}}" />
+        <Setter Property="HorizontalTextAlignment" Value="End" />
+        <Setter Property="LineBreakMode" Value="NoWrap" />
+        <Setter Property="CharacterSpacing" Value="0" />
+    </Style>
+
+    <Style x:Key="WorkoutNumberEntry" TargetType="Entry">
+        <Setter Property="FontFamily" Value="{StaticResource AppFontSemibold}" />
+        <Setter Property="FontSize" Value="{StaticResource UiFontSize24}" />
+        <Setter Property="FontAttributes" Value="{StaticResource UiFontAttributesNone}" />
+        <Setter Property="TextColor"
+                Value="{AppThemeBinding Light={StaticResource TextPrimary},
+                                        Dark={StaticResource TextPrimaryDark}}" />
+        <Setter Property="PlaceholderColor"
+                Value="{AppThemeBinding Light={StaticResource TextSecondary},
+                                        Dark={StaticResource TextSecondaryDark}}" />
+        <Setter Property="BackgroundColor" Value="Transparent" />
+        <Setter Property="MinimumHeightRequest" Value="{StaticResource UiControlHeight}" />
+        <Setter Property="HorizontalTextAlignment" Value="Center" />
+        <Setter Property="VerticalOptions" Value="Center" />
+        <Setter Property="HorizontalOptions" Value="Fill" />
+    </Style>
+
+    <!-- Readiness & Recovery Dashboard / Profile Styles -->
+    <Style x:Key="ButtonPrimary" TargetType="Button">
+        <Setter Property="BackgroundColor"
+                Value="{AppThemeBinding Light={StaticResource ActionPrimaryLight},
+                                        Dark={StaticResource ActionSurfaceDark}}" />
+        <Setter Property="TextColor"
+                Value="{AppThemeBinding Light={StaticResource TextOnAccentLight},
+                                        Dark={StaticResource TextOnAccentDark}}" />
+        <Setter Property="FontFamily" Value="{StaticResource AppFontSemibold}" />
+        <Setter Property="FontAttributes" Value="{StaticResource UiFontAttributesNone}" />
+        <Setter Property="FontSize" Value="{StaticResource UiFontSize14}" />
+        <Setter Property="CornerRadius" Value="{StaticResource UiRadiusButton}" />
+        <Setter Property="MinimumHeightRequest" Value="{StaticResource PresentationActionButtonMinimumHeight}" />
+        <Setter Property="HorizontalOptions" Value="Fill" />
+        <!-- Wrap instead of truncating: at accessibility text sizes a full-sentence action label
+             used to be clipped at the button edge. -->
+        <Setter Property="LineBreakMode" Value="WordWrap" />
+        <Setter Property="VisualStateManager.VisualStateGroups">
+            <VisualStateGroupList>
+                <VisualStateGroup x:Name="CommonStates">
+                    <VisualState x:Name="Normal" />
+                    <VisualState x:Name="Pressed">
+                        <VisualState.Setters>
+                            <Setter Property="BackgroundColor"
+                                    Value="{AppThemeBinding Light={StaticResource ActionPressedLight},
+                                                            Dark={StaticResource SecondaryDarkText}}" />
+                            <Setter Property="Scale" Value="0.98" />
+                        </VisualState.Setters>
+                    </VisualState>
+                    <VisualState x:Name="Disabled">
+                        <VisualState.Setters>
+                            <Setter Property="BackgroundColor"
+                                    Value="{AppThemeBinding Light={StaticResource DisabledSurfaceLight},
+                                                            Dark={StaticResource DisabledSurfaceDark}}" />
+                            <Setter Property="TextColor"
+                                    Value="{AppThemeBinding Light={StaticResource DisabledTextLight},
+                                                            Dark={StaticResource DisabledTextDark}}" />
+                        </VisualState.Setters>
+                    </VisualState>
+                </VisualStateGroup>
+            </VisualStateGroupList>
+        </Setter>
+    </Style>
+    <Style x:Key="ButtonSecondary" TargetType="Button">
+        <Setter Property="BackgroundColor"
+                Value="{AppThemeBinding Light={StaticResource AccentSurface},
+                                        Dark={StaticResource CardSurfaceDark}}" />
+        <Setter Property="TextColor"
+                Value="{AppThemeBinding Light={StaticResource ActionSecondaryLight},
+                                        Dark={StaticResource SecondaryDarkText}}" />
+        <Setter Property="BorderColor"
+                Value="{AppThemeBinding Light={StaticResource ControlBoundaryLight},
+                                        Dark={StaticResource ControlBoundaryDark}}" />
+        <Setter Property="BorderWidth" Value="{StaticResource UiStrokeWidth1}" />
+        <Setter Property="FontFamily" Value="{StaticResource AppFontSemibold}" />
+        <Setter Property="FontSize" Value="{StaticResource UiFontSize14}" />
+        <Setter Property="FontAttributes" Value="{StaticResource UiFontAttributesNone}" />
+        <Setter Property="CornerRadius" Value="{StaticResource UiRadiusButton}" />
+        <Setter Property="MinimumHeightRequest" Value="{StaticResource PresentationActionButtonMinimumHeight}" />
+        <Setter Property="MinimumWidthRequest" Value="{StaticResource PresentationMinimumTouchSize}" />
+        <Setter Property="HeightRequest" Value="{StaticResource UiDimensionMinus1}" />
+        <Setter Property="Padding" Value="{StaticResource UiInsets12_0}" />
+        <Setter Property="HorizontalOptions" Value="Fill" />
+        <Setter Property="LineBreakMode" Value="WordWrap" />
+        <Setter Property="VisualStateManager.VisualStateGroups">
+            <VisualStateGroupList>
+                <VisualStateGroup x:Name="CommonStates">
+                    <VisualState x:Name="Normal" />
+                    <VisualState x:Name="Pressed">
+                        <VisualState.Setters>
+                            <Setter Property="BackgroundColor"
+                                    Value="{AppThemeBinding Light={StaticResource SurfaceSubtleLight},
+                                                            Dark={StaticResource SurfaceSubtleDark}}" />
+                            <Setter Property="Scale" Value="0.98" />
+                        </VisualState.Setters>
+                    </VisualState>
+                    <VisualState x:Name="Disabled">
+                        <VisualState.Setters>
+                            <Setter Property="BackgroundColor"
+                                    Value="{AppThemeBinding Light={StaticResource SurfaceSubtleLight},
+                                                            Dark={StaticResource SurfaceSubtleDark}}" />
+                            <Setter Property="TextColor"
+                                    Value="{AppThemeBinding Light={StaticResource DisabledTextLight},
+                                                            Dark={StaticResource DisabledTextDark}}" />
+                        </VisualState.Setters>
+                    </VisualState>
+                </VisualStateGroup>
+                <VisualStateGroup x:Name="SelectionStates">
+                    <VisualState x:Name="Unselected">
+                        <VisualState.Setters>
+                            <Setter Property="BackgroundColor"
+                                    Value="{AppThemeBinding Light={StaticResource SurfaceSunkenLight}, Dark={StaticResource SurfaceSunkenDark}}" />
+                            <Setter Property="BorderColor"
+                                    Value="{AppThemeBinding Light={StaticResource ActivityUnselectedStrokeLight}, Dark={StaticResource BorderSubtleDark}}" />
+                            <Setter Property="TextColor"
+                                    Value="{AppThemeBinding Light={StaticResource TextPrimary}, Dark={StaticResource TextPrimaryDark}}" />
+                        </VisualState.Setters>
+                    </VisualState>
+                    <VisualState x:Name="Selected">
+                        <VisualState.Setters>
+                            <Setter Property="BackgroundColor"
+                                    Value="{AppThemeBinding Light={StaticResource ChoiceSelectedSurfaceLight}, Dark={StaticResource ChoiceSelectedSurfaceDark}}" />
+                            <Setter Property="BorderColor"
+                                    Value="{AppThemeBinding Light={StaticResource ChoiceSelectedStrokeLight}, Dark={StaticResource ChoiceSelectedStrokeDark}}" />
+                            <Setter Property="TextColor"
+                                    Value="{AppThemeBinding Light={StaticResource ChoiceSelectedStrokeLight}, Dark={StaticResource ChoiceSelectedStrokeDark}}" />
+                        </VisualState.Setters>
+                    </VisualState>
+                </VisualStateGroup>
+            </VisualStateGroupList>
+        </Setter>
+    </Style>
+
+    <!-- Platform-owned Sign in with Apple treatment. Apple's guidelines require its own
+         button identity, so this is the one permitted exception to the two-button budget. -->
+    <Style x:Key="ButtonApple" TargetType="Button">
+        <Setter Property="BackgroundColor" Value="{StaticResource AppleButtonSurface}" />
+        <Setter Property="TextColor" Value="{StaticResource AppleButtonText}" />
+        <Setter Property="BorderColor"
+                Value="{AppThemeBinding Light={StaticResource AppleButtonSurface},
+                                        Dark={StaticResource AppleButtonBorderDark}}" />
+        <Setter Property="BorderWidth" Value="{StaticResource UiStrokeWidth1}" />
+        <Setter Property="FontFamily" Value="{StaticResource AppFontSemibold}" />
+        <Setter Property="FontSize" Value="{StaticResource UiFontSize14}" />
+        <Setter Property="FontAttributes" Value="{StaticResource UiFontAttributesNone}" />
+        <Setter Property="CornerRadius" Value="{StaticResource UiRadiusButton}" />
+        <Setter Property="MinimumHeightRequest" Value="{StaticResource UiControlHeight}" />
+        <Setter Property="MinimumWidthRequest" Value="{StaticResource PresentationMinimumTouchSize}" />
+        <Setter Property="HeightRequest" Value="{StaticResource UiDimensionMinus1}" />
+        <Setter Property="Padding" Value="{StaticResource UiInsets12_0}" />
+        <Setter Property="HorizontalOptions" Value="Fill" />
+        <Setter Property="LineBreakMode" Value="WordWrap" />
+        <Setter Property="ContentLayout" Value="Left,8" />
+        <Setter Property="VisualStateManager.VisualStateGroups">
+            <VisualStateGroupList>
+                <VisualStateGroup x:Name="CommonStates">
+                    <VisualState x:Name="Normal" />
+                    <VisualState x:Name="Pressed">
+                        <VisualState.Setters>
+                            <Setter Property="BackgroundColor" Value="{StaticResource AppleButtonPressed}" />
+                            <Setter Property="Scale" Value="0.98" />
+                        </VisualState.Setters>
+                    </VisualState>
+                    <VisualState x:Name="Disabled">
+                        <VisualState.Setters>
+                            <Setter Property="BackgroundColor" Value="{StaticResource AppleButtonDisabledSurface}" />
+                            <Setter Property="TextColor" Value="{StaticResource AppleButtonDisabledText}" />
+                        </VisualState.Setters>
+                    </VisualState>
+                </VisualStateGroup>
+            </VisualStateGroupList>
+        </Setter>
+    </Style>
+
+    <Style TargetType="Entry">
+        <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}" />
+        <Setter Property="FontSize" Value="{StaticResource UiFontSize16}" />
+        <Setter Property="TextColor"
+                Value="{AppThemeBinding Light={StaticResource TextPrimary},
+                                        Dark={StaticResource TextPrimaryDark}}" />
+        <Setter Property="PlaceholderColor"
+                Value="{AppThemeBinding Light={StaticResource TextSecondary},
+                                        Dark={StaticResource TextSecondaryDark}}" />
+        <Setter Property="BackgroundColor" Value="Transparent" />
+        <Setter Property="MinimumHeightRequest" Value="48" />
+        <Setter Property="VerticalOptions" Value="Center" />
+        <Setter Property="HorizontalOptions" Value="Fill" />
+        <Setter Property="VisualStateManager.VisualStateGroups">
+            <VisualStateGroupList>
+                <VisualStateGroup x:Name="CommonStates">
+                    <VisualState x:Name="Normal" />
+                    <VisualState x:Name="Focused">
+                        <VisualState.Setters>
+                            <Setter Property="TextColor"
+                                    Value="{AppThemeBinding Light={StaticResource TextPrimary},
+                                                            Dark={StaticResource TextPrimaryDark}}" />
+                        </VisualState.Setters>
+                    </VisualState>
+                    <VisualState x:Name="Disabled">
+                        <VisualState.Setters>
+                            <Setter Property="TextColor"
+                                    Value="{AppThemeBinding Light={StaticResource DisabledTextLight},
+                                                            Dark={StaticResource DisabledTextDark}}" />
+                        </VisualState.Setters>
+                    </VisualState>
+                </VisualStateGroup>
+            </VisualStateGroupList>
+        </Setter>
+    </Style>
+
+    <Style x:Key="InputContainer" TargetType="Border">
+        <Setter Property="BackgroundColor"
+                Value="{AppThemeBinding Light={StaticResource InputSurface},
+                                        Dark={StaticResource InputSurfaceDark}}" />
+        <Setter Property="Stroke"
+                Value="{AppThemeBinding Light={StaticResource InputStroke},
+                                        Dark={StaticResource InputStrokeDark}}" />
+        <Setter Property="StrokeThickness" Value="{StaticResource UiStrokeWidth1}" />
+        <Setter Property="Padding" Value="{StaticResource PresentationInputHorizontalPadding}" />
+        <Setter Property="MinimumHeightRequest" Value="{StaticResource PresentationInputMinimumHeight}" />
+        <Setter Property="StrokeShape">
+            <Setter.Value>
+                <RoundRectangle CornerRadius="{StaticResource PresentationInputCornerRadius}" />
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="PickerContainer" TargetType="Border" BasedOn="{StaticResource InputContainer}" />
+
+    <Style x:Key="EditorContainer" TargetType="Border" BasedOn="{StaticResource InputContainer}">
+        <Setter Property="HeightRequest" Value="-1" />
+        <Setter Property="MinimumHeightRequest" Value="96" />
+        <Setter Property="Padding" Value="16,12" />
+    </Style>
+
+    <Style TargetType="Picker">
+        <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}" />
+        <Setter Property="FontSize" Value="{StaticResource UiFontSize16}" />
+        <Setter Property="TextColor"
+                Value="{AppThemeBinding Light={StaticResource TextPrimary},
+                                        Dark={StaticResource TextPrimaryDark}}" />
+        <Setter Property="TitleColor"
+                Value="{AppThemeBinding Light={StaticResource TextSecondary},
+                                        Dark={StaticResource TextSecondaryDark}}" />
+        <Setter Property="BackgroundColor" Value="Transparent" />
+        <Setter Property="MinimumHeightRequest" Value="48" />
+        <Setter Property="VerticalOptions" Value="Center" />
+        <Setter Property="HorizontalOptions" Value="Fill" />
+    </Style>
+
+    <Style TargetType="DatePicker">
+        <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}" />
+        <Setter Property="FontSize" Value="{StaticResource UiFontSize16}" />
+        <Setter Property="TextColor"
+                Value="{AppThemeBinding Light={StaticResource TextPrimary},
+                                        Dark={StaticResource TextPrimaryDark}}" />
+        <Setter Property="BackgroundColor" Value="Transparent" />
+        <Setter Property="MinimumHeightRequest" Value="48" />
+        <Setter Property="VerticalOptions" Value="Center" />
+        <Setter Property="HorizontalOptions" Value="Fill" />
+    </Style>
+
+    <Style TargetType="TimePicker">
+        <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}" />
+        <Setter Property="FontSize" Value="{StaticResource UiFontSize16}" />
+        <Setter Property="TextColor"
+                Value="{AppThemeBinding Light={StaticResource TextPrimary},
+                                        Dark={StaticResource TextPrimaryDark}}" />
+        <Setter Property="BackgroundColor" Value="Transparent" />
+        <Setter Property="MinimumHeightRequest" Value="48" />
+        <Setter Property="VerticalOptions" Value="Center" />
+        <Setter Property="HorizontalOptions" Value="Fill" />
+    </Style>
+
+    <Style TargetType="Editor">
+        <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}" />
+        <Setter Property="FontSize" Value="{StaticResource UiFontSize16}" />
+        <Setter Property="TextColor"
+                Value="{AppThemeBinding Light={StaticResource TextPrimary},
+                                        Dark={StaticResource TextPrimaryDark}}" />
+        <Setter Property="PlaceholderColor"
+                Value="{AppThemeBinding Light={StaticResource TextSecondary},
+                                        Dark={StaticResource TextSecondaryDark}}" />
+        <Setter Property="BackgroundColor" Value="Transparent" />
+        <Setter Property="MinimumHeightRequest" Value="96" />
+        <Setter Property="VerticalOptions" Value="Fill" />
+        <Setter Property="HorizontalOptions" Value="Fill" />
+    </Style>
+
+
+    <Style TargetType="Shell" ApplyToDerivedTypes="True">
+        <Setter Property="Shell.BackgroundColor"
+                Value="{AppThemeBinding Light={StaticResource PageBackground},
+                                        Dark={StaticResource PageBackgroundDark}}" />
+        <Setter Property="Shell.ForegroundColor"
+                Value="{AppThemeBinding Light={StaticResource PrimaryDark},
+                                        Dark={StaticResource SecondaryDarkText}}" />
+        <Setter Property="Shell.TitleColor"
+                Value="{AppThemeBinding Light={StaticResource TextPrimary},
+                                        Dark={StaticResource TextPrimaryDark}}" />
+        <Setter Property="Shell.DisabledColor"
+                Value="{AppThemeBinding Light={StaticResource DisabledTextLight},
+                                        Dark={StaticResource DisabledTextDark}}" />
+        <Setter Property="Shell.UnselectedColor"
+                Value="{AppThemeBinding Light={StaticResource TextSecondary},
+                                        Dark={StaticResource TextSecondaryDark}}" />
+        <Setter Property="Shell.NavBarHasShadow" Value="False" />
+        <Setter Property="Shell.TabBarBackgroundColor"
+                Value="{AppThemeBinding Light={StaticResource CardSurface},
+                                        Dark={StaticResource CardSurfaceDark}}" />
+        <Setter Property="Shell.TabBarForegroundColor"
+                Value="{AppThemeBinding Light={StaticResource PrimaryDark},
+                                        Dark={StaticResource SecondaryDarkText}}" />
+        <Setter Property="Shell.TabBarTitleColor"
+                Value="{AppThemeBinding Light={StaticResource PrimaryDark},
+                                        Dark={StaticResource SecondaryDarkText}}" />
+        <Setter Property="Shell.TabBarUnselectedColor"
+                Value="{AppThemeBinding Light={StaticResource TextSecondary},
+                                        Dark={StaticResource TextSecondaryDark}}" />
+    </Style>
+
+    <Style TargetType="NavigationPage">
+        <Setter Property="BarBackgroundColor"
+                Value="{AppThemeBinding Light={StaticResource PageBackground},
+                                        Dark={StaticResource PageBackgroundDark}}" />
+        <Setter Property="BarTextColor"
+                Value="{AppThemeBinding Light={StaticResource TextPrimary},
+                                        Dark={StaticResource TextPrimaryDark}}" />
+        <Setter Property="IconImageSource" Value="{x:Null}" />
+    </Style>
+
+
+    <!-- Profile menu rows, selection affordances and the calendar day cell. Cards remain
+         CardPrimary/CardSecondary only. -->
+    <Style x:Key="ProfileMenuRow" TargetType="Border">
+        <Setter Property="BackgroundColor" Value="{StaticResource Transparent}" />
+        <Setter Property="StrokeThickness" Value="{StaticResource UiStrokeWidth0}" />
+        <Setter Property="StrokeShape" Value="{StaticResource UiRoundRectangleRadius16}" />
+        <Setter Property="Padding" Value="{StaticResource UiInsets16_14}" />
+    </Style>
+    <Style x:Key="SelectionRadioRing" TargetType="Border">
+        <Setter Property="BackgroundColor" Value="{StaticResource Transparent}" />
+        <Setter Property="Stroke"
+                Value="{AppThemeBinding Light={StaticResource BorderNeutralLight}, Dark={StaticResource BorderNeutralDark}}" />
+        <Setter Property="StrokeThickness" Value="{StaticResource UiStrokeWidth1_5}" />
+        <Setter Property="StrokeShape" Value="{StaticResource UiEllipseShape}" />
+        <Setter Property="WidthRequest" Value="{StaticResource UiDimension22}" />
+        <Setter Property="HeightRequest" Value="{StaticResource UiDimension22}" />
+        <Style.Triggers>
+            <DataTrigger TargetType="Border" Binding="{Binding IsSelected}" Value="True">
+                <Setter Property="BackgroundColor"
+                        Value="{AppThemeBinding Light={StaticResource ActivitySelectedStrokeLight}, Dark={StaticResource Primary}}" />
+                <Setter Property="Stroke"
+                        Value="{AppThemeBinding Light={StaticResource ActivitySelectedStrokeLight}, Dark={StaticResource Primary}}" />
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+    <Style x:Key="SelectionCheckbox" TargetType="Border">
+        <Setter Property="BackgroundColor" Value="{StaticResource Transparent}" />
+        <Setter Property="Stroke"
+                Value="{AppThemeBinding Light={StaticResource BorderNeutralLight}, Dark={StaticResource BorderNeutralDark}}" />
+        <Setter Property="StrokeThickness" Value="{StaticResource UiStrokeWidth1_5}" />
+        <Setter Property="StrokeShape" Value="{StaticResource UiRoundRectangleRadius8}" />
+        <Setter Property="WidthRequest" Value="{StaticResource UiDimension28}" />
+        <Setter Property="HeightRequest" Value="{StaticResource UiDimension28}" />
+        <Style.Triggers>
+            <DataTrigger TargetType="Border" Binding="{Binding IsSelected}" Value="True">
+                <Setter Property="BackgroundColor"
+                        Value="{AppThemeBinding Light={StaticResource PrimaryDark}, Dark={StaticResource Primary}}" />
+                <Setter Property="Stroke"
+                        Value="{AppThemeBinding Light={StaticResource PrimaryDark}, Dark={StaticResource Primary}}" />
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+    <Style x:Key="SelectionCheckmark" TargetType="Border">
+        <Setter Property="BackgroundColor" Value="{StaticResource Transparent}" />
+        <Setter Property="Stroke"
+                Value="{AppThemeBinding Light={StaticResource ActivityUnselectedStrokeLight}, Dark={StaticResource BorderSubtleDark}}" />
+        <Setter Property="StrokeThickness" Value="{StaticResource UiStrokeWidth1_5}" />
+        <Setter Property="StrokeShape" Value="{StaticResource UiRoundRectangleRadius13}" />
+        <Setter Property="WidthRequest" Value="{StaticResource UiDimension26}" />
+        <Setter Property="HeightRequest" Value="{StaticResource UiDimension26}" />
+        <Style.Triggers>
+            <DataTrigger TargetType="Border" Binding="{Binding IsSelected}" Value="True">
+                <Setter Property="BackgroundColor"
+                        Value="{AppThemeBinding Light={StaticResource PrimaryDark}, Dark={StaticResource Primary}}" />
+                <Setter Property="Stroke"
+                        Value="{AppThemeBinding Light={StaticResource PrimaryDark}, Dark={StaticResource Primary}}" />
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+    <Style x:Key="SelectionCheckmarkText" TargetType="Label">
+        <Setter Property="TextColor" Value="{StaticResource ContrastInk}" />
+        <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}" />
+        <Setter Property="FontSize" Value="{StaticResource UiFontSize13}" />
+        <Setter Property="FontAttributes" Value="{StaticResource UiFontAttributesBold}" />
+        <Setter Property="HorizontalOptions" Value="Center" />
+        <Setter Property="VerticalOptions" Value="Center" />
+    </Style>
+    <Style x:Key="CalendarDayCellSurface" TargetType="Border">
+        <Setter Property="BackgroundColor" Value="{StaticResource Transparent}" />
+        <Setter Property="Stroke" Value="{StaticResource Transparent}" />
+        <Setter Property="StrokeThickness" Value="{StaticResource UiStrokeWidth0}" />
+        <Setter Property="StrokeShape" Value="{StaticResource UiRoundRectangleRadius12}" />
+        <Setter Property="Padding" Value="{StaticResource UiInsets0}" />
+        <Setter Property="Margin" Value="{StaticResource UiInsets2}" />
+        <Setter Property="MinimumHeightRequest" Value="{StaticResource PresentationMinimumTouchSize}" />
+        <Setter Property="MinimumWidthRequest" Value="{StaticResource PresentationMinimumTouchSize}" />
+        <Setter Property="VisualStateManager.VisualStateGroups">
+            <VisualStateGroupList>
+                <VisualStateGroup x:Name="SelectionStates">
+                    <VisualState x:Name="Unselected" />
+                    <VisualState x:Name="Selected">
+                        <VisualState.Setters>
+                            <Setter Property="Stroke"
+                                    Value="{AppThemeBinding Light={StaticResource PrimaryDark}, Dark={StaticResource SecondaryDarkText}}" />
+                            <Setter Property="StrokeThickness" Value="{StaticResource UiStrokeWidth2_8}" />
+                        </VisualState.Setters>
+                    </VisualState>
+                </VisualStateGroup>
+            </VisualStateGroupList>
+        </Setter>
+    </Style>
+    <!-- Shared type variants replace repeated page-level font and alignment overrides. -->
+    <Style x:Key="CaptionSmall" TargetType="Label" BasedOn="{StaticResource CaptionLabel}">
+        <Setter Property="FontSize" Value="{StaticResource UiFontSize12}" />
+    </Style>
+    <Style x:Key="CaptionTiny" TargetType="Label" BasedOn="{StaticResource CaptionLabel}">
+        <Setter Property="FontSize" Value="{StaticResource UiFontSize11}" />
+    </Style>
+    <Style x:Key="CaptionStrong" TargetType="Label" BasedOn="{StaticResource CaptionLabel}">
+        <Setter Property="FontAttributes" Value="{StaticResource UiFontAttributesBold}" />
+    </Style>
+    <Style x:Key="CaptionCentered" TargetType="Label" BasedOn="{StaticResource CaptionLabel}">
+        <Setter Property="HorizontalTextAlignment" Value="Center" />
+    </Style>
+    <Style x:Key="CaptionSmallCentered" TargetType="Label" BasedOn="{StaticResource CaptionSmall}">
+        <Setter Property="HorizontalTextAlignment" Value="Center" />
+    </Style>
+    <Style x:Key="CaptionTinyCentered" TargetType="Label" BasedOn="{StaticResource CaptionTiny}">
+        <Setter Property="HorizontalTextAlignment" Value="Center" />
+    </Style>
+    <Style x:Key="CaptionSmallStrong" TargetType="Label" BasedOn="{StaticResource CaptionSmall}">
+        <Setter Property="FontAttributes" Value="{StaticResource UiFontAttributesBold}" />
+    </Style>
+
+    <!-- The single chip/segment style. A chip is not a card: a card's 19pt inset turns a 44pt
+         target into an 86pt block, so selection cells own a compact anatomy of their own and
+         every chip row (workout weeks, workout filters, logged days) uses this one definition
+         instead of restating surface, stroke and radius per page. -->
+    <Style x:Key="ChoiceCell" TargetType="Border">
+        <Setter Property="BackgroundColor"
+                Value="{AppThemeBinding Light={StaticResource AccentSurface},
+                                        Dark={StaticResource CardSurfaceSecondaryDark}}" />
+        <Setter Property="Stroke"
+                Value="{AppThemeBinding Light={StaticResource ControlBoundaryLight},
+                                        Dark={StaticResource ControlBoundaryDark}}" />
+        <Setter Property="StrokeThickness" Value="{StaticResource UiStrokeWidth1}" />
+        <Setter Property="StrokeShape" Value="{StaticResource UiRoundRectangleRadius999}" />
+        <Setter Property="Padding" Value="{StaticResource UiInsets10_6}" />
+        <Setter Property="MinimumHeightRequest" Value="{StaticResource PresentationMinimumTouchSize}" />
+        <Setter Property="HorizontalOptions" Value="Fill" />
+        <Style.Triggers>
+            <!-- One filled selection state: a solid accent fill, no second outline. Every
+                 surface projects its own flag through SelectionCell.IsSelected; none is
+                 allowed to restate the selected surface or stroke in page markup. -->
+            <DataTrigger TargetType="Border"
+                         Binding="{Binding IsSelected, Source={RelativeSource Self}}"
+                         Value="True">
+                <Setter Property="BackgroundColor" Value="{StaticResource PrimaryDark}" />
+                <Setter Property="Stroke" Value="Transparent" />
+                <Setter Property="StrokeThickness" Value="{StaticResource UiStrokeWidth0}" />
+                <Setter Property="SemanticProperties.Hint" Value="{loc:LocalizedText Common_Selected}" />
+            </DataTrigger>
+            <DataTrigger TargetType="Border"
+                         Binding="{Binding IsSelected, Source={RelativeSource Self}}"
+                         Value="False">
+                <Setter Property="SemanticProperties.Hint" Value="{loc:LocalizedText Common_NotSelected}" />
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- The compact source switch is the second choice-cell variant: same filled selected
+         treatment and touch target, with a squarer shape that reads as one segmented control
+         rather than three floating pills. -->
+    <Style x:Key="ChoiceCellCompact" TargetType="Border" BasedOn="{StaticResource ChoiceCell}">
+        <Setter Property="StrokeShape" Value="{StaticResource UiRoundRectangleRadius8}" />
+    </Style>
+
+    <Style x:Key="ChoiceCellIcon" TargetType="Path">
+        <Setter Property="Stroke" Value="{StaticResource Primary}" />
+        <Setter Property="StrokeThickness" Value="{StaticResource UiStrokeWidth1_8}" />
+        <Setter Property="Aspect" Value="Uniform" />
+        <Style.Triggers>
+            <DataTrigger TargetType="Path"
+                         Binding="{Binding IsSelected, Source={RelativeSource AncestorType={x:Type sharedControls:SelectionCell}}}"
+                         Value="True">
+                <Setter Property="Stroke" Value="{StaticResource ContrastInk}" />
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+
+    <Style x:Key="ChoiceCellIconFill" TargetType="Path">
+        <Setter Property="Fill" Value="{StaticResource Primary}" />
+        <Setter Property="Stroke" Value="{StaticResource Primary}" />
+        <Setter Property="StrokeThickness" Value="{StaticResource UiStrokeWidth1}" />
+        <Setter Property="Aspect" Value="Uniform" />
+        <Style.Triggers>
+            <DataTrigger TargetType="Path"
+                         Binding="{Binding IsSelected, Source={RelativeSource AncestorType={x:Type sharedControls:SelectionCell}}}"
+                         Value="True">
+                <Setter Property="Fill" Value="{StaticResource ContrastInk}" />
+                <Setter Property="Stroke" Value="{StaticResource ContrastInk}" />
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+
+    <Style x:Key="ChoiceCellLabel" TargetType="Label" BasedOn="{StaticResource CaptionSmallStrong}">
+        <Setter Property="HorizontalTextAlignment" Value="Center" />
+        <Setter Property="VerticalOptions" Value="Center" />
+        <Setter Property="LineBreakMode" Value="WordWrap" />
+        <Setter Property="TextColor"
+                Value="{AppThemeBinding Light={StaticResource TextSecondary},
+                                        Dark={StaticResource TextSecondaryDark}}" />
+        <Style.Triggers>
+            <!-- The cell owns the ink: reading the item flag here missed the very cell that
+                 paints the fill, so a selected chip could pair a solid accent with dark text. -->
+            <DataTrigger TargetType="Label"
+                         Binding="{Binding IsSelected, Source={RelativeSource AncestorType={x:Type sharedControls:SelectionCell}}}"
+                         Value="True">
+                <Setter Property="TextColor" Value="{StaticResource ContrastInk}" />
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- Day strips are a shape variant of the same choice cell, not a second selection recipe:
+         they inherit the filled selected state, semantics and no-outline rule from ChoiceCell. -->
+    <Style x:Key="DayStripCell" TargetType="Border" BasedOn="{StaticResource ChoiceCell}">
+        <Setter Property="MinimumHeightRequest" Value="{StaticResource PresentationMinimumTouchSize}" />
+        <Setter Property="StrokeShape" Value="{StaticResource UiRoundRectangleRadius14}" />
+        <Setter Property="StrokeThickness" Value="{StaticResource UiStrokeWidth1}" />
+        <Setter Property="Stroke"
+                Value="{AppThemeBinding Light={StaticResource InputStroke}, Dark={StaticResource InputStrokeDark}}" />
+        <Setter Property="BackgroundColor"
+                Value="{AppThemeBinding Light={StaticResource CardSurface}, Dark={StaticResource CardSurfaceDark}}" />
+        <Setter Property="Padding" Value="{StaticResource UiInsets4_6}" />
+        <Setter Property="HorizontalOptions" Value="Start" />
+    </Style>
+
+    <Style x:Key="DayStripDayName" TargetType="Label" BasedOn="{StaticResource CaptionLabel}">
+        <Setter Property="HorizontalTextAlignment" Value="Center" />
+        <Setter Property="FontAttributes" Value="{StaticResource UiFontAttributesBold}" />
+        <Style.Triggers>
+            <DataTrigger TargetType="Label"
+                         Binding="{Binding IsSelected, Source={RelativeSource AncestorType={x:Type sharedControls:SelectionCell}}}"
+                         Value="True">
+                <Setter Property="TextColor" Value="{StaticResource ContrastInk}" />
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+
+    <Style x:Key="DayStripDayNumber" TargetType="Label" BasedOn="{StaticResource SectionTitle}">
+        <Setter Property="HorizontalTextAlignment" Value="Center" />
+        <Style.Triggers>
+            <DataTrigger TargetType="Label"
+                         Binding="{Binding IsSelected, Source={RelativeSource AncestorType={x:Type sharedControls:SelectionCell}}}"
+                         Value="True">
+                <Setter Property="TextColor" Value="{StaticResource ContrastInk}" />
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+
+    <Style x:Key="DayStripTodayDot" TargetType="BoxView">
+        <Setter Property="Color" Value="{StaticResource Primary}" />
+        <Style.Triggers>
+            <DataTrigger TargetType="BoxView"
+                         Binding="{Binding IsSelected, Source={RelativeSource AncestorType={x:Type sharedControls:SelectionCell}}}"
+                         Value="True">
+                <Setter Property="Color" Value="{StaticResource ContrastInk}" />
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+    <Style x:Key="CaptionTinyStrong" TargetType="Label" BasedOn="{StaticResource CaptionTiny}">
+        <Setter Property="FontAttributes" Value="{StaticResource UiFontAttributesBold}" />
+    </Style>
+    <Style x:Key="MutedMedium" TargetType="Label" BasedOn="{StaticResource MutedLabel}">
+        <Setter Property="FontSize" Value="{StaticResource UiFontSize14}" />
+    </Style>
+    <Style x:Key="MutedCentered" TargetType="Label" BasedOn="{StaticResource MutedLabel}">
+        <Setter Property="HorizontalTextAlignment" Value="Center" />
+    </Style>
+    <Style x:Key="BodyStrong" TargetType="Label" BasedOn="{StaticResource BodyLabel}">
+        <Setter Property="FontAttributes" Value="{StaticResource UiFontAttributesBold}" />
+    </Style>
+    <Style x:Key="BodyMedium" TargetType="Label" BasedOn="{StaticResource BodyLabel}">
+        <Setter Property="FontSize" Value="{StaticResource UiFontSize14}" />
+    </Style>
+    <Style x:Key="BodyMediumStrong" TargetType="Label" BasedOn="{StaticResource BodyMedium}">
+        <Setter Property="FontAttributes" Value="{StaticResource UiFontAttributesBold}" />
+    </Style>
+    <Style x:Key="BodyCentered" TargetType="Label" BasedOn="{StaticResource BodyLabel}">
+        <Setter Property="HorizontalTextAlignment" Value="Center" />
+    </Style>
+    <Style x:Key="BodyCompact" TargetType="Label" BasedOn="{StaticResource BodyLabel}">
+        <Setter Property="FontSize" Value="{StaticResource UiFontSize13}" />
+    </Style>
+
+    <!-- Workout-history summary card: the controlled secondary body tier.
+         A single compact line role for the rapid records inside each session summary card, so the
+         detail caption, the exercise pill row and the metric values all reconcile to one size band.
+         It is a presentation tier for this card's secondary lines, not a shared app role: it is
+         distinct from CaptionLabel (12pt bold, a short metadata/caption label) and from BodyLabel
+         (17pt, the app's body role). Use it for per-card secondary text only; section titles,
+         card/modal titles, page titles and inline status labels remain their existing styles. -->
+    <Style TargetType="CheckBox">
+        <Setter Property="Color"
+                Value="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource SecondaryDarkText}}" />
+    </Style>
+    </ResourceDictionary>

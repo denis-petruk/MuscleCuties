@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<sharedControls:AnimatedModalView
+    x:Class="MuscleCuties.UI.Controls.Cycle.CycleWarningPopup"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:loc="clr-namespace:MuscleCuties.UI.Services.Localization"
+    xmlns:sharedControls="clr-namespace:MuscleCuties.UI.Controls.Shared"
+    xmlns:vm="clr-namespace:MuscleCuties.UI.ViewModels.Cycle"
+    x:DataType="vm:CycleViewModel"
+    IsOpen="{Binding IsCycleWarningPopupVisible}"
+    ZIndex="3">
+
+    <Grid>
+        <BoxView Style="{StaticResource ModalBackdrop}">
+            <BoxView.GestureRecognizers>
+                <TapGestureRecognizer Command="{Binding CloseCycleWarningPopupCommand}" />
+            </BoxView.GestureRecognizers>
+        </BoxView>
+        <Border
+            x:Name="SheetSurface"
+            Style="{StaticResource ModalSurface}" MaximumHeightRequest="{StaticResource ModalSheetMaximumHeight}"
+            VerticalOptions="End">
+            <Grid RowDefinitions="Auto, Auto, *, Auto" RowSpacing="{StaticResource UiSpacing0}">
+                <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="{StaticResource UiSpaceCompact}" Padding="{DynamicResource PresentationModalHeaderPadding}">
+                    <Border
+                        WidthRequest="{StaticResource UiDimension34}"
+                        HeightRequest="{StaticResource UiDimension34}"
+                        StrokeShape="{StaticResource UiRoundRectangleRadius17}"
+                        BackgroundColor="{AppThemeBinding Light={StaticResource WarningSurfaceLight}, Dark={StaticResource WarningSurfaceDark}}"
+                        StrokeThickness="{StaticResource UiStrokeWidth0}"
+                        VerticalOptions="Start">
+                        <Label
+                            Text="!"
+                            TextColor="{AppThemeBinding Light={StaticResource WarningAccentLight}, Dark={StaticResource WarningAccentDark}}"
+                            Style="{StaticResource SectionTitle}"
+                            SemanticProperties.HeadingLevel="None"
+                            HorizontalOptions="Center"
+                            VerticalOptions="Center" />
+                    </Border>
+
+                    <Label
+                        Grid.Column="1"
+                        Text="{Binding CycleWarningTitle, Converter={StaticResource LocalizedStringConverter}}"
+                        Style="{StaticResource ModalTitle}"
+                        VerticalOptions="Center"
+                        LineBreakMode="WordWrap"
+                        SemanticProperties.HeadingLevel="Level2" />
+
+                    <Border
+                        Grid.Column="2"
+                        Style="{StaticResource ModalIconButton}"
+                        SemanticProperties.Description="{loc:LocalizedText Cycle_WarningPopup_DismissAccessibility}">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding CloseCycleWarningPopupCommand}" />
+                        </Border.GestureRecognizers>
+                        <Path
+                            Style="{StaticResource ModalCloseIcon}"
+                            Aspect="Uniform"
+                            WidthRequest="{StaticResource UiDimension14}"
+                            HeightRequest="{StaticResource UiDimension14}"
+                            HorizontalOptions="Center"
+                            VerticalOptions="Center" />
+                    </Border>
+                </Grid>
+
+                <BoxView Grid.Row="1" Style="{StaticResource ModalDivider}" />
+
+                <ScrollView Grid.Row="2">
+                    <Label
+                        Text="{Binding CycleWarningText, Converter={StaticResource LocalizedStringConverter}}"
+                        Style="{StaticResource MutedLabel}"
+                        Padding="{StaticResource UiInsets18_0_18_12}"
+                        LineBreakMode="WordWrap" />
+                </ScrollView>
+
+                <VerticalStackLayout
+                    Grid.Row="3"
+                    Padding="{DynamicResource PresentationActionFooterPadding}"
+                    Spacing="{StaticResource UiSpacing10}">
+                    <VerticalStackLayout
+                        Spacing="{StaticResource UiSpacing10}"
+                        IsVisible="{Binding HasCycleWarningSuggestedPhase}">
+                        <Button Style="{StaticResource ButtonPrimary}"
+                            Text="{Binding CycleWarningSuggestedActionText, Converter={StaticResource LocalizedStringConverter}}"
+                            Command="{Binding UseCycleWarningSuggestedPhaseCommand}" />
+                        <Button
+                            Style="{StaticResource ButtonSecondary}"
+                            Text="{loc:LocalizedText Cycle_WarningPopup_ForgotShiftTitle}"
+                            Command="{Binding ReviewEarlierPhaseRecordsCommand}" />
+                    </VerticalStackLayout>
+
+                    <Button Style="{StaticResource ButtonPrimary}"
+                        Text="{loc:LocalizedText Cycle_WarningPopup_GotItButton}"
+                        Command="{Binding CloseCycleWarningPopupCommand}"
+                        IsVisible="{Binding HasCycleWarningSuggestedPhase, Converter={StaticResource InvertedBoolConverter}}" />
+                </VerticalStackLayout>
+            </Grid>
+        </Border>
+    </Grid>
+</sharedControls:AnimatedModalView>

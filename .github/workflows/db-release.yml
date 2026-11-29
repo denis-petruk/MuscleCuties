@@ -1,0 +1,84 @@
+name: Database Migration & Schema Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      target_environment:
+        description: 'Target deployment environment'
+        required: true
+        default: 'beta'
+        type: choice
+        options:
+          - beta
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: mutation-${{ inputs.target_environment }}
+  cancel-in-progress: false
+
+jobs:
+  db_release:
+    name: db_release_${{ inputs.target_environment }}
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.target_environment }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      # The database admits 5432 only from the API Lambda's security group, so this job has no
+      # route to it. Every schema operation runs through the explicitly invoked in-VPC
+      # maintenance function, which holds the deployment advisory lock, enforces the command
+      # allowlist and keeps DbMaintenance's refusal to run on a cold start.
+      - name: Configure AWS Credentials (OIDC)
+        uses: aws-actions/configure-aws-credentials@7474bc4690e29a8392af63c5b98e7449536d5c3a # v4
+        with:
+          role-to-assume: ${{ secrets.AWS_BETA_DEPLOY_ROLE_ARN }}
+          aws-region: us-east-2
+          role-session-name: github-actions-db-release-${{ github.run_id }}
+
+      # The migration binary must be this commit's, or the workflow would apply some older
+      # model's scripts. Package, publish and verify the digest before any command runs.
+      - name: Set up .NET SDK
+        uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
+        with:
+          global-json-file: global.json
+
+      - name: Install Amazon Lambda Tools
+        run: dotnet tool install Amazon.Lambda.Tools --version 7.0.0 --tool-path .tools
+
+      - name: Package this commit's maintenance function
+        run: |
+          mkdir -p artifacts
+          ./.tools/dotnet-lambda package \
+            --project-location services/MuscleCuties.DbMaintenance.Lambda \
+            --configuration Release \
+            --framework net10.0 \
+            --function-architecture arm64 \
+            --output-package artifacts/MuscleCuties.DbMaintenance.Lambda.zip
+
+      - name: Publish and verify the maintenance package
+        env:
+          DB_MAINTENANCE_FUNCTION: ${{ vars.DB_MAINTENANCE_FUNCTION || 'musclecuties-db-maintenance' }}
+          AWS_REGION: us-east-2
+        run: python3 tools/deployment/publish_maintenance.py publish --zip artifacts/MuscleCuties.DbMaintenance.Lambda.zip
+
+      # No preflight schema check: a fresh environment has no schema yet, and migrate is
+      # idempotent and checksum-guarded. Verification runs after the schema exists.
+      - name: Apply ordered migrations through the in-VPC maintenance function
+        env:
+          DB_MAINTENANCE_FUNCTION: ${{ vars.DB_MAINTENANCE_FUNCTION || 'musclecuties-db-maintenance' }}
+        run: python3 tools/deployment/invoke_maintenance.py --command migrate
+
+      - name: Seed canonical catalog through the in-VPC maintenance function
+        env:
+          DB_MAINTENANCE_FUNCTION: ${{ vars.DB_MAINTENANCE_FUNCTION || 'musclecuties-db-maintenance' }}
+        run: python3 tools/deployment/invoke_maintenance.py --command seed
+
+      - name: Post-apply schema verification
+        env:
+          DB_MAINTENANCE_FUNCTION: ${{ vars.DB_MAINTENANCE_FUNCTION || 'musclecuties-db-maintenance' }}
+        run: python3 tools/deployment/invoke_maintenance.py --command dbcheck

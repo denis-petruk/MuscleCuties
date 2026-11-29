@@ -1,0 +1,1115 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:loc="clr-namespace:MuscleCuties.UI.Services.Localization"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             xmlns:mi="http://www.aathifmahir.com/dotnet/2022/maui/icons"
+             xmlns:vm="clr-namespace:MuscleCuties.UI.ViewModels.Workout"
+             xmlns:models="clr-namespace:MuscleCuties.UI.Models.UI.Workout"
+             xmlns:workoutControls="clr-namespace:MuscleCuties.UI.Controls.Workout"
+             xmlns:sharedControls="clr-namespace:MuscleCuties.UI.Controls.Shared"
+             x:Class="MuscleCuties.UI.Pages.Workout.WorkoutSessionPage"
+             x:Name="Root" x:DataType="vm:WorkoutSessionViewModel"
+             Title="{loc:LocalizedText Workout_Session_HeaderTitle}" Shell.NavBarIsVisible="False" Shell.TabBarIsVisible="False"
+             SafeAreaEdges="All"
+             BackgroundColor="{AppThemeBinding Light={StaticResource PageBackground}, Dark={StaticResource PageBackgroundDark}}">
+    <Grid>
+        <Grid RowDefinitions="Auto,Auto,Auto,*" Padding="{DynamicResource PresentationFormPagePadding}" RowSpacing="{StaticResource UiSpaceCompact}"
+              IsEnabled="{Binding CanInteract}">
+            <!-- Header row: back + day title -->
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{StaticResource UiSpaceCompact}">
+                <Button Text="{loc:LocalizedText Workout_Session_BackButton}" Command="{Binding BackCommand}"
+                        Style="{StaticResource ButtonSecondary}"
+                        SemanticProperties.Hint="{loc:LocalizedText Workout_Session_NavigateBackAccessibility}" />
+                <Label LineBreakMode="WordWrap" Grid.Column="1" Text="{Binding DayTitle, Converter={StaticResource LocalizedStringConverter}}"
+                       Style="{StaticResource CaptionLabel}"
+                       Padding="{StaticResource UiInsets0_0_8_0}"
+                       VerticalOptions="Center" HorizontalTextAlignment="End"
+                       SemanticProperties.HeadingLevel="Level1" />
+            </Grid>
+
+            <!-- Validation and load feedback -->
+            <Border Grid.Row="2" Style="{StaticResource CardSecondary}" IsVisible="{Binding HasError}">
+                <Grid RowDefinitions="Auto,Auto,Auto" RowSpacing="{StaticResource UiSpaceTight}">
+                    <Label LineBreakMode="WordWrap" Text="{Binding ErrorText, Converter={StaticResource LocalizedStringConverter}}"
+                           Style="{StaticResource ErrorLabel}">
+                        <Label.Behaviors>
+                            <sharedControls:ScreenReaderStatusAnnouncementBehavior />
+                        </Label.Behaviors>
+                    </Label>
+                    <Label LineBreakMode="WordWrap" Grid.Row="1" Text="{Binding ErrorReference}"
+                           Style="{StaticResource CaptionLabel}"
+                           IsVisible="{Binding HasErrorReference}"
+                           SemanticProperties.Description="{loc:LocalizedText Workout_Session_ErrorReferenceAccessibility}" />
+                    <Button Style="{StaticResource ButtonSecondary}" Grid.Row="2" Text="{loc:LocalizedText Workout_Session_TryAgainButton}" Command="{Binding RetryLoadCommand}"
+                            IsVisible="{Binding CanRetryLoad}"
+                            SemanticProperties.Hint="{loc:LocalizedText Workout_Session_RetryLoadingAccessibility}" />
+                </Grid>
+            </Border>
+
+            <!-- Milestone feedback -->
+            <Border Grid.Row="1" Style="{StaticResource CardSecondary}" IsVisible="{Binding HasCelebration}">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource UiSpaceTight}">
+                    <Label LineBreakMode="WordWrap" Text="{Binding CelebrationText, Converter={StaticResource LocalizedStringConverter}}"
+                           Style="{StaticResource BodyLabel}" VerticalOptions="Center">
+                        <Label.Behaviors>
+                            <sharedControls:ScreenReaderStatusAnnouncementBehavior />
+                        </Label.Behaviors>
+                    </Label>
+                    <Button Grid.Column="1" Text="{loc:LocalizedText Workout_Session_OkButton}"
+                            AutomationId="WorkoutSessionDismissCelebrationButton" Command="{Binding DismissCelebrationCommand}"
+                            Style="{StaticResource ButtonSecondary}"
+                            SemanticProperties.Hint="{loc:LocalizedText Workout_Session_DismissCelebrationAccessibility}" />
+                </Grid>
+            </Border>
+
+            <Grid Grid.Row="3">
+                <!-- ========== Activity intro ========== -->
+                <Grid RowDefinitions="*,Auto" RowSpacing="{StaticResource UiSpaceControl}" IsVisible="{Binding IsActivityIntro}">
+                    <ScrollView>
+                        <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="{StaticResource UiSpacing20}" Padding="{StaticResource UiInsets0_16_0_8}">
+                            <VerticalStackLayout Grid.Row="0" Spacing="{StaticResource UiSpaceTight}" HorizontalOptions="Center">
+                                <Border AutomationId="WorkoutSessionActivityVisual"
+                                        WidthRequest="{StaticResource UiDimension64}"
+                                        HeightRequest="{StaticResource UiDimension64}"
+                                        HorizontalOptions="Center"
+                                        StrokeThickness="{StaticResource UiStrokeWidth0}"
+                                        StrokeShape="{StaticResource UiRoundRectangleRadius20}"
+                                        BackgroundColor="{AppThemeBinding Light={StaticResource AccentSurface}, Dark={StaticResource AccentSurfaceDark}}">
+                                    <Image Source="{Binding SelectedActivity.IconGlyph, Converter={StaticResource StringToFluentIconImageSourceConverter}, ConverterParameter=Accent}"
+                                           WidthRequest="{StaticResource UiDimension32}"
+                                           HeightRequest="{StaticResource UiDimension32}"
+                                           Aspect="AspectFit"
+                                           HorizontalOptions="Center"
+                                           VerticalOptions="Center"
+                                           InputTransparent="True" />
+                                </Border>
+                                <Label LineBreakMode="WordWrap"
+                                    Text="{Binding SelectedActivity.Title, Converter={StaticResource LocalizedStringConverter}}"
+                                    Style="{StaticResource SectionTitle}"
+                                    HorizontalTextAlignment="Center"
+                                    SemanticProperties.HeadingLevel="Level2" />
+                            </VerticalStackLayout>
+                            <Label LineBreakMode="WordWrap" Grid.Row="1"
+                                   Text="{Binding SelectedActivity.MetricText, Converter={StaticResource LocalizedStringConverter}}"
+                                   Style="{StaticResource CaptionCentered}" />
+                            <Label LineBreakMode="WordWrap" Grid.Row="2"
+                                   Text="{Binding ActivityIntroIntensity, Converter={StaticResource LocalizedStringConverter}}"
+                                   IsVisible="{Binding HasNoActivityPrescription}"
+                                   Style="{StaticResource BodyCentered}" />
+                            <Label Grid.Row="3" Text="{Binding ActivityPrescriptionText}" Style="{StaticResource BodyCentered}" LineBreakMode="WordWrap" />
+                            <VerticalStackLayout Grid.Row="4" Spacing="{StaticResource UiSpaceCompact}"
+                                                 BindableLayout.ItemsSource="{Binding ExercisePreviewNames}">
+                                <BindableLayout.ItemTemplate>
+                                    <DataTemplate x:DataType="x:String">
+                                        <Label LineBreakMode="WordWrap" Text="{Binding ., Converter={StaticResource LocalizedStringConverter}}" Style="{StaticResource BodyLabel}" />
+                                    </DataTemplate>
+                                </BindableLayout.ItemTemplate>
+                            </VerticalStackLayout>
+                            <Border Grid.Row="5" Style="{StaticResource CardSecondary}">
+                                <VerticalStackLayout Spacing="{StaticResource UiSpaceMicro}">
+                                    <Label LineBreakMode="WordWrap"
+                                           Text="{loc:LocalizedText Workout_Session_RestDayGuidance}"
+                                           IsVisible="{Binding IsRestDaySession}"
+                                           Style="{StaticResource BodyLabel}" />
+                                    <Label LineBreakMode="WordWrap"
+                                           Text="{Binding DoseAdjustmentNote}"
+                                           IsVisible="{Binding HasDoseAdjustmentNote}"
+                                           Style="{StaticResource BodyLabel}" />
+                                    <Label LineBreakMode="WordWrap"
+                                           Text="{loc:LocalizedText Workout_Session_NoActivitiesPlanned}"
+                                           IsVisible="{Binding HasNoActivities}"
+                                           Style="{StaticResource BodyLabel}" />
+                                    <Label LineBreakMode="WordWrap"
+                                        Text="{Binding CyclePhaseNote, Converter={StaticResource LocalizedStringConverter}}"
+                                        Style="{StaticResource BodyLabel}" />
+                                </VerticalStackLayout>
+                            </Border>
+                        </Grid>
+                    </ScrollView>
+                    <VerticalStackLayout Grid.Row="1" Spacing="{StaticResource UiSpaceTight}">
+                        <Button Style="{StaticResource ButtonPrimary}" Text="{loc:LocalizedText Workout_Session_StartButton}"
+                                AutomationId="WorkoutSessionStartButton" Command="{Binding StartActivityCommand}" IsEnabled="{Binding CanStartActivity}" IsVisible="{Binding ShowStartButton}"
+                                SemanticProperties.Hint="{loc:LocalizedText Workout_Session_BeginActivityAccessibility}" />
+                        <Button Style="{StaticResource ButtonSecondary}" Text="{loc:LocalizedText Workout_Session_AbandonActivity}"
+                                AutomationId="WorkoutSessionAbandonActivityButton"
+                                Command="{Binding AbandonPlannedSessionCommand}" IsVisible="{Binding CanAbandonPlannedSession}" />
+                    </VerticalStackLayout>
+                </Grid>
+
+                <!-- ========== Timed activity: visible running state ========== -->
+                <Grid RowDefinitions="*,Auto" RowSpacing="{StaticResource UiSpaceControl}" IsVisible="{Binding IsTimedActivityScreen}">
+                    <ScrollView>
+                        <VerticalStackLayout Spacing="{StaticResource UiSpaceContent}" Padding="{StaticResource UiInsets0_24}">
+                            <VerticalStackLayout Spacing="{StaticResource UiSpaceTight}" HorizontalOptions="Center">
+                                <Border AutomationId="WorkoutSessionTimedVisual"
+                                        WidthRequest="{StaticResource UiDimension64}"
+                                        HeightRequest="{StaticResource UiDimension64}"
+                                        HorizontalOptions="Center"
+                                        StrokeThickness="{StaticResource UiStrokeWidth0}"
+                                        StrokeShape="{StaticResource UiRoundRectangleRadius20}"
+                                        BackgroundColor="{AppThemeBinding Light={StaticResource AccentSurface}, Dark={StaticResource AccentSurfaceDark}}">
+                                    <Image Source="{Binding SelectedActivity.IconGlyph, Converter={StaticResource StringToFluentIconImageSourceConverter}, ConverterParameter=Accent}"
+                                           WidthRequest="{StaticResource UiDimension32}"
+                                           HeightRequest="{StaticResource UiDimension32}"
+                                           Aspect="AspectFit"
+                                           HorizontalOptions="Center"
+                                           VerticalOptions="Center"
+                                           InputTransparent="True" />
+                                </Border>
+                                <Label LineBreakMode="WordWrap"
+                                       Text="{Binding SelectedActivity.Title, Converter={StaticResource LocalizedStringConverter}}"
+                                       Style="{StaticResource SectionTitle}"
+                                       HorizontalTextAlignment="Center"
+                                       SemanticProperties.HeadingLevel="Level2" />
+                            </VerticalStackLayout>
+                            <Border Style="{StaticResource CardSecondary}">
+                                <VerticalStackLayout Spacing="{StaticResource UiSpaceCompact}" HorizontalOptions="Fill">
+                                    <Label LineBreakMode="WordWrap"
+                                           Text="{Binding TimedActivityStateKey, Converter={StaticResource LocalizedStringConverter}}"
+                                           Style="{StaticResource CaptionCentered}" />
+                                    <Label LineBreakMode="WordWrap"
+                                           Text="{Binding TimedActivityPhaseKey, Converter={StaticResource LocalizedStringConverter}}"
+                                           IsVisible="{Binding HasTimedActivityPhase}"
+                                           Style="{StaticResource BodyStrong}"
+                                           HorizontalTextAlignment="Center"
+                                           SemanticProperties.HeadingLevel="Level3" />
+                                    <Label Text="{Binding TimedActivityElapsedText}"
+                                           Style="{StaticResource WorkoutNumber}"
+                                           HorizontalTextAlignment="Center"
+                                           SemanticProperties.Description="{loc:LocalizedText Workout_Session_TimedElapsedAccessibility}" />
+                                    <Label LineBreakMode="WordWrap"
+                                           Text="{Binding TimedActivityRemainingText, Converter={StaticResource LocalizedFormatConverter}, ConverterParameter=Workout_Session_TimedRemainingFormat}"
+                                           IsVisible="{Binding HasTimedActivityCountdown}"
+                                           Style="{StaticResource BodyCentered}" />
+                                    <ProgressBar Progress="{Binding TimedActivityProgressValue}"
+                                                 IsVisible="{Binding HasTimedActivityCountdown}"
+                                                 SemanticProperties.Description="{loc:LocalizedText Workout_Session_TimedProgressAccessibility}" />
+                                </VerticalStackLayout>
+                            </Border>
+                            <Label LineBreakMode="WordWrap"
+                                   Text="{loc:LocalizedText Workout_Session_TimedNoPhases}"
+                                   IsVisible="{Binding HasTimedActivityPhase, Converter={StaticResource InvertedBoolConverter}}"
+                                   Style="{StaticResource MutedLabel}"
+                                   HorizontalTextAlignment="Center" />
+                            <Border Style="{StaticResource CardSecondary}">
+                                <VerticalStackLayout Spacing="{StaticResource UiSpaceMicro}">
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource UiSpaceCompact}">
+                                        <Label LineBreakMode="WordWrap"
+                                               Text="{loc:LocalizedText Workout_Session_TimedRpeLabel}"
+                                               Style="{StaticResource CaptionLabel}" />
+                                        <Label Grid.Column="1" LineBreakMode="WordWrap"
+                                               Text="{Binding TimedActivityRpeText}"
+                                               Style="{StaticResource BodyStrong}" />
+                                    </Grid>
+                                    <Slider Minimum="0" Maximum="10"
+                                            Value="{Binding TimedActivityRpeValue, Mode=TwoWay}"
+                                            MinimumTrackColor="{StaticResource Primary}"
+                                            MaximumTrackColor="{AppThemeBinding Light={StaticResource InputStroke}, Dark={StaticResource InputStrokeDark}}"
+                                            ThumbColor="{StaticResource Primary}"
+                                            SemanticProperties.Description="{loc:LocalizedText Workout_Session_TimedRpeAccessibility}" />
+                                    <Label LineBreakMode="WordWrap"
+                                           Text="{loc:LocalizedText Workout_Session_TimedRpeHint}"
+                                           Style="{StaticResource MutedLabel}" />
+                                </VerticalStackLayout>
+                            </Border>
+                            <Border Style="{StaticResource CardSecondary}" IsVisible="{Binding ShowsTimedActivityDistance}">
+                                <VerticalStackLayout Spacing="{StaticResource UiSpaceMicro}">
+                                    <Label LineBreakMode="WordWrap"
+                                           Text="{loc:LocalizedText Workout_Session_TimedDistanceLabel}"
+                                           Style="{StaticResource CaptionLabel}" />
+                                    <Border Style="{StaticResource InputContainer}">
+                                        <Entry Style="{StaticResource WorkoutNumberEntry}"
+                                               Text="{Binding TimedActivityDistanceText, Mode=TwoWay}"
+                                               Keyboard="Numeric"
+                                               Placeholder="{loc:LocalizedText Workout_Session_TimedDistancePlaceholder}"
+                                               MaxLength="7"
+                                               ReturnType="Done"
+                                               SemanticProperties.Description="{loc:LocalizedText Workout_Session_TimedDistanceAccessibility}" />
+                                    </Border>
+                                    <Label LineBreakMode="WordWrap"
+                                           Text="{loc:LocalizedText Workout_Session_TimedDistanceHint}"
+                                           Style="{StaticResource MutedLabel}" />
+                                </VerticalStackLayout>
+                            </Border>
+                            <Label LineBreakMode="WordWrap"
+                                   Text="{Binding ActivityPrescriptionText}"
+                                   Style="{StaticResource MutedLabel}"
+                                   HorizontalTextAlignment="Center" />
+                        </VerticalStackLayout>
+                    </ScrollView>
+                    <VerticalStackLayout Grid.Row="1" Spacing="{StaticResource UiSpaceTight}"
+                                         Padding="{StaticResource UiInsets0_16_0_8}">
+                        <Button Style="{StaticResource ButtonPrimary}" Text="{loc:LocalizedText Workout_Session_FinishTimedActivity}"
+                                AutomationId="WorkoutSessionFinishTimedButton" Command="{Binding FinishTimedActivityCommand}"
+                                IsEnabled="{Binding CanInteract}"
+                                SemanticProperties.Hint="{loc:LocalizedText Workout_Session_FinishTimedActivityAccessibility}" />
+                        <Button Style="{StaticResource ButtonSecondary}" Text="{loc:LocalizedText Workout_Session_PauseButton}"
+                                Command="{Binding PauseTimedActivityCommand}"
+                                IsEnabled="{Binding CanPauseTimedActivity}"
+                                IsVisible="{Binding IsTimedActivityPaused, Converter={StaticResource InvertedBoolConverter}}" />
+                        <Button Style="{StaticResource ButtonSecondary}" Text="{loc:LocalizedText Workout_Session_ResumeButton}"
+                                Command="{Binding ResumeTimedActivityCommand}"
+                                IsEnabled="{Binding CanResumeTimedActivity}"
+                                IsVisible="{Binding IsTimedActivityPaused}" />
+                        <Button Style="{StaticResource ButtonSecondary}" Text="{loc:LocalizedText Workout_Session_AbandonActivity}"
+                                AutomationId="WorkoutSessionAbandonActivityButton"
+                                Command="{Binding AbandonPlannedSessionCommand}" IsVisible="{Binding CanAbandonPlannedSession}" />
+                    </VerticalStackLayout>
+                </Grid>
+
+                <!-- ========== One exercise at a time ========== -->
+                <Grid RowDefinitions="Auto,*,Auto,Auto" RowSpacing="{StaticResource UiSpaceTight}" IsVisible="{Binding IsExerciseFlow}">
+                    <!-- Progress indicator and exercise position -->
+                    <VerticalStackLayout Spacing="{StaticResource UiSpacing2}">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource UiSpaceTight}">
+                            <Label LineBreakMode="WordWrap"
+                                AutomationId="WorkoutSessionExercisePosition" Text="{Binding ExercisePositionText, Converter={StaticResource LocalizedStringConverter}}"
+                                Style="{StaticResource CaptionLabel}" VerticalOptions="Center"
+                                SemanticProperties.HeadingLevel="Level2"
+                                SemanticProperties.Description="{Binding ExercisePositionText, Converter={StaticResource LocalizedStringConverter}}" />
+                            <Button Grid.Column="1" Text="{loc:LocalizedText Workout_Session_PreviousExerciseButton}"
+                                    Command="{Binding PreviousExerciseCommand}"
+                                    Style="{StaticResource ButtonSecondary}"
+                                    SemanticProperties.Hint="{loc:LocalizedText Workout_Session_GoToPrevExerciseAccessibility}">
+                                <Button.Triggers>
+                                    <DataTrigger TargetType="Button" Binding="{Binding CurrentExerciseIndex}" Value="0">
+                                        <Setter Property="IsVisible" Value="False" />
+                                    </DataTrigger>
+                                </Button.Triggers>
+                            </Button>
+                        </Grid>
+                        <ScrollView Orientation="Horizontal" HorizontalScrollBarVisibility="Never">
+                            <HorizontalStackLayout BindableLayout.ItemsSource="{Binding ExerciseProgress}" HorizontalOptions="Center">
+                                <BindableLayout.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:SessionExerciseProgress">
+                                        <Grid WidthRequest="{StaticResource UiDimension40}" HeightRequest="{StaticResource UiDimension36}"
+                                              SemanticProperties.Description="{Binding AccessibilityText, Converter={StaticResource LocalizedStringConverter}}">
+                                            <Grid.GestureRecognizers>
+                                                <TapGestureRecognizer
+                                                    Command="{Binding JumpToExerciseCommand, Source={RelativeSource AncestorType={x:Type vm:WorkoutSessionViewModel}}, x:DataType=vm:WorkoutSessionViewModel}"
+                                                    CommandParameter="{Binding Index}" />
+                                            </Grid.GestureRecognizers>
+                                            <Border WidthRequest="{StaticResource UiDimension10}" HeightRequest="{StaticResource UiDimension10}" StrokeShape="{StaticResource UiRoundRectangleRadius5}"
+                                                    StrokeThickness="{StaticResource UiStrokeWidth0}" HorizontalOptions="Center"
+                                                    VerticalOptions="Center"
+                                                    BackgroundColor="{AppThemeBinding Light={StaticResource InputStroke}, Dark={StaticResource InputStrokeDark}}">
+                                                <Border.Triggers>
+                                                    <DataTrigger TargetType="Border" Binding="{Binding IsCurrent}"
+                                                                 Value="True">
+                                                        <Setter Property="BackgroundColor"
+                                                                Value="{StaticResource Primary}" />
+                                                        <Setter Property="Opacity" Value="0.3" />
+                                                    </DataTrigger>
+                                                    <DataTrigger TargetType="Border" Binding="{Binding IsLogged}"
+                                                                 Value="True">
+                                                        <Setter Property="BackgroundColor"
+                                                                Value="{StaticResource Primary}" />
+                                                        <Setter Property="Opacity" Value="1" />
+                                                    </DataTrigger>
+                                                    <DataTrigger TargetType="Border" Binding="{Binding IsSkipped}"
+                                                                 Value="True">
+                                                        <Setter Property="BackgroundColor" Value="{StaticResource Transparent}" />
+                                                        <Setter Property="Stroke"
+                                                                Value="{AppThemeBinding Light={StaticResource TextSecondary}, Dark={StaticResource TextSecondaryDark}}" />
+                                                        <Setter Property="StrokeThickness" Value="{StaticResource UiStrokeWidth1}" />
+                                                    </DataTrigger>
+                                                </Border.Triggers>
+                                            </Border>
+                                        </Grid>
+                                    </DataTemplate>
+                                </BindableLayout.ItemTemplate>
+                            </HorizontalStackLayout>
+                        </ScrollView>
+                    </VerticalStackLayout>
+
+                    <!-- Exercise detail + logging inputs -->
+                    <ScrollView x:Name="ExerciseScrollView" Grid.Row="1">
+                        <VerticalStackLayout Spacing="{StaticResource UiSpaceCompact}" Padding="{StaticResource UiInsets0_4}">
+                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{StaticResource UiSpaceCompact}">
+                                <Border AutomationId="WorkoutSessionExerciseVisual"
+                                        WidthRequest="{StaticResource UiDimension40}"
+                                        HeightRequest="{StaticResource UiDimension40}"
+                                        StrokeThickness="{StaticResource UiStrokeWidth0}"
+                                        StrokeShape="{StaticResource UiRoundRectangleRadius12}"
+                                        BackgroundColor="{AppThemeBinding Light={StaticResource AccentSurface}, Dark={StaticResource AccentSurfaceDark}}"
+                                        VerticalOptions="Start">
+                                    <Image Source="{Binding CurrentExercise.IconGlyph, Converter={StaticResource StringToFluentIconImageSourceConverter}, ConverterParameter=Accent}"
+                                           WidthRequest="{StaticResource UiDimension20}"
+                                           HeightRequest="{StaticResource UiDimension20}"
+                                           Aspect="AspectFit"
+                                           HorizontalOptions="Center"
+                                           VerticalOptions="Center"
+                                           InputTransparent="True" />
+                                </Border>
+                                <VerticalStackLayout Grid.Column="1" Spacing="{StaticResource UiSpacing2}" VerticalOptions="Center">
+                                    <Label LineBreakMode="WordWrap"
+                                           Text="{Binding CurrentExercise.Name, Converter={StaticResource LocalizedStringConverter}}"
+                                           Style="{StaticResource SectionTitle}"
+                                           SemanticProperties.HeadingLevel="Level3"
+                                           SemanticProperties.Description="{Binding CurrentExercise.Name, Converter={StaticResource LocalizedStringConverter}}" />
+                                    <Label LineBreakMode="WordWrap"
+                                           Text="{Binding CurrentExercise.TargetText, Converter={StaticResource LocalizedStringConverter}}"
+                                           Style="{StaticResource MutedLabel}"
+                                           SemanticProperties.Description="{Binding CurrentExercise.TargetText, Converter={StaticResource LocalizedStringConverter}}" />
+                                </VerticalStackLayout>
+                            </Grid>
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource UiSpaceTight}"
+                                  IsVisible="{Binding CurrentExercise.IsInSuperset}">
+                                <Label Text="{Binding CurrentExercise.SupersetLabel}" Style="{StaticResource CaptionLabel}"
+                                       VerticalOptions="Center" LineBreakMode="WordWrap" />
+                                <Button Grid.Column="1" Text="{loc:LocalizedText Workout_Session_SplitSuperset}"
+                                        AutomationId="WorkoutSessionSplitSupersetButton" Command="{Binding CurrentExercise.SplitSupersetCommand}"
+                                        IsEnabled="{Binding CanAbandonPlannedSession}" Style="{StaticResource ButtonSecondary}"
+                                        SemanticProperties.Hint="{loc:LocalizedText Workout_Session_SplitSuperset}" />
+                            </Grid>
+                            <Label Text="{Binding CurrentExercise.UnilateralModeLabel}" Style="{StaticResource CaptionLabel}"
+                                   IsVisible="{Binding CurrentExercise.IsUnilateral}" LineBreakMode="WordWrap" />
+                            <Label LineBreakMode="WordWrap"
+                                   Text="{Binding CurrentExercise.PreviousText, Converter={StaticResource LocalizedFormatConverter}, ConverterParameter=Workout_Session_PreviousWeightFormat}"
+                                   IsVisible="{Binding CurrentExercise.HasPreviousLog}"
+                                   Style="{StaticResource CaptionLabel}"
+                                   SemanticProperties.Description="{Binding CurrentExercise.PreviousText, Converter={StaticResource LocalizedStringConverter}}" />
+                            <Label Text="{Binding CurrentExercise.CalibrationPromptText}" Style="{StaticResource CaptionLabel}"
+                                   IsVisible="{Binding CurrentExercise.CalibrationPromptText, Converter={StaticResource StringToBoolConverter}}"
+                                   LineBreakMode="WordWrap" />
+                            <Label LineBreakMode="WordWrap"
+                                   Text="{Binding CurrentExercise.RecommendationText, Converter={StaticResource LocalizedStringConverter}}"
+                                   IsVisible="{Binding CurrentExercise.HasRecommendationText}"
+                                   Style="{StaticResource CaptionLabel}"
+                                   SemanticProperties.Description="{Binding CurrentExercise.RecommendationText, Converter={StaticResource LocalizedStringConverter}}" />
+                            <VerticalStackLayout BindingContext="{Binding CurrentExercise}"
+                                                 x:DataType="models:WorkoutExerciseItem" Spacing="{StaticResource UiSpaceCompact}">
+                                <!-- Per-set capture grouped in one card with hairline dividers for scannable logging -->
+                                <VerticalStackLayout IsVisible="{Binding UsesStrengthMetrics}"
+                                                     Spacing="{StaticResource UiSpaceTight}">
+                                    <Border Style="{StaticResource CardSecondary}">
+                                        <VerticalStackLayout BindableLayout.ItemsSource="{Binding Sets}"
+                                                             Spacing="{StaticResource UiSpaceCompact}">
+                                            <BindableLayout.ItemTemplate>
+                                                <DataTemplate x:DataType="models:ExerciseSetInputItem">
+                                                    <VerticalStackLayout Spacing="{StaticResource UiSpaceTight}">
+                                                        <BoxView IsVisible="{Binding ShowDivider}"
+                                                                 HeightRequest="{StaticResource UiDimension1}"
+                                                                 Color="{AppThemeBinding Light={StaticResource BorderMutedLight}, Dark={StaticResource BorderMutedDark}}"
+                                                                 BackgroundColor="{AppThemeBinding Light={StaticResource BorderMutedLight}, Dark={StaticResource BorderMutedDark}}" />
+                                                        <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="{StaticResource UiSpaceTight}">
+                                                            <Label Grid.Column="0" VerticalOptions="Center"
+                                                                   Text="{Binding SetDisplayText}"
+                                                                   LineBreakMode="WordWrap"
+                                                                   Style="{StaticResource BodyStrong}" />
+                                                            <CheckBox Grid.Column="1" VerticalOptions="Center"
+                                                                      IsChecked="{Binding TechniqueAcceptable, Mode=TwoWay}"
+                                                                      SemanticProperties.Description="{loc:LocalizedText Workout_Session_TechniqueAccessibility}" />
+                                                            <Border Grid.Column="2"
+                                                                    IsVisible="{Binding CanRemove}"
+                                                                    WidthRequest="{StaticResource PresentationMinimumTouchSize}"
+                                                                    HeightRequest="{StaticResource PresentationMinimumTouchSize}"
+                                                                    StrokeThickness="{StaticResource UiStrokeWidth0}"
+                                                                    BackgroundColor="{StaticResource Transparent}"
+                                                                    VerticalOptions="Center"
+                                                                    SemanticProperties.Description="{loc:LocalizedText Workout_Session_RemoveSetAccessibility}">
+                                                                <Border.GestureRecognizers>
+                                                                    <TapGestureRecognizer Command="{Binding RemoveCommand}" CommandParameter="{Binding .}" />
+                                                                </Border.GestureRecognizers>
+                                                                <Path Data="M3 8 L13 8"
+                                                                      Stroke="{AppThemeBinding Light={StaticResource TextSecondary}, Dark={StaticResource TextSecondaryDark}}"
+                                                                      StrokeThickness="{StaticResource UiStrokeWidth2}"
+                                                                      StrokeLineCap="Round"
+                                                                      WidthRequest="{StaticResource UiDimension16}"
+                                                                      HeightRequest="{StaticResource UiDimension16}"
+                                                                      HorizontalOptions="Center"
+                                                                      VerticalOptions="Center" />
+                                                            </Border>
+                                                        </Grid>
+
+                                                        <Grid ColumnDefinitions="*,*,*" ColumnSpacing="{StaticResource UiSpaceTight}">
+                                                            <VerticalStackLayout Grid.Column="0" Spacing="{StaticResource UiSpaceMicro}"
+                                                                                 IsVisible="{Binding ShowWeight}">
+                                                                <Label LineBreakMode="WordWrap" Text="{loc:LocalizedText Workout_Session_KgUnit}"
+                                                                       Style="{StaticResource CaptionLabel}" />
+                                                                <Border Style="{StaticResource InputContainer}">
+                                                                    <Entry Style="{StaticResource WorkoutNumberEntry}"
+                                                                           SemanticProperties.Description="{loc:LocalizedText Workout_Session_WeightInKgAccessibility}"
+                                                                           AutomationId="{Binding WeightAutomationId}" Text="{Binding WeightInput, Mode=TwoWay}"
+                                                                           Keyboard="Numeric"
+                                                                           Placeholder="{loc:LocalizedText Common_Placeholder_Zero}" />
+                                                                </Border>
+                                                            </VerticalStackLayout>
+
+                                                            <VerticalStackLayout Grid.Column="1" Spacing="{StaticResource UiSpaceMicro}">
+                                                                <Label LineBreakMode="WordWrap" Text="{loc:LocalizedText Workout_Session_RepsHeader}"
+                                                                       Style="{StaticResource CaptionLabel}" />
+                                                                <Border Style="{StaticResource InputContainer}"
+                                                                        IsVisible="{Binding ShowPerSideReps, Converter={StaticResource InvertedBoolConverter}}">
+                                                                    <Entry Style="{StaticResource WorkoutNumberEntry}"
+                                                                           SemanticProperties.Description="{loc:LocalizedText Workout_Session_RepsPerSetAccessibility}"
+                                                                           AutomationId="{Binding RepsAutomationId}" Text="{Binding RepsInput, Mode=TwoWay}"
+                                                                           Keyboard="Numeric"
+                                                                           Placeholder="{loc:LocalizedText Common_Placeholder_Zero}" />
+                                                                </Border>
+                                                                <Grid ColumnDefinitions="*,*" ColumnSpacing="{StaticResource UiSpaceMicro}"
+                                                                      IsVisible="{Binding ShowPerSideReps}">
+                                                                    <Border Style="{StaticResource InputContainer}" Padding="{StaticResource UiInsets4_0}">
+                                                                        <Entry Style="{StaticResource WorkoutNumberEntry}"
+                                                                               SemanticProperties.Description="{loc:LocalizedText Workout_Session_LeftSideReps}"
+                                                                               AutomationId="{Binding LeftRepsAutomationId}" Text="{Binding LeftSideRepsInput, Mode=TwoWay}" Keyboard="Numeric"
+                                                                               Placeholder="{loc:LocalizedText Workout_Session_LeftSideShort}" />
+                                                                    </Border>
+                                                                    <Border Grid.Column="1" Style="{StaticResource InputContainer}" Padding="{StaticResource UiInsets4_0}">
+                                                                        <Entry Style="{StaticResource WorkoutNumberEntry}"
+                                                                               SemanticProperties.Description="{loc:LocalizedText Workout_Session_RightSideReps}"
+                                                                               AutomationId="{Binding RightRepsAutomationId}" Text="{Binding RightSideRepsInput, Mode=TwoWay}" Keyboard="Numeric"
+                                                                               Placeholder="{loc:LocalizedText Workout_Session_RightSideShort}" />
+                                                                    </Border>
+                                                                </Grid>
+                                                            </VerticalStackLayout>
+
+                                                            <VerticalStackLayout Grid.Column="2" Spacing="{StaticResource UiSpaceMicro}">
+                                                                <Label LineBreakMode="WordWrap" Text="{loc:LocalizedText Workout_Session_RirHeader}"
+                                                                       Style="{StaticResource CaptionLabel}" />
+                                                                <Border Style="{StaticResource InputContainer}">
+                                                                    <Entry Style="{StaticResource WorkoutNumberEntry}"
+                                                                           SemanticProperties.Description="{loc:LocalizedText Workout_Session_RirAccessibility}"
+                                                                           AutomationId="{Binding RirAutomationId}" Text="{Binding RirInput, Mode=TwoWay}"
+                                                                           Keyboard="Numeric"
+                                                                           Placeholder="{loc:LocalizedText Workout_Session_RirHeader}" />
+                                                                </Border>
+                                                            </VerticalStackLayout>
+                                                        </Grid>
+                                                    </VerticalStackLayout>
+                                                </DataTemplate>
+                                            </BindableLayout.ItemTemplate>
+                                        </VerticalStackLayout>
+                                    </Border>
+                                    <Label Text="{loc:LocalizedText Workout_Session_RirHelpHint}"
+                                           Style="{StaticResource CaptionLabel}"
+                                           LineBreakMode="WordWrap" />
+                                    <Button Text="{loc:LocalizedText Workout_Session_AddSet}"
+                                            AutomationId="WorkoutSessionAddSetButton" Command="{Binding AddSetCommand}"
+                                            Style="{StaticResource ButtonSecondary}"
+                                            HorizontalOptions="Start" />
+                                </VerticalStackLayout>
+
+                                <!-- Duration input -->
+                                <VerticalStackLayout Spacing="{StaticResource UiSpaceMicro}" IsVisible="{Binding UsesDurationOnlyMetric}">
+                                    <Label LineBreakMode="WordWrap"
+                                        Text="{Binding DurationLabel, Converter={StaticResource LocalizedStringConverter}}"
+                                        Style="{StaticResource CaptionLabel}" />
+                                    <Border Style="{StaticResource InputContainer}">
+                                        <Entry Style="{StaticResource WorkoutNumberEntry}" SemanticProperties.Description="{loc:LocalizedText Workout_Session_DurationInMinutesAccessibility}"
+                                               Text="{Binding LoggedDurationMinutesText, Mode=TwoWay}"
+                                               Keyboard="Numeric" Placeholder="{loc:LocalizedText Common_Placeholder_Zero}"
+                                               ReturnType="Done" />
+                                    </Border>
+                                </VerticalStackLayout>
+
+                                <!-- Cardio inputs -->
+                                <Grid
+                                    RowDefinitions="Auto, Auto, Auto, Auto"
+                                    ColumnDefinitions="*,*"
+                                    RowSpacing="{StaticResource UiSpaceTight}"
+                                    ColumnSpacing="{StaticResource UiSpaceTight}"
+                                    IsVisible="{Binding UsesCardioMetricGrid}">
+                                    <VerticalStackLayout Grid.Row="0" Grid.Column="0" Spacing="{StaticResource UiSpaceMicro}"
+                                                         IsVisible="{Binding UsesDurationMetric}">
+                                        <Label LineBreakMode="WordWrap"
+                                            Text="{Binding DurationLabel, Converter={StaticResource LocalizedStringConverter}}"
+                                            Style="{StaticResource CaptionLabel}" />
+                                        <Border Style="{StaticResource InputContainer}">
+                                            <Entry Style="{StaticResource WorkoutNumberEntry}" SemanticProperties.Description="{loc:LocalizedText Workout_Session_DurationInMinutesAccessibility}"
+                                                   Text="{Binding LoggedDurationMinutesText, Mode=TwoWay}"
+                                                   Keyboard="Numeric" Placeholder="{loc:LocalizedText Common_Placeholder_Zero}"
+                                                   ReturnType="Next" />
+                                        </Border>
+                                    </VerticalStackLayout>
+
+                                    <VerticalStackLayout Grid.Row="0" Grid.Column="1" Spacing="{StaticResource UiSpaceMicro}"
+                                                         IsVisible="{Binding UsesDistanceMetric}">
+                                        <Label LineBreakMode="WordWrap"
+                                            Text="{Binding DistanceLabel, Converter={StaticResource LocalizedStringConverter}}"
+                                            Style="{StaticResource CaptionLabel}" />
+                                        <Border Style="{StaticResource InputContainer}">
+                                            <Entry Style="{StaticResource WorkoutNumberEntry}"
+                                                SemanticProperties.Description="{Binding DistanceLabel, Converter={StaticResource LocalizedStringConverter}}"
+                                                Text="{Binding LoggedDistanceKmText, Mode=TwoWay}"
+                                                Keyboard="Numeric" Placeholder="{loc:LocalizedText Common_Placeholder_Zero}"
+                                                ReturnType="Next" />
+                                        </Border>
+                                    </VerticalStackLayout>
+
+                                    <VerticalStackLayout Grid.Row="1" Grid.Column="0" Spacing="{StaticResource UiSpaceMicro}"
+                                                         IsVisible="{Binding UsesPaceMetric}">
+                                        <Label LineBreakMode="WordWrap"
+                                            Text="{Binding PaceLabel, Converter={StaticResource LocalizedStringConverter}}"
+                                            Style="{StaticResource CaptionLabel}" />
+                                        <Border Style="{StaticResource InputContainer}">
+                                            <Entry
+                                                SemanticProperties.Description="{Binding PaceLabel, Converter={StaticResource LocalizedStringConverter}}"
+                                                Text="{Binding LoggedPaceText, Mode=TwoWay}"
+                                                Placeholder="{loc:LocalizedText Common_Placeholder_TimeExample}"
+                                                ReturnType="Next" />
+                                        </Border>
+                                    </VerticalStackLayout>
+
+                                    <VerticalStackLayout Grid.Row="1" Grid.Column="1" Spacing="{StaticResource UiSpaceMicro}"
+                                                         IsVisible="{Binding UsesHeartRateMetric}">
+                                        <Label LineBreakMode="WordWrap"
+                                            Text="{Binding HeartRateLabel, Converter={StaticResource LocalizedStringConverter}}"
+                                            Style="{StaticResource CaptionLabel}" />
+                                        <Border Style="{StaticResource InputContainer}">
+                                            <Entry Style="{StaticResource WorkoutNumberEntry}" SemanticProperties.Description="{loc:LocalizedText Workout_Session_HeartRateAccessibility}"
+                                                   Text="{Binding LoggedHeartRateText, Mode=TwoWay}"
+                                                   Keyboard="Numeric" Placeholder="{loc:LocalizedText Common_Placeholder_Zero}"
+                                                   ReturnType="Next" />
+                                        </Border>
+                                    </VerticalStackLayout>
+
+                                    <VerticalStackLayout Grid.Row="2" Grid.Column="0" Spacing="{StaticResource UiSpaceMicro}"
+                                                         IsVisible="{Binding UsesPowerMetric}">
+                                        <Label LineBreakMode="WordWrap"
+                                            Text="{Binding PowerLabel, Converter={StaticResource LocalizedStringConverter}}"
+                                            Style="{StaticResource CaptionLabel}" />
+                                        <Border Style="{StaticResource InputContainer}">
+                                            <Entry Style="{StaticResource WorkoutNumberEntry}" SemanticProperties.Description="{loc:LocalizedText Workout_Session_WattsAccessibility}"
+                                                   Text="{Binding LoggedPowerWattsText, Mode=TwoWay}"
+                                                   Keyboard="Numeric" Placeholder="{loc:LocalizedText Common_Placeholder_Zero}"
+                                                   ReturnType="Next" />
+                                        </Border>
+                                    </VerticalStackLayout>
+
+                                    <VerticalStackLayout Grid.Row="2" Grid.Column="1" Spacing="{StaticResource UiSpaceMicro}"
+                                                         IsVisible="{Binding UsesCadenceMetric}">
+                                        <Label LineBreakMode="WordWrap"
+                                            Text="{Binding CadenceLabel, Converter={StaticResource LocalizedStringConverter}}"
+                                            Style="{StaticResource CaptionLabel}" />
+                                        <Border Style="{StaticResource InputContainer}">
+                                            <Entry Style="{StaticResource WorkoutNumberEntry}" SemanticProperties.Description="{loc:LocalizedText Workout_Session_CadenceAccessibility}"
+                                                   Text="{Binding LoggedCadenceRpmText, Mode=TwoWay}"
+                                                   Keyboard="Numeric" Placeholder="{loc:LocalizedText Common_Placeholder_Zero}"
+                                                   ReturnType="Next" />
+                                        </Border>
+                                    </VerticalStackLayout>
+
+                                    <VerticalStackLayout Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="2" Spacing="{StaticResource UiSpaceMicro}"
+                                                         IsVisible="{Binding UsesEffortMetric}">
+                                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource UiSpaceCompact}">
+                                            <Label LineBreakMode="WordWrap"
+                                                Text="{Binding EffortLabel, Converter={StaticResource LocalizedStringConverter}}"
+                                                Style="{StaticResource CaptionLabel}" />
+                                            <Label LineBreakMode="WordWrap" Grid.Column="1"
+                                                   Text="{Binding EffortDisplayText, Converter={StaticResource LocalizedStringConverter}}"
+                                                   Style="{StaticResource BodyStrong}" />
+                                        </Grid>
+                                        <Slider Minimum="1" Maximum="10"
+                                                Value="{Binding EffortSliderValue, Mode=TwoWay}"
+                                                DragCompleted="OnEffortDragCompleted"
+                                                MinimumTrackColor="{StaticResource Primary}"
+                                                MaximumTrackColor="{AppThemeBinding Light={StaticResource InputStroke}, Dark={StaticResource InputStrokeDark}}"
+                                                ThumbColor="{StaticResource Primary}"
+                                                SemanticProperties.Description="{loc:LocalizedText Workout_Session_EffortRatingAccessibility}"
+                                                SemanticProperties.Hint="{loc:LocalizedText Workout_Session_AdjustWholeNumberAccessibility}" />
+                                        <Grid ColumnDefinitions="*,Auto">
+                                            <Label LineBreakMode="WordWrap" Text="{loc:LocalizedText Workout_Session_RpeLightLabel}"
+                                                   Style="{StaticResource CaptionLabel}" />
+                                            <Label LineBreakMode="WordWrap" Grid.Column="1" Text="{loc:LocalizedText Workout_Session_RpeVeryHardLabel}"
+                                                   Style="{StaticResource CaptionLabel}" />
+                                        </Grid>
+                                    </VerticalStackLayout>
+                                </Grid>
+                            </VerticalStackLayout>
+
+                            <!-- Secondary exercise tools stay grouped in one card below the sets so logging owns the viewport. -->
+                            <Border Style="{StaticResource CardSecondary}"
+                                    IsVisible="{Binding IsRestTimerVisible, Converter={StaticResource InvertedBoolConverter}}">
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding StartRestTimerCommand}">
+                                        <TapGestureRecognizer.CommandParameter>
+                                            <x:Int32>60</x:Int32>
+                                        </TapGestureRecognizer.CommandParameter>
+                                    </TapGestureRecognizer>
+                                </Border.GestureRecognizers>
+                                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="{StaticResource UiSpaceCompact}">
+                                    <mi:MauiIcon Icon="{mi:Fluent Timer24}" IconSize="{StaticResource UiDimension20}"
+                                                 IconColor="{StaticResource Primary}" WidthRequest="{StaticResource UiDimension24}" HeightRequest="{StaticResource UiDimension24}"
+                                                 VerticalOptions="Center" />
+                                    <Label Grid.Column="1" LineBreakMode="WordWrap"
+                                           Text="{loc:LocalizedText Workout_Session_Start60SecRestAccessibility}"
+                                           Style="{StaticResource BodyStrong}" VerticalOptions="Center" />
+                                    <Path Grid.Column="2" Data="M5 2 L11 8 L5 14" Stroke="{StaticResource Primary}"
+                                          StrokeThickness="{StaticResource UiStrokeWidth2}" WidthRequest="{StaticResource UiDimension16}" HeightRequest="{StaticResource UiDimension16}"
+                                          VerticalOptions="Center" />
+                                </Grid>
+                            </Border>
+
+                            <Border Style="{StaticResource CardSecondary}">
+                                <VerticalStackLayout Spacing="{StaticResource UiSpaceCompact}">
+                                    <!-- Tips & technique -->
+                                    <VerticalStackLayout Spacing="{StaticResource UiSpaceTight}">
+                                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource UiSpaceTight}"
+                                              MinimumHeightRequest="{StaticResource PresentationMinimumTouchSize}">
+                                            <Grid.GestureRecognizers>
+                                                <TapGestureRecognizer Command="{Binding ToggleTipsCommand}" />
+                                            </Grid.GestureRecognizers>
+                                            <Label LineBreakMode="WordWrap"
+                                                   Text="{Binding TipsButtonText, Converter={StaticResource LocalizedStringConverter}}"
+                                                   Style="{StaticResource BodyStrong}"
+                                                   VerticalOptions="Center"
+                                                   SemanticProperties.Hint="{loc:LocalizedText Workout_Session_ToggleTipsAccessibility}" />
+                                            <Path Grid.Column="1" Data="M2 4 L8 10 L14 4" Stroke="{StaticResource Primary}"
+                                                  StrokeThickness="{StaticResource UiStrokeWidth2}" WidthRequest="{StaticResource UiDimension16}" HeightRequest="{StaticResource UiDimension16}"
+                                                  VerticalOptions="Center" />
+                                        </Grid>
+                                        <VerticalStackLayout Spacing="{StaticResource UiSpaceCompact}" IsVisible="{Binding IsTipsExpanded}">
+                                            <Label LineBreakMode="WordWrap"
+                                                   Text="{Binding CurrentExercise.WhyText, Converter={StaticResource LocalizedStringConverter}}"
+                                                   Style="{StaticResource BodyLabel}" />
+                                            <Label LineBreakMode="WordWrap"
+                                                   Text="{Binding CurrentExercise.CuesText, Converter={StaticResource LocalizedStringConverter}}"
+                                                   Style="{StaticResource BodyLabel}" />
+                                            <Label LineBreakMode="WordWrap"
+                                                   Text="{Binding CurrentExercise.QuickTipsText, Converter={StaticResource LocalizedStringConverter}}"
+                                                   IsVisible="{Binding CurrentExercise.HasQuickTips}"
+                                                   Style="{StaticResource BodyLabel}" />
+                                        </VerticalStackLayout>
+                                    </VerticalStackLayout>
+
+                                    <BoxView HeightRequest="{StaticResource UiDimension1}"
+                                             Color="{AppThemeBinding Light={StaticResource BorderMutedLight}, Dark={StaticResource BorderMutedDark}}"
+                                             BackgroundColor="{AppThemeBinding Light={StaticResource BorderMutedLight}, Dark={StaticResource BorderMutedDark}}" />
+
+                                    <!-- Movement notes -->
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource UiSpaceTight}"
+                                          MinimumHeightRequest="{StaticResource PresentationMinimumTouchSize}"
+                                          SemanticProperties.Hint="{loc:LocalizedText Workout_Session_NoteEditorTitle}">
+                                        <Grid.GestureRecognizers>
+                                            <TapGestureRecognizer Command="{Binding OpenMovementNoteCommand}" />
+                                        </Grid.GestureRecognizers>
+                                        <Label LineBreakMode="WordWrap"
+                                               Text="{loc:LocalizedText Workout_Session_NoteButton}"
+                                               Style="{StaticResource BodyStrong}"
+                                               VerticalOptions="Center" />
+                                        <Path Grid.Column="1" Data="M5 2 L11 8 L5 14" Stroke="{StaticResource Primary}"
+                                              StrokeThickness="{StaticResource UiStrokeWidth2}" WidthRequest="{StaticResource UiDimension16}" HeightRequest="{StaticResource UiDimension16}"
+                                              VerticalOptions="Center" />
+                                    </Grid>
+
+                                    <BoxView HeightRequest="{StaticResource UiDimension1}"
+                                             Color="{AppThemeBinding Light={StaticResource BorderMutedLight}, Dark={StaticResource BorderMutedDark}}"
+                                             BackgroundColor="{AppThemeBinding Light={StaticResource BorderMutedLight}, Dark={StaticResource BorderMutedDark}}" />
+
+                                    <!-- Optional exercise marker -->
+                                    <VerticalStackLayout Spacing="{StaticResource UiSpaceTight}"
+                                                         BindingContext="{Binding CurrentExercise}"
+                                                         x:DataType="models:WorkoutExerciseItem">
+                                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource UiSpaceCompact}">
+                                            <Label LineBreakMode="WordWrap" Text="{loc:LocalizedText Workout_Readiness_OptionalExercise}"
+                                                   Style="{StaticResource BodyLabel}" VerticalOptions="Center" />
+                                            <Switch Grid.Column="1" IsToggled="{Binding IsOptional, Mode=TwoWay}"
+                                                    IsEnabled="{Binding CanMarkOptional}"
+                                                    SemanticProperties.Description="{loc:LocalizedText Workout_Readiness_OptionalExercise}"
+                                                    OnColor="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource ActionSurfaceDark}}"
+                                                    ThumbColor="{StaticResource ControlThumbLight}"
+                                                    Toggled="OnOptionalExerciseToggled" />
+                                        </Grid>
+                                        <FlexLayout Direction="Row" Wrap="Wrap" JustifyContent="SpaceBetween" AlignItems="Center"
+                                                    IsVisible="{Binding IsOptional}">
+                                            <Label LineBreakMode="WordWrap" Text="{loc:LocalizedText Workout_Readiness_OptionalSets}"
+                                                   Style="{StaticResource BodyLabel}" VerticalOptions="Center"
+                                                   Margin="{StaticResource UiInsets0_0_8_0}" FlexLayout.Shrink="0" />
+                                            <HorizontalStackLayout Spacing="{StaticResource UiSpaceTight}" VerticalOptions="Center" FlexLayout.Shrink="0">
+                                                <Stepper Minimum="0" Maximum="{Binding MaxOptionalSets}"
+                                                         Increment="1" Value="{Binding OptionalSets, Mode=TwoWay}"
+                                                         IsEnabled="{Binding CanMarkOptional}"
+                                                         SemanticProperties.Description="{loc:LocalizedText Workout_Readiness_OptionalSets}"
+                                                         ValueChanged="OnOptionalSetsChanged" />
+                                                <Label Text="{Binding OptionalSets}" Style="{StaticResource BodyLabel}"
+                                                       VerticalOptions="Center" />
+                                            </HorizontalStackLayout>
+                                        </FlexLayout>
+                                        <Label LineBreakMode="WordWrap" Text="{loc:LocalizedText Workout_Readiness_OneRequiredSetHint}"
+                                               Style="{StaticResource CaptionLabel}" IsVisible="{Binding IsOptional}" />
+                                    </VerticalStackLayout>
+
+                                    <BoxView HeightRequest="{StaticResource UiDimension1}"
+                                             Color="{AppThemeBinding Light={StaticResource BorderMutedLight}, Dark={StaticResource BorderMutedDark}}"
+                                             BackgroundColor="{AppThemeBinding Light={StaticResource BorderMutedLight}, Dark={StaticResource BorderMutedDark}}" />
+
+                                    <!-- Swap / Skip / Pain action strip -->
+                                    <FlexLayout Direction="Row" Wrap="Wrap" JustifyContent="SpaceBetween" AlignItems="Center">
+                                        <Border IsVisible="{Binding CurrentExercise.UsesStrengthMetrics}"
+                                                MinimumHeightRequest="{StaticResource PresentationMinimumTouchSize}"
+                                                Padding="{StaticResource UiInsets8_4}"
+                                                StrokeThickness="{StaticResource UiStrokeWidth0}"
+                                                BackgroundColor="{StaticResource Transparent}"
+                                                FlexLayout.Shrink="0"
+                                                SemanticProperties.Hint="{loc:LocalizedText Workout_Session_SwapExerciseAccessibility}">
+                                            <Border.GestureRecognizers>
+                                                <TapGestureRecognizer Command="{Binding OpenSwapPanelCommand}" />
+                                            </Border.GestureRecognizers>
+                                            <Label LineBreakMode="WordWrap" Text="{loc:LocalizedText Workout_Session_SwapButton}"
+                                                   Style="{StaticResource BodyStrong}" VerticalOptions="Center" />
+                                        </Border>
+                                        <Border MinimumHeightRequest="{StaticResource PresentationMinimumTouchSize}"
+                                                Padding="{StaticResource UiInsets8_4}"
+                                                StrokeThickness="{StaticResource UiStrokeWidth0}"
+                                                BackgroundColor="{StaticResource Transparent}"
+                                                FlexLayout.Shrink="0"
+                                                SemanticProperties.Hint="{loc:LocalizedText Workout_Session_SkipExerciseAccessibility}">
+                                            <Border.GestureRecognizers>
+                                                <TapGestureRecognizer Command="{Binding SkipExerciseCommand}" />
+                                            </Border.GestureRecognizers>
+                                            <Label LineBreakMode="WordWrap" Text="{loc:LocalizedText Workout_Session_SkipButton}"
+                                                   Style="{StaticResource BodyStrong}" VerticalOptions="Center" />
+                                        </Border>
+                                        <Border MinimumHeightRequest="{StaticResource PresentationMinimumTouchSize}"
+                                                Padding="{StaticResource UiInsets8_4}"
+                                                StrokeThickness="{StaticResource UiStrokeWidth0}"
+                                                BackgroundColor="{StaticResource Transparent}"
+                                                FlexLayout.Shrink="0"
+                                                AutomationId="WorkoutSessionReportPainButton"
+                                                SemanticProperties.Hint="{loc:LocalizedText Workout_Session_PainAccessibility}">
+                                            <Border.GestureRecognizers>
+                                                <TapGestureRecognizer Command="{Binding ReportPainCommand}" />
+                                            </Border.GestureRecognizers>
+                                            <Label LineBreakMode="WordWrap" Text="{loc:LocalizedText Workout_Session_PainButton}"
+                                                   Style="{StaticResource BodyStrong}" VerticalOptions="Center" />
+                                        </Border>
+                                    </FlexLayout>
+                                </VerticalStackLayout>
+                            </Border>
+                        </VerticalStackLayout>
+                    </ScrollView>
+
+                    <VerticalStackLayout Grid.Row="2" Spacing="{StaticResource UiSpaceTight}" IsVisible="{Binding IsRestTimerVisible}">
+                        <Label LineBreakMode="WordWrap"
+                            Text="{Binding RestTimerDisplay, Converter={StaticResource LocalizedStringConverter}}"
+                            Style="{StaticResource WorkoutNumber}"
+                            HorizontalTextAlignment="Center"
+                            SemanticProperties.Description="{loc:LocalizedText Workout_Session_RestTimerCountdownAccessibility}" />
+                        <ProgressBar Progress="{Binding RestTimerProgress}" />
+                        <FlexLayout Direction="Row" Wrap="Wrap" JustifyContent="Center" AlignItems="Start">
+                            <Button Text="{loc:LocalizedText Workout_Session_PauseButton}"
+                                    Command="{Binding PauseRestTimerCommand}"
+                                    IsVisible="{Binding IsRestTimerRunning}" Style="{StaticResource ButtonSecondary}" />
+                            <Button Text="{loc:LocalizedText Workout_Session_ResumeButton}"
+                                    Command="{Binding ResumeRestTimerCommand}"
+                                    IsVisible="{Binding IsRestTimerRunning, Converter={StaticResource InvertedBoolConverter}}"
+                                    Style="{StaticResource ButtonSecondary}" />
+                            <Button Text="{loc:LocalizedText Workout_Session_Plus30SecButton}"
+                                    Command="{Binding AddRestTimerSecondsCommand}"
+                                    Style="{StaticResource ButtonSecondary}">
+                                <Button.CommandParameter>
+                                    <x:Int32>30</x:Int32>
+                                </Button.CommandParameter>
+                            </Button>
+                            <Button Text="{loc:LocalizedText Workout_Session_DoneButton}" Command="{Binding StopRestTimerCommand}"
+                                    Style="{StaticResource ButtonSecondary}" />
+                        </FlexLayout>
+                    </VerticalStackLayout>
+
+                    <!-- Single-button primary bottom action bar so keyboard focus keeps sets visible -->
+                    <Button Style="{StaticResource ButtonPrimary}" Grid.Row="3" Text="{loc:LocalizedText Workout_Session_NextExerciseButton}"
+                            AutomationId="WorkoutSessionNextExerciseButton" Command="{Binding NextExerciseCommand}"
+                            SemanticProperties.Hint="{loc:LocalizedText Workout_Session_SaveAndNextAccessibility}" />
+                </Grid>
+
+                <!-- ========== Activity summary ========== -->
+                <Grid RowDefinitions="*,Auto" RowSpacing="{StaticResource UiSpaceControl}" IsVisible="{Binding IsActivitySummary}">
+                    <ScrollView>
+                        <VerticalStackLayout Spacing="{StaticResource UiSpaceContent}" Padding="{StaticResource UiInsets0_24}">
+                            <Border x:Name="CompletionBadge" WidthRequest="{StaticResource UiDimension64}" HeightRequest="{StaticResource UiDimension64}"
+                                    StrokeShape="{StaticResource UiRoundRectangleRadius32}" StrokeThickness="{StaticResource UiStrokeWidth0}"
+                                    BackgroundColor="{StaticResource Primary}" HorizontalOptions="Center">
+                                <Path Data="M2 12 L8 18 L22 3" Stroke="{StaticResource ContrastInk}" StrokeThickness="{StaticResource UiStrokeWidth3}"
+                                      StrokeLineCap="Round" StrokeLineJoin="Round" Aspect="Uniform"
+                                      HeightRequest="{StaticResource UiDimension32}" WidthRequest="{StaticResource UiDimension32}" HorizontalOptions="Center"
+                                      VerticalOptions="Center"
+                                      SemanticProperties.Description="{loc:LocalizedText Workout_Session_CheckmarkAccessibility}" />
+                            </Border>
+                            <VerticalStackLayout Spacing="{StaticResource UiSpaceTight}">
+                                <Label LineBreakMode="WordWrap"
+                                    Text="{Binding SummaryTitle, Converter={StaticResource LocalizedStringConverter}}"
+                                    Style="{StaticResource SectionTitle}"
+                                    HorizontalTextAlignment="Center"
+                                    SemanticProperties.HeadingLevel="Level2" />
+                                <Label LineBreakMode="WordWrap"
+                                    Text="{Binding SelectedActivity.Title, Converter={StaticResource LocalizedStringConverter}}"
+                                    Style="{StaticResource BodyCentered}" />
+                                <Label LineBreakMode="WordWrap"
+                                    Text="{Binding SummaryStatusText, Converter={StaticResource LocalizedStringConverter}}"
+                                    Style="{StaticResource CaptionCentered}"
+                                    SemanticProperties.Description="{Binding SummaryStatusText, Converter={StaticResource LocalizedStringConverter}}" />
+                                <Label LineBreakMode="WordWrap" Text="{loc:LocalizedText Workout_Session_PainLogReminder}"
+                                       Style="{StaticResource CaptionCentered}" IsVisible="{Binding HasPainReports}" />
+                            </VerticalStackLayout>
+                            <!-- Strength metrics: volume, PRs and time. Timed activities use the row below
+                                 instead, so the two sets never share a column. -->
+                            <sharedControls:AdaptiveRow Columns="3" ColumnSpacing="{StaticResource UiSpaceTight}" RowSpacing="{StaticResource UiSpaceTight}"
+                                  IsVisible="{Binding ShowStrengthSummaryMetrics}">
+                                <Border Style="{StaticResource CardSecondary}"
+                                        SemanticProperties.Description="{Binding SummaryTotalVolume, Converter={StaticResource LocalizedFormatConverter}, ConverterParameter=Workout_Session_TotalVolumeFormat}">
+                                    <Grid RowDefinitions="Auto,Auto" RowSpacing="{StaticResource UiSpaceMicro}">
+                                        <Label LineBreakMode="WordWrap"
+                                            Text="{Binding SummaryTotalVolume, Converter={StaticResource LocalizedStringConverter}}"
+                                            Style="{StaticResource WorkoutMetricValue}" />
+                                        <Label LineBreakMode="WordWrap" Grid.Row="1" Text="{loc:LocalizedText Workout_Session_VolumeHeader}"
+                                               Style="{StaticResource WorkoutMetricLabel}" />
+                                    </Grid>
+                                </Border>
+                                <Border Style="{StaticResource CardSecondary}"
+                                        SemanticProperties.Description="{Binding SummaryPrCount, Converter={StaticResource LocalizedFormatConverter}, ConverterParameter=Workout_Session_WeightPrsFormat}">
+                                    <Grid RowDefinitions="Auto,Auto" RowSpacing="{StaticResource UiSpaceMicro}">
+                                        <Label LineBreakMode="WordWrap"
+                                            Text="{Binding SummaryPrCount, Converter={StaticResource LocalizedStringConverter}}"
+                                            Style="{StaticResource WorkoutMetricValue}" />
+                                        <Label LineBreakMode="WordWrap" Grid.Row="1" Text="{loc:LocalizedText Workout_Session_WeightPrsTitle}"
+                                               Style="{StaticResource WorkoutMetricLabel}" />
+                                    </Grid>
+                                </Border>
+                                <Border Style="{StaticResource CardSecondary}"
+                                        SemanticProperties.Description="{Binding SummaryDuration, Converter={StaticResource LocalizedFormatConverter}, ConverterParameter=Workout_Session_TimeFormat}">
+                                    <Grid RowDefinitions="Auto,Auto" RowSpacing="{StaticResource UiSpaceMicro}">
+                                        <Label LineBreakMode="WordWrap"
+                                            Text="{Binding SummaryDuration, Converter={StaticResource LocalizedStringConverter}}"
+                                            Style="{StaticResource WorkoutMetricValue}" />
+                                        <Label LineBreakMode="WordWrap" Grid.Row="1" Text="{loc:LocalizedText Workout_Session_TimeLabel}"
+                                               Style="{StaticResource WorkoutMetricLabel}" />
+                                    </Grid>
+                                </Border>
+                            </sharedControls:AdaptiveRow>
+
+                            <!-- Timed metrics: time, optional effort and distance only when it was recorded. -->
+                            <sharedControls:AdaptiveRow Columns="3" ColumnSpacing="{StaticResource UiSpaceTight}" RowSpacing="{StaticResource UiSpaceTight}"
+                                  IsVisible="{Binding IsTimedActivitySummary}">
+                                <Border Style="{StaticResource CardSecondary}"
+                                        SemanticProperties.Description="{Binding SummaryDuration, Converter={StaticResource LocalizedFormatConverter}, ConverterParameter=Workout_Session_TimeFormat}">
+                                    <Grid RowDefinitions="Auto,Auto" RowSpacing="{StaticResource UiSpaceMicro}">
+                                        <Label LineBreakMode="WordWrap"
+                                            Text="{Binding SummaryDuration, Converter={StaticResource LocalizedStringConverter}}"
+                                            Style="{StaticResource WorkoutMetricValue}" />
+                                        <Label LineBreakMode="WordWrap" Grid.Row="1" Text="{loc:LocalizedText Workout_Session_TimeLabel}"
+                                               Style="{StaticResource WorkoutMetricLabel}" />
+                                    </Grid>
+                                </Border>
+                                <Border Style="{StaticResource CardSecondary}"
+                                        SemanticProperties.Description="{Binding SummaryEffortText}">
+                                    <Grid RowDefinitions="Auto,Auto" RowSpacing="{StaticResource UiSpaceMicro}">
+                                        <Label LineBreakMode="WordWrap"
+                                            Text="{Binding SummaryEffortText}"
+                                            Style="{StaticResource WorkoutMetricValue}" />
+                                        <Label LineBreakMode="WordWrap" Grid.Row="1" Text="{loc:LocalizedText Workout_Session_SummaryEffortHeader}"
+                                               Style="{StaticResource WorkoutMetricLabel}" />
+                                    </Grid>
+                                </Border>
+                                <Border Style="{StaticResource CardSecondary}"
+                                        IsVisible="{Binding HasSummaryDistance}"
+                                        SemanticProperties.Description="{Binding SummaryDistanceText}">
+                                    <Grid RowDefinitions="Auto,Auto" RowSpacing="{StaticResource UiSpaceMicro}">
+                                        <Label LineBreakMode="WordWrap"
+                                            Text="{Binding SummaryDistanceText}"
+                                            Style="{StaticResource WorkoutMetricValue}" />
+                                        <Label LineBreakMode="WordWrap" Grid.Row="1" Text="{loc:LocalizedText Workout_Session_SummaryDistanceHeader}"
+                                               Style="{StaticResource WorkoutMetricLabel}" />
+                                    </Grid>
+                                </Border>
+                            </sharedControls:AdaptiveRow>
+                        </VerticalStackLayout>
+                    </ScrollView>
+                    <Grid Grid.Row="1" RowDefinitions="Auto,Auto" RowSpacing="{StaticResource UiSpaceTight}">
+                        <Button Style="{StaticResource ButtonPrimary}" Text="{loc:LocalizedText Workout_Session_ContinueButton}" AutomationId="WorkoutSessionFinishButton" Command="{Binding FinishActivityCommand}"
+                                SemanticProperties.Hint="{loc:LocalizedText Workout_Session_ReturnToActivitiesAccessibility}" />
+                        <Button Grid.Row="1" Text="{loc:LocalizedText Workout_Session_FinishSessionButton}"
+                                AutomationId="WorkoutSessionCompleteButton" Command="{Binding CompleteSessionCommand}" Style="{StaticResource ButtonSecondary}"
+                                SemanticProperties.Hint="{loc:LocalizedText Workout_Session_EndSessionAccessibility}" />
+                    </Grid>
+                </Grid>
+            </Grid>
+        </Grid>
+        <toolkit:LazyView
+            x:Name="SwapPanelLazy"
+            x:TypeArguments="workoutControls:WorkoutSwapPanel"
+            InputTransparent="{Binding IsSwapPanelVisible, Converter={StaticResource InvertedBoolConverter}}" />
+        <Grid IsVisible="{Binding IsBusy}" BackgroundColor="{StaticResource WorkoutBusyScrim}"
+              SemanticProperties.Description="{loc:LocalizedText Workout_Session_LoadingOverlayAccessibility}">
+            <ActivityIndicator
+                        Style="{StaticResource StateBusyInline}" IsRunning="{Binding IsBusy}" WidthRequest="{StaticResource UiDimension48}"
+                               HeightRequest="{StaticResource UiDimension48}"
+                               HorizontalOptions="Center" VerticalOptions="Center"
+                               SemanticProperties.Description="{loc:LocalizedText Workout_Session_SavingLoadingAccessibility}" />
+        </Grid>
+
+        <!-- S-04 pain report: a sheet, so the exercise and its set rows keep their room. Stopping the
+             movement is primary; logged sets are never erased and nothing is added to make up for it. -->
+        <sharedControls:AnimatedModalView Grid.RowSpan="4"
+                                          ZIndex="34"
+                                          IsOpen="{Binding IsPainReportVisible}">
+            <Grid>
+                <BoxView BackgroundColor="{StaticResource ModalScrim}">
+                    <BoxView.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding CancelPainReportCommand}" />
+                    </BoxView.GestureRecognizers>
+                </BoxView>
+                <Border Style="{StaticResource ModalSurface}"
+                        MaximumHeightRequest="{StaticResource ModalSheetMaximumHeight}"
+                        VerticalOptions="End">
+                  <Grid RowDefinitions="Auto,Auto,Auto" RowSpacing="{StaticResource UiSpacing0}">
+                    <Grid Padding="{DynamicResource PresentationModalHeaderPadding}" ColumnDefinitions="*,Auto"
+                          ColumnSpacing="{StaticResource UiSpaceTight}">
+                        <Label LineBreakMode="WordWrap"
+                               Text="{loc:LocalizedText Workout_Session_PainTitle}"
+                               Style="{StaticResource ModalTitle}"
+                               SemanticProperties.HeadingLevel="Level1" />
+                        <Border Grid.Column="1" Style="{StaticResource ModalIconButton}"
+                                SemanticProperties.Description="{loc:LocalizedText Common_Close}">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding CancelPainReportCommand}" />
+                            </Border.GestureRecognizers>
+                            <Path Style="{StaticResource ModalCloseIcon}" />
+                        </Border>
+                    </Grid>
+                    <BoxView Grid.Row="1" Style="{StaticResource ModalDivider}" />
+                    <VerticalStackLayout Grid.Row="2" Padding="{DynamicResource PresentationModalPagePadding}" Spacing="{StaticResource UiSpaceCompact}">
+                        <Label LineBreakMode="WordWrap"
+                               Text="{loc:LocalizedText Workout_Session_PainBody}"
+                               Style="{StaticResource BodyLabel}" />
+                        <Button Text="{loc:LocalizedText Workout_Session_PainSwap}"
+                                Command="{Binding PainSwapCommand}"
+                                Style="{StaticResource ButtonSecondary}"
+                                IsVisible="{Binding CurrentExercise.UsesStrengthMetrics}" />
+                        <Button Text="{loc:LocalizedText Workout_Session_PainStop}"
+                                Command="{Binding PainStopExerciseCommand}"
+                                Style="{StaticResource ButtonPrimary}" />
+                        <Button Text="{loc:LocalizedText Common_Cancel}"
+                                Command="{Binding CancelPainReportCommand}"
+                                Style="{StaticResource ButtonSecondary}" />
+                    </VerticalStackLayout>
+                  </Grid>
+                </Border>
+            </Grid>
+        </sharedControls:AnimatedModalView>
+
+        <!-- Abandon confirmation: keeps the active state unless the user confirms -->
+        <sharedControls:AnimatedModalView Grid.RowSpan="4"
+                                          ZIndex="35"
+                                          AutomationId="WorkoutSessionAbandonConfirmationModal"
+                                          IsOpen="{Binding IsAbandonConfirmationVisible}">
+            <Grid>
+                <BoxView BackgroundColor="{StaticResource ModalScrim}">
+                    <BoxView.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding CancelAbandonPlannedSessionCommand}" />
+                    </BoxView.GestureRecognizers>
+                </BoxView>
+                <Border Style="{StaticResource ModalSurface}"
+                        MaximumHeightRequest="{StaticResource ModalSheetMaximumHeight}"
+                        VerticalOptions="End">
+                  <Grid RowDefinitions="Auto,Auto,Auto" RowSpacing="{StaticResource UiSpacing0}">
+                    <Grid Padding="{DynamicResource PresentationModalHeaderPadding}" ColumnDefinitions="*,Auto"
+                          ColumnSpacing="{StaticResource UiSpaceTight}">
+                        <Label LineBreakMode="WordWrap"
+                               Text="{loc:LocalizedText Workout_Session_AbandonConfirmTitle}"
+                               Style="{StaticResource ModalTitle}"
+                               SemanticProperties.HeadingLevel="Level2" />
+                        <Border Grid.Column="1" Style="{StaticResource ModalIconButton}"
+                                SemanticProperties.Description="{loc:LocalizedText Common_Close}">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding CancelAbandonPlannedSessionCommand}" />
+                            </Border.GestureRecognizers>
+                            <Path Style="{StaticResource ModalCloseIcon}" />
+                        </Border>
+                    </Grid>
+                    <BoxView Grid.Row="1" Style="{StaticResource ModalDivider}" />
+                    <VerticalStackLayout Grid.Row="2" Padding="{DynamicResource PresentationModalPagePadding}" Spacing="{StaticResource UiSpaceCompact}">
+                        <Label LineBreakMode="WordWrap"
+                               Text="{loc:LocalizedText Workout_Session_AbandonConfirmBody}"
+                               Style="{StaticResource BodyLabel}" />
+                        <Button Style="{StaticResource ButtonPrimary}"
+                                AutomationId="WorkoutSessionAbandonConfirmButton"
+                                Text="{loc:LocalizedText Workout_Session_AbandonConfirmAction}"
+                                Command="{Binding ConfirmAbandonPlannedSessionCommand}" />
+                        <Button Style="{StaticResource ButtonSecondary}"
+                                AutomationId="WorkoutSessionAbandonCancelButton"
+                                Text="{loc:LocalizedText Workout_Session_AbandonCancel}"
+                                Command="{Binding CancelAbandonPlannedSessionCommand}" />
+                    </VerticalStackLayout>
+                  </Grid>
+                </Border>
+            </Grid>
+        </sharedControls:AnimatedModalView>
+
+        <!-- Movement Note Editor Modal -->
+        <sharedControls:AnimatedModalView Grid.RowSpan="4"
+                                          ZIndex="30"
+                                          IsOpen="{Binding IsMovementNoteOpen}">
+            <Grid>
+                <BoxView BackgroundColor="{StaticResource ModalScrim}">
+                    <BoxView.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding CloseMovementNoteCommand}" />
+                    </BoxView.GestureRecognizers>
+                </BoxView>
+                <Border Style="{StaticResource ModalSurface}"
+                        MaximumHeightRequest="{StaticResource ModalSheetMaximumHeight}"
+                        VerticalOptions="End">
+                    <Grid RowDefinitions="Auto,Auto,*,Auto" RowSpacing="{StaticResource UiSpacing0}">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource UiSpaceTight}"
+                              Padding="{DynamicResource PresentationModalHeaderPadding}">
+                            <Label LineBreakMode="WordWrap" Text="{loc:LocalizedText Workout_Session_NoteEditorTitle}"
+                                   Style="{StaticResource ModalTitle}"
+                                   SemanticProperties.HeadingLevel="Level1" />
+                            <Border Grid.Column="1" Style="{StaticResource ModalIconButton}"
+                                    SemanticProperties.Description="{loc:LocalizedText Common_Close}">
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding CloseMovementNoteCommand}" />
+                                </Border.GestureRecognizers>
+                                <Path Style="{StaticResource ModalCloseIcon}" />
+                            </Border>
+                        </Grid>
+
+                        <BoxView Grid.Row="1" Style="{StaticResource ModalDivider}" />
+
+                        <Grid Grid.Row="2" RowDefinitions="Auto,*,Auto" RowSpacing="{StaticResource UiSpaceCompact}"
+                              Padding="{DynamicResource PresentationModalPagePadding}">
+
+                        <Label LineBreakMode="WordWrap"
+                               Text="{Binding CurrentExercise.Name, Converter={StaticResource LocalizedStringConverter}}"
+                               Style="{StaticResource BodyStrong}" />
+
+                        <Border Grid.Row="1" Style="{StaticResource EditorContainer}" HeightRequest="{StaticResource UiDimension120}">
+                            <Editor Text="{Binding MovementNoteText, Mode=TwoWay}"
+                                    Placeholder="{loc:LocalizedText Workout_Session_NotePlaceholder}"
+                                    SemanticProperties.Description="{loc:LocalizedText Workout_Session_NotePlaceholder}"
+                                    MaxLength="2000"
+                                    AutoSize="Disabled"
+                                    VerticalOptions="Fill" />
+                        </Border>
+
+                        <VerticalStackLayout Grid.Row="2" Spacing="{StaticResource UiSpaceMicro}">
+                            <Label LineBreakMode="WordWrap"
+                                   Text="{Binding MovementNoteErrorText, Converter={StaticResource LocalizedStringConverter}}"
+                                   Style="{StaticResource ErrorLabel}"
+                                   IsVisible="{Binding HasMovementNoteError}" />
+                            <Label LineBreakMode="WordWrap"
+                                   Text="{Binding MovementNoteStatusText, Converter={StaticResource LocalizedStringConverter}}"
+                                   Style="{StaticResource AccentLabel}"
+                                   IsVisible="{Binding HasMovementNoteStatus}" />
+                        </VerticalStackLayout>
+                        </Grid>
+
+                        <Grid Grid.Row="3" ColumnDefinitions="Auto,*" ColumnSpacing="{StaticResource UiSpaceTight}"
+                              Padding="{DynamicResource PresentationActionFooterPadding}">
+                            <Button Text="{loc:LocalizedText Workout_Session_ClearNoteButton}"
+                                    Command="{Binding ClearMovementNoteCommand}"
+                                    IsEnabled="{Binding IsMovementNoteBusy, Converter={StaticResource InvertedBoolConverter}}"
+                                    Style="{StaticResource ButtonSecondary}" />
+                            <Button Grid.Column="1" Text="{loc:LocalizedText Workout_Session_SaveNoteButton}"
+                                    Command="{Binding SaveMovementNoteCommand}"
+                                    IsEnabled="{Binding IsMovementNoteBusy, Converter={StaticResource InvertedBoolConverter}}"
+                                    Style="{StaticResource ButtonPrimary}" />
+                        </Grid>
+                    </Grid>
+                </Border>
+            </Grid>
+        </sharedControls:AnimatedModalView>
+    </Grid>
+</ContentPage>

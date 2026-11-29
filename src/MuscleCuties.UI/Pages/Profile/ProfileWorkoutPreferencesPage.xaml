@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<ContentPage
+    x:Class="MuscleCuties.UI.Pages.Profile.ProfileWorkoutPreferencesPage"
+    x:Name="Root"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:loc="clr-namespace:MuscleCuties.UI.Services.Localization"
+    xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+    xmlns:profileControls="clr-namespace:MuscleCuties.UI.Controls.Profile"
+    xmlns:sharedControls="clr-namespace:MuscleCuties.UI.Controls.Shared"
+    xmlns:workoutModels="clr-namespace:MuscleCuties.UI.Models.UI.Workout"
+    xmlns:vm="clr-namespace:MuscleCuties.UI.ViewModels.Profile"
+    x:DataType="vm:ProfileWorkoutPreferencesViewModel"
+    Shell.NavBarIsVisible="False"
+    Shell.TabBarIsVisible="False"
+    SafeAreaEdges="All"
+    BackgroundColor="{AppThemeBinding Light={StaticResource PageBackground}, Dark={StaticResource PageBackgroundDark}}">
+
+
+    <Grid RowDefinitions="Auto,*,Auto">
+    <Grid Grid.Row="0" Padding="{DynamicResource PresentationPageHeaderPadding}" MaximumWidthRequest="{StaticResource PageContentMaxWidth}" HorizontalOptions="Fill">
+        <sharedControls:PageHeader
+            Title="{loc:LocalizedText Profile_WorkoutPrefs_ActivityPreferences}"
+            Subtitle="{loc:LocalizedText Profile_WorkoutPrefs_AvailableWeekdaysHint}"
+            BackCommand="{Binding BackCommand, Source={x:Reference Root}}" />
+    </Grid>
+    <ScrollView IsEnabled="{Binding IsBusy, Converter={StaticResource InvertedBoolConverter}}" Grid.Row="1">
+        <VerticalStackLayout Padding="{DynamicResource PresentationFormPagePadding}" Spacing="{StaticResource UiSpaceContent}" MaximumWidthRequest="{StaticResource PageContentMaxWidth}" HorizontalOptions="Fill">
+            <!-- One-to-one with the onboarding quiz weekday question: same answer cards, same leading
+                 glyph tile and same selection checkbox, so the choice reads identically in both places. -->
+            <VerticalStackLayout Spacing="{StaticResource UiSpaceCompact}">
+                <VerticalStackLayout
+                    Spacing="{StaticResource UiSpacing10}"
+                    BindableLayout.ItemsSource="{Binding AvailableWeekdays}">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="workoutModels:WorkoutWeekdayOptionItem">
+                            <sharedControls:SelectionCell Style="{StaticResource CardSecondary}"
+                                    MinimumHeightRequest="{StaticResource PresentationMinimumTouchSize}"
+                                    IsSelected="{Binding IsSelected}"
+                                    SemanticProperties.Description="{Binding Label}">
+                                <!-- VoiceOver gets the selected state from SelectionCell's native
+                                     selected trait, exactly as in the quiz answer cards. -->
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer
+                                        Command="{Binding Source={RelativeSource AncestorType={x:Type vm:ProfileWorkoutPreferencesViewModel}}, Path=ToggleWeekdayCommand}"
+                                        CommandParameter="{Binding .}" />
+                                </Border.GestureRecognizers>
+                                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="{StaticResource UiSpaceCompact}">
+                                    <Border
+                                        Grid.Column="0"
+                                        WidthRequest="{StaticResource UiDimension36}"
+                                        HeightRequest="{StaticResource UiDimension36}"
+                                        StrokeShape="{StaticResource UiRoundRectangleRadius12}"
+                                        StrokeThickness="{StaticResource UiStrokeWidth0}"
+                                        BackgroundColor="{AppThemeBinding Light={StaticResource AccentSurface}, Dark={StaticResource AccentSurfaceDeepDark}}"
+                                        VerticalOptions="Center">
+                                        <Image
+                                            Source="{Binding IconGlyph, Converter={StaticResource StringToFluentIconImageSourceConverter}}"
+                                            WidthRequest="{StaticResource UiDimension18}"
+                                            HeightRequest="{StaticResource UiDimension18}"
+                                            Aspect="AspectFit"
+                                            HorizontalOptions="Center"
+                                            VerticalOptions="Center" />
+                                    </Border>
+                                    <Label Grid.Column="1"
+                                           Text="{Binding Label}"
+                                           Style="{StaticResource AccentLabel}"
+                                           sharedControls:CappedTextSize.IsCompactLabel="True"
+                                           VerticalOptions="Center" />
+                                    <Border Grid.Column="2" Style="{StaticResource SelectionCheckbox}" VerticalOptions="Center">
+                                        <Path Data="M5 12L10 17L19 7"
+                                              Style="{StaticResource PlanChoiceCheckmark}"
+                                              IsVisible="{Binding IsSelected}" />
+                                    </Border>
+                                </Grid>
+                            </sharedControls:SelectionCell>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+                <Label Text="{Binding SelectedWeekdayCount, Converter={StaticResource LocalizedFormatConverter}, ConverterParameter=Profile_WorkoutPrefs_SelectedWeekdaysFormat}" Style="{StaticResource MutedCentered}" />
+            </VerticalStackLayout>
+
+            <toolkit:LazyView
+                x:Name="PreferenceChoicesLazy"
+                x:TypeArguments="profileControls:ProfileWorkoutPreferencesChoices" />
+        </VerticalStackLayout>
+    </ScrollView>
+    <VerticalStackLayout Grid.Row="2" Padding="{DynamicResource PresentationActionFooterPadding}" Spacing="{StaticResource UiSpaceTight}" MaximumWidthRequest="{StaticResource PageContentMaxWidth}" HorizontalOptions="Fill"
+                         BackgroundColor="{AppThemeBinding Light={StaticResource PageBackground}, Dark={StaticResource PageBackgroundDark}}">
+        <Label
+            Text="{Binding StatusMessage, Converter={StaticResource LocalizedStringConverter}}"
+            Style="{StaticResource ErrorLabel}"
+            LineBreakMode="WordWrap"
+            IsVisible="{Binding StatusMessage, Converter={StaticResource StringToBoolConverter}}">
+            <Label.Behaviors>
+                <sharedControls:ScreenReaderStatusAnnouncementBehavior />
+            </Label.Behaviors>
+        </Label>
+        <Button Style="{StaticResource ButtonPrimary}"
+            Text="{Binding SaveActionText}"
+            Command="{Binding SaveCommand}"
+            IsEnabled="{Binding CanSave}" />
+        <ActivityIndicator
+                        Style="{StaticResource StateBusyInline}"
+            IsRunning="{Binding IsBusy}"
+            IsVisible="{Binding IsBusy}"
+            HorizontalOptions="Center"
+            SemanticProperties.Description="{loc:LocalizedText Profile_WorkoutPrefs_SavingPreferences}" />
+    </VerticalStackLayout>
+    <sharedControls:PageLoadingOverlay BackCommand="{Binding BackCommand, Source={x:Reference Root}}" Grid.RowSpan="3" />
+</Grid>
+</ContentPage>

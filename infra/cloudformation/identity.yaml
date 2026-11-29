@@ -1,0 +1,274 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >-
+  MuscleCuties staging identity plane: the GitHub Actions OIDC provider and the three
+  least-privilege deploy roles. This file is the deployed stack, so what it declares is what
+  a stack update applies.
+
+# ---------------------------------------------------------------------------------------
+# DEPLOYED RECORD — this is the MuscleCuties-Identity stack, not an adoption note.
+#
+# Imported 2026-11-19, updated 2026-11-20. Logical IDs are the stack's real ones
+# (GitHubOidcProvider, GitHubActionsArtifactUploadRole, GitHubActionsStagingDeployRole,
+# GitHubActionsBetaDeployRole); a shortened name would make update-stack create a second role
+# with an already-taken RoleName instead of updating the existing one.
+#
+#   * S3ArtifactPutOnly names musclecuties-release-artifacts-028417007003, the bucket in use,
+#     and carries s3:ListBucket on the bucket itself: without it a HeadObject on an absent key
+#     answers 403 instead of 404 and upload-artifact.sh aborts before its first PutObject.
+#   * GitHubActionsStagingDeployRole declares no Policies. Its live inline LambdaStagingDeploy
+#     names MuscleCuties-Server-Staging and MuscleCuties-Reconciliation-Staging, neither of
+#     which exists; repointing it at musclecuties-backend-api would let a `staging`-environment
+#     job publish live code. Applying this template prunes that inert policy and nothing else.
+#   * GitHubActionsBetaDeployRole holds the alias cutover, the S3 object reads that
+#     update-function-code authorizes against, and InvokeDatabaseMaintenance on the one function
+#     the release workflows run dbcheck, migrate and seed through.
+#
+# One property is frozen on purpose: BackendApiSesSendPolicy's Description. CloudFormation
+# replaces a named managed policy when its Description changes, and that replacement create
+# fails with 409 AlreadyExists against the still-live policy of the same name. That is how this
+# stack sat in UPDATE_ROLLBACK_COMPLETE on 2026-11-27 while the maintenance grant was patched onto
+# the live role with put-role-policy instead of being applied from here. Rationale belongs in a
+# comment, where rewording it cannot replace a resource.
+# ---------------------------------------------------------------------------------------
+
+Parameters:
+  # There is deliberately no Environment parameter: nothing in this template consumed it,
+  # and a parameter whose only value is unused cannot keep the file honest.
+  GitHubOrg:
+    Type: String
+    Default: denis-petruk
+
+  RepositoryName:
+    Type: String
+    Default: MuscleCuties
+
+  # Live value. Renaming this bucket is what makes item 1 above a defect.
+  ReleaseArtifactsBucket:
+    Type: String
+    Default: musclecuties-release-artifacts-028417007003
+
+  # The in-VPC maintenance function the release workflows invoke now that the database has no
+  # public route. Named so the grant is one function rather than lambda:InvokeFunction on *.
+  DbMaintenanceFunctionName:
+    Type: String
+    Default: musclecuties-db-maintenance
+
+  # The Lambda execution role the app stack also references (app.yaml ExecutionRoleArn).
+  # It was created with the function and is not adopted here; this stack only attaches a
+  # narrowly scoped SES sending policy to it by name.
+  BackendApiExecutionRoleName:
+    Type: String
+    Default: musclecuties-backend-api-role-oot9kwhk
+
+  OidcThumbprints:
+    Type: CommaDelimitedList
+    Default: "6938fd4d98bab03faadb97b34396831e3780aea1,1c5876104010567b1a7d8ee0e69f6940cc73b73f"
+
+Resources:
+  GitHubOidcProvider:
+    Type: AWS::IAM::OIDCProvider
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      Url: https://token.actions.githubusercontent.com
+      ClientIdList:
+        - sts.amazonaws.com
+      ThumbprintList: !Ref OidcThumbprints
+
+  GitHubActionsArtifactUploadRole:
+    Type: AWS::IAM::Role
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      RoleName: MuscleCuties-GitHubActions-ArtifactUpload
+      MaxSessionDuration: 3600
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Federated: !Sub "arn:aws:iam::${AWS::AccountId}:oidc-provider/token.actions.githubusercontent.com"
+            Action: sts:AssumeRoleWithWebIdentity
+            Condition:
+              # The upload_artifacts job in backend-release.yml declares `environment: beta`,
+              # so GitHub presents sub=...:environment:beta, never ...:ref:refs/heads/main.
+              # Scoping to the ref claim alone would deny the one legitimate caller; the ref
+              # claim is pinned separately so a beta-environment job from another branch is
+              # still refused.
+              StringEquals:
+                token.actions.githubusercontent.com:aud: sts.amazonaws.com
+                token.actions.githubusercontent.com:sub: !Sub "repo:${GitHubOrg}/${RepositoryName}:environment:beta"
+                token.actions.githubusercontent.com:ref: refs/heads/main
+      Policies:
+        - PolicyName: S3ArtifactPutOnly
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                # PutObject writes the release object; the read actions are required by
+                # upload-artifact.sh, which head-objects the written object (and the exact
+                # version) to prove its checksum and metadata before handing it to Lambda.
+                Action:
+                  - s3:PutObject
+                  - s3:PutObjectLegalHold
+                  - s3:GetObject
+                  - s3:GetObjectVersion
+                Resource: !Sub "arn:aws:s3:::${ReleaseArtifactsBucket}/*"
+              - Effect: Allow
+                # CORRECTION 2026-11-20. Without ListBucket a HeadObject on a key that does
+                # not exist yet answers 403 instead of 404 (S3 hides existence), and
+                # upload-artifact.sh treats that as "cannot inspect existing object" and
+                # aborts before the first PutObject. Every release run therefore failed
+                # until this statement existed. Scoped to the bucket itself, no /*, so it
+                # permits the existence probe and nothing beyond it.
+                Action: s3:ListBucket
+                Resource: !Sub "arn:aws:s3:::${ReleaseArtifactsBucket}"
+
+  # Transactional verification codes are sent through SES v2. Sending is authorized by this
+  # attached policy, so the application stores no provider API key: neither the Lambda
+  # environment nor the Secrets Manager payload carries an email credential.
+  # Scoped to the one verified identity this account sends from; not account-wide SES access.
+  BackendApiSesSendPolicy:
+    Type: AWS::IAM::ManagedPolicy
+    Properties:
+      ManagedPolicyName: MuscleCuties-BackendApi-SesSend
+      # DO NOT REWORD. CloudFormation treats a changed Description on a named managed policy as
+      # replacement-required, and the replacement create collides with the policy that is still
+      # live under the same name (409 AlreadyExists). That is exactly what failed this stack on
+      # 2026-11-27 and kept update-stack from ever carrying the maintenance invoke grant. This
+      # text is the version the stack created on 2026-11-20.
+      Description: >-
+        Lets the beta API function send registration and password-recovery codes through
+        SES v2 from the verified musclecuties.app identity.
+      Roles:
+        - !Ref BackendApiExecutionRoleName
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Sid: SendVerificationCodesFromVerifiedIdentity
+            Effect: Allow
+            Action:
+              - ses:SendEmail
+            # Sending with a configuration set is authorized against the configuration set
+            # resource as well as the identity, so both must be listed or SES answers
+            # AccessDenied once SES:ConfigurationSetName is configured. This belongs in the
+            # document, which updates in place: the Description above does not.
+            Resource:
+              - !Sub "arn:aws:ses:${AWS::Region}:${AWS::AccountId}:identity/musclecuties.app"
+              - !Sub "arn:aws:ses:${AWS::Region}:${AWS::AccountId}:configuration-set/musclecuties-email-challenges"
+
+  GitHubActionsStagingDeployRole:
+    Type: AWS::IAM::Role
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      RoleName: MuscleCuties-GitHubActions-StagingDeploy
+      MaxSessionDuration: 3600
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Federated: !Sub "arn:aws:iam::${AWS::AccountId}:oidc-provider/token.actions.githubusercontent.com"
+            Action: sts:AssumeRoleWithWebIdentity
+            Condition:
+              StringEquals:
+                token.actions.githubusercontent.com:aud: sts.amazonaws.com
+                token.actions.githubusercontent.com:sub: !Sub "repo:${GitHubOrg}/${RepositoryName}:environment:staging"
+      # No Policies on purpose. The live role still carries an inline LambdaStagingDeploy
+      # policy whose four resource ARNs are MuscleCuties-Server-Staging and
+      # MuscleCuties-Reconciliation-Staging; neither function exists, so the policy grants
+      # nothing today. Repointing those ARNs at musclecuties-backend-api would let any job
+      # running in the GitHub `staging` environment update the live function and move its
+      # alias - a permission widening, not a reconciliation - so the dead statements are
+      # dropped instead of repointed. Applying this template prunes an inert inline policy;
+      # re-add a scoped policy only when a staging function actually exists.
+
+  GitHubActionsBetaDeployRole:
+    Type: AWS::IAM::Role
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      RoleName: MuscleCuties-GitHubActions-BetaDeploy
+      MaxSessionDuration: 3600
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Federated: !Sub "arn:aws:iam::${AWS::AccountId}:oidc-provider/token.actions.githubusercontent.com"
+            Action: sts:AssumeRoleWithWebIdentity
+            Condition:
+              StringEquals:
+                token.actions.githubusercontent.com:aud: sts.amazonaws.com
+                token.actions.githubusercontent.com:sub: !Sub "repo:${GitHubOrg}/${RepositoryName}:environment:beta"
+                # The environment alone does not say which branch may use it. Pinning the ref claim
+                # to main means a branch job that requests the beta environment is still refused,
+                # matching the workflow's own `github.ref == 'refs/heads/main'` guards.
+                token.actions.githubusercontent.com:ref: refs/heads/main
+      Policies:
+        - PolicyName: LambdaBetaDeploy
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action:
+                  - lambda:UpdateFunctionCode
+                  - lambda:PublishVersion
+                  - lambda:UpdateAlias
+                  # deploy_release.py reads the alias revision before the cutover and confirms
+                  # it afterwards; without get-alias the deploy stops at alias_unavailable.
+                  - lambda:GetAlias
+                  - lambda:GetFunction
+                  - lambda:GetFunctionConfiguration
+                Resource:
+                  - !Sub "arn:aws:lambda:${AWS::Region}:${AWS::AccountId}:function:musclecuties-backend-api"
+                  - !Sub "arn:aws:lambda:${AWS::Region}:${AWS::AccountId}:function:musclecuties-backend-api:*"
+              - Sid: InvokeDatabaseMaintenance
+                Effect: Allow
+                # The database admits 5432 only from the API Lambda's group, so the release
+                # workflows run dbcheck/migrate/seed through this function instead of opening
+                # a runner connection. Unqualified: CI never invokes a published version.
+                Action: lambda:InvokeFunction
+                Resource: !Sub "arn:aws:lambda:${AWS::Region}:${AWS::AccountId}:function:${DbMaintenanceFunctionName}"
+              - Sid: PublishDatabaseMaintenance
+                Effect: Allow
+                # The preflight must compare the database with the candidate release's own model,
+                # not whatever binary the function happened to hold. The deploy updates the
+                # function from the packaged candidate and verifies CodeSha256 before invoking.
+                Action:
+                  - lambda:UpdateFunctionCode
+                  - lambda:GetFunction
+                  - lambda:GetFunctionConfiguration
+                Resource: !Sub "arn:aws:lambda:${AWS::Region}:${AWS::AccountId}:function:${DbMaintenanceFunctionName}"
+              - Sid: ReadReleaseArtifacts
+                Effect: Allow
+                # update-function-code names an exact S3 object version, and IAM authorizes that
+                # call against the caller's own read access to the object and version. The grant
+                # is reproduced at the live scope, the whole release bucket, so update-stack
+                # neither widens nor narrows what the 2026-11-26 release already proved.
+                Action:
+                  - s3:GetObject
+                  - s3:GetObjectVersion
+                Resource: !Sub "arn:aws:s3:::${ReleaseArtifactsBucket}/*"
+
+Outputs:
+  OidcProviderArn:
+    Value: !GetAtt GitHubOidcProvider.Arn
+    Export:
+      Name: !Sub "${AWS::StackName}-OidcProviderArn"
+
+  ArtifactUploadRoleArn:
+    Value: !GetAtt GitHubActionsArtifactUploadRole.Arn
+    Export:
+      Name: !Sub "${AWS::StackName}-ArtifactUploadRoleArn"
+
+  StagingDeployRoleArn:
+    Value: !GetAtt GitHubActionsStagingDeployRole.Arn
+    Export:
+      Name: !Sub "${AWS::StackName}-StagingDeployRoleArn"
+
+  BetaDeployRoleArn:
+    Value: !GetAtt GitHubActionsBetaDeployRole.Arn
+    Export:
+      Name: !Sub "${AWS::StackName}-BetaDeployRoleArn"

@@ -1,0 +1,621 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<ContentPage
+    x:Class="MuscleCuties.UI.Pages.Profile.ProfileNutritionSettingsPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:loc="clr-namespace:MuscleCuties.UI.Services.Localization"
+    xmlns:sharedControls="clr-namespace:MuscleCuties.UI.Controls.Shared"
+    xmlns:commonModels="clr-namespace:MuscleCuties.UI.Models.UI.Common"
+    xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+    xmlns:vm="clr-namespace:MuscleCuties.UI.ViewModels.Profile"
+    x:DataType="vm:ProfileNutritionSettingsViewModel"
+    Shell.NavBarIsVisible="False"
+    Shell.TabBarIsVisible="False"
+    SafeAreaEdges="All"
+    BackgroundColor="{AppThemeBinding Light={StaticResource PageBackground}, Dark={StaticResource PageBackgroundDark}}">
+
+    <Grid RowDefinitions="Auto,*,Auto">
+    <Grid Grid.Row="0" Padding="{DynamicResource PresentationPageHeaderPadding}" MaximumWidthRequest="{StaticResource PageContentMaxWidth}" HorizontalOptions="Fill">
+        <sharedControls:PageHeader
+            Title="{loc:LocalizedText Profile_NutritionSettings_NutritionSettings}"
+            Subtitle="{loc:LocalizedText Profile_NutritionSettings_Subtitle}"
+            BackCommand="{Binding BackCommand}" />
+    </Grid>
+    <ScrollView Grid.Row="1">
+        <VerticalStackLayout Padding="{DynamicResource PresentationFormPagePadding}" Spacing="{StaticResource UiSpaceContent}" MaximumWidthRequest="{StaticResource PageContentMaxWidth}" HorizontalOptions="Fill">
+            <Border Style="{StaticResource CardPrimary}">
+                <VerticalStackLayout Spacing="{StaticResource UiSpaceControl}">
+                    <sharedControls:IconSectionHeader Text="{loc:LocalizedText Profile_NutritionSettings_GoalAndPreferences}" IconGlyph="Target24" />
+            
+                    <!-- Nutrition goal picker -->
+                    <Grid RowDefinitions="Auto,Auto" RowSpacing="{StaticResource PresentationFieldSpacing}">
+                        <Label Text="{loc:LocalizedText Profile_NutritionSettings_NutritionGoal}" Style="{StaticResource FormFieldLabel}" />
+                        <Border Grid.Row="1" Style="{StaticResource PickerContainer}">
+                            <Picker
+                                sharedControls:CappedTextSize.IsCompactControl="True"
+                                Title="{loc:LocalizedText Profile_NutritionSettings_ChooseGoal}"
+                                ItemsSource="{Binding GoalOptions}"
+                                ItemDisplayBinding="{Binding Label, x:DataType=commonModels:ILabeledOption, Converter={StaticResource LocalizedStringConverter}}"
+                                SelectedItem="{Binding SelectedGoalOption}"
+                                SemanticProperties.Description="{loc:LocalizedText Profile_NutritionSettings_NutritionGoal}" />
+                        </Border>
+                    </Grid>
+            
+                    <!-- Goal pace (conditionally visible) -->
+                    <Grid
+                        RowDefinitions="Auto,Auto"
+                        RowSpacing="{StaticResource PresentationFieldSpacing}"
+                        IsVisible="{Binding IsGoalPaceVisible}">
+                        <Label Text="{loc:LocalizedText Profile_NutritionSettings_GoalPace}" Style="{StaticResource FormFieldLabel}" />
+                        <Border Grid.Row="1" Style="{StaticResource PickerContainer}">
+                            <Picker
+                                sharedControls:CappedTextSize.IsCompactControl="True"
+                                Title="{loc:LocalizedText Profile_NutritionSettings_ChoosePace}"
+                                ItemsSource="{Binding WeightGoalPaceOptions}"
+                                ItemDisplayBinding="{Binding Label, x:DataType=commonModels:ILabeledOption, Converter={StaticResource LocalizedStringConverter}}"
+                                SelectedItem="{Binding SelectedWeightGoalPaceOption}"
+                                SemanticProperties.Description="{loc:LocalizedText Profile_NutritionSettings_GoalPace}" />
+                        </Border>
+                    </Grid>
+            
+                    <!-- Divider between goal and dietary prefs -->
+                    <BoxView HeightRequest="{StaticResource UiDimension1}"
+                             Color="{AppThemeBinding Light={StaticResource DividerSubtleLight}, Dark={StaticResource DividerSubtleDark}}"
+                             Opacity="{StaticResource UiOpacitySubtle}" />
+            
+                    <!-- Dietary preferences: selection is a state of the secondary card -->
+                    <Label
+                        Text="{loc:LocalizedText Profile_NutritionSettings_DietaryPreferences}"
+                        Style="{StaticResource FormFieldLabel}" />
+                    <!-- Two compact columns keep all four choices above the footer at the standard text
+                         size; AdaptiveRow stacks them to one full-width column at accessibility sizes. -->
+                    <sharedControls:AdaptiveRow Columns="2" ColumnSpacing="{StaticResource UiSpacing10}" RowSpacing="{StaticResource UiSpacing10}">
+                        <!-- Vegetarian -->
+                        <Border
+    Grid.Row="0" Grid.Column="0"
+    Style="{StaticResource CardSecondary}" MinimumHeightRequest="{StaticResource PresentationMinimumTouchSize}">
+    <Border.Triggers>
+        <DataTrigger TargetType="Border" Binding="{Binding IsVegetarian}" Value="True">
+            <Setter Property="BackgroundColor"
+                    Value="{AppThemeBinding Light={StaticResource ChoiceSelectedSurfaceLight}, Dark={StaticResource ChoiceSelectedSurfaceDark}}" />
+            <Setter Property="Stroke"
+                    Value="{AppThemeBinding Light={StaticResource ChoiceSelectedStrokeLight}, Dark={StaticResource ChoiceSelectedStrokeDark}}" />
+            <Setter Property="StrokeThickness" Value="{StaticResource UiStrokeWidth1_5}" />
+        </DataTrigger>
+        
+    </Border.Triggers>
+    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource UiSpacing5}" VerticalOptions="Center">
+        <Label
+            AutomationProperties.IsInAccessibleTree="False"
+            InputTransparent="True"
+            Text="{loc:LocalizedText Profile_NutritionSettings_Vegetarian}"
+            Style="{StaticResource BodyMediumStrong}"
+            sharedControls:CappedTextSize.IsCompactChoiceLabel="True"
+            VerticalOptions="Center" />
+        <Border
+            Grid.Column="1"
+            Style="{StaticResource SelectionRadioRing}"
+            VerticalOptions="Center"
+            InputTransparent="True">
+            <Border.Triggers>
+                <DataTrigger TargetType="Border" Binding="{Binding IsVegetarian}" Value="True">
+                    <Setter Property="BackgroundColor"
+                            Value="{AppThemeBinding Light={StaticResource ChoiceSelectedStrokeLight}, Dark={StaticResource ChoiceSelectedStrokeDark}}" />
+                    <Setter Property="Stroke"
+                            Value="{AppThemeBinding Light={StaticResource ChoiceSelectedStrokeLight}, Dark={StaticResource ChoiceSelectedStrokeDark}}" />
+                </DataTrigger>
+                <DataTrigger TargetType="Border" Binding="{Binding IsVegetarian}" Value="False">
+                    <Setter Property="Stroke"
+                            Value="{AppThemeBinding Light={StaticResource BorderNeutralLight}, Dark={StaticResource BorderNeutralDark}}" />
+                </DataTrigger>
+            </Border.Triggers>
+            <Path
+                Data="M5 11L9 15L17 6"
+                Stroke="{StaticResource ContrastInk}"
+                StrokeThickness="{StaticResource UiStrokeWidth2}"
+                StrokeLineCap="Round"
+                StrokeLineJoin="Round"
+                HorizontalOptions="Center"
+                VerticalOptions="Center"
+                IsVisible="{Binding IsVegetarian}" />
+        </Border>
+        <sharedControls:CardTapTarget
+            Grid.ColumnSpan="2"
+            MinimumHeightRequest="{StaticResource PresentationMinimumTouchSize}"
+            Command="{Binding ToggleVegetarianCommand}"
+            SemanticProperties.Description="{loc:LocalizedText Profile_NutritionSettings_Vegetarian}"
+            SemanticProperties.Hint="{loc:LocalizedText Common_NotSelected}">
+            <sharedControls:CardTapTarget.Triggers>
+                <DataTrigger TargetType="Button" Binding="{Binding IsVegetarian}" Value="True">
+                    <Setter Property="SemanticProperties.Hint" Value="{loc:LocalizedText Common_Selected}" />
+                </DataTrigger>
+            </sharedControls:CardTapTarget.Triggers>
+        </sharedControls:CardTapTarget>
+    </Grid>
+</Border>
+            
+                        <!-- Vegan -->
+                        <Border
+    Grid.Row="0" Grid.Column="1"
+    Style="{StaticResource CardSecondary}" MinimumHeightRequest="{StaticResource PresentationMinimumTouchSize}">
+    <Border.Triggers>
+        <DataTrigger TargetType="Border" Binding="{Binding IsVegan}" Value="True">
+            <Setter Property="BackgroundColor"
+                    Value="{AppThemeBinding Light={StaticResource ChoiceSelectedSurfaceLight}, Dark={StaticResource ChoiceSelectedSurfaceDark}}" />
+            <Setter Property="Stroke"
+                    Value="{AppThemeBinding Light={StaticResource ChoiceSelectedStrokeLight}, Dark={StaticResource ChoiceSelectedStrokeDark}}" />
+            <Setter Property="StrokeThickness" Value="{StaticResource UiStrokeWidth1_5}" />
+        </DataTrigger>
+        
+    </Border.Triggers>
+    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource UiSpacing5}" VerticalOptions="Center">
+        <Label
+            AutomationProperties.IsInAccessibleTree="False"
+            InputTransparent="True"
+            Text="{loc:LocalizedText Profile_NutritionSettings_Vegan}"
+            Style="{StaticResource BodyMediumStrong}"
+            sharedControls:CappedTextSize.IsCompactChoiceLabel="True"
+            VerticalOptions="Center" />
+        <Border
+            Grid.Column="1"
+            Style="{StaticResource SelectionRadioRing}"
+            VerticalOptions="Center"
+            InputTransparent="True">
+            <Border.Triggers>
+                <DataTrigger TargetType="Border" Binding="{Binding IsVegan}" Value="True">
+                    <Setter Property="BackgroundColor"
+                            Value="{AppThemeBinding Light={StaticResource ChoiceSelectedStrokeLight}, Dark={StaticResource ChoiceSelectedStrokeDark}}" />
+                    <Setter Property="Stroke"
+                            Value="{AppThemeBinding Light={StaticResource ChoiceSelectedStrokeLight}, Dark={StaticResource ChoiceSelectedStrokeDark}}" />
+                </DataTrigger>
+                <DataTrigger TargetType="Border" Binding="{Binding IsVegan}" Value="False">
+                    <Setter Property="Stroke"
+                            Value="{AppThemeBinding Light={StaticResource BorderNeutralLight}, Dark={StaticResource BorderNeutralDark}}" />
+                </DataTrigger>
+            </Border.Triggers>
+            <Path
+                Data="M5 11L9 15L17 6"
+                Stroke="{StaticResource ContrastInk}"
+                StrokeThickness="{StaticResource UiStrokeWidth2}"
+                StrokeLineCap="Round"
+                StrokeLineJoin="Round"
+                HorizontalOptions="Center"
+                VerticalOptions="Center"
+                IsVisible="{Binding IsVegan}" />
+        </Border>
+        <sharedControls:CardTapTarget
+            Grid.ColumnSpan="2"
+            MinimumHeightRequest="{StaticResource PresentationMinimumTouchSize}"
+            Command="{Binding ToggleVeganCommand}"
+            SemanticProperties.Description="{loc:LocalizedText Profile_NutritionSettings_Vegan}"
+            SemanticProperties.Hint="{loc:LocalizedText Common_NotSelected}">
+            <sharedControls:CardTapTarget.Triggers>
+                <DataTrigger TargetType="Button" Binding="{Binding IsVegan}" Value="True">
+                    <Setter Property="SemanticProperties.Hint" Value="{loc:LocalizedText Common_Selected}" />
+                </DataTrigger>
+            </sharedControls:CardTapTarget.Triggers>
+        </sharedControls:CardTapTarget>
+    </Grid>
+</Border>
+            
+                        <!-- Gluten-free -->
+                        <Border
+    Grid.Row="1" Grid.Column="0"
+    Style="{StaticResource CardSecondary}" MinimumHeightRequest="{StaticResource PresentationMinimumTouchSize}">
+    <Border.Triggers>
+        <DataTrigger TargetType="Border" Binding="{Binding IsGlutenFree}" Value="True">
+            <Setter Property="BackgroundColor"
+                    Value="{AppThemeBinding Light={StaticResource ChoiceSelectedSurfaceLight}, Dark={StaticResource ChoiceSelectedSurfaceDark}}" />
+            <Setter Property="Stroke"
+                    Value="{AppThemeBinding Light={StaticResource ChoiceSelectedStrokeLight}, Dark={StaticResource ChoiceSelectedStrokeDark}}" />
+            <Setter Property="StrokeThickness" Value="{StaticResource UiStrokeWidth1_5}" />
+        </DataTrigger>
+        
+    </Border.Triggers>
+    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource UiSpacing5}" VerticalOptions="Center">
+        <Label
+            AutomationProperties.IsInAccessibleTree="False"
+            InputTransparent="True"
+            Text="{loc:LocalizedText Profile_NutritionSettings_GlutenFree}"
+            Style="{StaticResource BodyMediumStrong}"
+            sharedControls:CappedTextSize.IsCompactChoiceLabel="True"
+            VerticalOptions="Center" />
+        <Border
+            Grid.Column="1"
+            Style="{StaticResource SelectionRadioRing}"
+            VerticalOptions="Center"
+            InputTransparent="True">
+            <Border.Triggers>
+                <DataTrigger TargetType="Border" Binding="{Binding IsGlutenFree}" Value="True">
+                    <Setter Property="BackgroundColor"
+                            Value="{AppThemeBinding Light={StaticResource ChoiceSelectedStrokeLight}, Dark={StaticResource ChoiceSelectedStrokeDark}}" />
+                    <Setter Property="Stroke"
+                            Value="{AppThemeBinding Light={StaticResource ChoiceSelectedStrokeLight}, Dark={StaticResource ChoiceSelectedStrokeDark}}" />
+                </DataTrigger>
+                <DataTrigger TargetType="Border" Binding="{Binding IsGlutenFree}" Value="False">
+                    <Setter Property="Stroke"
+                            Value="{AppThemeBinding Light={StaticResource BorderNeutralLight}, Dark={StaticResource BorderNeutralDark}}" />
+                </DataTrigger>
+            </Border.Triggers>
+            <Path
+                Data="M5 11L9 15L17 6"
+                Stroke="{StaticResource ContrastInk}"
+                StrokeThickness="{StaticResource UiStrokeWidth2}"
+                StrokeLineCap="Round"
+                StrokeLineJoin="Round"
+                HorizontalOptions="Center"
+                VerticalOptions="Center"
+                IsVisible="{Binding IsGlutenFree}" />
+        </Border>
+        <sharedControls:CardTapTarget
+            Grid.ColumnSpan="2"
+            MinimumHeightRequest="{StaticResource PresentationMinimumTouchSize}"
+            Command="{Binding ToggleGlutenFreeCommand}"
+            SemanticProperties.Description="{loc:LocalizedText Profile_NutritionSettings_GlutenFree}"
+            SemanticProperties.Hint="{loc:LocalizedText Common_NotSelected}">
+            <sharedControls:CardTapTarget.Triggers>
+                <DataTrigger TargetType="Button" Binding="{Binding IsGlutenFree}" Value="True">
+                    <Setter Property="SemanticProperties.Hint" Value="{loc:LocalizedText Common_Selected}" />
+                </DataTrigger>
+            </sharedControls:CardTapTarget.Triggers>
+        </sharedControls:CardTapTarget>
+    </Grid>
+</Border>
+            
+                        <!-- Lactose-free -->
+                        <Border
+    Grid.Row="1" Grid.Column="1"
+    Style="{StaticResource CardSecondary}" MinimumHeightRequest="{StaticResource PresentationMinimumTouchSize}">
+    <Border.Triggers>
+        <DataTrigger TargetType="Border" Binding="{Binding IsLactoseFree}" Value="True">
+            <Setter Property="BackgroundColor"
+                    Value="{AppThemeBinding Light={StaticResource ChoiceSelectedSurfaceLight}, Dark={StaticResource ChoiceSelectedSurfaceDark}}" />
+            <Setter Property="Stroke"
+                    Value="{AppThemeBinding Light={StaticResource ChoiceSelectedStrokeLight}, Dark={StaticResource ChoiceSelectedStrokeDark}}" />
+            <Setter Property="StrokeThickness" Value="{StaticResource UiStrokeWidth1_5}" />
+        </DataTrigger>
+        
+    </Border.Triggers>
+    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource UiSpacing5}" VerticalOptions="Center">
+        <Label
+            AutomationProperties.IsInAccessibleTree="False"
+            InputTransparent="True"
+            Text="{loc:LocalizedText Profile_NutritionSettings_LactoseFree}"
+            Style="{StaticResource BodyMediumStrong}"
+            sharedControls:CappedTextSize.IsCompactChoiceLabel="True"
+            VerticalOptions="Center" />
+        <Border
+            Grid.Column="1"
+            Style="{StaticResource SelectionRadioRing}"
+            VerticalOptions="Center"
+            InputTransparent="True">
+            <Border.Triggers>
+                <DataTrigger TargetType="Border" Binding="{Binding IsLactoseFree}" Value="True">
+                    <Setter Property="BackgroundColor"
+                            Value="{AppThemeBinding Light={StaticResource ChoiceSelectedStrokeLight}, Dark={StaticResource ChoiceSelectedStrokeDark}}" />
+                    <Setter Property="Stroke"
+                            Value="{AppThemeBinding Light={StaticResource ChoiceSelectedStrokeLight}, Dark={StaticResource ChoiceSelectedStrokeDark}}" />
+                </DataTrigger>
+                <DataTrigger TargetType="Border" Binding="{Binding IsLactoseFree}" Value="False">
+                    <Setter Property="Stroke"
+                            Value="{AppThemeBinding Light={StaticResource BorderNeutralLight}, Dark={StaticResource BorderNeutralDark}}" />
+                </DataTrigger>
+            </Border.Triggers>
+            <Path
+                Data="M5 11L9 15L17 6"
+                Stroke="{StaticResource ContrastInk}"
+                StrokeThickness="{StaticResource UiStrokeWidth2}"
+                StrokeLineCap="Round"
+                StrokeLineJoin="Round"
+                HorizontalOptions="Center"
+                VerticalOptions="Center"
+                IsVisible="{Binding IsLactoseFree}" />
+        </Border>
+        <sharedControls:CardTapTarget
+            Grid.ColumnSpan="2"
+            MinimumHeightRequest="{StaticResource PresentationMinimumTouchSize}"
+            Command="{Binding ToggleLactoseFreeCommand}"
+            SemanticProperties.Description="{loc:LocalizedText Profile_NutritionSettings_LactoseFree}"
+            SemanticProperties.Hint="{loc:LocalizedText Common_NotSelected}">
+            <sharedControls:CardTapTarget.Triggers>
+                <DataTrigger TargetType="Button" Binding="{Binding IsLactoseFree}" Value="True">
+                    <Setter Property="SemanticProperties.Hint" Value="{loc:LocalizedText Common_Selected}" />
+                </DataTrigger>
+            </sharedControls:CardTapTarget.Triggers>
+        </sharedControls:CardTapTarget>
+    </Grid>
+</Border>
+                    </sharedControls:AdaptiveRow>
+                </VerticalStackLayout>
+            </Border>
+
+            <Border Style="{StaticResource CardPrimary}">
+                <VerticalStackLayout Spacing="{StaticResource UiSpaceCompact}">
+                    <sharedControls:AdaptiveRow Columns="2" Padding="{StaticResource UiInsets0_4}"
+                                               MinimumHeightRequest="{StaticResource UiDimension44}">
+                        <sharedControls:IconSectionHeader Text="{loc:LocalizedText Profile_NutritionSettings_MacroTargets}"
+                                                          IconGlyph="Beaker24" />
+                        <Button
+                            Text="{Binding AdvancedSettingsButtonText, Converter={StaticResource LocalizedStringConverter}}"
+                            Command="{Binding ToggleAdvancedSettingsCommand}"
+                            Style="{StaticResource ButtonSecondary}"
+                            VerticalOptions="Center"
+                            SemanticProperties.Description="{loc:LocalizedText Profile_NutritionSettings_ToggleMacroTargetFields}" />
+                    </sharedControls:AdaptiveRow>
+            
+                    <Label
+                        Text="{loc:LocalizedText Profile_NutritionSettings_OverrideCalculatedTargetsWithYourOwn}"
+                        Style="{StaticResource CaptionLabel}"
+                        LineBreakMode="WordWrap" />
+
+                    <Button
+                        Text="{loc:LocalizedText Profile_Nutrition_ResetCalculated}"
+                        Command="{Binding ResetToCalculatedCommand}"
+                        Style="{StaticResource ButtonSecondary}"
+                        HorizontalOptions="Start" />
+
+                    <!-- Macro targets -->
+                    <sharedControls:AdaptiveRow Columns="2" ColumnSpacing="{StaticResource UiSpacing10}"
+                          RowSpacing="{StaticResource UiSpacing10}">
+                        <Grid RowDefinitions="Auto,Auto" RowSpacing="{StaticResource PresentationFieldSpacing}">
+                            <Label Text="{loc:LocalizedText Profile_NutritionSettings_DailyCalories}"
+                                   Style="{StaticResource FormFieldLabel}" />
+                            <Border Grid.Row="1" Style="{StaticResource InputContainer}">
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource UiSpaceTight}" VerticalOptions="Center">
+                                    <Entry Placeholder="{loc:LocalizedText Common_Unit_Kcal}"
+                                           Text="{Binding CaloriesGoal}" Keyboard="Numeric"
+                                           Unfocused="OnCaloriesCommitted" Completed="OnCaloriesCommitted"
+                                           SemanticProperties.Description="{loc:LocalizedText Profile_NutritionSettings_DailyCalories}" />
+                                    <Label Grid.Column="1" Text="{loc:LocalizedText Common_Unit_Kcal}"
+                                           Style="{StaticResource MutedLabel}" VerticalOptions="Center" InputTransparent="True" />
+                                </Grid>
+                            </Border>
+                        </Grid>
+
+                        <Grid RowDefinitions="Auto,Auto" RowSpacing="{StaticResource PresentationFieldSpacing}">
+                            <Label Text="{loc:LocalizedText Nutrition_Macro_Protein}"
+                                   Style="{StaticResource FormFieldLabel}" />
+                            <Border Grid.Row="1" Style="{StaticResource InputContainer}">
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource UiSpaceTight}" VerticalOptions="Center">
+                                    <Entry Placeholder="{loc:LocalizedText Common_Unit_G}"
+                                           Text="{Binding ProteinGoal}" Keyboard="Numeric"
+                                           Unfocused="OnMacroCommitted" Completed="OnMacroCommitted"
+                                           SemanticProperties.Description="{loc:LocalizedText Nutrition_Macro_Protein}" />
+                                    <Label Grid.Column="1" Text="{loc:LocalizedText Common_Unit_G}"
+                                           Style="{StaticResource MutedLabel}" VerticalOptions="Center" InputTransparent="True" />
+                                </Grid>
+                            </Border>
+                        </Grid>
+
+                        <Grid RowDefinitions="Auto,Auto" RowSpacing="{StaticResource PresentationFieldSpacing}">
+                            <Label Text="{loc:LocalizedText Nutrition_Macro_Carbs}"
+                                   Style="{StaticResource FormFieldLabel}" />
+                            <Border Grid.Row="1" Style="{StaticResource InputContainer}">
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource UiSpaceTight}" VerticalOptions="Center">
+                                    <Entry Placeholder="{loc:LocalizedText Common_Unit_G}" Text="{Binding CarbsGoal}"
+                                           Keyboard="Numeric"
+                                           Unfocused="OnMacroCommitted" Completed="OnMacroCommitted"
+                                           SemanticProperties.Description="{loc:LocalizedText Nutrition_Macro_Carbs}" />
+                                    <Label Grid.Column="1" Text="{loc:LocalizedText Common_Unit_G}"
+                                           Style="{StaticResource MutedLabel}" VerticalOptions="Center" InputTransparent="True" />
+                                </Grid>
+                            </Border>
+                        </Grid>
+
+                        <Grid RowDefinitions="Auto,Auto" RowSpacing="{StaticResource PresentationFieldSpacing}">
+                            <Label Text="{loc:LocalizedText Profile_NutritionSettings_Fats}"
+                                   Style="{StaticResource FormFieldLabel}" />
+                            <Border Grid.Row="1" Style="{StaticResource InputContainer}">
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource UiSpaceTight}" VerticalOptions="Center">
+                                    <Entry Placeholder="{loc:LocalizedText Common_Unit_G}" Text="{Binding FatsGoal}"
+                                           Keyboard="Numeric"
+                                           Unfocused="OnMacroCommitted" Completed="OnMacroCommitted"
+                                           SemanticProperties.Description="{loc:LocalizedText Profile_NutritionSettings_Fats}" />
+                                    <Label Grid.Column="1" Text="{loc:LocalizedText Common_Unit_G}"
+                                           Style="{StaticResource MutedLabel}" VerticalOptions="Center" InputTransparent="True" />
+                                </Grid>
+                            </Border>
+                        </Grid>
+
+                        <Grid RowDefinitions="Auto,Auto" RowSpacing="{StaticResource PresentationFieldSpacing}">
+                            <Label Text="{loc:LocalizedText Profile_NutritionSettings_Fiber}"
+                                   Style="{StaticResource FormFieldLabel}" />
+                            <Border Grid.Row="1" Style="{StaticResource InputContainer}">
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource UiSpaceTight}" VerticalOptions="Center">
+                                    <Entry Placeholder="{loc:LocalizedText Common_Unit_G}" Text="{Binding FiberGoal}"
+                                           Keyboard="Numeric"
+                                           SemanticProperties.Description="{loc:LocalizedText Profile_NutritionSettings_Fiber}" />
+                                    <Label Grid.Column="1" Text="{loc:LocalizedText Common_Unit_G}"
+                                           Style="{StaticResource MutedLabel}" VerticalOptions="Center" InputTransparent="True" />
+                                </Grid>
+                            </Border>
+                        </Grid>
+
+                        <Grid RowDefinitions="Auto,Auto" RowSpacing="{StaticResource PresentationFieldSpacing}">
+                            <Label Text="{loc:LocalizedText Profile_NutritionSettings_Water}"
+                                   Style="{StaticResource FormFieldLabel}" />
+                            <Border Grid.Row="1" Style="{StaticResource InputContainer}">
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource UiSpaceTight}" VerticalOptions="Center">
+                                    <Entry Placeholder="{loc:LocalizedText Common_Unit_L}" Text="{Binding WaterGoal}"
+                                           Keyboard="Numeric"
+                                           SemanticProperties.Description="{loc:LocalizedText Profile_NutritionSettings_Water}" />
+                                    <Label Grid.Column="1" Text="{loc:LocalizedText Common_Unit_L}"
+                                           Style="{StaticResource MutedLabel}" VerticalOptions="Center" InputTransparent="True" />
+                                </Grid>
+                            </Border>
+                        </Grid>
+                    </sharedControls:AdaptiveRow>
+
+                    <!-- Advanced Micronutrient targets expandable under this block -->
+                    <VerticalStackLayout Spacing="{StaticResource UiSpaceCompact}" IsVisible="{Binding AreAdvancedSettingsVisible}">
+                        <BoxView HeightRequest="{StaticResource UiDimension1}" Color="{AppThemeBinding Light={StaticResource DividerSubtleLight}, Dark={StaticResource DividerSubtleDark}}" />
+                        <Label Text="{loc:LocalizedText Profile_NutritionSettings_MicronutrientTargets}"
+                               Style="{StaticResource SectionTitle}" />
+                        <sharedControls:AdaptiveRow
+                            Columns="2"
+                            ColumnSpacing="{StaticResource UiSpacing10}"
+                            RowSpacing="{StaticResource UiSpacing10}"
+                            Padding="{StaticResource UiInsets0}">
+                            <Grid RowDefinitions="Auto,Auto" RowSpacing="{StaticResource PresentationFieldSpacing}">
+                                <Label Text="{loc:LocalizedText Profile_NutritionSettings_Iron}" Style="{StaticResource FormFieldLabel}" />
+                                <Border Grid.Row="1" Style="{StaticResource InputContainer}">
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource UiSpaceTight}" VerticalOptions="Center">
+                                        <Entry Placeholder="{loc:LocalizedText Common_Unit_Mg}" Text="{Binding IronGoal}"
+                                               Keyboard="Numeric"
+                                               SemanticProperties.Description="{loc:LocalizedText Profile_NutritionSettings_Iron}" />
+                                        <Label Grid.Column="1" Text="{loc:LocalizedText Common_Unit_Mg}"
+                                               Style="{StaticResource MutedLabel}" VerticalOptions="Center" InputTransparent="True" />
+                                    </Grid>
+                                </Border>
+                            </Grid>
+
+                            <Grid RowDefinitions="Auto,Auto" RowSpacing="{StaticResource PresentationFieldSpacing}">
+                                <Label Text="{loc:LocalizedText Profile_NutritionSettings_VitaminBTwelve}" Style="{StaticResource FormFieldLabel}" />
+                                <Border Grid.Row="1" Style="{StaticResource InputContainer}">
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource UiSpaceTight}" VerticalOptions="Center">
+                                        <Entry Placeholder="{loc:LocalizedText Common_Unit_Mcg}"
+                                               Text="{Binding VitaminB12Goal}" Keyboard="Numeric"
+                                               SemanticProperties.Description="{loc:LocalizedText Profile_NutritionSettings_VitaminBTwelve}" />
+                                        <Label Grid.Column="1" Text="{loc:LocalizedText Common_Unit_Mcg}"
+                                               Style="{StaticResource MutedLabel}" VerticalOptions="Center" InputTransparent="True" />
+                                    </Grid>
+                                </Border>
+                            </Grid>
+
+                            <Grid RowDefinitions="Auto,Auto" RowSpacing="{StaticResource PresentationFieldSpacing}">
+                                <Label Text="{loc:LocalizedText Profile_NutritionSettings_VitaminC}" Style="{StaticResource FormFieldLabel}" />
+                                <Border Grid.Row="1" Style="{StaticResource InputContainer}">
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource UiSpaceTight}" VerticalOptions="Center">
+                                        <Entry Placeholder="{loc:LocalizedText Common_Unit_Mg}" Text="{Binding VitaminCGoal}"
+                                               Keyboard="Numeric"
+                                               SemanticProperties.Description="{loc:LocalizedText Profile_NutritionSettings_VitaminC}" />
+                                        <Label Grid.Column="1" Text="{loc:LocalizedText Common_Unit_Mg}"
+                                               Style="{StaticResource MutedLabel}" VerticalOptions="Center" InputTransparent="True" />
+                                    </Grid>
+                                </Border>
+                            </Grid>
+
+                            <Grid RowDefinitions="Auto,Auto" RowSpacing="{StaticResource PresentationFieldSpacing}">
+                                <Label Text="{loc:LocalizedText Profile_NutritionSettings_VitaminD}" Style="{StaticResource FormFieldLabel}" />
+                                <Border Grid.Row="1" Style="{StaticResource InputContainer}">
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource UiSpaceTight}" VerticalOptions="Center">
+                                        <Entry Placeholder="{loc:LocalizedText Common_Unit_Mcg}" Text="{Binding VitaminDGoal}"
+                                               Keyboard="Numeric"
+                                               SemanticProperties.Description="{loc:LocalizedText Profile_NutritionSettings_VitaminD}" />
+                                        <Label Grid.Column="1" Text="{loc:LocalizedText Common_Unit_Mcg}"
+                                               Style="{StaticResource MutedLabel}" VerticalOptions="Center" InputTransparent="True" />
+                                    </Grid>
+                                </Border>
+                            </Grid>
+
+                            <Grid RowDefinitions="Auto,Auto" RowSpacing="{StaticResource PresentationFieldSpacing}">
+                                <Label Text="{loc:LocalizedText Profile_NutritionSettings_VitaminA}" Style="{StaticResource FormFieldLabel}" />
+                                <Border Grid.Row="1" Style="{StaticResource InputContainer}">
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource UiSpaceTight}" VerticalOptions="Center">
+                                        <Entry Placeholder="{loc:LocalizedText Common_Unit_Mcg}" Text="{Binding VitaminAGoal}"
+                                               Keyboard="Numeric"
+                                               SemanticProperties.Description="{loc:LocalizedText Profile_NutritionSettings_VitaminA}" />
+                                        <Label Grid.Column="1" Text="{loc:LocalizedText Common_Unit_Mcg}"
+                                               Style="{StaticResource MutedLabel}" VerticalOptions="Center" InputTransparent="True" />
+                                    </Grid>
+                                </Border>
+                            </Grid>
+
+                            <Grid RowDefinitions="Auto,Auto" RowSpacing="{StaticResource PresentationFieldSpacing}">
+                                <Label Text="{loc:LocalizedText Profile_NutritionSettings_VitaminBSix}" Style="{StaticResource FormFieldLabel}" />
+                                <Border Grid.Row="1" Style="{StaticResource InputContainer}">
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource UiSpaceTight}" VerticalOptions="Center">
+                                        <Entry Placeholder="{loc:LocalizedText Common_Unit_Mg}" Text="{Binding VitaminB6Goal}"
+                                               Keyboard="Numeric"
+                                               SemanticProperties.Description="{loc:LocalizedText Profile_NutritionSettings_VitaminBSix}" />
+                                        <Label Grid.Column="1" Text="{loc:LocalizedText Common_Unit_Mg}"
+                                               Style="{StaticResource MutedLabel}" VerticalOptions="Center" InputTransparent="True" />
+                                    </Grid>
+                                </Border>
+                            </Grid>
+
+                            <Grid RowDefinitions="Auto,Auto" RowSpacing="{StaticResource PresentationFieldSpacing}">
+                                <Label Text="{loc:LocalizedText Profile_NutritionSettings_Folate}" Style="{StaticResource FormFieldLabel}" />
+                                <Border Grid.Row="1" Style="{StaticResource InputContainer}">
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource UiSpaceTight}" VerticalOptions="Center">
+                                        <Entry Placeholder="{loc:LocalizedText Common_Unit_Mcg}" Text="{Binding FolateGoal}"
+                                               Keyboard="Numeric"
+                                               SemanticProperties.Description="{loc:LocalizedText Profile_NutritionSettings_Folate}" />
+                                        <Label Grid.Column="1" Text="{loc:LocalizedText Common_Unit_Mcg}"
+                                               Style="{StaticResource MutedLabel}" VerticalOptions="Center" InputTransparent="True" />
+                                    </Grid>
+                                </Border>
+                            </Grid>
+
+                            <Grid RowDefinitions="Auto,Auto" RowSpacing="{StaticResource PresentationFieldSpacing}">
+                                <Label Text="{loc:LocalizedText Profile_NutritionSettings_Calcium}" Style="{StaticResource FormFieldLabel}" />
+                                <Border Grid.Row="1" Style="{StaticResource InputContainer}">
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource UiSpaceTight}" VerticalOptions="Center">
+                                        <Entry Placeholder="{loc:LocalizedText Common_Unit_Mg}" Text="{Binding CalciumGoal}"
+                                               Keyboard="Numeric"
+                                               SemanticProperties.Description="{loc:LocalizedText Profile_NutritionSettings_Calcium}" />
+                                        <Label Grid.Column="1" Text="{loc:LocalizedText Common_Unit_Mg}"
+                                               Style="{StaticResource MutedLabel}" VerticalOptions="Center" InputTransparent="True" />
+                                    </Grid>
+                                </Border>
+                            </Grid>
+
+                            <Grid RowDefinitions="Auto,Auto" RowSpacing="{StaticResource PresentationFieldSpacing}">
+                                <Label Text="{loc:LocalizedText Profile_NutritionSettings_Magnesium}" Style="{StaticResource FormFieldLabel}" />
+                                <Border Grid.Row="1" Style="{StaticResource InputContainer}">
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource UiSpaceTight}" VerticalOptions="Center">
+                                        <Entry Placeholder="{loc:LocalizedText Common_Unit_Mg}" Text="{Binding MagnesiumGoal}"
+                                               Keyboard="Numeric"
+                                               SemanticProperties.Description="{loc:LocalizedText Profile_NutritionSettings_Magnesium}" />
+                                        <Label Grid.Column="1" Text="{loc:LocalizedText Common_Unit_Mg}"
+                                               Style="{StaticResource MutedLabel}" VerticalOptions="Center" InputTransparent="True" />
+                                    </Grid>
+                                </Border>
+                            </Grid>
+
+                            <Grid RowDefinitions="Auto,Auto" RowSpacing="{StaticResource PresentationFieldSpacing}">
+                                <Label Text="{loc:LocalizedText Profile_NutritionSettings_Zinc}" Style="{StaticResource FormFieldLabel}" />
+                                <Border Grid.Row="1" Style="{StaticResource InputContainer}">
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource UiSpaceTight}" VerticalOptions="Center">
+                                        <Entry Placeholder="{loc:LocalizedText Common_Unit_Mg}" Text="{Binding ZincGoal}"
+                                               Keyboard="Numeric"
+                                               SemanticProperties.Description="{loc:LocalizedText Profile_NutritionSettings_Zinc}" />
+                                        <Label Grid.Column="1" Text="{loc:LocalizedText Common_Unit_Mg}"
+                                               Style="{StaticResource MutedLabel}" VerticalOptions="Center" InputTransparent="True" />
+                                    </Grid>
+                                </Border>
+                            </Grid>
+
+                            <Grid RowDefinitions="Auto,Auto"
+                                  RowSpacing="{StaticResource PresentationFieldSpacing}">
+                                <Label Text="{loc:LocalizedText Profile_NutritionSettings_Potassium}" Style="{StaticResource FormFieldLabel}" />
+                                <Border Grid.Row="1" Style="{StaticResource InputContainer}">
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource UiSpaceTight}" VerticalOptions="Center">
+                                        <Entry Placeholder="{loc:LocalizedText Common_Unit_Mg}" Text="{Binding PotassiumGoal}"
+                                               Keyboard="Numeric"
+                                               SemanticProperties.Description="{loc:LocalizedText Profile_NutritionSettings_Potassium}" />
+                                        <Label Grid.Column="1" Text="{loc:LocalizedText Common_Unit_Mg}"
+                                               Style="{StaticResource MutedLabel}" VerticalOptions="Center" InputTransparent="True" />
+                                    </Grid>
+                                </Border>
+                            </Grid>
+                        </sharedControls:AdaptiveRow>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </Border>
+        </VerticalStackLayout>
+    </ScrollView>
+    <VerticalStackLayout Grid.Row="2" Padding="{DynamicResource PresentationActionFooterPadding}" Spacing="{StaticResource UiSpaceTight}" MaximumWidthRequest="{StaticResource PageContentMaxWidth}" HorizontalOptions="Fill"
+                         BackgroundColor="{AppThemeBinding Light={StaticResource PageBackground}, Dark={StaticResource PageBackgroundDark}}">
+        <sharedControls:StatusFooter />
+        <Button
+            Style="{StaticResource ButtonPrimary}"
+            Text="{loc:LocalizedText Profile_NutritionSettings_SaveNutritionSettings}"
+            IsEnabled="{Binding IsBusy, Converter={StaticResource InvertedBoolConverter}}"
+            Command="{Binding SaveCommand}" />
+    </VerticalStackLayout>
+
+    <sharedControls:PageLoadingOverlay Grid.RowSpan="3" BackCommand="{Binding BackCommand}" />
+</Grid>
+</ContentPage>

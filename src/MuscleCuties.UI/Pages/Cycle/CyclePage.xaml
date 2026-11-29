@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<ContentPage
+    x:Class="MuscleCuties.UI.Pages.Cycle.CyclePage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:loc="clr-namespace:MuscleCuties.UI.Services.Localization"
+    xmlns:cycleControls="clr-namespace:MuscleCuties.UI.Controls.Cycle"
+    xmlns:sharedControls="clr-namespace:MuscleCuties.UI.Controls.Shared"
+    xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+    xmlns:vm="clr-namespace:MuscleCuties.UI.ViewModels.Cycle"
+    x:DataType="vm:CycleViewModel"
+    Shell.NavBarIsVisible="False"
+    BackgroundColor="{AppThemeBinding Light={StaticResource PageBackground}, Dark={StaticResource PageBackgroundDark}}"
+    >
+
+
+    <Grid RowDefinitions="Auto, *">
+        <Grid Padding="{DynamicResource PresentationPageHeaderPadding}"
+              HorizontalOptions="Fill"
+              MaximumWidthRequest="{StaticResource UiDimension640}">
+            <sharedControls:PageHeader
+                Title="{loc:LocalizedText Cycle_Page_Title}"
+                Subtitle="{Binding CurrentMonthLabel, Converter={StaticResource LocalizedStringConverter}}"
+                ShowBack="False">
+                <sharedControls:PageHeader.ActionContent>
+                    <Border Style="{StaticResource HeaderIconButton}"
+                            SemanticProperties.Description="{loc:LocalizedText Cycle_Page_SettingsAccessibility}"
+                            SemanticProperties.Hint="{loc:LocalizedText Cycle_Page_OpenSettingsAccessibility}">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding OpenCycleSettingsCommand}" />
+                        </Border.GestureRecognizers>
+                        <Path Data="M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"
+                              Stroke="{AppThemeBinding Light={StaticResource TextSecondary}, Dark={StaticResource TextSecondaryDark}}"
+                              StrokeThickness="{StaticResource UiStrokeWidth1_5}"
+                              StrokeLineCap="Round"
+                              StrokeLineJoin="Round"
+                              Aspect="Uniform"
+                              WidthRequest="{StaticResource UiDimension18}"
+                              HeightRequest="{StaticResource UiDimension18}"
+                              HorizontalOptions="Center"
+                              VerticalOptions="Center" />
+                    </Border>
+                </sharedControls:PageHeader.ActionContent>
+            </sharedControls:PageHeader>
+        </Grid>
+
+        <RefreshView Grid.Row="1"
+                     Command="{Binding RefreshCommand}"
+                     IsRefreshing="{Binding IsRefreshing}"
+                     RefreshColor="{StaticResource Primary}">
+            <ScrollView>
+                <VerticalStackLayout
+                    Padding="{DynamicResource PresentationPageContentPadding}"
+                    Spacing="{StaticResource UiSpaceControl}"
+                    HorizontalOptions="Fill"
+                    MaximumWidthRequest="{StaticResource UiDimension640}">
+                    <toolkit:LazyView x:Name="HeroCardLazy"
+                                      x:TypeArguments="cycleControls:CycleHeroCard" />
+                    <toolkit:LazyView x:Name="CalendarCardLazy"
+                                      x:TypeArguments="cycleControls:CycleCalendarCard" />
+                    <toolkit:LazyView x:Name="PhaseExplorerLazy"
+                                      x:TypeArguments="cycleControls:CyclePhaseExplorerCarousel" />
+                    <Label
+                        Text="{loc:LocalizedText Cycle_Page_MedicalDisclaimer}"
+                        Style="{StaticResource CaptionTinyCentered}"
+                        LineBreakMode="WordWrap"
+                        Margin="{StaticResource UiInsets0_8_0_0}" />
+                </VerticalStackLayout>
+            </ScrollView>
+        </RefreshView>
+
+        <toolkit:LazyView
+            x:Name="DatePhaseModal"
+            Grid.RowSpan="2"
+            x:TypeArguments="cycleControls:CycleDatePhaseModal"
+            InputTransparent="{Binding IsDatePhaseModalVisible, Converter={StaticResource InvertedBoolConverter}}" />
+        <toolkit:LazyView
+            x:Name="WarningPopup"
+            Grid.RowSpan="2"
+            x:TypeArguments="cycleControls:CycleWarningPopup"
+            InputTransparent="{Binding IsCycleWarningPopupVisible, Converter={StaticResource InvertedBoolConverter}}" />
+        <toolkit:LazyView
+            x:Name="QuickLogSheet"
+            Grid.RowSpan="2"
+            x:TypeArguments="cycleControls:CycleQuickLogBottomSheet"
+            InputTransparent="{Binding IsQuickLogSheetVisible, Converter={StaticResource InvertedBoolConverter}}" />
+        <toolkit:LazyView
+            x:Name="PhaseSummarySheet"
+            Grid.RowSpan="2"
+            x:TypeArguments="cycleControls:CyclePhaseSummarySheet"
+            InputTransparent="{Binding IsPhaseSummarySheetVisible, Converter={StaticResource InvertedBoolConverter}}" />
+        <sharedControls:PageLoadingOverlay
+            Grid.RowSpan="2"
+            MessageText="{Binding LoadErrorMessage}"
+            RetryCommand="{Binding RetryLoadCommand}" />
+    </Grid>
+</ContentPage>

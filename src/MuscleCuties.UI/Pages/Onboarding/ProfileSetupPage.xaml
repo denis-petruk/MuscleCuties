@@ -1,0 +1,368 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<ContentPage
+    x:Class="MuscleCuties.UI.Pages.Onboarding.ProfileSetupPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:loc="clr-namespace:MuscleCuties.UI.Services.Localization"
+    xmlns:sharedControls="clr-namespace:MuscleCuties.UI.Controls.Shared"
+    xmlns:workoutControls="clr-namespace:MuscleCuties.UI.Controls.Workout"
+    xmlns:vm="clr-namespace:MuscleCuties.UI.ViewModels.Profile"
+    x:DataType="vm:ProfileSetupViewModel"
+    Shell.NavBarIsVisible="False"
+    BackgroundColor="{AppThemeBinding Light={StaticResource PageBackground}, Dark={StaticResource PageBackgroundDark}}">
+
+
+    <Grid RowDefinitions="Auto,*,Auto">
+    <Grid Grid.Row="0" Padding="{DynamicResource PresentationPageHeaderPadding}" MaximumWidthRequest="{StaticResource PageContentMaxWidth}" HorizontalOptions="Fill">
+        <sharedControls:PageHeader
+            Title="{loc:LocalizedText Onboarding_ProfileSetup_TellUsAboutYourself}"
+            Subtitle="{loc:LocalizedText Onboarding_ProfileSetup_ThisShapesYourFirstTrainingAnd}"
+            ShowBack="False">
+            <sharedControls:PageHeader.EyebrowContent>
+                <Border Style="{StaticResource PillBadge}" Margin="{StaticResource UiInsets0_0_0_8}">
+                    <Label
+                        Text="{loc:LocalizedText Onboarding_ProfileSetup_StepOneOfTwo}"
+                        Style="{StaticResource EyebrowLabel}"
+                        LineBreakMode="WordWrap"
+                        VerticalOptions="Center"
+                        SemanticProperties.Description="{loc:LocalizedText Onboarding_ProfileSetup_StepOneOfTwoProfileSetup}" />
+                </Border>
+            </sharedControls:PageHeader.EyebrowContent>
+        </sharedControls:PageHeader>
+    </Grid>
+    <ScrollView x:Name="ProfileSetupScroll" Grid.Row="1">
+        <VerticalStackLayout Padding="{DynamicResource PresentationFormPagePadding}" Spacing="{StaticResource UiSpaceContent}" MaximumWidthRequest="{StaticResource PageContentMaxWidth}" HorizontalOptions="Fill"
+                             IsEnabled="{Binding IsBusy, Converter={StaticResource InvertedBoolConverter}}">
+            <Grid RowDefinitions="Auto,Auto" RowSpacing="{StaticResource PresentationFieldSpacing}">
+                <Label
+                    Text="{loc:LocalizedText Onboarding_ProfileSetup_PersonalDetails}"
+                    Style="{StaticResource SectionTitle}"
+                    LineBreakMode="WordWrap"
+                    SemanticProperties.HeadingLevel="Level2" />
+                <Grid Grid.Row="1" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="{StaticResource PresentationFormSpacing}">
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{StaticResource UiSpaceControl}">
+                        <Border
+                            WidthRequest="{StaticResource UiDimension80}"
+                            HeightRequest="{StaticResource UiDimension80}"
+                            StrokeShape="{StaticResource UiRoundRectangleRadius40}"
+                            BackgroundColor="{AppThemeBinding Light={StaticResource SurfaceContrastLight}, Dark={StaticResource CardSurfaceDark}}"
+                            StrokeThickness="{StaticResource UiStrokeWidth0}"
+                            SemanticProperties.Description="{loc:LocalizedText Onboarding_ProfileSetup_ProfilePhotoOptionalDoubleTapTo}">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnSetupProfileImageTapped" />
+                            </Border.GestureRecognizers>
+                            <Grid>
+                                <Image Source="{Binding ProfileImageSource}" IsVisible="{Binding HasProfileImage}"
+                                       Aspect="AspectFill" />
+                                <Image
+                                    IsVisible="{Binding HasNoProfileImage}"
+                                    Source="{AppThemeBinding Light=musclecuties_logo_light_transparent.png, Dark=musclecuties_logo_dark_transparent.png}"
+                                    Aspect="AspectFit"
+                                    Margin="{StaticResource UiInsets8}" />
+                            </Grid>
+                        </Border>
+            
+                        <Grid Grid.Column="1" RowDefinitions="Auto,Auto" RowSpacing="{StaticResource UiSpacing2}" VerticalOptions="Center">
+                            <FlexLayout Direction="Row" Wrap="Wrap" AlignItems="Center">
+                                <Label Text="{loc:LocalizedText Onboarding_ProfileSetup_ProfilePhoto}" Style="{StaticResource CardTitle}" LineBreakMode="WordWrap" />
+                                <Label Text="{loc:LocalizedText Onboarding_ProfileSetup_Optional}"
+                                       Style="{StaticResource CaptionLabel}" LineBreakMode="WordWrap" VerticalOptions="Center"
+                                       Margin="{StaticResource UiInsets6_0_0_0}" />
+                            </FlexLayout>
+                            <Button
+                                Grid.Row="1"
+                                Text="{loc:LocalizedText Onboarding_ProfileSetup_ChooseFromPhotos}"
+                                Style="{StaticResource ButtonSecondary}"
+                                HorizontalOptions="Start"
+                                Clicked="OnProfileImageButtonClicked"
+                                SemanticProperties.Description="{loc:LocalizedText Onboarding_ProfileSetup_ChooseAProfilePhotoFromPhotos}" />
+                        </Grid>
+                    </Grid>
+            
+                    <Grid Grid.Row="1" RowDefinitions="Auto,Auto" RowSpacing="{StaticResource PresentationFieldSpacing}">
+                        <Label Text="{loc:LocalizedText Profile_PersonalInfo_DisplayName}" Style="{StaticResource FormFieldLabel}" LineBreakMode="WordWrap" />
+                        <Border Grid.Row="1" Style="{StaticResource InputContainer}">
+                            <Entry
+                                AutomationId="ProfileSetupNameEntry"
+                                Placeholder="{loc:LocalizedText Onboarding_ProfileSetup_YourName}"
+                                Text="{Binding Name}"
+                                MaxLength="50"
+                                ReturnType="Done"
+                                SemanticProperties.Description="{loc:LocalizedText Onboarding_ProfileSetup_DisplayNameOptional}"
+                                SemanticProperties.Hint="{loc:LocalizedText Onboarding_ProfileSetup_ThisFieldIsOptionalEnterA}" />
+                        </Border>
+                    </Grid>
+            
+                    <Grid Grid.Row="2" RowDefinitions="Auto,Auto,Auto" RowSpacing="{StaticResource PresentationFieldSpacing}">
+                        <Label Text="{loc:LocalizedText Profile_PersonalInfo_Birthday}" Style="{StaticResource FormFieldLabel}" LineBreakMode="WordWrap" />
+                        <Border Grid.Row="1" Style="{StaticResource InputContainer}">
+                            <DatePicker
+                                AutomationId="ProfileSetupBirthDatePicker"
+                                Date="{Binding BirthDate}"
+                                Focused="OnBirthDatePickerFocused"
+                                DateSelected="OnSetupBirthDateSelected"
+                                Unfocused="OnBirthDatePickerUnfocused"
+                                MinimumDate="{Binding MinBirthDate}"
+                                MaximumDate="{Binding MaxBirthDate}"
+                                Format="d"
+                                SemanticProperties.Description="{loc:LocalizedText Profile_PersonalInfo_Birthday}"
+                                SemanticProperties.Hint="{loc:LocalizedText Onboarding_ProfileSetup_SelectYourDateOfBirth}" />
+                        </Border>
+                        <VerticalStackLayout Grid.Row="2" Spacing="{StaticResource UiSpaceMicro}">
+                            <Label Text="{loc:LocalizedText Onboarding_ProfileSetup_BirthdayHint}"
+                                   Style="{StaticResource CaptionLabel}"
+                                   LineBreakMode="WordWrap"
+                                   IsVisible="{Binding BirthDateConfirmed, Converter={StaticResource InvertedBoolConverter}}" />
+                            <Button Text="{loc:LocalizedText Onboarding_ProfileSetup_ConfirmBirthday}"
+                                    AutomationId="ProfileSetupConfirmBirthDateButton"
+                                    Command="{Binding ConfirmBirthDateCommand}"
+                                    Style="{StaticResource ButtonSecondary}"
+                                    HorizontalOptions="Start"
+                                    IsVisible="{Binding BirthDateConfirmed, Converter={StaticResource InvertedBoolConverter}}" />
+                            <Label Text="{loc:LocalizedText Onboarding_ProfileSetup_BirthdayConfirmed}"
+                                   Style="{StaticResource AccentLabel}"
+                                   LineBreakMode="WordWrap"
+                                   IsVisible="{Binding BirthDateConfirmed}" />
+                            <Label
+                                x:Name="ProfileSetupBirthDateErrorLabel"
+                                AutomationId="ProfileSetupBirthDateError"
+                                Text="{Binding BirthDateError, Converter={StaticResource LocalizedStringConverter}}"
+                                Style="{StaticResource ErrorLabel}"
+                                LineBreakMode="WordWrap"
+                                IsVisible="{Binding BirthDateError, Converter={StaticResource StringToBoolConverter}}"
+                                SemanticProperties.Description="{Binding BirthDateError, Converter={StaticResource LocalizedStringConverter}}">
+                                <Label.Behaviors>
+                                    <sharedControls:ScreenReaderStatusAnnouncementBehavior />
+                                </Label.Behaviors>
+                            </Label>
+                        </VerticalStackLayout>
+                    </Grid>
+            
+                    <Grid Grid.Row="3" RowDefinitions="Auto,Auto" RowSpacing="{StaticResource PresentationFieldSpacing}">
+                        <BoxView HeightRequest="{StaticResource UiDimension1}"
+                                 Opacity="{StaticResource UiOpacitySubtle}"
+                                 Color="{AppThemeBinding Light={StaticResource DividerSubtleLight}, Dark={StaticResource DividerSubtleDark}}" />
+                        <Label Grid.Row="1"
+                               Text="{loc:LocalizedText Onboarding_ProfileSetup_Measurements}"
+                               Style="{StaticResource SectionTitle}"
+                               LineBreakMode="WordWrap"
+                               SemanticProperties.HeadingLevel="Level2" />
+                    </Grid>
+            
+                    <Grid Grid.Row="4" RowDefinitions="Auto,Auto" RowSpacing="{StaticResource UiSpaceTight}">
+                        <Label Text="{loc:LocalizedText Onboarding_ProfileSetup_Units}" Style="{StaticResource FormFieldLabel}" LineBreakMode="WordWrap" />
+                        <sharedControls:AdaptiveRow Grid.Row="1" Columns="2" ColumnSpacing="{StaticResource UiSpaceTight}" RowSpacing="{StaticResource UiSpaceTight}">
+                            <sharedControls:SelectionCell
+                                Style="{StaticResource ChoiceCellCompact}"
+                                IsSelected="{Binding UseImperialSystem}"
+                                SemanticProperties.Description="{loc:LocalizedText Onboarding_ProfileSetup_ImperialUnits}">
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding SelectImperialUnitsCommand}" />
+                                </Border.GestureRecognizers>
+                                <Label Text="{loc:LocalizedText Common_Unit_Imperial}" Style="{StaticResource ChoiceCellLabel}" />
+                            </sharedControls:SelectionCell>
+
+                            <sharedControls:SelectionCell
+                                Style="{StaticResource ChoiceCellCompact}"
+                                IsSelected="{Binding UseMetricSystem}"
+                                SemanticProperties.Description="{loc:LocalizedText Onboarding_ProfileSetup_MetricUnits}">
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding SelectMetricUnitsCommand}" />
+                                </Border.GestureRecognizers>
+                                <Label Text="{loc:LocalizedText Common_Unit_Metric}" Style="{StaticResource ChoiceCellLabel}" />
+                            </sharedControls:SelectionCell>
+                        </sharedControls:AdaptiveRow>
+                    </Grid>
+            
+                    <Grid Grid.Row="5" RowDefinitions="Auto,Auto,Auto" RowSpacing="{StaticResource PresentationFieldSpacing}">
+                        <Label Text="{loc:LocalizedText Common_Height}" Style="{StaticResource FormFieldLabel}" LineBreakMode="WordWrap" />
+                        <Grid Grid.Row="1" ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource UiSpacing10}" IsVisible="{Binding UseMetricSystem}">
+                            <Border Style="{StaticResource PickerContainer}">
+                                <Picker
+                                    AutomationId="ProfileSetupMetricHeightPicker"
+                                    Title="{loc:LocalizedText Onboarding_ProfileSetup_SelectHeight}"
+                                    ItemsSource="{Binding MetricHeightOptions}"
+                                    SelectedItem="{Binding SelectedHeightCm}"
+                                    SemanticProperties.Description="{loc:LocalizedText Onboarding_ProfileSetup_HeightInCentimeters}" />
+                            </Border>
+                            <Label Grid.Column="1" Text="{loc:LocalizedText Common_Unit_Cm}"
+                                   Style="{StaticResource MutedLabel}" LineBreakMode="WordWrap" VerticalOptions="Center" />
+                        </Grid>
+                        <sharedControls:AdaptiveRow Grid.Row="1" Columns="2" ColumnSpacing="{StaticResource UiSpaceTight}" RowSpacing="{StaticResource UiSpaceTight}"
+                              IsVisible="{Binding UseMetricSystem, Converter={StaticResource InvertedBoolConverter}}">
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource UiSpaceMicro}">
+                                <Border Style="{StaticResource PickerContainer}">
+                                    <Picker
+                                        AutomationId="ProfileSetupFeetPicker"
+                                        Title="{loc:LocalizedText Onboarding_ProfileSetup_Feet}"
+                                        ItemsSource="{Binding FeetOptions}"
+                                        SelectedItem="{Binding SelectedFeet}"
+                                        SemanticProperties.Description="{loc:LocalizedText Onboarding_ProfileSetup_HeightInFeet}" />
+                                </Border>
+                                <Label Grid.Column="1" Text="{loc:LocalizedText Common_Unit_Ft}"
+                                       Style="{StaticResource MutedLabel}" LineBreakMode="WordWrap" VerticalOptions="Center" />
+                            </Grid>
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource UiSpaceMicro}">
+                                <Border Style="{StaticResource PickerContainer}">
+                                    <Picker
+                                        AutomationId="ProfileSetupInchesPicker"
+                                        Title="{loc:LocalizedText Onboarding_ProfileSetup_Inches}"
+                                        ItemsSource="{Binding InchesOptions}"
+                                        SelectedItem="{Binding SelectedInches}"
+                                        SemanticProperties.Description="{loc:LocalizedText Onboarding_ProfileSetup_HeightInInches}" />
+                                </Border>
+                                <Label Grid.Column="1" Text="{loc:LocalizedText Common_Unit_In}"
+                                       Style="{StaticResource MutedLabel}" LineBreakMode="WordWrap" VerticalOptions="Center" />
+                            </Grid>
+                        </sharedControls:AdaptiveRow>
+                        <Label Grid.Row="2"
+                               x:Name="ProfileSetupHeightErrorLabel"
+                               AutomationId="ProfileSetupHeightError"
+                               Text="{Binding HeightError, Converter={StaticResource LocalizedStringConverter}}"
+                               Style="{StaticResource ErrorLabel}"
+                               LineBreakMode="WordWrap"
+                               IsVisible="{Binding HeightError, Converter={StaticResource StringToBoolConverter}}"
+                               SemanticProperties.Description="{Binding HeightError, Converter={StaticResource LocalizedStringConverter}}">
+                            <Label.Behaviors>
+                                <sharedControls:ScreenReaderStatusAnnouncementBehavior />
+                            </Label.Behaviors>
+                        </Label>
+                    </Grid>
+            
+                    <Grid Grid.Row="6" RowDefinitions="Auto,Auto,Auto" RowSpacing="{StaticResource PresentationFieldSpacing}">
+                        <Label Text="{loc:LocalizedText Common_Weight}" Style="{StaticResource FormFieldLabel}" LineBreakMode="WordWrap" />
+                        <Grid Grid.Row="1" ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource UiSpacing10}">
+                            <Border Style="{StaticResource PickerContainer}" IsVisible="{Binding UseMetricSystem}">
+                                <Picker
+                                    AutomationId="ProfileSetupMetricWeightPicker"
+                                    Title="{loc:LocalizedText Onboarding_ProfileSetup_SelectWeight}"
+                                    ItemsSource="{Binding MetricWeightOptions}"
+                                    SelectedItem="{Binding SelectedWeightKg}"
+                                    SemanticProperties.Description="{loc:LocalizedText Onboarding_ProfileSetup_WeightInKilograms}" />
+                            </Border>
+                            <Border Style="{StaticResource PickerContainer}"
+                                    IsVisible="{Binding UseMetricSystem, Converter={StaticResource InvertedBoolConverter}}">
+                                <Picker
+                                    AutomationId="ProfileSetupImperialWeightPicker"
+                                    Title="{loc:LocalizedText Onboarding_ProfileSetup_SelectWeight}"
+                                    ItemsSource="{Binding ImperialWeightOptions}"
+                                    SelectedItem="{Binding SelectedWeightLbs}"
+                                    SemanticProperties.Description="{loc:LocalizedText Onboarding_ProfileSetup_WeightInPounds}" />
+                            </Border>
+                            <Label Grid.Column="1"
+                                   Text="{Binding WeightUnit, Converter={StaticResource LocalizedStringConverter}}"
+                                   Style="{StaticResource MutedLabel}" LineBreakMode="WordWrap" VerticalOptions="Center" />
+                        </Grid>
+                        <Label Grid.Row="2"
+                               x:Name="ProfileSetupWeightErrorLabel"
+                               AutomationId="ProfileSetupWeightError"
+                               Text="{Binding WeightError, Converter={StaticResource LocalizedStringConverter}}"
+                               Style="{StaticResource ErrorLabel}"
+                               LineBreakMode="WordWrap"
+                               IsVisible="{Binding WeightError, Converter={StaticResource StringToBoolConverter}}"
+                               SemanticProperties.Description="{Binding WeightError, Converter={StaticResource LocalizedStringConverter}}">
+                            <Label.Behaviors>
+                                <sharedControls:ScreenReaderStatusAnnouncementBehavior />
+                            </Label.Behaviors>
+                        </Label>
+                    </Grid>
+            
+                </Grid>
+            </Grid>
+
+            <VerticalStackLayout Spacing="{StaticResource PresentationFieldSpacing}">
+                <BoxView HeightRequest="{StaticResource UiDimension1}"
+                         Margin="{StaticResource UiInsets0_12_0_4}"
+                         Opacity="{StaticResource UiOpacitySubtle}"
+                         Color="{AppThemeBinding Light={StaticResource DividerSubtleLight}, Dark={StaticResource DividerSubtleDark}}" />
+                <Label
+                    Text="{loc:LocalizedText Onboarding_ProfileSetup_ChooseYourActivity}"
+                    Style="{StaticResource SectionTitle}"
+                    LineBreakMode="WordWrap"
+                    SemanticProperties.HeadingLevel="Level2" />
+                <Label
+                    Text="{loc:LocalizedText Onboarding_ProfileSetup_PickAtLeastOneStrengthActivity}"
+                    Style="{StaticResource CaptionLabel}"
+                    LineBreakMode="WordWrap" />
+                <workoutControls:WorkoutActivityPreferencePicker
+                    ActivityGroups="{Binding GroupedWorkoutActivityOptions}"
+                    ToggleActivityCommand="{Binding ToggleWorkoutActivityCommand}" />
+                <Label
+                    x:Name="ProfileSetupStrengthActivityErrorLabel"
+                    AutomationId="ProfileSetupStrengthActivityError"
+                    Text="{Binding StrengthActivityError, Converter={StaticResource LocalizedStringConverter}}"
+                    Style="{StaticResource ErrorLabel}"
+                    LineBreakMode="WordWrap"
+                    IsVisible="{Binding StrengthActivityError, Converter={StaticResource StringToBoolConverter}}"
+                    SemanticProperties.Description="{Binding StrengthActivityError, Converter={StaticResource LocalizedStringConverter}}">
+                    <Label.Behaviors>
+                        <sharedControls:ScreenReaderStatusAnnouncementBehavior />
+                    </Label.Behaviors>
+                </Label>
+            </VerticalStackLayout>
+
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{StaticResource UiSpacing10}" MinimumHeightRequest="{StaticResource PresentationMinimumTouchSize}">
+                <CheckBox
+                    x:Name="WellnessAcknowledgment"
+                    AutomationId="WellnessAcknowledgmentCheckBox"
+                    IsChecked="{Binding WellnessAcknowledged, Mode=TwoWay}"
+                    MinimumHeightRequest="{StaticResource PresentationMinimumTouchSize}"
+                    MinimumWidthRequest="{StaticResource PresentationMinimumTouchSize}"
+                    VerticalOptions="Center"
+                    SemanticProperties.Description="{loc:LocalizedText Onboarding_ProfileSetup_IUnderstandThisIsWellnessGuidance}" />
+                <Label
+                    Grid.Column="1"
+                    Text="{loc:LocalizedText Onboarding_ProfileSetup_IUnderstandThisAppOffersWellness}"
+                    Style="{StaticResource CaptionLabel}"
+                    LineBreakMode="WordWrap"
+                    VerticalOptions="Center"
+                    AutomationProperties.IsInAccessibleTree="False">
+                    <Label.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnWellnessLabelTapped" />
+                    </Label.GestureRecognizers>
+                </Label>
+            </Grid>
+
+            <Label
+                AutomationId="ProfileSetupWellnessError"
+                Text="{Binding WellnessError, Converter={StaticResource LocalizedStringConverter}}"
+                Style="{StaticResource ErrorLabel}"
+                LineBreakMode="WordWrap"
+                IsVisible="{Binding WellnessError, Converter={StaticResource StringToBoolConverter}}"
+                SemanticProperties.Description="{Binding WellnessError, Converter={StaticResource LocalizedStringConverter}}">
+                <Label.Behaviors>
+                    <sharedControls:ScreenReaderStatusAnnouncementBehavior />
+                </Label.Behaviors>
+            </Label>
+
+        </VerticalStackLayout>
+    </ScrollView>
+    <VerticalStackLayout Grid.Row="2" Padding="{DynamicResource PresentationActionFooterPadding}" Spacing="{StaticResource UiSpaceTight}" MaximumWidthRequest="{StaticResource PageContentMaxWidth}" HorizontalOptions="Fill">
+        <!-- Validation stays beside the action that raised it, never inside the scrolling form. -->
+        <Label
+            Text="{Binding ErrorMessage, Converter={StaticResource LocalizedStringConverter}}"
+            Style="{StaticResource ErrorLabel}"
+            LineBreakMode="WordWrap"
+            IsVisible="{Binding ErrorMessage, Converter={StaticResource StringToBoolConverter}}"
+            SemanticProperties.Description="{Binding ErrorMessage, Converter={StaticResource LocalizedStringConverter}}">
+            <Label.Behaviors>
+                <sharedControls:ScreenReaderStatusAnnouncementBehavior />
+            </Label.Behaviors>
+        </Label>
+
+        <ActivityIndicator
+                        Style="{StaticResource StateBusyInline}"
+            IsRunning="{Binding IsBusy}"
+            IsVisible="{Binding IsBusy}"
+            HorizontalOptions="Center"
+            SemanticProperties.Description="{loc:LocalizedText Onboarding_ProfileSetup_SavingProfilePleaseWait}" />
+        <Button Style="{StaticResource ButtonPrimary}"
+            AutomationId="ProfileSetupContinueButton" Text="{loc:LocalizedText Common_Continue}"
+            IsEnabled="{Binding IsBusy, Converter={StaticResource InvertedBoolConverter}}"
+            Clicked="OnContinueClicked"
+            SemanticProperties.Description="{loc:LocalizedText Onboarding_ProfileSetup_ContinueToPersonalizedQuestions}"
+            SemanticProperties.Hint="{loc:LocalizedText Onboarding_ProfileSetup_DoubleTapToSaveYourProfile}" />
+    </VerticalStackLayout>
+</Grid>
+</ContentPage>

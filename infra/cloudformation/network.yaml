@@ -1,0 +1,193 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >-
+  MuscleCuties staging network plane for the database: two dedicated subnets with no
+  internet route, the database subnet group over them, and the one security group that
+  admits PostgreSQL traffic from the backend Lambda.
+
+  Deploy this stack before the data plane. It creates only new resources, so it needs no
+  import; the data stack looks the security group up through the exports below. The subnet
+  group here receives a new or snapshot-restored instance: RDS will not move an existing
+  instance into another group in the same VPC (observed 2026-11-27).
+
+Parameters:
+  Environment:
+    Type: String
+    Default: staging
+    AllowedValues: [staging]
+
+  VpcId:
+    Type: String
+    Default: vpc-02c2c07f0bf07f145
+    Description: The VPC shared with the backend Lambda (app.yaml VpcConfig).
+
+  BackendSecurityGroup:
+    Type: String
+    Default: sg-03fbb100b48b6e76b
+    Description: >-
+      The Lambda security group in app.yaml (VpcSecurityGroup). It is the only source
+      admitted on 5432; there is deliberately no CIDR ingress and no operator IP. This
+      group must also allow outbound 5432 to DbSecurityGroup: a security-group source is
+      only usable when the client group's egress names the database group as well.
+
+  PrivateSubnetACidrBlock:
+    Type: String
+    Default: 172.31.50.0/24
+    Description: >-
+      Free ranges in the default VPC; they do not overlap its existing /20 blocks or the
+      48.0/24 and 49.0/24 subnets the Lambda already uses.
+
+  PrivateSubnetBCidrBlock:
+    Type: String
+    Default: 172.31.51.0/24
+
+  PrivateSubnetAAvailabilityZone:
+    Type: String
+    Default: us-east-2a
+    Description: The writer's AZ must be one of these two; the subnet group has no others.
+
+  PrivateSubnetBAvailabilityZone:
+    Type: String
+    Default: us-east-2b
+
+# ---------------------------------------------------------------------------------------
+# WHY THIS IS A SEPARATE STACK
+#
+# CloudFormation import cannot create, delete or modify anything else in the same
+# operation: an import change set must describe the imported resources and nothing new.
+# The live instance and buckets predate any stack here (only MuscleCuties-Identity and
+# MuscleCuties-Observability are deployed), so the adoption is:
+#
+#   1. create this stack (all new resources, no import);
+#   2. import the instance and both buckets into MuscleCuties-Data, whose template
+#      references these exports.
+#
+# WHAT CHANGES FOR THE DATABASE
+#
+#   Live today: PubliclyAccessible true, the default VPC's default subnet group across
+#   three subnets with public-IP-on-launch, and a hand-managed group admitting 5432 from
+#   itself, the Lambda group and one operator CIDR.
+#
+#   Here: two subnets associated with a route table that has no routes (no internet
+#   gateway, no NAT), and a security group whose only ingress is the backend Lambda's
+#   group. The instance is set to PubliclyAccessible false and carries this group; RDS
+#   cannot move an existing instance into another subnet group in the same VPC
+#   (InvalidVPCNetworkStateFault, verified 2026-11-27), so the subnet group serves a new or
+#   snapshot-restored instance, not the adopted one.
+#
+# The operator CIDR is gone, so direct psql/DbMaintenance from a workstation stops
+# working. Schema maintenance needs an in-VPC path (in-VPC runner, SSM port-forwarding
+# host, or an explicitly invoked maintenance function) before the data stack is applied;
+# DbMaintenance still refuses to run inside Lambda by design.
+# ---------------------------------------------------------------------------------------
+
+Resources:
+  DbPrivateSubnetA:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref VpcId
+      CidrBlock: !Ref PrivateSubnetACidrBlock
+      AvailabilityZone: !Ref PrivateSubnetAAvailabilityZone
+      MapPublicIpOnLaunch: false
+      Tags:
+        - { Key: Name, Value: !Sub "musclecuties-${Environment}-db-a" }
+        - { Key: Project, Value: MuscleCuties }
+        - { Key: Environment, Value: !Ref Environment }
+        - { Key: ManagedBy, Value: CloudFormation }
+        - { Key: CostCenter, Value: personal }
+
+  DbPrivateSubnetB:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref VpcId
+      CidrBlock: !Ref PrivateSubnetBCidrBlock
+      AvailabilityZone: !Ref PrivateSubnetBAvailabilityZone
+      MapPublicIpOnLaunch: false
+      Tags:
+        - { Key: Name, Value: !Sub "musclecuties-${Environment}-db-b" }
+        - { Key: Project, Value: MuscleCuties }
+        - { Key: Environment, Value: !Ref Environment }
+        - { Key: ManagedBy, Value: CloudFormation }
+        - { Key: CostCenter, Value: personal }
+
+  # A route table with no routes. Associating the database subnets with it is what makes
+  # them private: the default VPC's main table otherwise gives every subnet an IGW route.
+  DbPrivateRouteTable:
+    Type: AWS::EC2::RouteTable
+    Properties:
+      VpcId: !Ref VpcId
+      Tags:
+        - { Key: Name, Value: !Sub "musclecuties-${Environment}-db-private" }
+        - { Key: Project, Value: MuscleCuties }
+        - { Key: Environment, Value: !Ref Environment }
+        - { Key: ManagedBy, Value: CloudFormation }
+        - { Key: CostCenter, Value: personal }
+
+  DbPrivateSubnetARouteAssociation:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties:
+      SubnetId: !Ref DbPrivateSubnetA
+      RouteTableId: !Ref DbPrivateRouteTable
+
+  DbPrivateSubnetBRouteAssociation:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties:
+      SubnetId: !Ref DbPrivateSubnetB
+      RouteTableId: !Ref DbPrivateRouteTable
+
+  # The only door: 5432 from the backend Lambda's group.
+  DbSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: PostgreSQL 5432 from the backend Lambda security group only
+      VpcId: !Ref VpcId
+      # Inline ingress is the complete rule set; CloudFormation removes anything else.
+      # EC2 attaches a default allow-all egress rule to every new group and CloudFormation
+      # cannot remove it declaratively. The instance never initiates a connection, so the
+      # boundary that matters is ingress, which is only the backend Lambda's group.
+      SecurityGroupIngress:
+        - IpProtocol: tcp
+          FromPort: 5432
+          ToPort: 5432
+          SourceSecurityGroupId: !Ref BackendSecurityGroup
+          Description: Backend Lambda application access
+      SecurityGroupEgress: []
+      Tags:
+        - { Key: Name, Value: !Sub "musclecuties-${Environment}-db" }
+        - { Key: Project, Value: MuscleCuties }
+        - { Key: Environment, Value: !Ref Environment }
+        - { Key: ManagedBy, Value: CloudFormation }
+        - { Key: CostCenter, Value: personal }
+
+  PrivateDbSubnetGroup:
+    Type: AWS::RDS::DBSubnetGroup
+    Properties:
+      DBSubnetGroupDescription: MuscleCuties private database subnets, no internet route
+      SubnetIds:
+        - !Ref DbPrivateSubnetA
+        - !Ref DbPrivateSubnetB
+      Tags:
+        - { Key: Project, Value: MuscleCuties }
+        - { Key: Environment, Value: !Ref Environment }
+        - { Key: ManagedBy, Value: CloudFormation }
+        - { Key: CostCenter, Value: personal }
+
+Outputs:
+  # Literal export names, not ${AWS::StackName}-prefixed: the data stack imports them by
+  # these names, and the import must not depend on what this stack happens to be called.
+  DbSecurityGroupId:
+    Description: The only security group the database instance may carry.
+    Value: !Ref DbSecurityGroup
+    Export:
+      Name: MuscleCuties-DbSecurityGroupId
+
+  PrivateDbSubnetGroupName:
+    Description: No-route subnet group backing the database.
+    Value: !Ref PrivateDbSubnetGroup
+    Export:
+      Name: MuscleCuties-PrivateDbSubnetGroupName
+
+  PrivateSubnetIds:
+    Description: Dedicated no-route subnets.
+    Value: !Join [",", [!Ref DbPrivateSubnetA, !Ref DbPrivateSubnetB]]
+    Export:
+      Name: MuscleCuties-DbPrivateSubnetIds

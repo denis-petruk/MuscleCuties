@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>MuscleCuties.DbMaintenance.Lambda</AssemblyName>
+    <RootNamespace>MuscleCuties.DbMaintenance.Lambda</RootNamespace>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <OutputType>Library</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/MuscleCuties.DbMaintenance/MuscleCuties.DbMaintenance.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The lock-contention test drives the handler through its internal lock seam. -->
+    <InternalsVisibleTo Include="MuscleCuties.Server.Tests" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Content from a referenced project is not copied transitively; ship the trusted root here too. -->
+    <None Include="../../certs/global-bundle.pem" Link="certs/global-bundle.pem"
+          Condition="Exists('../../certs/global-bundle.pem')" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Amazon.Lambda.Core" Version="3.4.0" />
+    <PackageReference Include="Amazon.Lambda.Serialization.SystemTextJson" Version="3.0.1" />
+  </ItemGroup>
+</Project>

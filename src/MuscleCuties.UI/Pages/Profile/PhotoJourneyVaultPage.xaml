@@ -1,0 +1,245 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<ContentPage
+    x:Class="MuscleCuties.UI.Pages.Profile.PhotoJourneyVaultPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:mi="http://www.aathifmahir.com/dotnet/2022/maui/icons"
+    xmlns:loc="clr-namespace:MuscleCuties.UI.Services.Localization"
+    xmlns:profileControls="clr-namespace:MuscleCuties.UI.Controls.Profile"
+    xmlns:profileModels="clr-namespace:MuscleCuties.UI.Models.UI.Profile"
+    xmlns:photoPage="clr-namespace:MuscleCuties.UI.Pages.Profile"
+    xmlns:sharedControls="clr-namespace:MuscleCuties.UI.Controls.Shared"
+    xmlns:vm="clr-namespace:MuscleCuties.UI.ViewModels.Profile"
+    x:DataType="vm:PhotoJourneyVaultViewModel"
+    Shell.NavBarIsVisible="False"
+    Shell.TabBarIsVisible="False"
+    SafeAreaEdges="All"
+    BackgroundColor="{AppThemeBinding Light={StaticResource PageBackground}, Dark={StaticResource PageBackgroundDark}}">
+
+    <Grid RowDefinitions="Auto,*"
+          BackgroundColor="{AppThemeBinding Light={StaticResource PageBackground}, Dark={StaticResource PageBackgroundDark}}">
+        <!-- Header -->
+        <Grid Grid.Row="0" Padding="{DynamicResource PresentationPageHeaderPadding}"
+              MaximumWidthRequest="{StaticResource PageContentMaxWidth}"
+              HorizontalOptions="Fill"
+              VerticalOptions="Center">
+            <sharedControls:PageHeader
+                Title="{loc:LocalizedText Profile_PhotoJourney_Title}"
+                Subtitle="{loc:LocalizedText Profile_PhotoJourney_PrivateStoredOnThisDevice}"
+                BackCommand="{Binding NavigateBackCommand}">
+                <sharedControls:PageHeader.ActionContent>
+                    <Button
+                        Text="{Binding PrivacyBlurButtonText, Converter={StaticResource LocalizedStringConverter}}"
+                        Command="{Binding TogglePrivacyBlurCommand}"
+                        IsVisible="{Binding IsEmpty, Converter={StaticResource InvertedBoolConverter}}"
+                        Style="{StaticResource ButtonSecondary}" />
+                </sharedControls:PageHeader.ActionContent>
+            </sharedControls:PageHeader>
+        </Grid>
+
+        <!-- Body (Virtualized CollectionView, zero ScrollViews) -->
+        <CollectionView
+            Grid.Row="1"
+            ItemsSource="{Binding Photos}"
+            ItemSizingStrategy="MeasureFirstItem"
+            SelectionMode="None"
+            Margin="{DynamicResource PresentationCollectionHorizontalInset}"
+            MaximumWidthRequest="{StaticResource PageContentMaxWidth}">
+            <CollectionView.ItemsLayout>
+                <LinearItemsLayout Orientation="Vertical" ItemSpacing="{StaticResource UiSpaceControl}" />
+            </CollectionView.ItemsLayout>
+            <CollectionView.Header>
+                <VerticalStackLayout Spacing="{StaticResource UiSpaceControl}" Margin="{StaticResource UiInsets0}">
+                    <!-- Action Button -->
+                    <Button x:Name="AddPhotoButton"
+                            Style="{StaticResource ButtonPrimary}"
+                            Text="{loc:LocalizedText Profile_PhotoJourney_PlusAddProgressPhoto}"
+                            Clicked="OnAddPhotoClicked" />
+
+                    <!-- Comparison selection banner -->
+                    <Border Style="{StaticResource CardSecondary}"
+                            IsVisible="{Binding HasPendingComparisonSelection}">
+                        <VerticalStackLayout Spacing="{StaticResource UiSpaceTight}">
+                            <Label Text="{Binding ComparisonSelectionBannerText}"
+                                   Style="{StaticResource BodyLabel}"
+                                   LineBreakMode="WordWrap" />
+                            <Button Text="{loc:LocalizedText Profile_PhotoVault_CancelCompare}"
+                                    Command="{Binding CloseComparisonCommand}"
+                                    Style="{StaticResource ButtonSecondary}"
+                                    HorizontalOptions="Start" />
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <!-- Status feedback -->
+                    <Label Text="{Binding StatusMessage}"
+                           IsVisible="{Binding HasStatusMessage}"
+                           Style="{StaticResource ErrorLabel}"
+                           LineBreakMode="WordWrap">
+                        <Label.Behaviors>
+                            <sharedControls:ScreenReaderStatusAnnouncementBehavior />
+                        </Label.Behaviors>
+                        <Label.Triggers>
+                            <DataTrigger TargetType="Label" Binding="{Binding IsStatusError}" Value="False">
+                                <Setter Property="Style" Value="{StaticResource AccentLabel}" />
+                            </DataTrigger>
+                        </Label.Triggers>
+                    </Label>
+
+                    <!-- Empty state sits with the action. MAUI centres CollectionView.EmptyView in
+                         the remaining viewport, which opened a large gap below the button. -->
+                    <VerticalStackLayout
+                        IsVisible="{Binding IsEmpty}"
+                        Spacing="{StaticResource UiSpaceCompact}"
+                        HorizontalOptions="Center">
+                        <mi:MauiIcon
+                            Icon="{mi:Fluent CameraAdd24}"
+                            IconSize="{StaticResource UiDimension40}"
+                            IconColor="{AppThemeBinding Light={StaticResource TextPrimary}, Dark={StaticResource TextPrimaryDark}}"
+                            WidthRequest="{StaticResource UiDimension40}"
+                            HeightRequest="{StaticResource UiDimension40}"
+                            HorizontalOptions="Center" />
+                        <Label Text="{loc:LocalizedText Profile_PhotoJourney_NoProgressPhotoYet}"
+                               Style="{StaticResource SectionTitle}"
+                               HorizontalTextAlignment="Center"
+                               LineBreakMode="WordWrap" />
+                        <Label Text="{loc:LocalizedText Profile_PhotoJourney_ChoosePhotosToTrackProgressPhotos}"
+                               Style="{StaticResource CaptionCentered}"
+                               LineBreakMode="WordWrap" />
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </CollectionView.Header>
+            <CollectionView.EmptyView>
+                <!-- The visible empty state is in the header beside the action; this view must stay
+                     zero-content so it adds no centred block or gap of its own. -->
+                <VerticalStackLayout />
+            </CollectionView.EmptyView>
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="profileModels:PhotoVaultItem">
+                    <Border Style="{StaticResource CardPrimary}">
+                        <Grid RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="{StaticResource UiSpacing10}">
+                            <!-- Photo header / meta: AdaptiveRow stacks cleanly at accessibility sizes. -->
+                            <sharedControls:AdaptiveRow Columns="2" ColumnSpacing="{StaticResource UiSpaceTight}" RowSpacing="{StaticResource UiSpaceTight}">
+                                <VerticalStackLayout Spacing="{StaticResource UiSpaceMicro}" VerticalOptions="Center">
+                                    <Label
+                                        Text="{Binding DateFormatted}"
+                                        Style="{StaticResource BodyStrong}"
+                                        LineBreakMode="WordWrap"
+                                        SemanticProperties.HeadingLevel="Level2" />
+                                    <Border
+                                        Style="{StaticResource PillBadge}"
+                                        IsVisible="{Binding HasWeight}"
+                                        Padding="{StaticResource UiInsets8_3}"
+                                        HorizontalOptions="Start">
+                                        <Label
+                                            Text="{Binding WeightFormatted}"
+                                            VerticalOptions="Center"
+                                            Style="{StaticResource CaptionLabel}" />
+                                    </Border>
+                                </VerticalStackLayout>
+
+                                <Button
+                                    VerticalOptions="Start"
+                                    HorizontalOptions="End"
+                                    Text="{loc:LocalizedText Common_Delete}"
+                                    Command="{Binding DeletePhotoCommand, Source={RelativeSource AncestorType={x:Type vm:PhotoJourneyVaultViewModel}}, x:DataType=vm:PhotoJourneyVaultViewModel}"
+                                    CommandParameter="{Binding .}"
+                                    Style="{StaticResource ButtonSecondary}"
+                                    SemanticProperties.Description="{Binding DeleteAccessibilityDescription}" />
+                            </sharedControls:AdaptiveRow>
+
+                            <!-- Photo Image with Tap-to-Reveal Blur -->
+                            <Border
+                                Grid.Row="1"
+                                Style="{StaticResource CardSecondary}"
+                                MinimumHeightRequest="{StaticResource UiDimension240}">
+                                <Grid IsClippedToBounds="True">
+                                    <!-- Revealed Photo Image -->
+                                    <Image
+                                        Source="{Binding RevealedImagePath}"
+                                        Aspect="AspectFill"
+                                        IsVisible="{Binding IsImageShown}"
+                                        HeightRequest="{StaticResource UiDimension240}"
+                                        HorizontalOptions="Fill"
+                                        InputTransparent="True" />
+
+                                    <!-- Privacy cover: the rounded card surface is the only background so
+                                         hidden photos never show a rectangular patch inside it. -->
+                                    <Grid
+                                        IsVisible="{Binding IsImageHidden}"
+                                        RowDefinitions="Auto,Auto,Auto"
+                                        RowSpacing="{StaticResource UiSpacing6}"
+                                        VerticalOptions="Center"
+                                        HorizontalOptions="Fill"
+                                        InputTransparent="True">
+                                        <mi:MauiIcon
+                                            Icon="{mi:Fluent ShieldLock24}" IconSize="{StaticResource UiDimension32}" IconColor="{AppThemeBinding Light={StaticResource TextPrimary}, Dark={StaticResource TextPrimaryDark}}"
+                                            WidthRequest="{StaticResource UiDimension32}"
+                                            HeightRequest="{StaticResource UiDimension32}"
+                                            HorizontalOptions="Center" />
+                                        <Label
+                                            Grid.Row="1"
+                                            Text="{loc:LocalizedText Profile_PhotoJourney_PhotoHiddenForPrivacy}"
+                                            Style="{StaticResource BodyStrong}"
+                                            IsVisible="{Binding IsImageAvailable}"
+                                            HorizontalTextAlignment="Center"
+                                            LineBreakMode="WordWrap" />
+                                        <Label Grid.Row="2"
+                                               Text="{loc:LocalizedText Profile_PhotoJourney_TapToReveal}"
+                                               Style="{StaticResource CaptionSmallCentered}"
+                                               IsVisible="{Binding IsImageAvailable}"
+                                               LineBreakMode="WordWrap" />
+                                        <Label Grid.Row="{x:Static photoPage:PhotoJourneyVaultPage.PhotoUnavailableOverlayRow}"
+                                               Text="{loc:LocalizedText Profile_PhotoJourney_PhotoUnavailable}"
+                                               Style="{StaticResource CaptionCentered}"
+                                               IsVisible="{Binding IsImageAvailable, Converter={StaticResource InvertedBoolConverter}}"
+                                               LineBreakMode="WordWrap" />
+                                    </Grid>
+
+                                    <sharedControls:CardTapTarget
+                                        Command="{Binding ToggleItemRevealCommand, Source={RelativeSource AncestorType={x:Type vm:PhotoJourneyVaultViewModel}}, x:DataType=vm:PhotoJourneyVaultViewModel}"
+                                        CommandParameter="{Binding .}"
+                                        SemanticProperties.Description="{Binding AccessibilityDescription}"
+                                        SemanticProperties.Hint="{loc:LocalizedText Profile_PhotoJourney_RevealOrHideHint}" />
+                                </Grid>
+                            </Border>
+
+                            <!-- Notes if any -->
+                            <Label
+                                Grid.Row="2"
+                                Text="{Binding Notes}"
+                                IsVisible="{Binding HasNotes}"
+                                Style="{StaticResource CaptionLabel}"
+                                LineBreakMode="WordWrap" />
+                            <!-- Comparison selection stacks full width: two side-by-side halves
+                                 truncated "Use as first/second photo" at narrow widths, large text and RU. -->
+                            <VerticalStackLayout Grid.Row="{x:Static photoPage:PhotoJourneyVaultPage.ComparisonSelectionRow}"
+                                                 Spacing="{StaticResource UiSpaceTight}"
+                                                 IsVisible="{Binding CanComparePhotos, Source={RelativeSource AncestorType={x:Type vm:PhotoJourneyVaultViewModel}}, x:DataType=vm:PhotoJourneyVaultViewModel}">
+                                <Button Text="{loc:LocalizedText Profile_PhotoJourney_FirstPhoto}"
+                                        Command="{Binding SelectFirstComparisonPhotoCommand, Source={RelativeSource AncestorType={x:Type vm:PhotoJourneyVaultViewModel}}, x:DataType=vm:PhotoJourneyVaultViewModel}"
+                                        CommandParameter="{Binding .}"
+                                        IsVisible="{Binding IsImageAvailable}"
+                                        LineBreakMode="WordWrap"
+                                        Style="{StaticResource ButtonSecondary}" />
+                                <Button Text="{loc:LocalizedText Profile_PhotoJourney_SecondPhoto}"
+                                        Command="{Binding SelectSecondComparisonPhotoCommand, Source={RelativeSource AncestorType={x:Type vm:PhotoJourneyVaultViewModel}}, x:DataType=vm:PhotoJourneyVaultViewModel}"
+                                        CommandParameter="{Binding .}"
+                                        IsVisible="{Binding IsImageAvailable}"
+                                        LineBreakMode="WordWrap"
+                                        Style="{StaticResource ButtonSecondary}" />
+                            </VerticalStackLayout>
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+            <CollectionView.Footer>
+                <BoxView HeightRequest="{StaticResource UiDimension96}" BackgroundColor="{StaticResource Transparent}" />
+            </CollectionView.Footer>
+        </CollectionView>
+
+        <profileControls:PhotoComparisonModal Grid.RowSpan="2" />
+
+        <sharedControls:PageLoadingOverlay Grid.RowSpan="2" BackCommand="{Binding NavigateBackCommand}" />
+    </Grid>
+</ContentPage>

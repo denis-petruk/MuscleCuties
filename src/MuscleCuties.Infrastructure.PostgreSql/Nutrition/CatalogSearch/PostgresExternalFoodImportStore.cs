@@ -1,7 +1,4 @@
-using Microsoft.EntityFrameworkCore;
 using MuscleCuties.Core.Domain.Nutrition;
-using MuscleCuties.Infrastructure.PostgreSql.Models.App;
-using MuscleCuties.Infrastructure.PostgreSql.Persistence;
 using MuscleCuties.UseCases.Features.Nutrition.CatalogSearch;
 
 namespace MuscleCuties.Infrastructure.PostgreSql.Nutrition.CatalogSearch;
@@ -15,6 +12,7 @@ public sealed class PostgresExternalFoodImportStore(PostgresDbContext dbContext)
     private const decimal ReferenceGrams = 100m;
     private const string ReferenceUnit = "g";
 
+    /// <summary>Imports external catalog foods for the user.</summary>
     public async Task<IReadOnlyList<FoodCatalogCandidate>> ImportAsync(
         Guid ownerUserId,
         IReadOnlyList<ExternalFoodItem> items,
