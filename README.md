@@ -1,42 +1,28 @@
-# MuscleCuties Training Platform
+# MuscleCuties Engineering
 
-MuscleCuties is an iOS strength-training and nutrition journal in TestFlight beta. This repository contains its ASP.NET Core backend, PostgreSQL persistence layer, AWS integration template and bilingual public website.
+iOS fitness, nutrition and cycle-tracking application built with .NET MAUI and an ASP.NET Core API. This is the development repository; it includes application code, infrastructure, deployment tooling and tests.
 
-![The MuscleCuties cat flexing in her training studio](services/static/assets/illustrated-studio.jpg)
+**Snapshot:** `d3b17d56bc6d6f5330f501b39818b6087517740a`, branch `fix/backend-preflight-diagnosis`, selected on 2026-11-28. This is a feature-branch revision, not a claim about GitHub main. Uncommitted changes in the source checkout are excluded.
 
-## Why I built it
+## Architecture and specification
 
-I built MuscleCuties for the women in my family. When a workout moves from Tuesday to Thursday, the harder question is what to do with the rest of the week. I wanted to give them back the time spent making those decisions, while leaving them in control of how they train.
+- `src/MuscleCuties.Core` contains domain models and deterministic rules; `UseCases` orchestrates workflows through ports.
+- `Contracts` carries shared API DTOs. `Infrastructure.PostgreSql` implements persistence; `Infrastructure` contains mobile-side services; `UI` is the iOS MAUI client.
+- `services/MuscleCuties.Server` hosts the API; the maintenance projects run database operations separately. `infra/cloudformation` describes AWS resources, and `services/postgresql` contains database operator materials.
+- Planning requires workout inputs and withholds unsafe strength sessions with reasons. Plan replacement is explicit; cycle estimates alone do not change training dose. HealthKit access is read-only and limited to selected metrics.
+- `tests/` includes domain, mobile contract, server, integration and deployment suites. Some integration tests require PostgreSQL.
 
-That goal shaped the planning engine. It considers the days available for training, previous sessions and recovery when it builds a plan. The app keeps the planned session separate from the work actually completed, so the next decision can reflect what happened in the gym.
+## Development
 
-## Workout scheduling and session history
+The repository targets .NET 10; `global.json` declares the SDK baseline. iOS builds require macOS, Xcode and the MAUI workload. Restore and build with `dotnet restore MuscleCuties.sln` and `dotnet build MuscleCuties.sln -c Release`; run relevant test projects with `dotnet test <project> -c Release`. Supply local configuration separately. Signing material and credentials are not included in this snapshot.
 
-A planned workout and a completed session are separate records. The ASP.NET Core API groups rescheduling, exercise swaps and session logging in the workout session routes. The route definitions show which identifiers each operation needs, how the API determines the current user, and what the client receives. [Workout endpoints](services/MuscleCuties.Server/Workout/Session/WorkoutPlanAndSessionEndpointMappings.cs)
+## Known issues and unfinished work
 
-## Food diary operations and retry handling
+Status as recorded on 2026-11-28; these are not claims that every issue was reproduced for this snapshot:
 
-Copying a meal takes two calendar dates and an optional meal type. Selecting breakfast copies one meal. Leaving the meal type open copies the day. The domain rejects missing or identical dates before the request reaches storage. After a successful copy, the use case signals a change for the destination date only if the operation added entries. [Date rule](src/MuscleCuties.Core/Domain/Nutrition/DiaryCopyDates.cs) · [Copy operation](src/MuscleCuties.UseCases/Features/Nutrition/BatchAndCopy/NutritionBatchAndCopyUseCase.cs) · [Tests](tests/MuscleCuties.Core.Tests/DiaryCopyDateTests.cs)
+- The observability stack's default database identifier still points to the retained source database, so its alarms and event subscription may monitor the wrong instance after the private-subnet cutover.
+- The deployed API was recorded as connecting with the database master login rather than a least-privilege application login; migrating that login remains an owner decision.
+- Independent architecture and security review verdicts were unavailable for the database-isolation change. A live CI run of the updated deployment workflows and the maintenance monitor/probe ordering also remained unverified.
+- The source checkout contains four uncommitted changes excluded from this snapshot, including a workflow clarification and deployment tests. Review those separately before incorporating them.
 
-A phone can lose its connection after PostgreSQL commits but before the response arrives. To handle a retry, the backend stores the command key, a hash of the request and its result in the same transaction as the write. Sending the same command again returns the recorded result. Reusing its key with a different payload raises a conflict. [PostgreSQL command executor](src/MuscleCuties.Infrastructure.PostgreSql/Persistence/PostgresIdempotencyExecutor.cs)
-
-## From API Gateway to PostgreSQL
-
-The AWS CloudFormation template routes an API Gateway HTTP API to a supplied Lambda alias. The alias gives the gateway a stable destination as function versions change. Inside the service, ASP.NET Core wires the use cases to EF Core and Npgsql. Running the API requires database and authentication configuration. [CloudFormation template](infra/cloudformation/http-api.yaml) · [API startup](services/MuscleCuties.Server/ApiApplication.cs) · [PostgreSQL schema](src/MuscleCuties.Infrastructure.PostgreSql/Persistence/Schema)
-
-## Run locally
-
-Build the backend and run the included domain and application tests with the .NET 10 SDK. These tests run without PostgreSQL or AWS credentials.
-
-```sh
-dotnet build MuscleCuties.slnx -c Release
-dotnet test tests/MuscleCuties.Core.Tests -c Release --no-build
-```
-
-To browse the bilingual site, open the landing page directly or serve it locally. The four pages share a stylesheet, preserve the chosen language across links and respect reduced-motion preferences. Contact addresses in this copy are placeholders. [Landing page](services/static/index.html)
-
-```sh
-python3 -m http.server 8000 --bind 127.0.0.1 --directory services/static
-```
-
-Open <http://localhost:8000>.
+These notes describe the recorded state, not a release or test-pass certification.

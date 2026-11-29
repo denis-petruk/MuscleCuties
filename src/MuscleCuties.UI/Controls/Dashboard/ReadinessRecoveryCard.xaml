@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<ContentView
+    x:Class="MuscleCuties.UI.Controls.Dashboard.ReadinessRecoveryCard"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:loc="clr-namespace:MuscleCuties.UI.Services.Localization"
+    xmlns:dashboard="clr-namespace:MuscleCuties.UI.Controls.Dashboard"
+    xmlns:sharedControls="clr-namespace:MuscleCuties.UI.Controls.Shared"
+    xmlns:vm="clr-namespace:MuscleCuties.UI.ViewModels.Dashboard"
+    x:DataType="{x:Type vm:DashboardViewModel}">
+
+    <Border Style="{StaticResource CardPrimary}">
+        <VerticalStackLayout Spacing="{StaticResource UiSpaceCompact}">
+            <!-- Title and the check-in pill wrap: the pill is a whole phrase, and beside it the title
+                 broke inside its words at accessibility sizes. -->
+            <FlexLayout Direction="Row" Wrap="Wrap" AlignItems="Center">
+                <VerticalStackLayout Spacing="{StaticResource UiSpacing2}" VerticalOptions="Center"
+                                     FlexLayout.Grow="1">
+                    <Label Text="{loc:LocalizedText Dashboard_Readiness_Title}"
+                           Style="{StaticResource SectionTitle}"
+                           />
+                    <Label Text="{Binding ReadinessSubtitleText, Converter={StaticResource LocalizedStringConverter}}"
+                           Style="{StaticResource CaptionSmall}"
+                           LineBreakMode="WordWrap" />
+                </VerticalStackLayout>
+                <Border
+                        Style="{StaticResource PillBadge}"
+                        IsVisible="{Binding NeedsDailyCheckIn}"
+                        Padding="{StaticResource UiInsets10_4}"
+                        VerticalOptions="Center"
+                        BackgroundColor="{AppThemeBinding Light={StaticResource RestStatusBadgeSurfaceLight}, Dark={StaticResource RestStatusBadgeSurfaceDark}}">
+                    <Label Text="{loc:LocalizedText Dashboard_Readiness_CheckInNeeded}"
+                           Style="{StaticResource AccentLabel}" />
+                </Border>
+            </FlexLayout>
+
+            <!-- Readiness and recovery rings. "Восстановление" cannot fit a half width at accessibility
+                 sizes, so the shared row gives each ring its own row there. -->
+            <sharedControls:AdaptiveRow Columns="2"
+                  IsVisible="{Binding HasTodayReadinessRecord}">
+                <Border Style="{StaticResource CardSecondary}" IsVisible="{Binding HasTodayReadinessScore}"
+                        SemanticProperties.Description="{Binding ReadinessScore, Converter={StaticResource LocalizedFormatConverter}, ConverterParameter=Dashboard_Readiness_ReadinessScoreFormat}">
+                    <VerticalStackLayout Spacing="{StaticResource UiSpaceTight}" HorizontalOptions="Center">
+                        <Grid WidthRequest="{StaticResource UiDimension88}" HeightRequest="{StaticResource UiDimension88}" HorizontalOptions="Center">
+                            <dashboard:DashboardProgressRing WidthRequest="{StaticResource UiDimension88}"
+                                                             HeightRequest="{StaticResource UiDimension88}"
+                                                             Progress="{Binding ReadinessProgress}"
+                                                             RingColor="{StaticResource Primary}" />
+                            <VerticalStackLayout VerticalOptions="Center" HorizontalOptions="Center" Spacing="{StaticResource UiSpacing0}">
+                                <Label Text="{Binding ReadinessScore}"
+                                       Style="{StaticResource MetricValue}"
+                                       sharedControls:CappedTextSize.IsCompactLabel="True"
+                                       HorizontalOptions="Center"
+                                       HorizontalTextAlignment="Center" />
+                                <Label Text="{loc:LocalizedText Dashboard_ReadinessScoreSuffix}"
+                                       Style="{StaticResource CaptionTinyCentered}"
+                                       HorizontalOptions="Center" />
+                            </VerticalStackLayout>
+                        </Grid>
+                        <Label Text="{loc:LocalizedText Dashboard_Readiness_ReadinessLabel}"
+                               Style="{StaticResource CaptionStrong}"
+                               HorizontalOptions="Center"
+                               HorizontalTextAlignment="Center" />
+                        <Label Text="{Binding TodayReadinessBandText, Converter={StaticResource LocalizedStringConverter}}"
+                               Style="{StaticResource CaptionSmallCentered}"
+                               HorizontalOptions="Center"
+                               LineBreakMode="WordWrap" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border Style="{StaticResource CardSecondary}"
+                        SemanticProperties.Description="{Binding RecoveryScore, Converter={StaticResource LocalizedFormatConverter}, ConverterParameter=Dashboard_Readiness_RecoveryScoreFormat}">
+                    <VerticalStackLayout Spacing="{StaticResource UiSpaceTight}" HorizontalOptions="Center">
+                        <Grid WidthRequest="{StaticResource UiDimension88}" HeightRequest="{StaticResource UiDimension88}" HorizontalOptions="Center">
+                            <dashboard:DashboardProgressRing WidthRequest="{StaticResource UiDimension88}"
+                                                             HeightRequest="{StaticResource UiDimension88}"
+                                                             Progress="{Binding RecoveryProgress}"
+                                                             RingColor="{StaticResource PrimaryDark}" />
+                            <VerticalStackLayout VerticalOptions="Center" HorizontalOptions="Center" Spacing="{StaticResource UiSpacing0}">
+                                <Label Text="{Binding RecoveryScore}"
+                                       Style="{StaticResource MetricValue}"
+                                       sharedControls:CappedTextSize.IsCompactLabel="True"
+                                       HorizontalOptions="Center"
+                                       HorizontalTextAlignment="Center" />
+                                <Label Text="{loc:LocalizedText Dashboard_ReadinessScoreSuffix}"
+                                       Style="{StaticResource CaptionTinyCentered}"
+                                       HorizontalOptions="Center" />
+                            </VerticalStackLayout>
+                        </Grid>
+                        <Label Text="{loc:LocalizedText Dashboard_Readiness_RecoveryLabel}"
+                               Style="{StaticResource CaptionStrong}"
+                               HorizontalOptions="Center"
+                               HorizontalTextAlignment="Center" />
+                        <Label Text="{Binding RecoveryLabel, Converter={StaticResource LocalizedStringConverter}}"
+                               Style="{StaticResource CaptionSmallCentered}"
+                               HorizontalOptions="Center"
+                               LineBreakMode="WordWrap" />
+                    </VerticalStackLayout>
+                </Border>
+            </sharedControls:AdaptiveRow>
+
+            <Label Text="{Binding TodayReadinessGuidanceText, Converter={StaticResource LocalizedStringConverter}}"
+                   IsVisible="{Binding HasTodayReadinessGuidance}"
+                   Style="{StaticResource BodyCompact}"
+                   LineBreakMode="WordWrap" />
+
+            <sharedControls:AdaptiveRow Columns="3"
+                  IsVisible="{Binding HasTodayReadinessRecord}">
+                <Border Style="{StaticResource CardSecondary}">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource UiSpacing6}">
+                        <Label Text="{loc:LocalizedText Dashboard_Readiness_RatingSleep}"
+                               Style="{StaticResource CaptionLabel}" />
+                        <Label Grid.Column="1" Text="{Binding TodayReadinessSleepQualityText}"
+                               FontAttributes="{StaticResource UiFontAttributesBold}" />
+                    </Grid>
+                </Border>
+                <Border Style="{StaticResource CardSecondary}">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource UiSpacing6}">
+                        <Label Text="{loc:LocalizedText Dashboard_Readiness_RatingEnergy}"
+                               Style="{StaticResource CaptionLabel}" />
+                        <Label Grid.Column="1" Text="{Binding TodayReadinessEnergyText}"
+                               FontAttributes="{StaticResource UiFontAttributesBold}" />
+                    </Grid>
+                </Border>
+                <Border Style="{StaticResource CardSecondary}">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource UiSpacing6}">
+                        <Label Text="{loc:LocalizedText Dashboard_Readiness_RatingSoreness}"
+                               Style="{StaticResource CaptionLabel}" />
+                        <Label Grid.Column="1" Text="{Binding TodayReadinessSorenessText}"
+                               FontAttributes="{StaticResource UiFontAttributesBold}" />
+                    </Grid>
+                </Border>
+            </sharedControls:AdaptiveRow>
+
+            <Label Text="{loc:LocalizedText Dashboard_Readiness_ScoreExplanation}"
+                   Style="{StaticResource CaptionTiny}"
+                   LineBreakMode="WordWrap"
+                   IsVisible="{Binding HasTodayReadinessScore}" />
+
+            <Label Text="{loc:LocalizedText Dashboard_Readiness_NoCurrentCheckIn}"
+                   Style="{StaticResource BodyCompact}"
+                   LineBreakMode="WordWrap"
+                   IsVisible="{Binding NeedsDailyCheckIn}">
+                <Label.Triggers>
+                    <DataTrigger TargetType="Label" Binding="{Binding TodayReadinessIncomplete}" Value="True">
+                        <Setter Property="Text" Value="{loc:LocalizedText Dashboard_CheckIn_IncompleteRequiredRatings}" />
+                    </DataTrigger>
+                </Label.Triggers>
+            </Label>
+
+            <Label Text="{loc:LocalizedText Dashboard_Readiness_ReviewPending}"
+                   Style="{StaticResource BodyCompact}"
+                   LineBreakMode="WordWrap"
+                   IsVisible="{Binding TodayReadinessReviewPending}" />
+
+            <Button Style="{StaticResource ButtonSecondary}" Text="{loc:LocalizedText Dashboard_Readiness_CompleteCheckIn}"
+                    Command="{Binding OpenDailyCheckInCommand}"
+                    IsVisible="{Binding NeedsDailyCheckIn}" />
+            <Button Style="{StaticResource ButtonSecondary}" Text="{loc:LocalizedText Dashboard_Readiness_ViewCheckIn}"
+                    Command="{Binding OpenDailyCheckInCommand}"
+                    IsVisible="{Binding HasTodayReadinessRecord}" />
+
+        </VerticalStackLayout>
+    </Border>
+</ContentView>

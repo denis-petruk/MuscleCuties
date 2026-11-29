@@ -1,0 +1,226 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >-
+  MuscleCuties staging data plane: the PostgreSQL instance, reachable only from the
+  backend Lambda through the network stack's single ingress rule, plus the
+  release-artifact and database-backup buckets.
+
+  Every resource carries DeletionPolicy Retain and UpdateReplacePolicy Retain. A bucket
+  name and a DB identifier are both immutable identities, so any "rename" is a
+  replacement: without these policies CloudFormation would delete the original and
+  create an empty resource in its place.
+
+  This template contains only resources that already exist, because CloudFormation import
+  cannot create anything in the same operation. The private network lives in
+  `network.yaml` and is referenced through its exports; create that stack first.
+
+Parameters:
+  Environment:
+    Type: String
+    Default: staging
+    AllowedValues: [staging]
+
+  DbInstanceClass:
+    Type: String
+    Default: db.t4g.micro
+
+  AllocatedStorage:
+    Type: Number
+    Default: 20
+    MinValue: 20
+
+  BackupRetentionPeriod:
+    Type: Number
+    Default: 1
+    MinValue: 1
+    Description: >-
+      One day is the maximum this account plan permits. The account returns
+      FreeTierRestrictionError for any value above 1, including 2 and 3, so raising this
+      to the 7 days originally intended requires an AWS plan upgrade first (ADR-0005).
+      The template must describe what can actually deploy, not the aspiration.
+
+  MultiAZ:
+    Type: String
+    Default: "false"
+    AllowedValues: ["true", "false"]
+
+  DbAvailabilityZone:
+    Type: String
+    Default: us-east-2a
+    Description: >-
+      Must be the AZ of one of the subnet group's subnets. A mismatch leaves the instance
+      without a subnet to launch in.
+
+  DbSubnetGroupName:
+    Type: String
+    Default: musclecuties-network-privatedbsubnetgroup-isrof8p0hnbh
+    Description: >-
+      The group the live instance uses. AWS refuses to move an existing instance to another
+      subnet group in the same VPC (InvalidVPCNetworkStateFault), and CloudFormation models
+      DBSubnetGroupName as replacement-required, so changing this on the adopted instance
+      would create a new, empty database. The move was a point-in-time restore onto the
+      exported group:
+        python3 tools/deployment/move_database_to_private_subnets.py plan
+        python3 tools/deployment/move_database_to_private_subnets.py apply --confirm
+      The restored instance is adopted here with this parameter set to the private group.
+      The tool never deletes the source or moves traffic.
+
+  DbInstanceIdentifier:
+    Type: String
+    Default: musclecuties-staging-db-private
+    Description: >-
+      The instance this stack owns. It was musclecuties-staging-db until the 2026-11-27
+      cutover; a DB identifier is immutable, so adopting the restored instance is a new
+      import rather than a property update.
+
+# ---------------------------------------------------------------------------------------
+# ADOPTION RECORD — adopted 2026-11-27 with ResourcesToImport.
+#
+# Import maps resources; it does not apply properties, and a later update of an identical
+# template is a no-op because the import records the template's values. What was actually
+# applied to the live instance, and why:
+#
+#   PubliclyAccessible=false, the network stack's security group, and the Lambda security
+#   group's egress rule: `modify-db-instance` and `authorize-security-group-egress`. No
+#   reboot. /health/ready stayed 200 afterwards.
+#
+#   Subnet group: unchanged by the import. It was moved afterwards by the point-in-time restore
+#   recorded below. The import could not have changed it: AWS rejects moving an instance to another
+#   group in the same VPC (InvalidVPCNetworkStateFault), refuses to edit the VPC's default group,
+#   and CloudFormation treats DBSubnetGroupName as replacement-required.
+#
+# Schema maintenance no longer uses a workstation or CI path: `maintenance.yaml` deploys an
+# explicitly invoked function in the VPC (dbcheck, migrate, seed) with its own audit table
+# (migration 013). See docs/tasks/lambda-only-database/design.md.
+#
+# Importing again, e.g. after the stack is deleted, uses the same ResourcesToImport list:
+#   Postgres -> musclecuties-staging-db-private, ReleaseArtifacts ->
+#   musclecuties-staging-release-artifacts-028417007003, DbBackup ->
+#   musclecuties-staging-db-backup-028417007003. Outputs must be omitted from the import
+# template and added by the following update; CloudFormation then records the template's
+# properties without applying them, so anything the restored instance does not already carry
+# (DeletionProtection, Performance Insights, CopyTagsToSnapshot) must be applied explicitly.
+#
+# SUBNET CUTOVER — applied 2026-11-27. The instance could not change subnet groups in place, so
+# a point-in-time restore created `musclecuties-staging-db-private` in the no-route group with
+# this stack's security group and no public address; the API and maintenance function were
+# repointed to its endpoint (secret, API environment, published version and alias, and the
+# maintenance stack's ConfigRevision), and the stack now owns the restored instance. The source
+# `musclecuties-staging-db` was retained, not deleted, and its writes after the restore point
+# were not carried over: decommissioning it is an owner decision.
+#
+# MONITORING FOLLOW-UP (owner): observability.yaml still defaults DbInstanceIdentifier to the
+# retained source instance, so its RDS alarms and DB event subscription watch the instance that
+# no longer serves traffic. Changing that default and updating the observability stack is outside
+# this data plane, so it is recorded here rather than edited from this stack.
+# ---------------------------------------------------------------------------------------
+
+Resources:
+  Postgres:
+    Type: AWS::RDS::DBInstance
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      DBInstanceIdentifier: !Ref DbInstanceIdentifier
+      DBInstanceClass: !Ref DbInstanceClass
+      Engine: postgres
+      EngineVersion: "17.5"
+      AllocatedStorage: !Ref AllocatedStorage
+      StorageType: gp2
+      StorageEncrypted: true
+      BackupRetentionPeriod: !Ref BackupRetentionPeriod
+      DeletionProtection: true
+      # No public endpoint, no public IP, and no internet route in the subnet group.
+      PubliclyAccessible: false
+      MultiAZ: !Ref MultiAZ
+      VPCSecurityGroups:
+        - !ImportValue MuscleCuties-DbSecurityGroupId
+      DBSubnetGroupName: !Ref DbSubnetGroupName
+      AvailabilityZone: !Ref DbAvailabilityZone
+      AutoMinorVersionUpgrade: true
+      CopyTagsToSnapshot: true
+      EnablePerformanceInsights: true
+      PerformanceInsightsRetentionPeriod: 7
+      CACertificateIdentifier: rds-ca-rsa2048-g1
+      DBParameterGroupName: default.postgres17
+      Tags:
+        - { Key: Project, Value: MuscleCuties }
+        - { Key: Environment, Value: !Ref Environment }
+        - { Key: Owner, Value: deniska.petruk@icloud.com }
+        - { Key: ManagedBy, Value: CloudFormation }
+        - { Key: CostCenter, Value: personal }
+
+  ReleaseArtifacts:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      BucketName: !Sub "musclecuties-${Environment}-release-artifacts-${AWS::AccountId}"
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+      LifecycleConfiguration:
+        Rules:
+          - Id: expire-artifacts
+            Status: Enabled
+            ExpirationInDays: 90
+      Tags:
+        - { Key: Project, Value: MuscleCuties }
+        - { Key: Environment, Value: !Ref Environment }
+        - { Key: Owner, Value: deniska.petruk@icloud.com }
+        - { Key: ManagedBy, Value: CloudFormation }
+        - { Key: CostCenter, Value: personal }
+
+  DbBackup:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      BucketName: !Sub "musclecuties-${Environment}-db-backup-${AWS::AccountId}"
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+      LifecycleConfiguration:
+        Rules:
+          - Id: expire-db-exports
+            Status: Enabled
+            ExpirationInDays: 180
+      Tags:
+        - { Key: Project, Value: MuscleCuties }
+        - { Key: Environment, Value: !Ref Environment }
+        - { Key: Owner, Value: deniska.petruk@icloud.com }
+        - { Key: ManagedBy, Value: CloudFormation }
+        - { Key: CostCenter, Value: personal }
+
+Outputs:
+  DbEndpoint:
+    Description: Writer endpoint of the staging database. Resolves to a private address.
+    Value: !GetAtt Postgres.Endpoint.Address
+    Export:
+      Name: !Sub "${AWS::StackName}-DbEndpoint"
+
+  DbInstanceIdentifier:
+    Value: !Ref Postgres
+    Export:
+      Name: !Sub "${AWS::StackName}-DbInstanceIdentifier"
+
+  ReleaseArtifactsBucket:
+    Value: !Ref ReleaseArtifacts
+    Export:
+      Name: !Sub "${AWS::StackName}-ReleaseArtifactsBucket"
+
+  DbBackupBucket:
+    Value: !Ref DbBackup
+    Export:
+      Name: !Sub "${AWS::StackName}-DbBackupBucket"

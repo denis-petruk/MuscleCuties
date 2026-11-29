@@ -1,0 +1,283 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<sharedControls:AnimatedModalView
+    x:Class="MuscleCuties.UI.Controls.Nutrition.NutritionBreakdownModal"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:mi="http://www.aathifmahir.com/dotnet/2022/maui/icons"
+    xmlns:loc="clr-namespace:MuscleCuties.UI.Services.Localization"
+    xmlns:controls="clr-namespace:MuscleCuties.UI.Controls"
+    xmlns:nutritionModels="clr-namespace:MuscleCuties.UI.Models.UI.Nutrition"
+    xmlns:sharedControls="clr-namespace:MuscleCuties.UI.Controls.Shared"
+    xmlns:presenter="clr-namespace:MuscleCuties.UI.Services.Nutrition"
+    x:DataType="presenter:NutritionBreakdownPresenter"
+    IsOpen="{Binding IsVisible}">
+
+    <Grid Padding="{StaticResource UiInsets0}">
+        <BoxView Style="{StaticResource ModalBackdrop}">
+            <BoxView.GestureRecognizers>
+                <TapGestureRecognizer Command="{Binding CloseCommand}" />
+            </BoxView.GestureRecognizers>
+        </BoxView>
+        <Border
+            x:Name="SheetSurface"
+            Style="{StaticResource ModalSurface}" MaximumHeightRequest="{StaticResource ModalSheetMaximumHeight}"
+            HorizontalOptions="Fill"
+            VerticalOptions="End">
+
+            <Grid RowDefinitions="Auto, Auto, *">
+                <sharedControls:ModalSheetHeader
+                    Grid.Row="0"
+                    Title="{Binding Title, Converter={StaticResource LocalizedStringConverter}}"
+                    Subtitle="{Binding NutrientSummaryText, Converter={StaticResource LocalizedStringConverter}}"
+                    CloseCommand="{Binding CloseCommand}"
+                    CloseDescription="{loc:LocalizedText Nutrition_Breakdown_CloseNutritionBreakdown}" />
+
+                <BoxView Grid.Row="1" Style="{StaticResource ModalDivider}" />
+
+                <!-- The inset sits on a wrapper, not on the CollectionView: with a Margin on the
+                     CollectionView itself iOS measures this header at the un-inset width, so the
+                     day-summary row painted past the right edge and its last label was cut. -->
+                <Grid Grid.Row="2" Margin="{DynamicResource PresentationModalPagePadding}">
+                <CollectionView
+                    ItemsSource="{Binding Micronutrients}"
+                    ItemSizingStrategy="MeasureAllItems"
+                    SelectionMode="None"
+                    VerticalScrollBarVisibility="Always"
+                    VerticalOptions="Fill">
+                    <CollectionView.Header>
+                        <VerticalStackLayout>
+                            <ActivityIndicator
+                                Style="{StaticResource StateBusyInline}"
+                                IsRunning="{Binding IsLoading}"
+                                IsVisible="{Binding IsLoading}"
+                                SemanticProperties.Description="{loc:LocalizedText Nutrition_Breakdown_Loading}" />
+                            <Label
+                                Text="{Binding ErrorText}"
+                                IsVisible="{Binding HasError}"
+                                Style="{StaticResource ErrorLabel}"
+                                LineBreakMode="WordWrap"
+                                Padding="{StaticResource UiInsets0_0_0_12}">
+                                <Label.Behaviors>
+                                    <sharedControls:ScreenReaderStatusAnnouncementBehavior />
+                                </Label.Behaviors>
+                            </Label>
+                            <Label
+                                Text="{Binding CoverageText}"
+                                IsVisible="{Binding HasCoverageText}"
+                                Style="{StaticResource CaptionLabel}"
+                                LineBreakMode="WordWrap"
+                                Padding="{StaticResource UiInsets0_0_0_12}" />
+                            <Grid
+                                ColumnDefinitions="104, *"
+                                ColumnSpacing="{StaticResource UiSpaceControl}"
+                                Padding="{StaticResource UiInsets0_0_0_16}">
+
+                                <controls:MacroPieChart
+                                    Grid.Column="0"
+                                    ProteinValue="{Binding ProteinCalories}"
+                                    CarbsValue="{Binding CarbsCalories}"
+                                    FatsValue="{Binding FatsCalories}"
+                                    ProteinColor="{AppThemeBinding Light={StaticResource ProteinLight}, Dark={StaticResource ProteinDark}}"
+                                    CarbsColor="{AppThemeBinding Light={StaticResource CarbsLight}, Dark={StaticResource CarbsDark}}"
+                                    FatsColor="{AppThemeBinding Light={StaticResource FatsLight}, Dark={StaticResource FatsDark}}"
+                                    TrackColor="{AppThemeBinding Light={StaticResource TrackSubtleLight}, Dark={StaticResource TrackSubtleDark}}"
+                                    InnerColor="{AppThemeBinding Light={StaticResource CardSurface}, Dark={StaticResource CardSurfaceDark}}"
+                                    InnerStrokeColor="{AppThemeBinding Light={StaticResource BorderMutedLight}, Dark={StaticResource BorderStrongDark}}"
+                                    WidthRequest="{StaticResource UiDimension104}" HeightRequest="{StaticResource UiDimension104}"
+                                    SemanticProperties.Description="{loc:LocalizedText Nutrition_Breakdown_MacroDistributionNumericValuesAreListed}"
+                                    HorizontalOptions="Center"
+                                    VerticalOptions="Center" />
+
+                                <Grid
+                                    Grid.Column="1"
+                                    RowDefinitions="Auto, Auto, Auto, Auto"
+                                    ColumnDefinitions="Auto, *"
+                                    RowSpacing="{StaticResource UiSpacing10}"
+                                    VerticalOptions="Center">
+                                    <Image
+                                        Source="{AppThemeBinding Light=icon_fire.png, Dark=icon_fire_dark.png}"
+                                        WidthRequest="{StaticResource UiDimension20}"
+                                        HeightRequest="{StaticResource UiDimension20}"
+                                        Aspect="AspectFit"
+                                        VerticalOptions="Center"
+                                        Margin="{StaticResource UiInsets0_0_7_0}" />
+                                    <Label
+                                        Grid.Column="1"
+                                        Text="{Binding CaloriesText, Converter={StaticResource LocalizedStringConverter}}"
+                                        Style="{StaticResource AccentLabel}"
+                                        VerticalOptions="Center" />
+                                    <Label
+                                        Grid.Row="1"
+                                        Grid.ColumnSpan="2"
+                                        Text="{Binding MacrosText, Converter={StaticResource LocalizedStringConverter}}"
+                                        Style="{StaticResource CaptionLabel}"
+                                        LineBreakMode="WordWrap" />
+                                    <Label
+                                        Grid.Row="2"
+                                        Grid.ColumnSpan="2"
+                                        Text="{Binding FiberText, Converter={StaticResource LocalizedStringConverter}}"
+                                        Style="{StaticResource CaptionLabel}"
+                                        LineBreakMode="WordWrap" />
+
+
+                                    <VerticalStackLayout
+                                        Grid.Row="3"
+                                        Grid.ColumnSpan="2"
+                                        Spacing="{StaticResource UiSpacing7}"
+                                        BindableLayout.ItemsSource="{Binding MacroItems}">
+                                        <BindableLayout.ItemTemplate>
+                                            <DataTemplate x:DataType="nutritionModels:MacroBreakdownItem">
+                                                <Grid ColumnDefinitions="22, Auto, *, Auto" ColumnSpacing="{StaticResource UiSpaceTight}">
+                                                    <Path
+                                                        Data="{Binding IconPathData, Converter={StaticResource StringToGeometryConverter}}"
+                                                        Style="{StaticResource NutritionLineIcon}"
+                                                        Stroke="{Binding Color}"
+                                                        WidthRequest="{StaticResource UiDimension15}"
+                                                        HeightRequest="{StaticResource UiDimension15}"
+                                                        VerticalOptions="Center" />
+                                                    <Label
+                                                        Grid.Column="1"
+                                                        Text="{Binding Name, Converter={StaticResource LocalizedStringConverter}}"
+                                                        Style="{StaticResource CaptionLabel}"
+                                                        LineBreakMode="WordWrap"
+                                                        VerticalOptions="Center" />
+                                                    <ProgressBar
+                                                        Grid.Column="2"
+                                                        Progress="{Binding Progress}"
+                                                        ProgressColor="{Binding Color}"
+                                                        BackgroundColor="{AppThemeBinding Light={StaticResource TrackMutedLight}, Dark={StaticResource TrackMutedDark}}"
+                                                        HeightRequest="{StaticResource UiDimension5}"
+                                                        VerticalOptions="Center" />
+                                                    <Label
+                                                        Grid.Column="3"
+                                                        Text="{Binding AmountText, Converter={StaticResource LocalizedStringConverter}}"
+                                                        Style="{StaticResource MutedMedium}"
+                                                        HorizontalTextAlignment="End" />
+                                                </Grid>
+                                            </DataTemplate>
+                                        </BindableLayout.ItemTemplate>
+                                    </VerticalStackLayout>
+                                </Grid>
+                            </Grid>
+                            <!-- The same shared edit action the meal cards use: one control, one
+                                 identity, on the day page and here. It sits under the summary rather
+                                 than in the narrow column beside the ring. -->
+                            <sharedControls:MealEditAction
+                                Text="{loc:LocalizedText Nutrition_Breakdown_EditMeal}"
+                                Command="{Binding EditMealCommand}"
+                                IsVisible="{Binding CanEditMeal}"
+                                HorizontalOptions="Start"
+                                Margin="{StaticResource UiInsets0_0_0_16}"
+                                SemanticProperties.Description="{loc:LocalizedText Nutrition_Breakdown_EditMeal}" />
+
+                            <Grid ColumnDefinitions="*,Auto" Padding="{StaticResource UiInsets0_2_0_10}" ColumnSpacing="{StaticResource UiSpaceCompact}">
+                                <Label
+                                    Text="{loc:LocalizedText Nutrition_Breakdown_Micronutrients}"
+                                    Style="{StaticResource SectionTitle}"
+                                    LineBreakMode="WordWrap"
+                                    VerticalOptions="Center" />
+                                <Label
+                                    Grid.Column="1"
+                                    Text="{loc:LocalizedText Nutrition_Breakdown_DailyTargets}"
+                                    Style="{StaticResource CaptionLabel}"
+                                    LineBreakMode="WordWrap"
+                                    VerticalOptions="Center" />
+                            </Grid>
+                        </VerticalStackLayout>
+                    </CollectionView.Header>
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate x:DataType="nutritionModels:DailyMicronutrientItem">
+                            <Border
+                                Style="{StaticResource CardSecondary}"
+                                Margin="{StaticResource UiInsets0_0_0_8}">
+
+                                <Grid
+                                    RowDefinitions="Auto, Auto, Auto, Auto"
+                                    ColumnDefinitions="34, *, Auto"
+                                    ColumnSpacing="{StaticResource UiSpacing10}"
+                                    RowSpacing="{StaticResource UiSpaceMicro}">
+                                    <Border
+                                        Grid.RowSpan="4"
+                                        WidthRequest="{StaticResource UiDimension34}"
+                                        HeightRequest="{StaticResource UiDimension34}"
+                                        StrokeShape="{StaticResource UiRoundRectangleRadius17}"
+                                        StrokeThickness="{StaticResource UiStrokeWidth0}"
+                                        BackgroundColor="{AppThemeBinding Light={StaticResource AccentSurface}, Dark={StaticResource AccentSurfaceDeepDark}}"
+                                        VerticalOptions="Center">
+                                        <Path
+                                            Data="{Binding IconPathData, Converter={StaticResource StringToGeometryConverter}}"
+                                            Style="{StaticResource NutritionLineIcon}"
+                                            Stroke="{StaticResource Primary}"
+                                            WidthRequest="{StaticResource UiDimension17}"
+                                            HeightRequest="{StaticResource UiDimension17}"
+                                            HorizontalOptions="Center"
+                                            VerticalOptions="Center" />
+                                    </Border>
+
+                                     <Label
+                                        Grid.Column="1"
+                                        Text="{Binding Group, Converter={StaticResource LocalizedStringConverter}}"
+                                        Style="{StaticResource EyebrowLabel}"
+                                        CharacterSpacing="{StaticResource UiCharacterSpacingWide}"
+                                        LineBreakMode="WordWrap"
+                                        Margin="{StaticResource UiInsets0_0_0_2}" />
+                                    <Label
+                                        Grid.Row="1"
+                                        Grid.Column="1"
+                                        Text="{Binding Name, Converter={StaticResource LocalizedStringConverter}}"
+                                        Style="{StaticResource CardTitle}"
+                                        LineBreakMode="WordWrap" />
+
+                                    <VerticalStackLayout
+                                        Grid.Row="2"
+                                        Grid.Column="1"
+                                        Spacing="{StaticResource UiSpacing1}">
+                                        <Label
+                                            Text="{Binding AmountText, Converter={StaticResource LocalizedStringConverter}}"
+                                            Style="{StaticResource AccentLabel}"
+                                            LineBreakMode="WordWrap" />
+                                        <Label
+                                            Text="{Binding GoalText, Converter={StaticResource LocalizedStringConverter}}"
+                                            Style="{StaticResource CaptionLabel}"
+                                            LineBreakMode="WordWrap" />
+                                    </VerticalStackLayout>
+
+                                    <ProgressBar
+                                        Grid.Row="3"
+                                        Grid.Column="1"
+                                        Progress="{Binding Progress}"
+                                        ProgressColor="{StaticResource Primary}"
+                                        BackgroundColor="{AppThemeBinding Light={StaticResource TrackMutedLight}, Dark={StaticResource TrackMutedDark}}"
+                                        HeightRequest="{StaticResource UiDimension6}"
+                                        VerticalOptions="Center">
+                                        <ProgressBar.Triggers>
+                                            <DataTrigger
+                                                TargetType="ProgressBar"
+                                                Binding="{Binding IsGoalHit}"
+                                                Value="True">
+                                                <Setter
+                                                    Property="ProgressColor"
+                                                    Value="{AppThemeBinding Light={StaticResource ReadinessHighLight}, Dark={StaticResource ReadinessHighDark}}" />
+                                            </DataTrigger>
+                                        </ProgressBar.Triggers>
+                                    </ProgressBar>
+
+                                    <Label
+                                        Grid.Row="3"
+                                        Grid.Column="2"
+                                        Text="{Binding ProgressText, Converter={StaticResource LocalizedStringConverter}}"
+                                        Style="{StaticResource CaptionLabel}"
+                                        MinimumWidthRequest="{StaticResource UiDimension56}"
+                                        HorizontalTextAlignment="End"
+                                        VerticalOptions="Center" />
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+                </Grid>
+            </Grid>
+        </Border>
+    </Grid>
+</sharedControls:AnimatedModalView>

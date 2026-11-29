@@ -3,12 +3,14 @@ using MuscleCuties.UseCases.Features.Nutrition.Diary;
 
 namespace MuscleCuties.UseCases.Features.Nutrition.BatchAndCopy;
 
+/// <summary>Saves a batch and copies a day, each under the day's lock.</summary>
 public sealed class NutritionBatchAndCopyUseCase(
     INutritionBatchAndCopyStore store,
     INutritionBatchAndCopyChangeNotifier? changeNotifier = null)
 {
     private const int MaximumIdempotencyKeyLength = 128;
 
+    /// <summary>Saves a batch of diary changes as one request.</summary>
     public async Task<BatchSaveNutritionDiaryResponse> BatchSaveAsync(
         Guid userId,
         BatchSaveNutritionDiaryRequest request,
@@ -51,6 +53,7 @@ public sealed class NutritionBatchAndCopyUseCase(
         return response;
     }
 
+    /// <summary>Copies a day's or meal's entries to another day.</summary>
     public async Task<CopyNutritionDiaryResponse> CopyAsync(
         Guid userId,
         CopyNutritionDiaryRequest request,
@@ -68,32 +71,7 @@ public sealed class NutritionBatchAndCopyUseCase(
         return response;
     }
 
-    public async Task<QuickAddNutritionDiaryResponse> QuickAddAsync(
-        Guid userId,
-        QuickAddNutritionDiaryRequest request,
-        CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(request);
-        ValidateOwnerAndKey(userId, request.IdempotencyKey);
-        _ = DailyFoodEntry.Create(
-            NutritionMealTypeMapper.ToDomain(request.MealType),
-            request.Name,
-            (double)request.ServingSize,
-            request.ServingUnit,
-            (double)request.ServingsCount,
-            (double)request.Calories,
-            (double)request.Protein,
-            (double)request.Carbs,
-            (double)request.Fat);
-        if (request.SourceVersion is <= 0)
-            throw new ArgumentOutOfRangeException(nameof(request), "Captured source version must be positive when provided.");
-
-        var response = await store.QuickAddAsync(userId, request, cancellationToken).ConfigureAwait(false);
-        if (!response.Replayed)
-            changeNotifier?.NotifyNutritionChanged(userId, request.Date);
-        return response;
-    }
-
+    /// <summary>Refuses a write with no owner, no command key or entries that belong to another account.</summary>
     private static void ValidateOwnerAndKey(Guid userId, string idempotencyKey)
     {
         if (userId == Guid.Empty)

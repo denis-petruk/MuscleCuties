@@ -1,0 +1,260 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<ContentView
+    x:Class="MuscleCuties.UI.Controls.Injury.InjuryLogContent"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:loc="clr-namespace:MuscleCuties.UI.Services.Localization"
+    xmlns:vm="clr-namespace:MuscleCuties.UI.ViewModels.Workout"
+    xmlns:ui="clr-namespace:MuscleCuties.UI.Models.UI.Workout"
+    xmlns:shared="clr-namespace:MuscleCuties.UI.Controls.Shared"
+    x:DataType="vm:InjuryLogViewModel">
+    <ContentView.Resources>
+        <DataTemplate x:Key="InjuryRow" x:DataType="ui:InjuryLogItem">
+            <SwipeView Margin="{StaticResource UiInsets16_0_16_12}">
+                <SwipeView.RightItems>
+                    <SwipeItems>
+                        <SwipeItem Text="{loc:LocalizedText Common_Delete}"
+                                   BackgroundColor="{AppThemeBinding Light={StaticResource ErrorLight}, Dark={StaticResource ErrorDark}}"
+                                   Command="{Binding Source={RelativeSource AncestorType={x:Type vm:InjuryLogViewModel}}, Path=DeleteInjuryCommand, x:DataType=vm:InjuryLogViewModel}"
+                                   CommandParameter="{Binding Id}" />
+                    </SwipeItems>
+                </SwipeView.RightItems>
+                <Border Style="{StaticResource CardSecondary}">
+                    <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="{StaticResource UiSpaceTight}" RowSpacing="{StaticResource UiSpaceControl}">
+                        <Grid Grid.ColumnSpan="2" RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="{StaticResource UiSpaceMicro}">
+                            <Label Grid.Row="0"
+                                   Text="{Binding SiteName, Converter={StaticResource LocalizedStringConverter}}"
+                                   Style="{StaticResource CardTitle}"
+                                   LineBreakMode="WordWrap" />
+                            <Label LineBreakMode="WordWrap" Grid.Row="1" Style="{StaticResource MutedLabel}">
+                                <Label.FormattedText>
+                                    <FormattedString>
+                                        <Span
+                                            Text="{Binding StatusName, Converter={StaticResource LocalizedStringConverter}}" />
+                                        <Span Text="{loc:LocalizedText Injury_LogContent_Pain}" />
+                                        <Span
+                                            Text="{Binding PainLabel, Converter={StaticResource LocalizedStringConverter}}" />
+                                    </FormattedString>
+                                </Label.FormattedText>
+                            </Label>
+                            <Label Grid.Row="2"
+                                   Text="{Binding SinceText, Converter={StaticResource LocalizedFormatConverter}, ConverterParameter=Injury_LogContent_SinceValue}"
+                                   Style="{StaticResource CaptionLabel}"
+                                   LineBreakMode="WordWrap" />
+                            <Label Grid.Row="3" Style="{StaticResource BodyLabel}" LineBreakMode="WordWrap"
+                                   IsVisible="{Binding IsPainReassessmentDue}"
+                                   Text="{loc:LocalizedText Injury_PainReassessmentDue}" />
+                        </Grid>
+                        <Button Grid.Row="1" Text="{loc:LocalizedText Injury_LogContent_Clear}"
+                                Style="{StaticResource ButtonSecondary}" VerticalOptions="Center"
+                                IsVisible="{Binding IsActive}"
+                                SemanticProperties.Description="{Binding SiteName, Converter={StaticResource LocalizedFormatConverter}, ConverterParameter=Injury_LogContent_MarkValueInjuryCleared}"
+                                Command="{Binding Source={RelativeSource AncestorType={x:Type vm:InjuryLogViewModel}}, Path=MarkClearedCommand, x:DataType=vm:InjuryLogViewModel}"
+                                CommandParameter="{Binding .}" />
+                        <Button Grid.Row="1" Grid.Column="1" Text="{loc:LocalizedText Common_Edit}"
+                                Style="{StaticResource ButtonSecondary}" VerticalOptions="Center"
+                                SemanticProperties.Description="{Binding SiteName, Converter={StaticResource LocalizedFormatConverter}, ConverterParameter=Injury_LogContent_EditValueInjury}"
+                                Command="{Binding Source={RelativeSource AncestorType={x:Type vm:InjuryLogViewModel}}, Path=EditInjuryCommand, x:DataType=vm:InjuryLogViewModel}"
+                                CommandParameter="{Binding .}" />
+                    </Grid>
+                </Border>
+            </SwipeView>
+        </DataTemplate>
+    </ContentView.Resources>
+
+    <ScrollView x:Name="InjuryList" Style="{StaticResource ModalSheetBody}">
+        <VerticalStackLayout Padding="{DynamicResource PresentationModalPagePadding}" Spacing="{StaticResource UiSpaceCompact}">
+            <Grid RowSpacing="{StaticResource UiSpacing0}" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto">
+                <ActivityIndicator
+                        Style="{StaticResource StateBusyInline}" Grid.Row="0" IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}"
+                                   SemanticProperties.Description="{loc:LocalizedText Injury_LogContent_UpdatingYourInjuryLog}" />
+                <Grid Grid.Row="1" RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="{StaticResource UiSpaceTight}" IsVisible="{Binding HasError}">
+                    <Label LineBreakMode="WordWrap" Grid.Row="0" Text="{Binding ErrorText, Converter={StaticResource LocalizedStringConverter}}"
+                           Style="{StaticResource ErrorLabel}">
+                        <Label.Behaviors>
+                            <shared:ScreenReaderStatusAnnouncementBehavior />
+                        </Label.Behaviors>
+                    </Label>
+                    <Button Grid.Row="1" Text="{loc:LocalizedText Common_TryAgain}"
+                            Style="{StaticResource ButtonSecondary}"
+                            Command="{Binding LoadCommand}" IsVisible="{Binding IsLoadError}" />
+                    <Button Grid.Row="2" Text="{loc:LocalizedText Injury_LogContent_RefreshPlan}"
+                            Style="{StaticResource ButtonSecondary}"
+                            Command="{Binding LoadCommand}" IsVisible="{Binding IsPlanRefreshError}" />
+                    <Button Grid.Row="3" Text="{loc:LocalizedText Injury_LogContent_RefreshPage}"
+                            Style="{StaticResource ButtonSecondary}"
+                            Command="{Binding RetryPageRefreshCommand}" IsVisible="{Binding IsPageRefreshError}" />
+                </Grid>
+
+                <!-- Add and edit form -->
+                <Grid Grid.Row="2" RowSpacing="{StaticResource UiSpaceCompact}" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto"
+                      Margin="{StaticResource UiInsets0_8_0_16}"
+                      IsVisible="{Binding ShowAddForm}"
+                      IsEnabled="{Binding IsBusy, Converter={StaticResource InvertedBoolConverter}}">
+                    <Label LineBreakMode="WordWrap" Grid.Row="0" Text="{Binding FormTitle, Converter={StaticResource LocalizedStringConverter}}"
+                           Style="{StaticResource SectionTitle}" />
+                    <Label LineBreakMode="WordWrap" Grid.Row="1" Text="{loc:LocalizedText Injury_LogContent_BodyAreaRequired}" Style="{StaticResource CaptionLabel}" />
+                    <FlexLayout Grid.Row="2" Wrap="Wrap" Direction="Row"
+                                Margin="{StaticResource UiInsets0}"
+                                BindableLayout.ItemsSource="{Binding AvailableSites}">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="ui:InjuryFlagOption">
+                                <shared:SelectionCell Style="{StaticResource CardSecondary}"
+                                        FlexLayout.Basis="Auto" FlexLayout.Shrink="0"
+                                        Margin="{StaticResource UiInsets2}"
+                                        MinimumHeightRequest="{StaticResource PresentationMinimumTouchSize}"
+                                        IsSelected="{Binding IsSelected}"
+                                        SemanticProperties.Description="{Binding Label, Converter={StaticResource LocalizedStringConverter}}">
+                                    <Border.GestureRecognizers>
+                                        <TapGestureRecognizer
+                                            Command="{Binding Source={RelativeSource AncestorType={x:Type vm:InjuryLogViewModel}}, Path=SelectSiteCommand, x:DataType=vm:InjuryLogViewModel}"
+                                            CommandParameter="{Binding .}" />
+                                    </Border.GestureRecognizers>
+                                    <!-- Role, selected trait and localized selected hint come from SelectionCell and CardSecondary. -->
+                                    <Grid ColumnDefinitions="Auto,Auto" ColumnSpacing="{StaticResource UiSpaceTight}">
+  <Label LineBreakMode="WordWrap" Text="{Binding Label, Converter={StaticResource LocalizedStringConverter}}" Style="{StaticResource BodyStrong}" VerticalOptions="Center" />
+  <Border Grid.Column="1" Style="{StaticResource PlanSelectedIndicator}" IsVisible="{Binding IsSelected}">
+    <Path Data="M5 12L10 17L19 7" Style="{StaticResource PlanChoiceCheckmark}" />
+  </Border>
+</Grid>
+                                </shared:SelectionCell>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </FlexLayout>
+
+                    <Label LineBreakMode="WordWrap" Grid.Row="3" Text="{loc:LocalizedText Injury_LogContent_StatusRequired}" Style="{StaticResource CaptionLabel}" />
+                    <FlexLayout Grid.Row="4" Wrap="Wrap" Direction="Row"
+                                Margin="{StaticResource UiInsets0}"
+                                BindableLayout.ItemsSource="{Binding AvailableStatuses}">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="ui:InjuryStatusOption">
+                                <shared:SelectionCell Style="{StaticResource CardSecondary}"
+                                        FlexLayout.Basis="Auto" FlexLayout.Shrink="0"
+                                        Margin="{StaticResource UiInsets2}"
+                                        MinimumHeightRequest="{StaticResource PresentationMinimumTouchSize}"
+                                        IsSelected="{Binding IsSelected}"
+                                        SemanticProperties.Description="{Binding Label, Converter={StaticResource LocalizedStringConverter}}">
+                                    <Border.GestureRecognizers>
+                                        <TapGestureRecognizer
+                                            Command="{Binding Source={RelativeSource AncestorType={x:Type vm:InjuryLogViewModel}}, Path=SelectStatusCommand, x:DataType=vm:InjuryLogViewModel}"
+                                            CommandParameter="{Binding .}" />
+                                    </Border.GestureRecognizers>
+                                    <!-- Role, selected trait and localized selected hint come from SelectionCell and CardSecondary. -->
+                                    <Grid ColumnDefinitions="Auto,Auto" ColumnSpacing="{StaticResource UiSpaceTight}">
+  <Label LineBreakMode="WordWrap" Text="{Binding Label, Converter={StaticResource LocalizedStringConverter}}" Style="{StaticResource BodyStrong}" VerticalOptions="Center" />
+  <Border Grid.Column="1" Style="{StaticResource PlanSelectedIndicator}" IsVisible="{Binding IsSelected}">
+    <Path Data="M5 12L10 17L19 7" Style="{StaticResource PlanChoiceCheckmark}" />
+  </Border>
+</Grid>
+                                </shared:SelectionCell>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </FlexLayout>
+
+                    <Label LineBreakMode="WordWrap" Grid.Row="5" Text="{loc:LocalizedText Injury_LogContent_StartedOn}" Style="{StaticResource CaptionLabel}" />
+                    <Border Grid.Row="6" Style="{StaticResource InputContainer}">
+                        <DatePicker Date="{Binding SinceDateValue}" MaximumDate="{Binding Today}"
+                                    Format="d"
+                                    HorizontalOptions="Fill"
+                                    SemanticProperties.Description="{loc:LocalizedText Injury_LogContent_InjuryStartDate}" />
+                    </Border>
+                    <Grid Grid.Row="7" ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource UiSpaceTight}">
+                        <Label LineBreakMode="WordWrap" Text="{loc:LocalizedText Injury_LogContent_PainLevel}" Style="{StaticResource CaptionLabel}"
+                               VerticalOptions="Center" />
+                        <Label LineBreakMode="WordWrap" Grid.Column="1"
+                               Text="{Binding PainLabelText, Converter={StaticResource LocalizedStringConverter}}"
+                               Style="{StaticResource AccentLabel}"
+                               VerticalOptions="Center" />
+                    </Grid>
+                    <Slider Grid.Row="8" Minimum="0" Maximum="5" Value="{Binding NewPainLevel}"
+                            MinimumHeightRequest="{StaticResource UiDimension48}"
+                            HorizontalOptions="Fill"
+                            MinimumTrackColor="{StaticResource Primary}" ThumbColor="{StaticResource Primary}"
+                            SemanticProperties.Description="{loc:LocalizedText Injury_LogContent_PainLevelFromZeroToFive}" />
+                    <VerticalStackLayout Grid.Row="9" Spacing="{StaticResource UiSpaceTight}">
+                        <Label LineBreakMode="WordWrap" Text="{loc:LocalizedText Injury_Log_WorseningTrigger_Label}" Style="{StaticResource CaptionLabel}" />
+                        <Border Style="{StaticResource InputContainer}">
+                            <Picker ItemsSource="{Binding WorseningTriggerOptions}"
+                                    ItemDisplayBinding="{Binding Label, Converter={StaticResource LocalizedStringConverter}}"
+                                    SelectedItem="{Binding SelectedWorseningOption}"
+                                    SemanticProperties.Description="{loc:LocalizedText Injury_Log_WorseningTrigger_Label}" />
+                        </Border>
+                        <Label LineBreakMode="WordWrap" Text="{loc:LocalizedText Injury_Log_ClinicianAdvisedAvoid_Label}"
+                               Style="{StaticResource CaptionLabel}" />
+                        <FlexLayout Wrap="Wrap" Direction="Row" AlignItems="Stretch"
+                                    Margin="{StaticResource UiInsets0}"
+                                    BindableLayout.ItemsSource="{Binding ClinicianAdviceOptions}">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="ui:InjuryAdviceOption">
+                                    <shared:SelectionCell Style="{StaticResource ChoiceCellCompact}"
+                                            Margin="{StaticResource UiInsets2}"
+                                            FlexLayout.Grow="1"
+                                            IsSelected="{Binding IsSelected}"
+                                            SemanticProperties.Description="{Binding LabelKey, Converter={StaticResource LocalizedStringConverter}}">
+                                        <Border.GestureRecognizers>
+                                            <TapGestureRecognizer
+                                                Command="{Binding Source={RelativeSource AncestorType={x:Type vm:InjuryLogViewModel}}, Path=SelectClinicianAdviceOptionCommand, x:DataType=vm:InjuryLogViewModel}"
+                                                CommandParameter="{Binding .}" />
+                                        </Border.GestureRecognizers>
+                                        <Label Text="{Binding LabelKey, Converter={StaticResource LocalizedStringConverter}}"
+                                               Style="{StaticResource ChoiceCellLabel}" />
+                                    </shared:SelectionCell>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </FlexLayout>
+                        <Label LineBreakMode="WordWrap" Text="{loc:LocalizedText Injury_Log_Safety_StopAndSeekCare}"
+                               Style="{StaticResource CaptionLabel}"
+                               IsVisible="{Binding ShowsSafetyGuidance}" />
+                        <Label LineBreakMode="WordWrap" Text="{loc:LocalizedText Injury_Log_Safety_ClinicianRestriction}"
+                               Style="{StaticResource CaptionLabel}"
+                               IsVisible="{Binding ClinicianAdvisedAvoid}" />
+                    </VerticalStackLayout>
+                </Grid>
+
+                <!-- Empty state -->
+                <Border Grid.Row="4" IsVisible="{Binding ShowEmptyState}"
+                        Style="{StaticResource CardSecondary}">
+                    <Grid RowDefinitions="Auto,Auto,Auto" RowSpacing="{StaticResource UiSpaceTight}">
+                        <Image Grid.Row="0" Source="injury_free.png" WidthRequest="{StaticResource UiDimension64}" HeightRequest="{StaticResource UiDimension64}"
+                               HorizontalOptions="Center"
+                               SemanticProperties.Description="{loc:LocalizedText Injury_LogContent_AHeartWithACheckMark}" />
+                        <Label Grid.Row="1" Text="{Binding EmptyStateTitle, Converter={StaticResource LocalizedStringConverter}}"
+                               Style="{StaticResource StateEmptyTitle}" HorizontalTextAlignment="Center"
+                               LineBreakMode="WordWrap" />
+                        <Label Grid.Row="2" Text="{Binding EmptyStateDetail, Converter={StaticResource LocalizedStringConverter}}"
+                               Style="{StaticResource StateEmptyBody}"
+                               HorizontalTextAlignment="Center"
+                               LineBreakMode="WordWrap" />
+                    </Grid>
+                </Border>
+                <Label LineBreakMode="WordWrap" Grid.Row="5" Text="{loc:LocalizedText Injury_LogContent_ActiveInjuries}" Style="{StaticResource SectionTitle}"
+                       Margin="{StaticResource UiInsets0_8_0_12}" IsVisible="{Binding HasActiveInjuries}" />
+            </Grid>
+
+            <VerticalStackLayout IsVisible="{Binding HasActiveInjuries}"
+                                 Spacing="{StaticResource UiSpaceCompact}"
+                                 BindableLayout.ItemsSource="{Binding ActiveInjuries}"
+                                 BindableLayout.ItemTemplate="{StaticResource InjuryRow}" />
+
+            <Grid Padding="{StaticResource UiInsets0_0_0_24}" RowDefinitions="Auto,Auto" RowSpacing="{StaticResource UiSpaceTight}" IsVisible="{Binding HasClearedInjuries}">
+                <Grid Grid.Row="0" ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource UiSpaceTight}" Padding="{StaticResource UiInsets16_8}">
+                    <Label LineBreakMode="WordWrap" Text="{loc:LocalizedText Injury_LogContent_History}" Style="{StaticResource SectionTitle}"
+                           VerticalOptions="Center" />
+                    <Button Grid.Column="1" Text="{loc:LocalizedText Injury_LogContent_Show}" Style="{StaticResource ButtonSecondary}"
+                            Command="{Binding ToggleHistoryCommand}"
+                            SemanticProperties.Description="{loc:LocalizedText Injury_LogContent_ToggleClearedInjuryHistory}">
+                        <Button.Triggers>
+                            <DataTrigger TargetType="Button" Binding="{Binding IsHistoryExpanded}" Value="True">
+                                <Setter Property="Text" Value="{loc:LocalizedText Injury_LogContent_Hide}" />
+                            </DataTrigger>
+                        </Button.Triggers>
+                    </Button>
+                </Grid>
+                <VerticalStackLayout Grid.Row="1" IsVisible="{Binding IsHistoryExpanded}"
+                                     BindableLayout.ItemsSource="{Binding ClearedInjuries}"
+                                     BindableLayout.ItemTemplate="{StaticResource InjuryRow}" />
+            </Grid>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentView>

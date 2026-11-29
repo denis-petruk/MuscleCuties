@@ -1,5 +1,6 @@
 namespace MuscleCuties.UseCases.Features.Workout.Injury;
 
+/// <summary>Where the injury is, which decides the exercises it blocks.</summary>
 public enum WorkoutInjurySite
 {
     None = 0,
@@ -13,6 +14,7 @@ public enum WorkoutInjurySite
     Neck = 128
 }
 
+/// <summary>How the injury stands, which decides whether planning still avoids it.</summary>
 public enum WorkoutInjuryStatus
 {
     Acute = 0,
@@ -20,6 +22,7 @@ public enum WorkoutInjuryStatus
     Cleared = 2
 }
 
+/// <summary>One injury as the screen shows it.</summary>
 public sealed record WorkoutInjuryLogDto(
     int Id,
     WorkoutInjurySite Site,
@@ -33,6 +36,7 @@ public sealed record WorkoutInjuryLogDto(
     bool? ClinicianAdvisedAvoid = null,
     DateTimeOffset? PainReassessmentDueAtUtc = null);
 
+/// <summary>An injury report sent up.</summary>
 public sealed record SaveWorkoutInjuryInput(
     int Id,
     WorkoutInjurySite Site,
@@ -43,25 +47,10 @@ public sealed record SaveWorkoutInjuryInput(
         MuscleCuties.Core.Domain.Workout.InjuryWorseningTrigger.NotAnswered,
     bool? ClinicianAdvisedAvoid = null);
 
+/// <summary>What an injury currently blocks in the plan.</summary>
 public sealed record WorkoutInjuryImpactDto(
     bool HasActiveInjuries,
     string Summary,
     IReadOnlyList<string> BlockedExercises,
     IReadOnlyList<string> RehabExercises,
     IReadOnlyList<string> BlockedActivities);
-
-public sealed record ExerciseContraindicationCheckDto(
-    int ExerciseDefinitionId,
-    string ExerciseName,
-    bool IsContraindicated,
-    IReadOnlyList<string> ActiveInjurySites,
-    string? Reason);
-
-public sealed record SwapExerciseRequest(
-    Guid WorkoutDayExerciseId,
-    int NewExerciseDefinitionId,
-    bool SavePreference);
-
-public sealed record SwapExerciseResponse(
-    bool Success,
-    string Message);

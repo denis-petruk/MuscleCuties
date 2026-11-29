@@ -5,11 +5,13 @@ using MuscleCuties.UseCases.Features.CheckInAndInjury;
 
 namespace MuscleCuties.Server.CheckInAndInjury;
 
+/// <summary>The daily check-in and injury routes, mounted under the authenticated group.</summary>
 public static class CheckInAndInjuryEndpointMappings
 {
     private const string CheckInsRoute = "/api/v1/check-ins";
     private const string InjuriesRoute = "/api/v1/injuries";
 
+    /// <summary>Registers the check-in and injury endpoints with their request and response contracts.</summary>
     public static IEndpointRouteBuilder MapCheckInAndInjuryEndpoints(this IEndpointRouteBuilder endpoints)
     {
         var checkInsGroup = endpoints.MapGroup(CheckInsRoute).RequireAuthorization();
@@ -20,7 +22,7 @@ public static class CheckInAndInjuryEndpointMappings
             [FromServices] CheckInAndInjuryUseCase useCase,
             CancellationToken cancellationToken) =>
         {
-            if (!TryGetUserId(principal, out var userId))
+            if (!ApiApplication.TryGetUserId(principal, out var userId))
                 return Results.Unauthorized();
             try
             {
@@ -37,7 +39,7 @@ public static class CheckInAndInjuryEndpointMappings
             [FromServices] CheckInAndInjuryUseCase useCase,
             CancellationToken cancellationToken) =>
         {
-            if (!TryGetUserId(principal, out var userId))
+            if (!ApiApplication.TryGetUserId(principal, out var userId))
                 return Results.Unauthorized();
             try
             {
@@ -85,7 +87,7 @@ public static class CheckInAndInjuryEndpointMappings
             [FromServices] CheckInAndInjuryUseCase useCase,
             CancellationToken cancellationToken) =>
         {
-            if (!TryGetUserId(principal, out var userId))
+            if (!ApiApplication.TryGetUserId(principal, out var userId))
                 return Results.Unauthorized();
             return await useCase.DeleteCheckInAsync(userId, id, cancellationToken).ConfigureAwait(false)
                 ? Results.NoContent()
@@ -99,7 +101,7 @@ public static class CheckInAndInjuryEndpointMappings
             [FromServices] CheckInAndInjuryUseCase useCase,
             CancellationToken cancellationToken) =>
         {
-            if (!TryGetUserId(principal, out var userId))
+            if (!ApiApplication.TryGetUserId(principal, out var userId))
                 return Results.Unauthorized();
             return Results.Ok(await useCase.LoadInjuriesAsync(userId, activeOnly ?? false, cancellationToken).ConfigureAwait(false));
         });
@@ -109,7 +111,7 @@ public static class CheckInAndInjuryEndpointMappings
             [FromServices] CheckInAndInjuryUseCase useCase,
             CancellationToken cancellationToken) =>
         {
-            if (!TryGetUserId(principal, out var userId))
+            if (!ApiApplication.TryGetUserId(principal, out var userId))
                 return Results.Unauthorized();
             try
             {
@@ -168,7 +170,7 @@ public static class CheckInAndInjuryEndpointMappings
             [FromServices] CheckInAndInjuryUseCase useCase,
             CancellationToken cancellationToken) =>
         {
-            if (!TryGetUserId(principal, out var userId))
+            if (!ApiApplication.TryGetUserId(principal, out var userId))
                 return Results.Unauthorized();
             return await useCase.DeleteInjuryAsync(userId, id, cancellationToken).ConfigureAwait(false)
                 ? Results.NoContent()
@@ -178,9 +180,8 @@ public static class CheckInAndInjuryEndpointMappings
         return endpoints;
     }
 
-    private static bool TryGetUserId(ClaimsPrincipal principal, out Guid userId) =>
-        Guid.TryParse(principal.FindFirst("sub")?.Value, out userId) && userId != Guid.Empty;
 
+    /// <summary>The day being answered and its observations; the values are optional because a partial check-in is allowed.</summary>
     public sealed record SaveDailyCheckInBody(
         Guid Id,
         DateOnly Date,
@@ -202,6 +203,7 @@ public static class CheckInAndInjuryEndpointMappings
         string? PlanningTimeZoneId = null,
         int? PlanningFatigue = null);
 
+    /// <summary>One injury report for the body part it names.</summary>
     public sealed record SaveInjuryObservationBody(
         Guid? Id,
         int? SiteFlag,

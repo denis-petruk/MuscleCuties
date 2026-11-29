@@ -4,10 +4,12 @@ using MuscleCuties.UseCases.Features.Workout.Archive;
 
 namespace MuscleCuties.Server.Workout.Archive;
 
+/// <summary>The workout-archive routes.</summary>
 public static class WorkoutArchiveEndpointMappings
 {
     private const string HistoryRoute = "/api/v1/workouts/history";
 
+    /// <summary>Registers the archive endpoints.</summary>
     public static IEndpointRouteBuilder MapWorkoutArchiveEndpoints(this IEndpointRouteBuilder endpoints)
     {
         MapGroup(endpoints.MapGroup(HistoryRoute).RequireAuthorization());
@@ -15,6 +17,7 @@ public static class WorkoutArchiveEndpointMappings
         return endpoints;
     }
 
+    /// <summary>The archive routes themselves, kept separate so the same group can be mounted twice.</summary>
     private static void MapGroup(RouteGroupBuilder group)
     {
         group.MapGet("", async (
@@ -24,7 +27,7 @@ public static class WorkoutArchiveEndpointMappings
             [FromQuery] int? offset,
             CancellationToken cancellationToken) =>
         {
-            if (!TryGetUserId(principal, out var userId))
+            if (!ApiApplication.TryGetUserId(principal, out var userId))
                 return Results.Unauthorized();
 
             var safeLimit = limit.GetValueOrDefault(50);
@@ -39,7 +42,7 @@ public static class WorkoutArchiveEndpointMappings
             [FromServices] ServerWorkoutArchiveUseCase useCase,
             CancellationToken cancellationToken) =>
         {
-            if (!TryGetUserId(principal, out var userId))
+            if (!ApiApplication.TryGetUserId(principal, out var userId))
                 return Results.Unauthorized();
 
             var months = await useCase.GetAvailableHistoryMonthsAsync(userId, cancellationToken)
@@ -56,7 +59,7 @@ public static class WorkoutArchiveEndpointMappings
             [FromQuery] int? offset,
             CancellationToken cancellationToken) =>
         {
-            if (!TryGetUserId(principal, out var userId))
+            if (!ApiApplication.TryGetUserId(principal, out var userId))
                 return Results.Unauthorized();
 
             var safeLimit = limit.GetValueOrDefault(100);
@@ -78,7 +81,7 @@ public static class WorkoutArchiveEndpointMappings
             [FromServices] ServerWorkoutArchiveUseCase useCase,
             CancellationToken cancellationToken) =>
         {
-            if (!TryGetUserId(principal, out var userId))
+            if (!ApiApplication.TryGetUserId(principal, out var userId))
                 return Results.Unauthorized();
 
             var count = await useCase.GetTotalSessionsCountAsync(userId, cancellationToken)
@@ -93,7 +96,7 @@ public static class WorkoutArchiveEndpointMappings
             [FromServices] ServerWorkoutArchiveUseCase useCase,
             CancellationToken cancellationToken) =>
         {
-            if (!TryGetUserId(principal, out var userId))
+            if (!ApiApplication.TryGetUserId(principal, out var userId))
                 return Results.Unauthorized();
 
             try
@@ -114,7 +117,7 @@ public static class WorkoutArchiveEndpointMappings
             [FromServices] ServerWorkoutArchiveUseCase useCase,
             CancellationToken cancellationToken) =>
         {
-            if (!TryGetUserId(principal, out var userId))
+            if (!ApiApplication.TryGetUserId(principal, out var userId))
                 return Results.Unauthorized();
 
             var detail = await useCase.GetWorkoutSessionDetailAsync(userId, sessionId, cancellationToken)
@@ -129,7 +132,7 @@ public static class WorkoutArchiveEndpointMappings
             [FromServices] ServerWorkoutArchiveUseCase useCase,
             CancellationToken cancellationToken) =>
         {
-            if (!TryGetUserId(principal, out var userId))
+            if (!ApiApplication.TryGetUserId(principal, out var userId))
                 return Results.Unauthorized();
 
             try
@@ -152,7 +155,7 @@ public static class WorkoutArchiveEndpointMappings
             [FromServices] ServerWorkoutArchiveUseCase useCase,
             CancellationToken cancellationToken) =>
         {
-            if (!TryGetUserId(principal, out var userId))
+            if (!ApiApplication.TryGetUserId(principal, out var userId))
                 return Results.Unauthorized();
 
             try
@@ -167,21 +170,6 @@ public static class WorkoutArchiveEndpointMappings
                 return Results.BadRequest();
             }
         });
-
-        group.MapGet("/personal-records", async (
-            ClaimsPrincipal principal,
-            [FromServices] ServerWorkoutArchiveUseCase useCase,
-            CancellationToken cancellationToken) =>
-        {
-            if (!TryGetUserId(principal, out var userId))
-                return Results.Unauthorized();
-
-            var records = await useCase.GetPersonalRecordsAsync(userId, cancellationToken)
-                .ConfigureAwait(false);
-            return Results.Ok(records);
-        });
     }
 
-    private static bool TryGetUserId(ClaimsPrincipal principal, out Guid userId) =>
-        Guid.TryParse(principal.FindFirst("sub")?.Value, out userId) && userId != Guid.Empty;
 }

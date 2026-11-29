@@ -10,8 +10,8 @@ public static class NutritionDiaryEndpointMappings
     private const string DiaryRoute = "/api/v1/nutrition/diary";
     private const int DefaultDayPageSize = 50;
     private const int DefaultHistoryPageSize = 30;
-    private const int DefaultEventPageSize = 50;
 
+    /// <summary>Registers the diary read and write endpoints.</summary>
     public static IEndpointRouteBuilder MapNutritionDiaryEndpoints(this IEndpointRouteBuilder endpoints)
     {
         var group = endpoints.MapGroup(DiaryRoute).RequireAuthorization();
@@ -24,7 +24,7 @@ public static class NutritionDiaryEndpointMappings
             NutritionDiaryUseCase diary,
             CancellationToken cancellationToken) =>
         {
-            if (!TryGetUserId(principal, out var ownerUserId))
+            if (!ApiApplication.TryGetUserId(principal, out var ownerUserId))
                 return Results.Unauthorized();
             try
             {
@@ -48,7 +48,7 @@ public static class NutritionDiaryEndpointMappings
             NutritionDiaryUseCase diary,
             CancellationToken cancellationToken) =>
         {
-            if (!TryGetUserId(principal, out var ownerUserId))
+            if (!ApiApplication.TryGetUserId(principal, out var ownerUserId))
                 return Results.Unauthorized();
             var entry = await diary.GetSnapshotEntryByIdAsync(ownerUserId, itemId, cancellationToken).ConfigureAwait(false);
             return entry is null ? Results.NotFound() : Results.Ok(entry);
@@ -61,7 +61,7 @@ public static class NutritionDiaryEndpointMappings
             NutritionDiaryUseCase diary,
             CancellationToken cancellationToken) =>
         {
-            if (!TryGetUserId(principal, out var ownerUserId))
+            if (!ApiApplication.TryGetUserId(principal, out var ownerUserId))
                 return Results.Unauthorized();
             var response = await diary.GetHistoryAsync(
                 ownerUserId,
@@ -71,37 +71,13 @@ public static class NutritionDiaryEndpointMappings
             return Results.Ok(response);
         });
 
-        group.MapGet("/events", async (
-            long? afterCursor,
-            int? pageSize,
-            ClaimsPrincipal principal,
-            INutritionDiaryCommandEventStore eventStore,
-            CancellationToken cancellationToken) =>
-        {
-            if (!TryGetUserId(principal, out var ownerUserId))
-                return Results.Unauthorized();
-            try
-            {
-                var response = await eventStore.GetEventsAfterAsync(
-                    ownerUserId,
-                    afterCursor ?? 0,
-                    pageSize ?? DefaultEventPageSize,
-                    cancellationToken).ConfigureAwait(false);
-                return Results.Ok(response);
-            }
-            catch (ArgumentException)
-            {
-                return Results.BadRequest();
-            }
-        });
-
         group.MapPut("/entries", async (
             SaveNutritionDiaryEntry request,
             ClaimsPrincipal principal,
             NutritionDiaryUseCase diary,
             CancellationToken cancellationToken) =>
         {
-            if (!TryGetUserId(principal, out var ownerUserId))
+            if (!ApiApplication.TryGetUserId(principal, out var ownerUserId))
                 return Results.Unauthorized();
             try
             {
@@ -124,7 +100,7 @@ public static class NutritionDiaryEndpointMappings
             NutritionDiaryUseCase diary,
             CancellationToken cancellationToken) =>
         {
-            if (!TryGetUserId(principal, out var ownerUserId))
+            if (!ApiApplication.TryGetUserId(principal, out var ownerUserId))
                 return Results.Unauthorized();
             await diary.UpdateMetadataAsync(ownerUserId, request, cancellationToken).ConfigureAwait(false);
             return Results.NoContent();
@@ -137,7 +113,7 @@ public static class NutritionDiaryEndpointMappings
             NutritionDiaryUseCase diary,
             CancellationToken cancellationToken) =>
         {
-            if (!TryGetUserId(principal, out var ownerUserId))
+            if (!ApiApplication.TryGetUserId(principal, out var ownerUserId))
                 return Results.Unauthorized();
             try
             {
@@ -171,8 +147,7 @@ public static class NutritionDiaryEndpointMappings
         return endpoints;
     }
 
-    private static bool TryGetUserId(ClaimsPrincipal principal, out Guid userId) =>
-        Guid.TryParse(principal.FindFirst("sub")?.Value, out userId) && userId != Guid.Empty;
 
+    /// <summary>The identity the saved diary entry was given, so the client can address it afterwards.</summary>
     public sealed record SaveNutritionDiaryEntryResponse(string Identity);
 }

@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<ContentPage
+    x:Class="MuscleCuties.UI.Pages.Profile.ProfileUnitsDisplayPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:loc="clr-namespace:MuscleCuties.UI.Services.Localization"
+    xmlns:sharedControls="clr-namespace:MuscleCuties.UI.Controls.Shared"
+    xmlns:vm="clr-namespace:MuscleCuties.UI.ViewModels.Profile"
+    x:DataType="vm:ProfileUnitsDisplayViewModel"
+    Shell.NavBarIsVisible="False"
+    Shell.TabBarIsVisible="False"
+    SafeAreaEdges="All"
+    BackgroundColor="{AppThemeBinding Light={StaticResource PageBackground}, Dark={StaticResource PageBackgroundDark}}">
+
+
+    <Grid RowDefinitions="Auto,*,Auto">
+    <Grid Grid.Row="0" Padding="{DynamicResource PresentationPageHeaderPadding}" MaximumWidthRequest="{StaticResource PageContentMaxWidth}" HorizontalOptions="Fill">
+        <sharedControls:PageHeader
+           
+            Title="{loc:LocalizedText Profile_Units_UnitsAndDisplay}"
+            Subtitle="{loc:LocalizedText Profile_Units_Subtitle}"
+            BackCommand="{Binding BackCommand}" />
+    </Grid>
+    <ScrollView Grid.Row="1">
+        <VerticalStackLayout Padding="{DynamicResource PresentationFormPagePadding}" Spacing="{StaticResource UiSpaceContent}" MaximumWidthRequest="{StaticResource PageContentMaxWidth}" HorizontalOptions="Fill">
+            <Border Style="{StaticResource CardPrimary}">
+                <Grid RowDefinitions="Auto,Auto,Auto" RowSpacing="{StaticResource UiSpaceControl}">
+                    <sharedControls:IconSectionHeader Grid.Row="0" Text="{loc:LocalizedText Profile_Units_MeasurementSystem}"
+                                                      IconGlyph="ChatSettings24" />
+                    <Grid Grid.Row="1" RowDefinitions="Auto,Auto" RowSpacing="{StaticResource UiSpacing3}">
+                        <Label Grid.Row="0"
+                               Text="{Binding UnitSystemText}"
+                               Style="{StaticResource CardTitle}" />
+                        <Label
+                            Grid.Row="1"
+                            Text="{loc:LocalizedText Profile_Units_MetricUsesKgGCmAnd}"
+                            Style="{StaticResource CaptionLabel}"
+                            LineBreakMode="WordWrap" />
+                    </Grid>
+                    <sharedControls:AdaptiveRow Grid.Row="2" Columns="2" ColumnSpacing="{StaticResource UiSpaceTight}">
+                        <Border
+                            Style="{StaticResource CardSecondary}"
+                            MinimumHeightRequest="{StaticResource PresentationMinimumTouchSize}">
+                            <Border.Triggers>
+                                <DataTrigger TargetType="Border" Binding="{Binding UseImperialSystem}" Value="True">
+                                    <Setter Property="BackgroundColor"
+                                            Value="{AppThemeBinding Light={StaticResource ChoiceSelectedSurfaceLight}, Dark={StaticResource ChoiceSelectedSurfaceDark}}" />
+                                    <Setter Property="Stroke"
+                                            Value="{AppThemeBinding Light={StaticResource ChoiceSelectedStrokeLight}, Dark={StaticResource ChoiceSelectedStrokeDark}}" />
+                                    <Setter Property="StrokeThickness" Value="{StaticResource UiStrokeWidth1_5}" />
+                                </DataTrigger>
+                            </Border.Triggers>
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource UiSpaceTight}" VerticalOptions="Center">
+                                <VerticalStackLayout Spacing="{StaticResource UiSpacing2}" VerticalOptions="Center" InputTransparent="True" AutomationProperties.IsInAccessibleTree="False">
+                                    <Label Text="{loc:LocalizedText Common_Unit_Imperial}"
+                                           Style="{StaticResource BodyStrong}"
+                                           LineBreakMode="WordWrap" />
+                                    <Label Text="{loc:LocalizedText Profile_Units_ImperialPreview}"
+                                           Style="{StaticResource CaptionSmall}"
+                                           LineBreakMode="WordWrap" />
+                                </VerticalStackLayout>
+                                <Border Grid.Column="1" Style="{StaticResource SelectionRadioRing}" VerticalOptions="Center" InputTransparent="True">
+                                    <Border.Triggers>
+                                        <DataTrigger TargetType="Border" Binding="{Binding UseImperialSystem}" Value="True">
+                                            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource ChoiceSelectedStrokeLight}, Dark={StaticResource ChoiceSelectedStrokeDark}}" />
+                                            <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource ChoiceSelectedStrokeLight}, Dark={StaticResource ChoiceSelectedStrokeDark}}" />
+                                        </DataTrigger>
+                                        <DataTrigger TargetType="Border" Binding="{Binding UseImperialSystem}" Value="False">
+                                            <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource BorderNeutralLight}, Dark={StaticResource BorderNeutralDark}}" />
+                                        </DataTrigger>
+                                    </Border.Triggers>
+                                    <Path Data="M5 11L9 15L17 6" Stroke="{StaticResource ContrastInk}" StrokeThickness="{StaticResource UiStrokeWidth2}" StrokeLineCap="Round" StrokeLineJoin="Round" HorizontalOptions="Center" VerticalOptions="Center" IsVisible="{Binding UseImperialSystem}" />
+                                </Border>
+                                <sharedControls:CardTapTarget
+                                    Grid.ColumnSpan="2"
+                                    MinimumHeightRequest="{StaticResource PresentationMinimumTouchSize}"
+                                    Command="{Binding SelectImperialUnitsCommand}"
+                                    SemanticProperties.Description="{loc:LocalizedText Profile_Units_SelectImperialUnits}"
+                                    SemanticProperties.Hint="{loc:LocalizedText Common_NotSelected}">
+                                    <sharedControls:CardTapTarget.Triggers>
+                                        <DataTrigger TargetType="Button" Binding="{Binding UseImperialSystem}" Value="True">
+                                            <Setter Property="SemanticProperties.Hint" Value="{loc:LocalizedText Common_Selected}" />
+                                        </DataTrigger>
+                                    </sharedControls:CardTapTarget.Triggers>
+                                </sharedControls:CardTapTarget>
+                            </Grid>
+                        </Border>
+
+                        <Border
+                            Style="{StaticResource CardSecondary}"
+                            MinimumHeightRequest="{StaticResource PresentationMinimumTouchSize}">
+                            <Border.Triggers>
+                                <DataTrigger TargetType="Border" Binding="{Binding UseMetricSystem}" Value="True">
+                                    <Setter Property="BackgroundColor"
+                                            Value="{AppThemeBinding Light={StaticResource ChoiceSelectedSurfaceLight}, Dark={StaticResource ChoiceSelectedSurfaceDark}}" />
+                                    <Setter Property="Stroke"
+                                            Value="{AppThemeBinding Light={StaticResource ChoiceSelectedStrokeLight}, Dark={StaticResource ChoiceSelectedStrokeDark}}" />
+                                    <Setter Property="StrokeThickness" Value="{StaticResource UiStrokeWidth1_5}" />
+                                </DataTrigger>
+                            </Border.Triggers>
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource UiSpaceTight}" VerticalOptions="Center">
+                                <VerticalStackLayout Spacing="{StaticResource UiSpacing2}" VerticalOptions="Center" InputTransparent="True" AutomationProperties.IsInAccessibleTree="False">
+                                    <Label Text="{loc:LocalizedText Common_Unit_Metric}"
+                                           Style="{StaticResource BodyStrong}"
+                                           LineBreakMode="WordWrap" />
+                                    <Label Text="{loc:LocalizedText Profile_Units_MetricPreview}"
+                                           Style="{StaticResource CaptionSmall}"
+                                           LineBreakMode="WordWrap" />
+                                </VerticalStackLayout>
+                                <Border Grid.Column="1" Style="{StaticResource SelectionRadioRing}" VerticalOptions="Center" InputTransparent="True">
+                                    <Border.Triggers>
+                                        <DataTrigger TargetType="Border" Binding="{Binding UseMetricSystem}" Value="True">
+                                            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource ChoiceSelectedStrokeLight}, Dark={StaticResource ChoiceSelectedStrokeDark}}" />
+                                            <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource ChoiceSelectedStrokeLight}, Dark={StaticResource ChoiceSelectedStrokeDark}}" />
+                                        </DataTrigger>
+                                        <DataTrigger TargetType="Border" Binding="{Binding UseMetricSystem}" Value="False">
+                                            <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource BorderNeutralLight}, Dark={StaticResource BorderNeutralDark}}" />
+                                        </DataTrigger>
+                                    </Border.Triggers>
+                                    <Path Data="M5 11L9 15L17 6" Stroke="{StaticResource ContrastInk}" StrokeThickness="{StaticResource UiStrokeWidth2}" StrokeLineCap="Round" StrokeLineJoin="Round" HorizontalOptions="Center" VerticalOptions="Center" IsVisible="{Binding UseMetricSystem}" />
+                                </Border>
+                                <sharedControls:CardTapTarget
+                                    Grid.ColumnSpan="2"
+                                    MinimumHeightRequest="{StaticResource PresentationMinimumTouchSize}"
+                                    Command="{Binding SelectMetricUnitsCommand}"
+                                    SemanticProperties.Description="{loc:LocalizedText Profile_Units_SelectMetricUnits}"
+                                    SemanticProperties.Hint="{loc:LocalizedText Common_NotSelected}">
+                                    <sharedControls:CardTapTarget.Triggers>
+                                        <DataTrigger TargetType="Button" Binding="{Binding UseMetricSystem}" Value="True">
+                                            <Setter Property="SemanticProperties.Hint" Value="{loc:LocalizedText Common_Selected}" />
+                                        </DataTrigger>
+                                    </sharedControls:CardTapTarget.Triggers>
+                                </sharedControls:CardTapTarget>
+                            </Grid>
+                        </Border>
+                    </sharedControls:AdaptiveRow>
+                </Grid>
+            </Border>
+        </VerticalStackLayout>
+    </ScrollView>
+    <VerticalStackLayout Grid.Row="2" Padding="{DynamicResource PresentationActionFooterPadding}" Spacing="{StaticResource UiSpaceTight}" MaximumWidthRequest="{StaticResource PageContentMaxWidth}" HorizontalOptions="Fill"
+                         BackgroundColor="{AppThemeBinding Light={StaticResource PageBackground}, Dark={StaticResource PageBackgroundDark}}">
+        <sharedControls:StatusFooter />
+        <Button Style="{StaticResource ButtonPrimary}" Text="{loc:LocalizedText Profile_Units_SaveUnits}" IsEnabled="{Binding CanSave}" Command="{Binding SaveCommand}" />
+    </VerticalStackLayout>
+
+    <sharedControls:PageLoadingOverlay Grid.RowSpan="3" BackCommand="{Binding BackCommand}" />
+</Grid>
+</ContentPage>

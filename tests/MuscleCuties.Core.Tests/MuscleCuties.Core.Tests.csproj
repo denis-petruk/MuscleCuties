@@ -1,14 +1,44 @@
 <Project Sdk="Microsoft.NET.Sdk">
+
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
     <IsTestProject>true</IsTestProject>
     <IsPackable>false</IsPackable>
+    <AssetTargetFallback>net8.0;$(AssetTargetFallback)</AssetTargetFallback>
   </PropertyGroup>
+
   <ItemGroup>
-    <Using Include="Xunit" />
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
     <PackageReference Include="xunit" Version="2.9.3" />
-    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" PrivateAssets="all" />
-    <ProjectReference Include="../../src/MuscleCuties.UseCases/MuscleCuties.UseCases.csproj" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
   </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+    <Using Include="MuscleCuties.UI.Models.UI.Nutrition" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="..\..\src\MuscleCuties.UI\Services\Formatting\DisplayFormat.cs" Link="DisplayFormat.cs" />
+    <Compile Include="..\..\src\MuscleCuties.UI\Services\Localization\LocalizedFormat.cs" Link="LocalizedFormat.cs" />
+    <Compile Include="..\..\src\MuscleCuties.UI\Models\UI\Workout\ExerciseSetInputItem.cs" Link="ExerciseSetInputItem.cs" />
+    <Using Include="System.Globalization" />
+    <Compile Include="..\..\src\MuscleCuties.UI\Services\Auth\OtpCodeRules.cs" Link="OtpCodeRules.cs" />
+    <Compile Include="..\..\src\MuscleCuties.UI\Services\Profile\AppPageLoadGate.cs" Link="AppPageLoadGate.cs" />
+    <Compile Include="..\..\src\MuscleCuties.UI\ViewModels\Common\IPageLoadAware.cs" Link="IPageLoadAware.cs" />
+    <Compile Include="..\..\src\MuscleCuties.UI\Models\UI\Nutrition\BarcodeScanTypes.cs" Link="BarcodeScanTypes.cs" />
+    <Compile Include="..\..\src\MuscleCuties.UI\Services\Nutrition\IBarcodeScannerHardwareService.cs" Link="IBarcodeScannerHardwareService.cs" />
+    <Compile Include="..\..\src\MuscleCuties.UI\Services\Nutrition\BarcodeScanCoordinator.cs" Link="BarcodeScanCoordinator.cs" />
+    <Compile Include="..\..\src\MuscleCuties.UI\Infrastructure\Network\HttpRetryPolicy.cs" Link="HttpRetryPolicy.cs" />
+    <Compile Include="..\..\src\MuscleCuties.UI\Services\Workout\WorkoutAccountCalendarClient.cs" Link="WorkoutAccountCalendarClient.cs" />
+    <Compile Include="..\..\src\MuscleCuties.UI\ViewModels\Dashboard\DailyCheckInViewModel.cs" Link="DailyCheckInViewModel.cs" />
+    <Compile Include="..\..\src\MuscleCuties.UI\ViewModels\Workout\WorkoutListFilterRule.cs" Link="WorkoutListFilterRule.cs" />
+    <ProjectReference Include="..\..\src\MuscleCuties.Core\MuscleCuties.Core.csproj" />
+    <ProjectReference Include="..\..\src\MuscleCuties.UseCases\MuscleCuties.UseCases.csproj" />
+    <ProjectReference Include="..\..\src\MuscleCuties.Infrastructure\MuscleCuties.Infrastructure.csproj" />
+  </ItemGroup>
+
 </Project>

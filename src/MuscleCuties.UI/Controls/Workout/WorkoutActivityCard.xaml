@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<ContentView
+    x:Class="MuscleCuties.UI.Controls.Workout.WorkoutActivityCard"
+    x:Name="Root"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:workoutControls="clr-namespace:MuscleCuties.UI.Controls.Workout"
+    xmlns:workoutModels="clr-namespace:MuscleCuties.UI.Models.UI.Workout"
+    xmlns:loc="clr-namespace:MuscleCuties.UI.Services.Localization"
+    x:DataType="workoutModels:WorkoutItem">
+
+    <Border
+        Style="{StaticResource CardPrimary}"
+        Margin="{StaticResource UiInsets0_0_0_10}"
+        SemanticProperties.Description="{Binding Title, Converter={StaticResource LocalizedFormatConverter}, ConverterParameter=Workout_Activity_OpenWorkoutFormat}"
+        SemanticProperties.Hint="{Binding SessionProgressText, Converter={StaticResource LocalizedStringConverter}}">
+        <Border.Triggers>
+            <DataTrigger TargetType="Border" Binding="{Binding IsCompleted}" Value="True">
+                <Setter Property="Stroke" Value="{Binding ActivityTextColor}" />
+                <Setter Property="StrokeThickness" Value="{StaticResource UiStrokeWidth1_5}" />
+            </DataTrigger>
+        </Border.Triggers>
+        <Border.GestureRecognizers>
+            <TapGestureRecognizer
+                Command="{Binding OpenCommand, Source={x:Reference Root}, x:DataType=workoutControls:WorkoutActivityCard}"
+                CommandParameter="{Binding CommandParameter, Source={x:Reference Root}, x:DataType=workoutControls:WorkoutActivityCard}" />
+        </Border.GestureRecognizers>
+
+        <Grid RowDefinitions="Auto,Auto,Auto" ColumnDefinitions="Auto,*" ColumnSpacing="{StaticResource UiSpaceCompact}" RowSpacing="{StaticResource UiSpaceCompact}">
+
+            <!-- Row 0 pairs the day badge with the status pill so neither leaves an empty header band;
+                 Row 1 places the activity icon below the day badge beside the full-width title. -->
+            <Border Grid.Row="0" Grid.Column="0"
+                MinimumWidthRequest="{StaticResource UiDimension36}"
+                MinimumHeightRequest="{StaticResource UiDimension36}"
+                StrokeShape="{StaticResource UiRoundRectangleRadius12}"
+                BackgroundColor="{Binding ActivityBackground}"
+                StrokeThickness="{StaticResource UiStrokeWidth0}"
+                VerticalOptions="Center">
+                <Label LineBreakMode="NoWrap" Style="{StaticResource CaptionSmallStrong}"
+                    Text="{Binding DayLabel, Converter={StaticResource LocalizedStringConverter}}"
+                    TextColor="{Binding ActivityTextColor}"
+                    HorizontalOptions="Center"
+                    VerticalOptions="Center"
+                    SemanticProperties.Description="{Binding DayLabel, Converter={StaticResource LocalizedStringConverter}}" />
+            </Border>
+
+            <Border Grid.Row="0" Grid.Column="1"
+                HorizontalOptions="End"
+                VerticalOptions="Center"
+                StrokeThickness="{StaticResource UiStrokeWidth0}"
+                StrokeShape="{StaticResource UiRoundRectangleRadius999}"
+                Padding="{StaticResource UiInsets8_2}">
+                <Border.Triggers>
+                    <DataTrigger TargetType="Border" Binding="{Binding IsCompleted}" Value="True">
+                        <Setter Property="BackgroundColor"
+                                Value="{AppThemeBinding Light={StaticResource PrimaryDark}, Dark={StaticResource ActionSurfaceDark}}" />
+                    </DataTrigger>
+                    <DataTrigger TargetType="Border" Binding="{Binding IsCompleted}" Value="False">
+                        <Setter Property="BackgroundColor" Value="{Binding ActivityBackground}" />
+                    </DataTrigger>
+                </Border.Triggers>
+                <Label LineBreakMode="WordWrap" Style="{StaticResource CaptionSmallStrong}"
+                    Text="{Binding SessionProgressText, Converter={StaticResource LocalizedStringConverter}}">
+                    <Label.Triggers>
+                        <DataTrigger TargetType="Label" Binding="{Binding IsCompleted}" Value="True">
+                            <Setter Property="TextColor"
+                                    Value="{AppThemeBinding Light={StaticResource ContrastInk}, Dark={StaticResource TextPrimary}}" />
+                        </DataTrigger>
+                        <DataTrigger TargetType="Label" Binding="{Binding IsCompleted}" Value="False">
+                            <Setter Property="TextColor" Value="{Binding ActivityTextColor}" />
+                        </DataTrigger>
+                    </Label.Triggers>
+                </Label>
+            </Border>
+
+            <Image Grid.Row="1" Grid.Column="0"
+                Source="{Binding IconGlyph, Converter={StaticResource StringToFluentIconImageSourceConverter}, ConverterParameter=Accent}"
+                WidthRequest="{StaticResource UiDimension18}"
+                HeightRequest="{StaticResource UiDimension18}"
+                Aspect="AspectFit"
+                HorizontalOptions="Center"
+                VerticalOptions="Center"
+                InputTransparent="True" />
+
+            <FlexLayout Grid.Row="1" Grid.Column="1"
+                        Direction="Row" Wrap="Wrap" AlignItems="Center">
+                <Label
+                    FlexLayout.Grow="1"
+                    Text="{Binding Title, Converter={StaticResource LocalizedStringConverter}}"
+                    Style="{StaticResource BodyStrong}"
+                    LineBreakMode="WordWrap"
+                    VerticalOptions="Center" />
+            </FlexLayout>
+
+            <!-- Both session adjustments share one row so a card with either or both keeps a stable
+                 height. The row spans both columns: measured against the title column alone it lost
+                 the day tile's width, and at accessibility sizes the longest word of the action
+                 label no longer fit and broke inside itself. Wrapping still keeps it inside the card. -->
+            <FlexLayout Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2"
+                        IsVisible="{Binding CanMarkOptional}"
+                        Direction="Row" Wrap="Wrap" AlignItems="Stretch">
+                <Button Text="{Binding OptionalStatusText, Converter={StaticResource LocalizedStringConverter}}"
+                        Command="{Binding ToggleOptionalCommand, Source={x:Reference Root}, x:DataType=workoutControls:WorkoutActivityCard}"
+                        CommandParameter="{Binding CommandParameter, Source={x:Reference Root}, x:DataType=workoutControls:WorkoutActivityCard}"
+                        IsEnabled="{Binding CanMarkOptional}"
+                        IsVisible="{Binding CanMarkOptional}"
+                        Style="{StaticResource ButtonSecondary}"
+                        SemanticProperties.Hint="{loc:LocalizedText Workout_Readiness_OptionalSessionHint}" />
+                <Button Text="{Binding EasierAlternativeStatusText, Converter={StaticResource LocalizedStringConverter}}"
+                        Command="{Binding ToggleEasierAlternativeCommand, Source={x:Reference Root}, x:DataType=workoutControls:WorkoutActivityCard}"
+                        CommandParameter="{Binding CommandParameter, Source={x:Reference Root}, x:DataType=workoutControls:WorkoutActivityCard}"
+                        IsEnabled="{Binding CanMarkEasierAlternative}"
+                        IsVisible="{Binding IsOptional}"
+                        Margin="{StaticResource UiInsets8_0_0_0}"
+                        Style="{StaticResource ButtonSecondary}"
+                        SemanticProperties.Hint="{loc:LocalizedText Workout_Readiness_EasierAlternativeHint}" />
+            </FlexLayout>
+        </Grid>
+    </Border>
+</ContentView>

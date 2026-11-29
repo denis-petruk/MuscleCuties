@@ -1,0 +1,149 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >-
+  MuscleCuties staging database maintenance: one explicitly invoked Lambda inside the VPC
+  that runs DbMaintenance (dbcheck, migrate, seed) against the private database. It replaces
+  the operator's public CIDR path, which the network stack removes.
+
+  No HTTP route, no function URL and no public invocation: the function is reachable only
+  through lambda:InvokeFunction from an authenticated principal. CloudFormation resolves the
+  connection string from Secrets Manager into its environment at deploy time, so no secret
+  value appears here and the function needs no Secrets Manager permission of its own.
+
+Parameters:
+  Environment:
+    Type: String
+    Default: staging
+    AllowedValues: [staging]
+
+  FunctionName:
+    Type: String
+    Default: musclecuties-db-maintenance
+
+  CodeS3Bucket:
+    Type: String
+    Default: musclecuties-staging-release-artifacts-028417007003
+
+  CodeS3Key:
+    Type: String
+    Description: Object key of the packaged maintenance function in the release-artifacts bucket.
+
+  SecretName:
+    Type: String
+    Default: musclecuties/staging/db-maintenance
+    Description: >-
+      The maintenance credential's own secret, holding only ConnectionStrings__PostgreSql.
+      It must not be the API's secret: the migration login is a member of
+      musclecuties_migrator, while the API login is a member of musclecuties_app and owns
+      nothing, so a leak of either credential cannot do the other's work.
+
+  ConfigRevision:
+    Type: String
+    Default: "1"
+    Description: >-
+      Bump this to force a stack update, which re-resolves the connection-string dynamic
+      reference after a password rotation. CloudFormation only re-reads a dynamic reference
+      when the deployment actually runs.
+
+  BackendSecurityGroup:
+    Type: String
+    Default: sg-03fbb100b48b6e76b
+    Description: The API Lambda's group, which is the only source the database admits on 5432.
+
+  SubnetA:
+    Type: String
+    Default: subnet-0ce86904005e7726f
+
+  SubnetB:
+    Type: String
+    Default: subnet-0b5ce78ce2660d88b
+
+  MemorySize:
+    Type: Number
+    Default: 1024
+
+  Timeout:
+    Type: Number
+    Default: 900
+    MinValue: 30
+    MaxValue: 900
+
+Resources:
+  MaintenanceRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: !Sub "musclecuties-${Environment}-db-maintenance-role"
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        # ENI create/describe/delete for the VPC attachment.
+        - !Sub "arn:aws:iam::aws:policy/service-role/AWSLambdaVPCAccessExecutionRole"
+      Policies:
+        - PolicyName: MaintenanceAccess
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Sid: WriteOwnLogs
+                Effect: Allow
+                Action:
+                  - logs:CreateLogStream
+                  - logs:PutLogEvents
+                Resource: !Sub "arn:aws:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/${FunctionName}:*"
+
+  MaintenanceLogGroup:
+    Type: AWS::Logs::LogGroup
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      LogGroupName: !Sub "/aws/lambda/${FunctionName}"
+      RetentionInDays: 14
+
+  MaintenanceFunction:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: !Ref FunctionName
+      Runtime: dotnet10
+      Handler: MuscleCuties.DbMaintenance.Lambda::MuscleCuties.DbMaintenance.Lambda.Function::FunctionHandler
+      Role: !GetAtt MaintenanceRole.Arn
+      MemorySize: !Ref MemorySize
+      Timeout: !Ref Timeout
+      Architectures: [arm64]
+      PackageType: Zip
+      Code:
+        S3Bucket: !Ref CodeS3Bucket
+        S3Key: !Ref CodeS3Key
+      VpcConfig:
+        SubnetIds:
+          - !Ref SubnetA
+          - !Ref SubnetB
+        SecurityGroupIds:
+          - !Ref BackendSecurityGroup
+      Environment:
+        Variables:
+          # Resolved at deploy time, like the API's own variable. The function has no internet
+          # route (it shares the API's private subnets), so it cannot call the Secrets Manager
+          # API itself: this dynamic reference is the only way the credential reaches it.
+          ConnectionStrings__PostgreSql: !Sub "{{resolve:secretsmanager:${SecretName}:SecretString:ConnectionStrings__PostgreSql}}"
+          # This variable is the lever: changing it changes the function's Environment, which is
+          # what makes CloudFormation re-resolve the dynamic reference after a password rotation.
+          # The same value as a resource tag does not (observed 2026-11-27), so it is not one.
+          Maintenance__ConfigRevision: !Ref ConfigRevision
+      Tags:
+        - { Key: Project, Value: MuscleCuties }
+        - { Key: Environment, Value: !Ref Environment }
+        - { Key: Purpose, Value: database-maintenance }
+
+Outputs:
+  FunctionName:
+    Value: !Ref MaintenanceFunction
+    Export:
+      Name: !Sub "${AWS::StackName}-FunctionName"
+
+  FunctionArn:
+    Value: !GetAtt MaintenanceFunction.Arn
+    Export:
+      Name: !Sub "${AWS::StackName}-FunctionArn"

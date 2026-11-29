@@ -1,16 +1,12 @@
 using System.Data;
-using System.Security.Cryptography;
 using System.Text.RegularExpressions;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
-using Npgsql;
-using MuscleCuties.Infrastructure.PostgreSql.Models.App;
-using MuscleCuties.Infrastructure.PostgreSql.Persistence;
 using MuscleCuties.UseCases.Features.Profile.PhotoVault;
 using MuscleCuties.UseCases.Features.Profile.PhotoVault.Contracts;
 
 namespace MuscleCuties.Infrastructure.PostgreSql.Profile.PhotoVault;
 
+/// <summary>Stores upload intents, unique per account and idempotency key so a retried request reuses one row.</summary>
 public sealed class PostgresPhotoUploadIntentStore(PostgresDbContext dbContext) : IPhotoUploadIntentStore
 {
     // The signer caps POST grants at 15 minutes; this five-minute margin covers issuer/worker clock skew.
@@ -18,6 +14,7 @@ public sealed class PostgresPhotoUploadIntentStore(PostgresDbContext dbContext) 
     private const long MaximumDeclaredSizeBytes = 15 * 1024 * 1024;
     private static readonly Regex Sha256Pattern = new("\\A[0-9a-fA-F]{64}\\z", RegexOptions.Compiled);
 
+    /// <summary>Creates the upload intent, or returns the one the same request already created.</summary>
     public async Task<PhotoUploadIntentDto> CreateOrGetAsync(
         Guid userId,
         CreatePhotoUploadIntentRequest request,
@@ -28,14 +25,14 @@ public sealed class PostgresPhotoUploadIntentStore(PostgresDbContext dbContext) 
         Validate(userId, request, createdAtUtc, expiresAtUtc);
         return await dbContext.Database.CreateExecutionStrategy().ExecuteAsync(async () =>
         {
-        dbContext.ChangeTracker.Clear();
-        await using var transaction = await dbContext.Database.BeginTransactionAsync(IsolationLevel.ReadCommitted, cancellationToken);
-        await PostgresTenantContext.SetForCurrentTransactionAsync(dbContext, userId, cancellationToken);
-        await PhotoOwnerLock.AcquireAsync(dbContext, userId, cancellationToken).ConfigureAwait(false);
+            dbContext.ChangeTracker.Clear();
+            await using var transaction = await dbContext.Database.BeginTransactionAsync(IsolationLevel.ReadCommitted, cancellationToken);
+            await PostgresTenantContext.SetForCurrentTransactionAsync(dbContext, userId, cancellationToken);
+            await PhotoOwnerLock.AcquireAsync(dbContext, userId, cancellationToken).ConfigureAwait(false);
 
-        var photoId = Guid.NewGuid();
-        var s3Key = $"photos/{userId:D}/{photoId:N}";
-        await using (var command = new NpgsqlCommand("""
+            var photoId = Guid.NewGuid();
+            var s3Key = $"photos/{userId:D}/{photoId:N}";
+            await using (var command = new NpgsqlCommand("""
             INSERT INTO app.photo_upload_intents
                 (id, user_id, idempotency_key, s3_key, content_type, declared_size_bytes,
                  sha256_checksum, created_at_utc, expires_at_utc, state)
@@ -44,39 +41,40 @@ public sealed class PostgresPhotoUploadIntentStore(PostgresDbContext dbContext) 
             ON CONFLICT (user_id, idempotency_key) DO NOTHING
             RETURNING id
             """, (NpgsqlConnection)dbContext.Database.GetDbConnection(), (NpgsqlTransaction)transaction.GetDbTransaction()))
-        {
-            command.Parameters.AddWithValue("id", photoId);
-            command.Parameters.AddWithValue("user_id", userId);
-            command.Parameters.AddWithValue("idempotency_key", request.IdempotencyKey);
-            command.Parameters.AddWithValue("s3_key", s3Key);
-            command.Parameters.AddWithValue("content_type", request.ContentType);
-            command.Parameters.AddWithValue("declared_size_bytes", request.DeclaredSizeBytes);
-            command.Parameters.AddWithValue("sha256_checksum", request.Sha256Checksum.ToLowerInvariant());
-            command.Parameters.AddWithValue("created_at_utc", createdAtUtc);
-            command.Parameters.AddWithValue("expires_at_utc", expiresAtUtc);
-            var insertedId = await command.ExecuteScalarAsync(cancellationToken);
-            if (insertedId is null)
             {
-                var existing = await dbContext.PhotoUploadIntents.SingleAsync(
-                    intent => intent.UserId == userId && intent.IdempotencyKey == request.IdempotencyKey,
-                    cancellationToken);
-                if (!SameRequest(existing, request))
-                    throw new InvalidOperationException("The idempotency key was already used with different upload metadata.");
+                command.Parameters.AddWithValue("id", photoId);
+                command.Parameters.AddWithValue("user_id", userId);
+                command.Parameters.AddWithValue("idempotency_key", request.IdempotencyKey);
+                command.Parameters.AddWithValue("s3_key", s3Key);
+                command.Parameters.AddWithValue("content_type", request.ContentType);
+                command.Parameters.AddWithValue("declared_size_bytes", request.DeclaredSizeBytes);
+                command.Parameters.AddWithValue("sha256_checksum", request.Sha256Checksum.ToLowerInvariant());
+                command.Parameters.AddWithValue("created_at_utc", createdAtUtc);
+                command.Parameters.AddWithValue("expires_at_utc", expiresAtUtc);
+                var insertedId = await command.ExecuteScalarAsync(cancellationToken);
+                if (insertedId is null)
+                {
+                    var existing = await dbContext.PhotoUploadIntents.SingleAsync(
+                        intent => intent.UserId == userId && intent.IdempotencyKey == request.IdempotencyKey,
+                        cancellationToken);
+                    if (!SameRequest(existing, request))
+                        throw new InvalidOperationException("The idempotency key was already used with different upload metadata.");
 
-                existing = await ExpireIfNeededAsync(existing, createdAtUtc, cancellationToken);
-                await transaction.CommitAsync(cancellationToken);
-                return ToDto(existing);
+                    existing = await ExpireIfNeededAsync(existing, createdAtUtc, cancellationToken);
+                    await transaction.CommitAsync(cancellationToken);
+                    return ToDto(existing);
+                }
             }
-        }
 
-        var created = await dbContext.PhotoUploadIntents.SingleAsync(
-            intent => intent.UserId == userId && intent.Id == photoId,
-            cancellationToken);
-        await transaction.CommitAsync(cancellationToken);
-        return ToDto(created);
+            var created = await dbContext.PhotoUploadIntents.SingleAsync(
+                intent => intent.UserId == userId && intent.Id == photoId,
+                cancellationToken);
+            await transaction.CommitAsync(cancellationToken);
+            return ToDto(created);
         }).ConfigureAwait(false);
     }
 
+    /// <summary>The upload intent for a photo.</summary>
     public async Task<PhotoUploadIntentDto?> GetAsync(
         Guid userId,
         Guid photoId,
@@ -100,6 +98,7 @@ public sealed class PostgresPhotoUploadIntentStore(PostgresDbContext dbContext) 
         return ToDto(record);
     }).ConfigureAwait(false);
 
+    /// <summary>Moves the intent to a new state.</summary>
     public async Task<PhotoUploadIntentDto?> TransitionAsync(
         Guid userId,
         Guid photoId,
@@ -165,6 +164,7 @@ public sealed class PostgresPhotoUploadIntentStore(PostgresDbContext dbContext) 
         return ToDto(record);
     }).ConfigureAwait(false);
 
+    /// <summary>Begins the transaction with the tenant identity set.</summary>
     private async Task<Microsoft.EntityFrameworkCore.Storage.IDbContextTransaction> BeginTenantTransactionAsync(
         Guid userId,
         CancellationToken cancellationToken)
@@ -185,6 +185,7 @@ public sealed class PostgresPhotoUploadIntentStore(PostgresDbContext dbContext) 
         }
     }
 
+    /// <summary>Expires the intent when its window has passed.</summary>
     private async Task<PhotoUploadIntentRecord> ExpireIfNeededAsync(
         PhotoUploadIntentRecord record,
         DateTime nowUtc,
@@ -211,6 +212,7 @@ public sealed class PostgresPhotoUploadIntentStore(PostgresDbContext dbContext) 
             cancellationToken);
     }
 
+    /// <summary>Queues the cleanup of the intent's objects.</summary>
     private async Task EnqueueCleanupAsync(
         PhotoUploadIntentRecord intent,
         string reason,
@@ -228,6 +230,7 @@ public sealed class PostgresPhotoUploadIntentStore(PostgresDbContext dbContext) 
             """, cancellationToken);
     }
 
+    /// <summary>Maps a stored intent onto its response shape.</summary>
     private static PhotoUploadIntentDto ToDto(PhotoUploadIntentRecord record) => new(
         record.Id,
         record.S3Key,
@@ -239,6 +242,7 @@ public sealed class PostgresPhotoUploadIntentStore(PostgresDbContext dbContext) 
         record.ExpiresAtUtc,
         Enum.Parse<PhotoUploadIntentState>(record.State, ignoreCase: false));
 
+    /// <summary>True when the stored intent came from the same request.</summary>
     private static bool SameRequest(PhotoUploadIntentRecord record, CreatePhotoUploadIntentRequest request) =>
         string.Equals(record.ContentType, request.ContentType, StringComparison.Ordinal)
         && record.DeclaredSizeBytes == request.DeclaredSizeBytes
@@ -246,6 +250,7 @@ public sealed class PostgresPhotoUploadIntentStore(PostgresDbContext dbContext) 
             Convert.FromHexString(record.Sha256Checksum),
             Convert.FromHexString(request.Sha256Checksum));
 
+    /// <summary>Checks the intent request carries usable values.</summary>
     private static void Validate(
         Guid userId,
         CreatePhotoUploadIntentRequest request,

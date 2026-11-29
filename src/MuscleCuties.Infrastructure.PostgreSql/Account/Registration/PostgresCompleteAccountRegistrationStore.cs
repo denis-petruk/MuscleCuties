@@ -1,27 +1,19 @@
 using System.Data;
-using System.Globalization;
-using System.Text.Json;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
+using MuscleCuties.Contracts.Account;
+using MuscleCuties.Contracts.Onboarding;
 using MuscleCuties.Core.Domain.Cycle;
 using MuscleCuties.Core.Domain.Onboarding;
 using MuscleCuties.Core.Models.Enums.Cycle;
 using MuscleCuties.Core.Models.Enums.Quiz;
 using MuscleCuties.Core.Models.Enums.Users;
-using MuscleCuties.Core.Models.Enums.Workout;
-using MuscleCuties.Core.Domain.Workout.Planning;
-using MuscleCuties.Infrastructure.PostgreSql.Models.App;
-using MuscleCuties.Infrastructure.PostgreSql.Persistence;
-using MuscleCuties.Contracts.Account;
-using MuscleCuties.Contracts.Onboarding;
 using MuscleCuties.UseCases.Features.Account.Registration;
 using MuscleCuties.UseCases.Features.Account.Registration.Contracts;
-using MuscleCuties.UseCases.Features.Workout.Planning;
 using MuscleCuties.UseCases.Features.Workout.Planning.Contracts;
-using Npgsql;
 
 namespace MuscleCuties.Infrastructure.PostgreSql.Account.Registration;
 
+/// <summary>Completes a registration atomically: the account, its profile, its quiz answers and the seeded defaults are written in one transaction or not at all.</summary>
 public sealed class PostgresCompleteAccountRegistrationStore(
     PostgresDbContext dbContext,
     TimeProvider timeProvider) : ICompleteAccountRegistrationStore, ICompleteAccountOnboardingStore
@@ -31,18 +23,17 @@ public sealed class PostgresCompleteAccountRegistrationStore(
     private const string EmptyProfileImagePath = "";
     private const string NoNutritionTargetsJson = "{}";
     private const string NoReproductiveContextJson = "{}";
-    private const string NoRequestedActivitySessionsPerWeekJson = "{}";
     private const string InitialSnapshotReason = "Initial";
     private const string OnboardingPhaseNote = "Set from onboarding quiz";
     private const int FullGymChoiceValue = 1;
     private const int HomeEquipmentChoiceValue = 2;
     private const int BodyweightEquipmentChoiceValue = 3;
-    private const int DefaultNutritionActivityDaysPerWeek = 3;
     private const int RegistrationEmailChallengePurpose = 1;
     private const int MaximumPrivacyNoticeVersionCharacters = 64;
     private const int UnknownCycleLength = 0;
     private static readonly DateOnly MinimumSupportedCycleDate = new(1970, 1, 1);
 
+    /// <summary>The consent recorded for a pending registration.</summary>
     public async Task<RegistrationPrivacyConsent?> GetPendingPrivacyConsentAsync(
         string emailReceiptId,
         string challengeId,
@@ -63,6 +54,7 @@ public sealed class PostgresCompleteAccountRegistrationStore(
             : null;
     }
 
+    /// <summary>The quiz questions a new account answers.</summary>
     public async Task<IReadOnlyList<AccountRegistrationQuizQuestion>> LoadQuizQuestionsAsync(
         CancellationToken cancellationToken)
     {
@@ -86,6 +78,7 @@ public sealed class PostgresCompleteAccountRegistrationStore(
                 .ToArray())).ToArray();
     }
 
+    /// <summary>Creates the account from a completed registration.</summary>
     public async Task<CompleteAccountRegistrationResult> CreateAccountAsync(
         CompleteAccountRegistrationRequest request,
         string normalizedEmail,
@@ -134,180 +127,181 @@ public sealed class PostgresCompleteAccountRegistrationStore(
 
         return await dbContext.Database.CreateExecutionStrategy().ExecuteAsync(async () =>
         {
-        dbContext.ChangeTracker.Clear();
-        var userId = Guid.CreateVersion7();
-        await using var transaction = await dbContext.Database
-            .BeginTransactionAsync(IsolationLevel.Serializable, cancellationToken)
-            .ConfigureAwait(false);
-
-        try
-        {
-            if (await dbContext.Users.AsNoTracking()
-                    .AnyAsync(user => user.NormalizedEmail == normalizedEmail, cancellationToken)
-                    .ConfigureAwait(false))
-                return await RollbackAndReturnAsync(transaction,
-                    new CompleteAccountRegistrationResult(CompleteAccountRegistrationStatus.EmailAlreadyRegistered))
-                    .ConfigureAwait(false);
-
-            if (await dbContext.Users.AsNoTracking()
-                    .AnyAsync(user => user.Username != null && user.Username.ToLower() == normalizedUsername,
-                        cancellationToken)
-                    .ConfigureAwait(false))
-                return await RollbackAndReturnAsync(transaction,
-                    new CompleteAccountRegistrationResult(CompleteAccountRegistrationStatus.UsernameTaken))
-                    .ConfigureAwait(false);
-
-            var user = new UserRecord
-            {
-                Id = userId,
-                Email = normalizedEmail,
-                Username = request.Username.Trim(),
-                CredentialType = PasswordCredentialType,
-                PasswordHash = passwordHash,
-                PrivacyNoticeVersion = privacyConsent.NoticeVersion,
-                PrivacyNoticeAcceptedAtUtc = privacyConsent.AcceptedAtUtc.UtcDateTime,
-                CreatedAt = now.UtcDateTime,
-                UpdatedAt = now.UtcDateTime,
-                IsOnboardingComplete = false
-            };
-            dbContext.Users.Add(user);
-            await PostgresTenantContext.SetForCurrentTransactionAsync(dbContext, userId, cancellationToken)
+            dbContext.ChangeTracker.Clear();
+            var userId = Guid.CreateVersion7();
+            await using var transaction = await dbContext.Database
+                .BeginTransactionAsync(IsolationLevel.Serializable, cancellationToken)
                 .ConfigureAwait(false);
-            await dbContext.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
 
-            var receipt = new EmailChallengeRecord
+            try
             {
-                Id = emailReceiptId,
-                Purpose = RegistrationPurpose,
-                RedeemedAtUtc = now.UtcDateTime
-            };
-            dbContext.EmailChallenges.Add(receipt);
+                if (await dbContext.Users.AsNoTracking()
+                        .AnyAsync(user => user.NormalizedEmail == normalizedEmail, cancellationToken)
+                        .ConfigureAwait(false))
+                    return await RollbackAndReturnAsync(transaction,
+                        new CompleteAccountRegistrationResult(CompleteAccountRegistrationStatus.EmailAlreadyRegistered))
+                        .ConfigureAwait(false);
 
-            profileProjection.Id = Guid.CreateVersion7();
-            profileProjection.UserId = userId;
-            profileProjection.Name = string.IsNullOrWhiteSpace(request.Profile.Name)
-                ? request.Username.Trim()
-                : request.Profile.Name.Trim();
-            profileProjection.DateOfBirth = DateOnly.FromDateTime(request.Profile.BirthDate);
-            profileProjection.Height = Convert.ToDecimal(request.Profile.HeightCm, CultureInfo.InvariantCulture);
-            profileProjection.Weight = Convert.ToDecimal(request.Profile.WeightKg, CultureInfo.InvariantCulture);
-            profileProjection.CycleLength = request.Profile.CycleLength;
-            profileProjection.ProfileImagePath = EmptyProfileImagePath;
-            profileProjection.UpdatedAt = now.UtcDateTime;
-            var profile = profileProjection;
-            dbContext.UserProfiles.Add(profile);
+                if (await dbContext.Users.AsNoTracking()
+                        .AnyAsync(user => user.Username != null && user.Username.ToLower() == normalizedUsername,
+                            cancellationToken)
+                        .ConfigureAwait(false))
+                    return await RollbackAndReturnAsync(transaction,
+                        new CompleteAccountRegistrationResult(CompleteAccountRegistrationStatus.UsernameTaken))
+                        .ConfigureAwait(false);
 
-            var snapshot = new UserProfileSnapshotRecord
-            {
-                Id = Guid.CreateVersion7(),
-                UserId = userId,
-                SnapshotReason = InitialSnapshotReason,
-                ProfileJson = JsonSerializer.Serialize(profile),
-                CreatedAt = now.UtcDateTime
-            };
-            dbContext.UserProfileSnapshots.Add(snapshot);
+                var user = new UserRecord
+                {
+                    Id = userId,
+                    Email = normalizedEmail,
+                    Username = request.Username.Trim(),
+                    CredentialType = PasswordCredentialType,
+                    PasswordHash = passwordHash,
+                    PrivacyNoticeVersion = privacyConsent.NoticeVersion,
+                    PrivacyNoticeAcceptedAtUtc = privacyConsent.AcceptedAtUtc.UtcDateTime,
+                    CreatedAt = now.UtcDateTime,
+                    UpdatedAt = now.UtcDateTime,
+                    IsOnboardingComplete = false
+                };
+                dbContext.Users.Add(user);
+                await PostgresTenantContext.SetForCurrentTransactionAsync(dbContext, userId, cancellationToken)
+                    .ConfigureAwait(false);
+                await dbContext.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
 
-            foreach (var selectedAnswer in selectedAnswers)
-            {
-                dbContext.UserQuizResponses.Add(new UserQuizResponseRecord
+                var receipt = new EmailChallengeRecord
+                {
+                    Id = emailReceiptId,
+                    Purpose = RegistrationPurpose,
+                    RedeemedAtUtc = now.UtcDateTime
+                };
+                dbContext.EmailChallenges.Add(receipt);
+
+                profileProjection.Id = Guid.CreateVersion7();
+                profileProjection.UserId = userId;
+                profileProjection.Name = string.IsNullOrWhiteSpace(request.Profile.Name)
+                    ? request.Username.Trim()
+                    : request.Profile.Name.Trim();
+                profileProjection.DateOfBirth = DateOnly.FromDateTime(request.Profile.BirthDate);
+                profileProjection.Height = Convert.ToDecimal(request.Profile.HeightCm, CultureInfo.InvariantCulture);
+                profileProjection.Weight = Convert.ToDecimal(request.Profile.WeightKg, CultureInfo.InvariantCulture);
+                profileProjection.CycleLength = request.Profile.CycleLength;
+                profileProjection.ProfileImagePath = EmptyProfileImagePath;
+                profileProjection.UpdatedAt = now.UtcDateTime;
+                var profile = profileProjection;
+                dbContext.UserProfiles.Add(profile);
+
+                var snapshot = new UserProfileSnapshotRecord
                 {
                     Id = Guid.CreateVersion7(),
                     UserId = userId,
-                    QuizQuestionId = selectedAnswer.QuestionId,
-                    QuizAnswerId = selectedAnswer.AnswerId,
-                    AnsweredAt = now.UtcDateTime,
-                    UserProfileSnapshotId = snapshot.Id
-                });
-            }
+                    SnapshotReason = InitialSnapshotReason,
+                    ProfileJson = JsonSerializer.Serialize(profile),
+                    CreatedAt = now.UtcDateTime
+                };
+                dbContext.UserProfileSnapshots.Add(snapshot);
 
-            if (Enum.TryParse<CyclePhase>(profile.CurrentCyclePhase, true, out var onboardingPhase) &&
-                Enum.IsDefined(onboardingPhase) && onboardingPhase != CyclePhase.Unknown)
-            {
-                // The quiz phase is the first captured observation, so it also anchors the first cycle.
-                // Without the anchor the account has a phase log but no active cycle to count days from.
-                var onboardingLocalDate = DateOnly.FromDateTime(now.UtcDateTime);
-                var onboardingCycleStart = CyclePhaseRule.GetImpliedCycleStart(
-                    onboardingPhase, onboardingLocalDate, profile.CycleLength);
-                if (onboardingCycleStart >= MinimumSupportedCycleDate)
+                foreach (var selectedAnswer in selectedAnswers)
                 {
-                    var onboardingCycle = new CycleLogRecord
+                    dbContext.UserQuizResponses.Add(new UserQuizResponseRecord
                     {
                         Id = Guid.CreateVersion7(),
                         UserId = userId,
-                        StartDate = onboardingCycleStart,
-                        EndDate = null,
-                        CycleLength = UnknownCycleLength,
-                        CreatedAt = now.UtcDateTime
-                    };
-                    dbContext.CycleLogs.Add(onboardingCycle);
-                    dbContext.CyclePhaseLogs.Add(new CyclePhaseLogRecord
-                    {
-                        Id = Guid.CreateVersion7(),
-                        UserId = userId,
-                        CycleLogId = onboardingCycle.Id,
-                        Phase = onboardingPhase.ToString(),
-                        LocalDate = onboardingLocalDate,
-                        LoggedAt = UtcMidnight(onboardingLocalDate),
-                        Note = OnboardingPhaseNote,
-                        CreatedAt = now.UtcDateTime
+                        QuizQuestionId = selectedAnswer.QuestionId,
+                        QuizAnswerId = selectedAnswer.AnswerId,
+                        AnsweredAt = now.UtcDateTime,
+                        UserProfileSnapshotId = snapshot.Id
                     });
                 }
+
+                if (Enum.TryParse<CyclePhase>(profile.CurrentCyclePhase, true, out var onboardingPhase) &&
+                    Enum.IsDefined(onboardingPhase) && onboardingPhase != CyclePhase.Unknown)
+                {
+                    // The quiz phase is the first captured observation, so it also anchors the first cycle.
+                    // Without the anchor the account has a phase log but no active cycle to count days from.
+                    var onboardingLocalDate = DateOnly.FromDateTime(now.UtcDateTime);
+                    var onboardingCycleStart = CyclePhaseRule.GetImpliedCycleStart(
+                        onboardingPhase, onboardingLocalDate, profile.CycleLength);
+                    if (onboardingCycleStart >= MinimumSupportedCycleDate)
+                    {
+                        var onboardingCycle = new CycleLogRecord
+                        {
+                            Id = Guid.CreateVersion7(),
+                            UserId = userId,
+                            StartDate = onboardingCycleStart,
+                            EndDate = null,
+                            CycleLength = UnknownCycleLength,
+                            CreatedAt = now.UtcDateTime
+                        };
+                        dbContext.CycleLogs.Add(onboardingCycle);
+                        dbContext.CyclePhaseLogs.Add(new CyclePhaseLogRecord
+                        {
+                            Id = Guid.CreateVersion7(),
+                            UserId = userId,
+                            CycleLogId = onboardingCycle.Id,
+                            Phase = onboardingPhase.ToString(),
+                            LocalDate = onboardingLocalDate,
+                            LoggedAt = UtcMidnight(onboardingLocalDate),
+                            Note = OnboardingPhaseNote,
+                            CreatedAt = now.UtcDateTime
+                        });
+                    }
+                }
+
+                user.IsOnboardingComplete = true;
+                user.UpdatedAt = now.UtcDateTime;
+                await dbContext.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+                await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
+
+                return new CompleteAccountRegistrationResult(CompleteAccountRegistrationStatus.Created, userId);
             }
-
-            user.IsOnboardingComplete = true;
-            user.UpdatedAt = now.UtcDateTime;
-            await dbContext.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
-            await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
-
-            return new CompleteAccountRegistrationResult(CompleteAccountRegistrationStatus.Created, userId);
-        }
-        catch (DbUpdateException exception) when (FindPostgresException(exception)?.SqlState == PostgresErrorCodes.UniqueViolation)
-        {
-            await RollbackAsync(transaction).ConfigureAwait(false);
-            var postgresException = FindPostgresException(exception);
-            var status = postgresException?.ConstraintName switch
+            catch (DbUpdateException exception) when (FindPostgresException(exception)?.SqlState == PostgresErrorCodes.UniqueViolation)
             {
-                "uq_users_normalized_email" => CompleteAccountRegistrationStatus.EmailAlreadyRegistered,
-                "uq_users_normalized_username" => CompleteAccountRegistrationStatus.UsernameTaken,
-                _ => CompleteAccountRegistrationStatus.EmailReceiptAlreadyUsed
-            };
-            return new CompleteAccountRegistrationResult(status);
-        }
-        catch (PostgresException exception) when (exception.SqlState == PostgresErrorCodes.SerializationFailure)
-        {
-            await RollbackAsync(transaction).ConfigureAwait(false);
-            return new CompleteAccountRegistrationResult(CompleteAccountRegistrationStatus.Failed,
-                ErrorMessage: "The registration changed concurrently. Please try again.");
-        }
-        catch (DbUpdateException exception) when
-            (FindPostgresException(exception)?.SqlState == PostgresErrorCodes.SerializationFailure)
-        {
-            await RollbackAsync(transaction).ConfigureAwait(false);
-            return new CompleteAccountRegistrationResult(CompleteAccountRegistrationStatus.Failed,
-                ErrorMessage: "The registration changed concurrently. Please try again.");
-        }
-        catch (RetryLimitExceededException exception) when
-            (FindPostgresException(exception)?.SqlState == PostgresErrorCodes.SerializationFailure)
-        {
-            await RollbackAsync(transaction).ConfigureAwait(false);
-            return new CompleteAccountRegistrationResult(CompleteAccountRegistrationStatus.Failed,
-                ErrorMessage: "The registration changed concurrently. Please try again.");
-        }
-        catch (Exception exception) when
-            (FindPostgresException(exception)?.SqlState == PostgresErrorCodes.SerializationFailure)
-        {
-            await RollbackAsync(transaction).ConfigureAwait(false);
-            return new CompleteAccountRegistrationResult(CompleteAccountRegistrationStatus.Failed,
-                ErrorMessage: "The registration changed concurrently. Please try again.");
-        }
-        catch
-        {
-            await RollbackAsync(transaction).ConfigureAwait(false);
-            throw;
-        }
+                await RollbackAsync(transaction).ConfigureAwait(false);
+                var postgresException = FindPostgresException(exception);
+                var status = postgresException?.ConstraintName switch
+                {
+                    "uq_users_normalized_email" => CompleteAccountRegistrationStatus.EmailAlreadyRegistered,
+                    "uq_users_normalized_username" => CompleteAccountRegistrationStatus.UsernameTaken,
+                    _ => CompleteAccountRegistrationStatus.EmailReceiptAlreadyUsed
+                };
+                return new CompleteAccountRegistrationResult(status);
+            }
+            catch (PostgresException exception) when (exception.SqlState == PostgresErrorCodes.SerializationFailure)
+            {
+                await RollbackAsync(transaction).ConfigureAwait(false);
+                return new CompleteAccountRegistrationResult(CompleteAccountRegistrationStatus.Failed,
+                    ErrorMessage: "The registration changed concurrently. Please try again.");
+            }
+            catch (DbUpdateException exception) when
+                (FindPostgresException(exception)?.SqlState == PostgresErrorCodes.SerializationFailure)
+            {
+                await RollbackAsync(transaction).ConfigureAwait(false);
+                return new CompleteAccountRegistrationResult(CompleteAccountRegistrationStatus.Failed,
+                    ErrorMessage: "The registration changed concurrently. Please try again.");
+            }
+            catch (RetryLimitExceededException exception) when
+                (FindPostgresException(exception)?.SqlState == PostgresErrorCodes.SerializationFailure)
+            {
+                await RollbackAsync(transaction).ConfigureAwait(false);
+                return new CompleteAccountRegistrationResult(CompleteAccountRegistrationStatus.Failed,
+                    ErrorMessage: "The registration changed concurrently. Please try again.");
+            }
+            catch (Exception exception) when
+                (FindPostgresException(exception)?.SqlState == PostgresErrorCodes.SerializationFailure)
+            {
+                await RollbackAsync(transaction).ConfigureAwait(false);
+                return new CompleteAccountRegistrationResult(CompleteAccountRegistrationStatus.Failed,
+                    ErrorMessage: "The registration changed concurrently. Please try again.");
+            }
+            catch
+            {
+                await RollbackAsync(transaction).ConfigureAwait(false);
+                throw;
+            }
         }).ConfigureAwait(false);
     }
 
+    /// <summary>Finishes onboarding by storing the profile and answers.</summary>
     public async Task<CompleteAccountOnboardingResult> CompleteOnboardingAsync(
         Guid userId,
         CompleteAccountOnboardingRequest request,
@@ -516,6 +510,7 @@ public sealed class PostgresCompleteAccountRegistrationStore(
         }).ConfigureAwait(false);
     }
 
+    /// <summary>Projects the requested profile fields onto the stored record.</summary>
     private static UserProfileRecord? TryProjectProfile(
         ProfileSetupDraft profileDraft,
         IReadOnlyList<SelectedQuizAnswer> selectedAnswers,
@@ -602,6 +597,7 @@ public sealed class PostgresCompleteAccountRegistrationStore(
         }
     }
 
+    /// <summary>Builds the phase baseline JSON from the stored cycle answers.</summary>
     private static string BuildPhaseBaselines(
         IReadOnlyDictionary<QuizQuestionType, SelectedQuizAnswer[]> byType)
     {
@@ -616,9 +612,11 @@ public sealed class PostgresCompleteAccountRegistrationStore(
         return JsonSerializer.Serialize(baselines);
     }
 
+    /// <summary>UTC midnight of a local date.</summary>
     private static DateTime UtcMidnight(DateOnly date) =>
         DateTime.SpecifyKind(date.ToDateTime(TimeOnly.MinValue), DateTimeKind.Utc);
 
+    /// <summary>Maps the client's numeric equipment answer onto the enum, answering false for a value this build does not know.</summary>
     private static bool TryMapEquipment(int answer, out string equipment)
     {
         equipment = answer switch
@@ -631,6 +629,7 @@ public sealed class PostgresCompleteAccountRegistrationStore(
         return !string.IsNullOrEmpty(equipment);
     }
 
+    /// <summary>Finds the unique-violation Postgres error inside a wrapped exception, which is how a duplicate account is turned into a validation answer.</summary>
     private static PostgresException? FindPostgresException(Exception exception)
     {
         for (Exception? current = exception; current is not null; current = current.InnerException)
@@ -639,6 +638,7 @@ public sealed class PostgresCompleteAccountRegistrationStore(
         return null;
     }
 
+    /// <summary>Rolls the transaction back and returns the value.</summary>
     private static async Task<T> RollbackAndReturnAsync<T>(
         Microsoft.EntityFrameworkCore.Storage.IDbContextTransaction transaction,
         T result)
@@ -647,6 +647,7 @@ public sealed class PostgresCompleteAccountRegistrationStore(
         return result;
     }
 
+    /// <summary>Rolls the transaction back.</summary>
     private static async Task RollbackAsync(
         Microsoft.EntityFrameworkCore.Storage.IDbContextTransaction transaction)
     {
@@ -660,6 +661,7 @@ public sealed class PostgresCompleteAccountRegistrationStore(
         }
     }
 
+    /// <summary>One chosen quiz option with its mapping, as read back before the profile is built.</summary>
     private sealed record SelectedQuizAnswer(
         QuizQuestionType QuestionType,
         int QuestionId,

@@ -9,10 +9,12 @@ using MuscleCuties.UseCases.Features.Nutrition.Recipes.Contracts;
 
 namespace MuscleCuties.Server.Nutrition;
 
+/// <summary>The recipe routes: saving a recipe and reading the saved ones.</summary>
 public static class RecipeEndpointMappings
 {
     private const string NutritionRoute = "/api/v1/nutrition";
 
+    /// <summary>Registers the recipe endpoints.</summary>
     public static IEndpointRouteBuilder MapRecipeEndpoints(this IEndpointRouteBuilder endpoints)
     {
         var group = endpoints.MapGroup(NutritionRoute).RequireAuthorization();
@@ -23,27 +25,11 @@ public static class RecipeEndpointMappings
             [FromServices] IGetRecipesAndTemplatesUseCase useCase,
             CancellationToken cancellationToken) =>
         {
-            if (!TryGetUserId(principal, out var userId))
+            if (!ApiApplication.TryGetUserId(principal, out var userId))
                 return Results.Unauthorized();
 
             var result = await useCase.ExecuteAsync(userId, mealType, cancellationToken).ConfigureAwait(false);
             return Results.Ok(result);
-        });
-
-        group.MapPost("/recipes/preview", async (
-            CreateRecipeRequest request,
-            [FromServices] ICreateRecipeUseCase useCase,
-            CancellationToken cancellationToken) =>
-        {
-            try
-            {
-                var preview = await useCase.PreviewAsync(request, cancellationToken).ConfigureAwait(false);
-                return Results.Ok(preview);
-            }
-            catch (ArgumentException ex)
-            {
-                return Results.BadRequest(new { error = ex.Message });
-            }
         });
 
         group.MapPost("/recipes", async (
@@ -52,7 +38,7 @@ public static class RecipeEndpointMappings
             [FromServices] ICreateRecipeUseCase useCase,
             CancellationToken cancellationToken) =>
         {
-            if (!TryGetUserId(principal, out var userId))
+            if (!ApiApplication.TryGetUserId(principal, out var userId))
                 return Results.Unauthorized();
 
             try
@@ -73,7 +59,7 @@ public static class RecipeEndpointMappings
             [FromServices] ICreateRecipeUseCase useCase,
             CancellationToken cancellationToken) =>
         {
-            if (!TryGetUserId(principal, out var userId))
+            if (!ApiApplication.TryGetUserId(principal, out var userId))
                 return Results.Unauthorized();
 
             try
@@ -98,41 +84,13 @@ public static class RecipeEndpointMappings
             }
         });
 
-        group.MapPost("/recipes/{id:guid}/portion-preview", async (
-            Guid id,
-            PreviewRecipePortionRequest request,
-            ClaimsPrincipal principal,
-            [FromServices] IPreviewRecipePortionUseCase useCase,
-            CancellationToken cancellationToken) =>
-        {
-            if (!TryGetUserId(principal, out var userId))
-                return Results.Unauthorized();
-
-            try
-            {
-                var preview = await useCase.ExecuteAsync(
-                    userId,
-                    request with { RecipeId = id },
-                    cancellationToken).ConfigureAwait(false);
-                return Results.Ok(preview);
-            }
-            catch (KeyNotFoundException)
-            {
-                return Results.NotFound();
-            }
-            catch (ArgumentException ex)
-            {
-                return Results.BadRequest(new { error = ex.Message });
-            }
-        });
-
         group.MapGet("/recipes/{id:guid}", async (
             Guid id,
             ClaimsPrincipal principal,
             [FromServices] PostgresRecipeStore store,
             CancellationToken cancellationToken) =>
         {
-            if (!TryGetUserId(principal, out var userId))
+            if (!ApiApplication.TryGetUserId(principal, out var userId))
                 return Results.Unauthorized();
 
             var result = await store.GetRecipeByIdAsync(userId, id, cancellationToken).ConfigureAwait(false);
@@ -145,7 +103,7 @@ public static class RecipeEndpointMappings
             [FromServices] PostgresRecipeStore store,
             CancellationToken cancellationToken) =>
         {
-            if (!TryGetUserId(principal, out var userId))
+            if (!ApiApplication.TryGetUserId(principal, out var userId))
                 return Results.Unauthorized();
 
             await store.DeleteRecipeAsync(userId, id, cancellationToken).ConfigureAwait(false);
@@ -158,7 +116,7 @@ public static class RecipeEndpointMappings
             [FromServices] ISaveMealTemplateUseCase useCase,
             CancellationToken cancellationToken) =>
         {
-            if (!TryGetUserId(principal, out var userId))
+            if (!ApiApplication.TryGetUserId(principal, out var userId))
                 return Results.Unauthorized();
 
             try
@@ -179,7 +137,7 @@ public static class RecipeEndpointMappings
             [FromServices] ISaveMealTemplateUseCase useCase,
             CancellationToken cancellationToken) =>
         {
-            if (!TryGetUserId(principal, out var userId))
+            if (!ApiApplication.TryGetUserId(principal, out var userId))
                 return Results.Unauthorized();
 
             try
@@ -203,7 +161,7 @@ public static class RecipeEndpointMappings
             [FromServices] PostgresRecipeStore store,
             CancellationToken cancellationToken) =>
         {
-            if (!TryGetUserId(principal, out var userId))
+            if (!ApiApplication.TryGetUserId(principal, out var userId))
                 return Results.Unauthorized();
 
             var result = await store.GetMealTemplateByIdAsync(userId, id, cancellationToken).ConfigureAwait(false);
@@ -216,7 +174,7 @@ public static class RecipeEndpointMappings
             [FromServices] PostgresRecipeStore store,
             CancellationToken cancellationToken) =>
         {
-            if (!TryGetUserId(principal, out var userId))
+            if (!ApiApplication.TryGetUserId(principal, out var userId))
                 return Results.Unauthorized();
 
             await store.DeleteMealTemplateAsync(userId, id, cancellationToken).ConfigureAwait(false);
@@ -226,10 +184,4 @@ public static class RecipeEndpointMappings
         return endpoints;
     }
 
-    private static bool TryGetUserId(ClaimsPrincipal principal, out Guid userId)
-    {
-        var subject = principal.FindFirst(ClaimTypes.NameIdentifier)?.Value
-                      ?? principal.FindFirst("sub")?.Value;
-        return Guid.TryParse(subject, out userId);
-    }
 }
