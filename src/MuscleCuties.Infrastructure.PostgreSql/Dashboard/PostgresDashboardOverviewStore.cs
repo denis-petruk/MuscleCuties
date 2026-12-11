@@ -1,13 +1,9 @@
-using System.Globalization;
-using Microsoft.EntityFrameworkCore;
 using MuscleCuties.Core.Domain.Cycle;
 using MuscleCuties.Core.Domain.Dashboard;
 using MuscleCuties.Core.Domain.Health;
 using MuscleCuties.Core.Domain.Nutrition;
-using MuscleCuties.Core.Domain.Workout.Planning;
 using MuscleCuties.Core.Models.Enums.Cycle;
 using MuscleCuties.Core.Models.Enums.Users;
-using MuscleCuties.Infrastructure.PostgreSql.Persistence;
 using MuscleCuties.UseCases.Features.Dashboard.CheckIn;
 using MuscleCuties.UseCases.Features.Dashboard.Overview;
 using MuscleCuties.UseCases.Features.Dashboard.Overview.Contracts;
@@ -15,6 +11,7 @@ using MuscleCuties.UseCases.Features.Nutrition.Targets;
 
 namespace MuscleCuties.Infrastructure.PostgreSql.Dashboard;
 
+/// <summary>The dashboard's single read: today's figures assembled from the profile, readiness, cycle and nutrition rows.</summary>
 public sealed class PostgresDashboardOverviewStore(
     PostgresDbContext dbContext,
     IServerNutritionTargetProjectionStore targetStore,
@@ -27,12 +24,12 @@ public sealed class PostgresDashboardOverviewStore(
     private const int WeeklyWeightLookbackDays = 84;
     private const int WorkoutProgressLookbackDays = 90;
     private const int InclusiveRangeDayAdjustment = 1;
-    private const int WeeklyVolumeLookbackDays = 6;
     private const int DaysInAWeek = 7;
     private const int MondayOffsetAdjustment = 6;
     private const double GridWeekDivisor = 7.0;
     private const float MillilitersPerLiter = 1000f;
 
+    /// <summary>Loads the dashboard overview for the day.</summary>
     public async Task<DashboardOverviewResponse> LoadOverviewAsync(
         Guid userId,
         DateOnly today,
@@ -180,16 +177,28 @@ public sealed class PostgresDashboardOverviewStore(
                     from entry in dbContext.LoggedMealEntries.AsNoTracking()
                     join food in dbContext.CatalogFoodItems.AsNoTracking() on entry.CatalogFoodItemId equals food.Id
                     where entry.UserId == userId && mealIds.Contains(entry.LoggedMealId)
-                    select new { entry.Grams, Calories = (float)(food.Calories ?? 0), Protein = (float)(food.Protein ?? 0),
-                        Carbs = (float)(food.Carbs ?? 0), Fats = (float)(food.Fats ?? 0) })
+                    select new
+                    {
+                        entry.Grams,
+                        Calories = (float)(food.Calories ?? 0),
+                        Protein = (float)(food.Protein ?? 0),
+                        Carbs = (float)(food.Carbs ?? 0),
+                        Fats = (float)(food.Fats ?? 0)
+                    })
                     .ToListAsync(cancellationToken).ConfigureAwait(false);
                 var userMealRows = await (
                     from entry in dbContext.LoggedMealEntries.AsNoTracking()
                     join food in dbContext.UserFoodItems.AsNoTracking()
                         on new { entry.UserId, entry.UserFoodItemId } equals new { food.UserId, UserFoodItemId = (Guid?)food.Id }
                     where entry.UserId == userId && mealIds.Contains(entry.LoggedMealId)
-                    select new { entry.Grams, Calories = (float)(food.Calories ?? 0), Protein = (float)(food.Protein ?? 0),
-                        Carbs = (float)(food.Carbs ?? 0), Fats = (float)(food.Fats ?? 0) })
+                    select new
+                    {
+                        entry.Grams,
+                        Calories = (float)(food.Calories ?? 0),
+                        Protein = (float)(food.Protein ?? 0),
+                        Carbs = (float)(food.Carbs ?? 0),
+                        Fats = (float)(food.Fats ?? 0)
+                    })
                     .ToListAsync(cancellationToken).ConfigureAwait(false);
                 foreach (var row in catalogMealRows.Concat(userMealRows))
                 {
@@ -391,9 +400,15 @@ public sealed class PostgresDashboardOverviewStore(
             from catalogExercise in catalogMatches.DefaultIfEmpty()
             where exercise.UserId == userId && log.UserId == userId && day.UserId == userId &&
                   log.Date >= workoutLogStart && log.Date <= today
-            select new { day.WorkoutType, exercise.WeightKg, exercise.CompletedDurationSeconds,
-                exercise.DistanceKm, exercise.PaceSecondsPerKm,
-                ExerciseName = catalogExercise == null ? null : catalogExercise.Name })
+            select new
+            {
+                day.WorkoutType,
+                exercise.WeightKg,
+                exercise.CompletedDurationSeconds,
+                exercise.DistanceKm,
+                exercise.PaceSecondsPerKm,
+                ExerciseName = catalogExercise == null ? null : catalogExercise.Name
+            })
             .ToListAsync(cancellationToken).ConfigureAwait(false);
         workoutObservations.AddRange(exerciseRows.Select(row => new DashboardWorkoutProgressObservation(
             row.WorkoutType.Equals("Rest", StringComparison.OrdinalIgnoreCase) ||
@@ -413,6 +428,7 @@ public sealed class PostgresDashboardOverviewStore(
         return (weeklyNutrition, weeklyWeights, workoutProgress);
     }
 
+    /// <summary>Loads the dashboard calendar for a month.</summary>
     public async Task<DashboardCalendarResponse> LoadCalendarAsync(
         Guid userId,
         int year,
@@ -509,6 +525,7 @@ public sealed class PostgresDashboardOverviewStore(
             return new DashboardCalendarResponse(days);
         }).ConfigureAwait(false);
 
+    /// <summary>Counts the days the user logged nutrition without a break.</summary>
     private async Task<int> ComputeNutritionStreakAsync(
         Guid userId,
         DateOnly today,
@@ -552,6 +569,7 @@ public sealed class PostgresDashboardOverviewStore(
         return streak;
     }
 
+    /// <summary>Counts the days the user trained without a break.</summary>
     private async Task<int> ComputeWorkoutStreakAsync(
         Guid userId,
         DateOnly today,
@@ -679,6 +697,7 @@ public sealed class PostgresDashboardOverviewStore(
             [new DashboardWorkoutActivityDto("Recovery", "Rest & Mobility", 0)]);
     }
 
+    /// <summary>The greeting name, falling back to a neutral word when no name is stored so the header is never blank.</summary>
     private static string ResolveFirstName(string? name)
     {
         var trimmed = name?.Trim();

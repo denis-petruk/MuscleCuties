@@ -1,32 +1,37 @@
 using System.Data;
-using System.Security.Cryptography;
 using System.Text;
-using Microsoft.EntityFrameworkCore;
-using Npgsql;
 
 namespace MuscleCuties.Infrastructure.PostgreSql.Persistence;
 
+/// <summary>One embedded migration script: its version, resource name and checksum, which together decide whether it may run.</summary>
 public sealed record MigrationScriptDefinition(
     int Version,
     string ScriptName,
     string ResourceName);
 
+/// <summary>What one script did: applied, skipped as already applied, or failed with the reason.</summary>
 public sealed record MigrationExecutionResult(
     int Version,
     string ScriptName,
     string ChecksumSha256,
     bool AlreadyApplied);
 
+/// <summary>The outcome of a migration pass, listing what ran so a startup can report it once.</summary>
 public sealed record SchemaMigrationSummary(
     int CurrentVersion,
     int MigrationsApplied,
     IReadOnlyList<MigrationExecutionResult> Details);
 
+/// <summary>The ledger of applied scripts. A checksum mismatch means an applied script changed, which the runner refuses rather than guesses about.</summary>
 public sealed class AppliedMigrationRecord
 {
+    /// <summary>The script's ordinal; the runner applies only versions above the highest here.</summary>
     public int Version { get; set; }
+    /// <summary>The script's name, so the ledger is readable without the code.</summary>
     public string ScriptName { get; set; } = string.Empty;
+    /// <summary>Hash of the script as applied; a different hash for the same version stops the run.</summary>
     public string ChecksumSha256 { get; set; } = string.Empty;
+    /// <summary>When it was applied.</summary>
     public DateTimeOffset AppliedAtUtc { get; set; }
 }
 
@@ -117,6 +122,15 @@ public static class PostgresSchemaMigrations
     public const string PainReassessmentTimestampsResourceName =
         "MuscleCuties.Infrastructure.PostgreSql.Persistence.Schema.011_pain_reassessment_timestamps.sql";
 
+    public const string DropFoodSyncLogsResourceName =
+        "MuscleCuties.Infrastructure.PostgreSql.Persistence.Schema.012_drop_food_sync_logs.sql";
+
+    public const string MaintenanceAuditResourceName =
+        "MuscleCuties.Infrastructure.PostgreSql.Persistence.Schema.013_maintenance_audit.sql";
+
+    public const string MaintenanceAuditCallerResourceName =
+        "MuscleCuties.Infrastructure.PostgreSql.Persistence.Schema.014_maintenance_audit_caller.sql";
+
     public static readonly MigrationScriptDefinition BaselineScript =
         new(0, "000_model_baseline.sql", BaselineScriptResourceName);
 
@@ -132,7 +146,10 @@ public static class PostgresSchemaMigrations
         new(8, "008_glute_focus.sql", GluteFocusResourceName),
         new(9, "009_checkin_fatigue.sql", CheckInFatigueResourceName),
         new(10, "010_unilateral_observed_sets.sql", UnilateralObservedSetsResourceName),
-        new(11, "011_pain_reassessment_timestamps.sql", PainReassessmentTimestampsResourceName)
+        new(11, "011_pain_reassessment_timestamps.sql", PainReassessmentTimestampsResourceName),
+        new(12, "012_drop_food_sync_logs.sql", DropFoodSyncLogsResourceName),
+        new(13, "013_maintenance_audit.sql", MaintenanceAuditResourceName),
+        new(14, "014_maintenance_audit_caller.sql", MaintenanceAuditCallerResourceName)
     ];
 
     /// <summary>
@@ -141,31 +158,7 @@ public static class PostgresSchemaMigrations
     /// </summary>
     public static IReadOnlyList<MigrationScriptDefinition> Scripts => OrderedScripts;
 
-    /// <summary>
-    /// Rehearses and verifies the versioned evolution chain offline, validating that all
-    /// embedded scripts exist, are non-empty, follow strict monotonic ordering, and yield valid SHA-256 checksums.
-    /// </summary>
-    public static async Task<IReadOnlyList<MigrationExecutionResult>> RehearseChainAsync(
-        CancellationToken cancellationToken = default)
-    {
-        var results = new List<MigrationExecutionResult>();
-        for (var i = 0; i < OrderedScripts.Count; i++)
-        {
-            var script = OrderedScripts[i];
-            if (script.Version != i + 1)
-                throw new InvalidOperationException($"Migration script {script.ScriptName} has non-monotonic version {script.Version}. Expected {i + 1}.");
-
-            var sqlContent = await ReadScriptAsync(script.ResourceName, cancellationToken).ConfigureAwait(false);
-            if (string.IsNullOrWhiteSpace(sqlContent))
-                throw new InvalidOperationException($"Migration script {script.ScriptName} is empty or whitespace.");
-
-            var checksum = ComputeSha256Hex(sqlContent);
-            results.Add(new MigrationExecutionResult(script.Version, script.ScriptName, checksum, AlreadyApplied: false));
-        }
-
-        return results;
-    }
-
+    /// <summary>Applies the pending schema migrations.</summary>
     public static async Task<SchemaMigrationSummary> ApplyMigrationsAsync(
         PostgresDbContext context,
         CancellationToken cancellationToken = default)
@@ -295,6 +288,7 @@ public static class PostgresSchemaMigrations
         return new SchemaMigrationSummary(currentVersion, newlyAppliedCount, results);
     }
 
+    /// <summary>True when the table exists.</summary>
     private static async Task<bool> TableExistsAsync(
         PostgresDbContext context,
         string qualifiedName,
@@ -310,6 +304,7 @@ public static class PostgresSchemaMigrations
         return await command.ExecuteScalarAsync(cancellationToken).ConfigureAwait(false) is true;
     }
 
+    /// <summary>Loads an embedded script by resource name, failing loudly when it is missing rather than running nothing.</summary>
     private static async Task<string> ReadScriptAsync(string resourceName, CancellationToken cancellationToken)
     {
         var assembly = typeof(PostgresSchemaMigrations).Assembly;
@@ -320,12 +315,14 @@ public static class PostgresSchemaMigrations
         return await reader.ReadToEndAsync(cancellationToken).ConfigureAwait(false);
     }
 
+    /// <summary>The script's hash, stored as the ledger checksum.</summary>
     private static string ComputeSha256Hex(string text)
     {
         var bytes = Encoding.UTF8.GetBytes(text);
         return Convert.ToHexStringLower(SHA256.HashData(bytes));
     }
 
+    /// <summary>Runs a script's SQL as one transaction, so a failing statement leaves the schema at the previous version.</summary>
     private static async Task ExecuteRawSqlAsync(PostgresDbContext context, string sql, CancellationToken cancellationToken)
     {
         var connection = (NpgsqlConnection)context.Database.GetDbConnection();

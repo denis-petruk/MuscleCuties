@@ -1,8 +1,9 @@
-using MuscleCuties.UseCases.Features.Workout.Session.Contracts;
 using MuscleCuties.UseCases.Features.Workout.ActiveSession;
+using MuscleCuties.UseCases.Features.Workout.Session.Contracts;
 
 namespace MuscleCuties.UseCases.Features.Workout.Session;
 
+/// <summary>The session action persistence.</summary>
 public interface IWorkoutSessionActionStore
 {
     Task<IReadOnlyList<PlannedWorkoutSessionHistoryEntry>> GetPlannedSessionHistoryAsync(int workoutDayId, CancellationToken cancellationToken);

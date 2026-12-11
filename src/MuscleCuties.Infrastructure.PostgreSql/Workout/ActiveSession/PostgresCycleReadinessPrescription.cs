@@ -1,27 +1,27 @@
-using System.Text.Json;
-using Microsoft.EntityFrameworkCore;
 using MuscleCuties.Core.Domain.Health;
 using MuscleCuties.Core.Domain.Workout;
-using MuscleCuties.Core.Domain.Workout.Planning;
 using MuscleCuties.Core.Models.Enums.Cycle;
 using MuscleCuties.Core.Models.Workout.Planning;
-using MuscleCuties.Infrastructure.PostgreSql.Persistence;
 using MuscleCuties.Infrastructure.PostgreSql.Workout.Session;
 
 namespace MuscleCuties.Infrastructure.PostgreSql.Workout.ActiveSession;
 
+/// <summary>Turns the day's readiness into the prescription the active session shows, which is the one place an overlay is applied.</summary>
 internal static class PostgresCycleReadinessPrescription
 {
     private const int RequiredWorkingSets = 1;
-    private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
 
+    /// <summary>Applies the cycle readiness adjustment to a stored prescription.</summary>
     public static async Task<PlannedPrescriptionSnapshot> ApplyAsync(PostgresDbContext db,
         Guid userId, DateOnly localDate, string timeZoneId, DateTimeOffset nowUtc,
         PlannedPrescriptionSnapshot prescription, CancellationToken cancellationToken)
     {
         DateOnly observedThrough;
-        try { observedThrough = WorkoutAccountCalendarRule.LocalDate(nowUtc,
-            TimeZoneInfo.FindSystemTimeZoneById(timeZoneId)); }
+        try
+        {
+            observedThrough = WorkoutAccountCalendarRule.LocalDate(nowUtc,
+            TimeZoneInfo.FindSystemTimeZoneById(timeZoneId));
+        }
         catch (TimeZoneNotFoundException) { observedThrough = DateOnly.MinValue; }
         catch (InvalidTimeZoneException) { observedThrough = DateOnly.MinValue; }
         var isCurrentDay = localDate == observedThrough;
