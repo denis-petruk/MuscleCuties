@@ -1,27 +1,21 @@
-using System.Globalization;
-using Microsoft.EntityFrameworkCore;
-using MuscleCuties.Infrastructure.PostgreSql.Workout.ActiveSession;
-using MuscleCuties.Infrastructure.PostgreSql.Workout.Planning;
 using MuscleCuties.Core.Domain.Cycle;
 using MuscleCuties.Core.Domain.Health;
 using MuscleCuties.Core.Domain.Workout;
-using MuscleCuties.Core.Domain.Workout.Planning;
 using MuscleCuties.Core.Domain.Workout.Planning.V2;
 using MuscleCuties.Core.Models.Enums.Cycle;
 using MuscleCuties.Core.Models.Enums.Users;
-using MuscleCuties.Core.Models.Enums.Workout;
 using MuscleCuties.Core.Models.Workout.Planning;
-using MuscleCuties.Infrastructure.PostgreSql.Models.App;
 using MuscleCuties.Infrastructure.PostgreSql.Models.Catalog;
-using MuscleCuties.Infrastructure.PostgreSql.Persistence;
+using MuscleCuties.Infrastructure.PostgreSql.Workout.ActiveSession;
+using MuscleCuties.Infrastructure.PostgreSql.Workout.Planning;
+using MuscleCuties.UseCases.Features.Workout.ActiveSession;
 using MuscleCuties.UseCases.Features.Workout.Contracts;
 using MuscleCuties.UseCases.Features.Workout.Overview.Contracts;
-using MuscleCuties.UseCases.Features.Workout.ActiveSession;
-using MuscleCuties.UseCases.Features.Workout.Planning;
 using MuscleCuties.UseCases.Features.Workout.Session.Contracts;
 
 namespace MuscleCuties.Infrastructure.PostgreSql.Workout.Session;
 
+/// <summary>Plans, days and session logs on PostgreSQL: the read that serves a session and the writes that record what was performed.</summary>
 public sealed class PostgresWorkoutPlanAndSessionStore(PostgresDbContext dbContext)
 {
     private const int OverviewScheduleWeeks = 4;
@@ -38,9 +32,11 @@ public sealed class PostgresWorkoutPlanAndSessionStore(PostgresDbContext dbConte
 
     // Accepted V2 occurrences retain definition IDs for progression and immutable prescriptions.
     // Older day rows use public catalog IDs. The two database sequences overlap.
+    /// <summary>True when the row stores a definition id rather than an exercise id.</summary>
     private static bool UsesDefinitionId(WorkoutDayExerciseRecord row) =>
         row.PlanningTemplateId == "MC-V2" || row.PlanningSlotId?.StartsWith("v2-", StringComparison.Ordinal) == true;
 
+    /// <summary>Loads the catalog exercises the stored ids refer to.</summary>
     private async Task<Dictionary<int, Exercise>> LoadCatalogAsync(IEnumerable<int> storedIds,
         bool usesDefinitionIds, CancellationToken cancellationToken)
     {
@@ -63,6 +59,7 @@ public sealed class PostgresWorkoutPlanAndSessionStore(PostgresDbContext dbConte
         return codes.ToDictionary(pair => pair.Key, pair => mirrors[pair.Value]);
     }
 
+    /// <summary>Loads the catalog exercises a session refers to.</summary>
     private async Task<Dictionary<int, Exercise>> LoadSessionCatalogAsync(
         IReadOnlyCollection<WorkoutDayExerciseRecord> rows, CancellationToken cancellationToken)
     {
@@ -79,6 +76,7 @@ public sealed class PostgresWorkoutPlanAndSessionStore(PostgresDbContext dbConte
         return legacy;
     }
 
+    /// <summary>A stable positive int for a GUID, because DTOs that predate the GUID keys still need an id.</summary>
     public static int ToStableWorkoutIntId(Guid id)
     {
         var bytes = id.ToByteArray();
@@ -90,6 +88,7 @@ public sealed class PostgresWorkoutPlanAndSessionStore(PostgresDbContext dbConte
         return positive == 0 ? 1 : positive;
     }
 
+    /// <summary>Loads the workout overview.</summary>
     public async Task<WorkoutOverviewResponse> LoadOverviewAsync(
         Guid userId,
         WorkoutOverviewRequest request,
@@ -164,7 +163,8 @@ public sealed class PostgresWorkoutPlanAndSessionStore(PostgresDbContext dbConte
                     if (day is null || day.Date != overlay.LocalDate) continue;
                     var baseline = new PlannedPrescriptionSnapshot(day.Id, day.Name, day.WorkoutType, day.ActivityTypeId,
                         day.PlannedMainDurationMinutes, dayExercises.Where(item => item.WorkoutDayId == day.Id)
-                            .Select(PlannedExerciseSnapshot.FromRecord).ToArray()) { ActivityPrescriptionJson = day.PlannedActivityPrescriptionJson };
+                            .Select(PlannedExerciseSnapshot.FromRecord).ToArray())
+                    { ActivityPrescriptionJson = day.PlannedActivityPrescriptionJson };
                     if (!PostgresCycleReadinessReconciler.MatchesBaseline(baseline, saved)) continue;
                     var doses = saved!.Exercises.ToDictionary(exercise => exercise.Id);
                     foreach (var exercise in dayExercises.Where(item => item.WorkoutDayId == overlay.WorkoutDayId))
@@ -215,6 +215,7 @@ public sealed class PostgresWorkoutPlanAndSessionStore(PostgresDbContext dbConte
     /// </summary>
     public static class WorkoutOverviewBuilder
     {
+        /// <summary>Builds the overview response from the stored plan.</summary>
         public static WorkoutOverviewResponse Build(
             string? planName,
             string phase,
@@ -243,7 +244,7 @@ public sealed class PostgresWorkoutPlanAndSessionStore(PostgresDbContext dbConte
                     .Select(tag => new WorkoutActivitySummaryDto(
                         tag,
                         BuildSectionTitle(tag),
-                        exList.Count(e => ClassifyExerciseTag(e, day.WorkoutType, exercisesById) == tag)))
+                        exList.Count(e => ClassifyExerciseTag(e, day.WorkoutType, exercisesById.GetValueOrDefault(e.ExerciseId)) == tag)))
                     .ToArray();
                 return new WorkoutDayExercisePreview(ToStableWorkoutIntId(day.Id), names, tags);
             }).ToArray();
@@ -260,6 +261,7 @@ public sealed class PostgresWorkoutPlanAndSessionStore(PostgresDbContext dbConte
         }
     }
 
+    /// <summary>Reschedules a workout day.</summary>
     public async Task RescheduleAsync(
         Guid userId,
         RescheduleWorkoutDayRequest request,
@@ -342,6 +344,7 @@ public sealed class PostgresWorkoutPlanAndSessionStore(PostgresDbContext dbConte
         }).ConfigureAwait(false);
     }
 
+    /// <summary>The detail of one workout day.</summary>
     public async Task<WorkoutSessionDetailDto> GetDetailAsync(
         Guid userId,
         int workoutDayId,
@@ -430,7 +433,7 @@ public sealed class PostgresWorkoutPlanAndSessionStore(PostgresDbContext dbConte
                     var saved = PlannedPrescriptionSnapshot.Deserialize(overlay?.PrescriptionJson);
                     var baseline = new PlannedPrescriptionSnapshot(day.Id, day.Name, day.WorkoutType, day.ActivityTypeId,
                         day.PlannedMainDurationMinutes, orderedExercises.Select(PlannedExerciseSnapshot.FromRecord).ToArray())
-                        { ActivityPrescriptionJson = day.PlannedActivityPrescriptionJson };
+                    { ActivityPrescriptionJson = day.PlannedActivityPrescriptionJson };
                     if (PostgresCycleReadinessReconciler.MatchesBaseline(baseline, saved))
                     {
                         prescription = saved;
@@ -592,6 +595,7 @@ public sealed class PostgresWorkoutPlanAndSessionStore(PostgresDbContext dbConte
             };
         }).ConfigureAwait(false);
 
+    /// <summary>Marks a session optional or required.</summary>
     public async Task SetSessionOptionalAsync(Guid userId, SetWorkoutSessionOptionalRequest request,
         CancellationToken cancellationToken = default)
     {
@@ -617,6 +621,7 @@ public sealed class PostgresWorkoutPlanAndSessionStore(PostgresDbContext dbConte
         }).ConfigureAwait(false);
     }
 
+    /// <summary>Marks an exercise optional or required.</summary>
     public async Task SetExerciseOptionalAsync(Guid userId, SetWorkoutExerciseOptionalRequest request,
         CancellationToken cancellationToken = default)
     {
@@ -643,6 +648,7 @@ public sealed class PostgresWorkoutPlanAndSessionStore(PostgresDbContext dbConte
         }).ConfigureAwait(false);
     }
 
+    /// <summary>Splits a superset into separate exercises.</summary>
     public async Task SplitSupersetAsync(Guid userId, SplitWorkoutSupersetRequest request,
         CancellationToken cancellationToken = default)
     {
@@ -691,6 +697,7 @@ public sealed class PostgresWorkoutPlanAndSessionStore(PostgresDbContext dbConte
         }).ConfigureAwait(false);
     }
 
+    /// <summary>Logs a completed workout session.</summary>
     public async Task LogAsync(
         Guid userId,
         LogWorkoutSessionRequest request,
@@ -788,7 +795,6 @@ public sealed class PostgresWorkoutPlanAndSessionStore(PostgresDbContext dbConte
             if (validInputs.Count == 0 && !hasActivityActuals)
                 throw new InvalidOperationException("Log at least one exercise or activity before saving this workout.");
 
-            var exerciseIds = dayExercises.Select(e => e.ExerciseId).Distinct().ToArray();
             var catalogExercises = await LoadSessionCatalogAsync(dayExercises, cancellationToken);
 
             foreach (var (dayExercise, input) in validInputs)
@@ -917,6 +923,7 @@ public sealed class PostgresWorkoutPlanAndSessionStore(PostgresDbContext dbConte
             await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
         }).ConfigureAwait(false);
 
+    /// <summary>The swap candidates for one exercise.</summary>
     public async Task<IReadOnlyList<WorkoutSwapCandidateDto>> GetSwapCandidatesAsync(
         Guid userId,
         int workoutDayExerciseId,
@@ -1013,6 +1020,7 @@ public sealed class PostgresWorkoutPlanAndSessionStore(PostgresDbContext dbConte
                 .ToArray();
         }).ConfigureAwait(false);
 
+    /// <summary>Swaps one exercise.</summary>
     public async Task SwapAsync(
         Guid userId,
         SwapWorkoutExerciseRequest request,
@@ -1103,6 +1111,7 @@ public sealed class PostgresWorkoutPlanAndSessionStore(PostgresDbContext dbConte
             await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
         }).ConfigureAwait(false);
 
+    /// <summary>The movement note of an exercise.</summary>
     public async Task<WorkoutMovementNoteDto> GetMovementNoteAsync(
         Guid userId,
         int workoutDayExerciseId,
@@ -1134,6 +1143,7 @@ public sealed class PostgresWorkoutPlanAndSessionStore(PostgresDbContext dbConte
             return new WorkoutMovementNoteDto(workoutDayExerciseId, note?.Notes ?? string.Empty);
         }).ConfigureAwait(false);
 
+    /// <summary>Saves a movement note.</summary>
     public async Task SaveMovementNoteAsync(
         Guid userId,
         SaveWorkoutMovementNoteRequest request,
@@ -1192,6 +1202,7 @@ public sealed class PostgresWorkoutPlanAndSessionStore(PostgresDbContext dbConte
             await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
         }).ConfigureAwait(false);
 
+    /// <summary>The workout day the request refers to.</summary>
     private async Task<WorkoutDayRecord?> ResolveWorkoutDayAsync(
         Guid userId,
         int workoutDayId,
@@ -1229,6 +1240,7 @@ public sealed class PostgresWorkoutPlanAndSessionStore(PostgresDbContext dbConte
         return null;
     }
 
+    /// <summary>The workout day exercise the request refers to.</summary>
     private async Task<WorkoutDayExerciseRecord?> ResolveWorkoutDayExerciseAsync(
         Guid userId,
         int workoutDayExerciseId,
@@ -1243,6 +1255,7 @@ public sealed class PostgresWorkoutPlanAndSessionStore(PostgresDbContext dbConte
         return rows.FirstOrDefault(e => ToStableWorkoutIntId(e.Id) == workoutDayExerciseId);
     }
 
+    /// <summary>The cycle phase in force on the day.</summary>
     private async Task<CyclePhase> ResolveCyclePhaseAsync(
         Guid userId,
         DateOnly today,
@@ -1276,6 +1289,7 @@ public sealed class PostgresWorkoutPlanAndSessionStore(PostgresDbContext dbConte
             today.ToDateTime(TimeOnly.MinValue, DateTimeKind.Unspecified)).CurrentPhase;
     }
 
+    /// <summary>Updates the archive's session log row.</summary>
     private async Task UpsertArchiveSessionLogAsync(
         Guid userId,
         WorkoutDayRecord day,
@@ -1413,6 +1427,7 @@ public sealed class PostgresWorkoutPlanAndSessionStore(PostgresDbContext dbConte
     private const string RestWorkoutType = "Rest";
     private const int RescheduleValidationRadiusDays = 3;
 
+    /// <summary>Renumbers a day's exercises in order, so the display order stays contiguous after a removal.</summary>
     private static void ReorderDay(IEnumerable<WorkoutDayRecord> days, DateOnly date)
     {
         var sessions = days.Where(day => day.Date == date && day.WorkoutType != RestWorkoutType &&
@@ -1485,6 +1500,7 @@ public sealed class PostgresWorkoutPlanAndSessionStore(PostgresDbContext dbConte
         return WorkoutScheduleValidationRule.Validate(sessions);
     }
 
+    /// <summary>The stored id of a workout activity type.</summary>
     private async Task<int?> LoadWorkoutActivityTypeIdAsync(
         Guid userId,
         Guid workoutDayId,
@@ -1495,6 +1511,7 @@ public sealed class PostgresWorkoutPlanAndSessionStore(PostgresDbContext dbConte
             .FirstOrDefaultAsync(cancellationToken)
             .ConfigureAwait(false);
 
+    /// <summary>Builds the overview's workout list entries.</summary>
     private static IReadOnlyList<WorkoutListEntry> BuildWorkoutListEntries(
         IReadOnlyList<WorkoutDayRecord> workoutDays,
         IReadOnlyDictionary<Guid, IReadOnlyList<WorkoutDayExerciseRecord>> exercisesByDayId,
@@ -1564,13 +1581,15 @@ public sealed class PostgresWorkoutPlanAndSessionStore(PostgresDbContext dbConte
                     false,
                     latestLog?.CompletionPercent >= 100,
                     exList.Count,
-                    activityCount) { IsOptional = day.IsOptional, IsEasierAlternative = day.IsEasierAlternative, DayOrder = day.DayOrder });
+                    activityCount)
+                { IsOptional = day.IsOptional, IsEasierAlternative = day.IsEasierAlternative, DayOrder = day.DayOrder });
             }
         }
 
         return entries;
     }
 
+    /// <summary>Builds the overview's schedule entries.</summary>
     private static IReadOnlyList<WorkoutScheduleEntry> BuildScheduleEntries(
         DateOnly startMonday,
         DateOnly today,
@@ -1665,6 +1684,7 @@ public sealed class PostgresWorkoutPlanAndSessionStore(PostgresDbContext dbConte
         return result;
     }
 
+    /// <summary>The stored workout days that match the requested range.</summary>
     private static IReadOnlyList<WorkoutDayRecord> MatchWorkoutDays(
         IReadOnlyList<WorkoutDayRecord> workoutDays,
         DateOnly date,
@@ -1680,6 +1700,7 @@ public sealed class PostgresWorkoutPlanAndSessionStore(PostgresDbContext dbConte
         return workoutDays.Where(day => day.DayOfWeek == dayOfWeek).ToArray();
     }
 
+    /// <summary>Builds one exercise's detail payload.</summary>
     private static WorkoutExerciseDetailDto BuildExerciseDetailDto(
         WorkoutDayExerciseRecord dayExercise,
         string workoutType,
@@ -1696,11 +1717,11 @@ public sealed class PostgresWorkoutPlanAndSessionStore(PostgresDbContext dbConte
     {
         var name = exercise?.Name ?? "Exercise";
         var usesEndurance = UsesEnduranceMetrics(dayExercise, name);
-        var isTimeUnderTension = ContainsAny(name, "plank", "copenhagen");
-        var isCycling = ContainsAny(name, "bike", "cycle", "cycling", "ride");
-        var isRunning = ContainsAny(name, "run", "jog", "sprint", "tempo");
-        var isSwimming = ContainsAny(name, "swim", "pool");
-        var isHiit = ContainsAny(name, "hiit", "interval") && !isCycling && !isRunning;
+        var isTimeUnderTension = WorkoutActivityTagRule.ContainsAny(name, "plank", "copenhagen");
+        var isCycling = WorkoutActivityTagRule.ContainsAny(name, "bike", "cycle", "cycling", "ride");
+        var isRunning = WorkoutActivityTagRule.ContainsAny(name, "run", "jog", "sprint", "tempo");
+        var isSwimming = WorkoutActivityTagRule.ContainsAny(name, "swim", "pool");
+        var isHiit = WorkoutActivityTagRule.ContainsAny(name, "hiit", "interval") && !isCycling && !isRunning;
         var isDistanceCardio = isCycling || isRunning || isSwimming ||
             WorkoutActivityTagRule.IsTimedWalk(name, dayExercise.DurationSeconds);
 
@@ -1849,6 +1870,7 @@ public sealed class PostgresWorkoutPlanAndSessionStore(PostgresDbContext dbConte
         };
     }
 
+    /// <summary>The set rows a session detail shows.</summary>
     private static WorkoutSetDetailDto[] BuildSessionSetRows(
         int plannedWarmupSets,
         int plannedWorkingSets,
@@ -1864,7 +1886,7 @@ public sealed class PostgresWorkoutPlanAndSessionStore(PostgresDbContext dbConte
             ? actualWarmups.Select((set, index) => new WorkoutSetDetailDto(index + 1,
                 (double)set.WeightKg, set.RepsCompleted, (double?)set.Rpe, true, set.RestTimeSeconds,
                 set.LeftSideReps, set.RightSideReps)
-                { IsObserved = true, TechniqueAcceptable = set.TechniqueAcceptable }).ToArray()
+            { IsObserved = true, TechniqueAcceptable = set.TechniqueAcceptable }).ToArray()
             : Enumerable.Range(1, Math.Max(0, plannedWarmupSets))
                 .Select(number => new WorkoutSetDetailDto(number, plannedWeightKg, plannedRepetitions,
                     null, true, restSeconds)).ToArray();
@@ -1872,13 +1894,14 @@ public sealed class PostgresWorkoutPlanAndSessionStore(PostgresDbContext dbConte
             ? actualWorking.Select((set, index) => new WorkoutSetDetailDto(warmups.Length + index + 1,
                 (double)set.WeightKg, set.RepsCompleted, (double?)set.Rpe, false, set.RestTimeSeconds,
                 set.LeftSideReps, set.RightSideReps)
-                { IsObserved = true, TechniqueAcceptable = set.TechniqueAcceptable }).ToArray()
+            { IsObserved = true, TechniqueAcceptable = set.TechniqueAcceptable }).ToArray()
             : Enumerable.Range(1, Math.Max(1, plannedWorkingSets))
                 .Select(number => new WorkoutSetDetailDto(warmups.Length + number, plannedWeightKg,
                     plannedRepetitions, null, false, restSeconds)).ToArray();
         return warmups.Concat(working).ToArray();
     }
 
+    /// <summary>The progression advice shown for one exercise.</summary>
     private static StrengthProgressionAdvice BuildStrengthProgressionRecommendation(
         WorkoutDayExerciseRecord dayExercise,
         Exercise? exercise,
@@ -1902,6 +1925,7 @@ public sealed class PostgresWorkoutPlanAndSessionStore(PostgresDbContext dbConte
             plannedProgressionReps ?? dayExercise.Reps, currentLoad, conservativeWeeks);
     }
 
+    /// <summary>The experience tier the profile resolves to.</summary>
     private static EffectiveExperienceTier ResolveExperienceTier(UserProfileRecord? profile) =>
         Enum.TryParse<TrainingExperienceLevel>(profile?.TrainingExperienceLevel, ignoreCase: true, out var level)
             ? level switch
@@ -1913,6 +1937,7 @@ public sealed class PostgresWorkoutPlanAndSessionStore(PostgresDbContext dbConte
             }
             : EffectiveExperienceTier.Tier1BeginnerOrNew;
 
+    /// <summary>The major muscle group a catalog muscle belongs to.</summary>
     private static MajorMuscleGroup MapMajorMuscleGroup(MuscleGroup muscle) => muscle switch
     {
         MuscleGroup.Chest => MajorMuscleGroup.Chest,
@@ -1931,6 +1956,7 @@ public sealed class PostgresWorkoutPlanAndSessionStore(PostgresDbContext dbConte
         _ => MajorMuscleGroup.Core
     };
 
+    /// <summary>Builds the activity details of a day.</summary>
     private static IReadOnlyList<WorkoutActivityDetailDto> BuildActivityDetails(
         WorkoutDayRecord day,
         IReadOnlyList<WorkoutDayExerciseRecord> orderedExercises,
@@ -1982,6 +2008,7 @@ public sealed class PostgresWorkoutPlanAndSessionStore(PostgresDbContext dbConte
         }).ToArray();
     }
 
+    /// <summary>The activity type a non-strength day resolves to, or the neutral default when it names none.</summary>
     private static WorkoutActivityDto ResolveActivityType(WorkoutDayRecord day, string tag)
     {
         if (day.ActivityTypeId is { } typeId && Enum.IsDefined(typeof(WorkoutActivityDto), typeId))
@@ -1996,6 +2023,7 @@ public sealed class PostgresWorkoutPlanAndSessionStore(PostgresDbContext dbConte
         };
     }
 
+    /// <summary>True when the logged sets count as a complete exercise.</summary>
     private static bool IsExerciseLogComplete(
         WorkoutExerciseLogRecord? log,
         WorkoutDayExerciseRecord dayExercise,
@@ -2007,9 +2035,11 @@ public sealed class PostgresWorkoutPlanAndSessionStore(PostgresDbContext dbConte
         return log.CompletedSets > 0 && log.CompletedReps > 0 && log.WeightKg is >= 0m;
     }
 
+    /// <summary>True when the exercise is tracked by time and distance.</summary>
     private static bool UsesEnduranceMetrics(WorkoutDayExerciseRecord dayExercise, string name) =>
         WorkoutActivityTagRule.UsesEnduranceMetrics(name, dayExercise.DurationSeconds);
 
+    /// <summary>The primary tag shown for an exercise.</summary>
     private static string BuildPrimaryTag(
         WorkoutDayRecord day,
         IReadOnlyList<WorkoutDayExerciseRecord> exercises,
@@ -2021,6 +2051,7 @@ public sealed class PostgresWorkoutPlanAndSessionStore(PostgresDbContext dbConte
         return tags.FirstOrDefault() ?? StrengthTag;
     }
 
+    /// <summary>The tags shown for an exercise.</summary>
     private static IReadOnlyList<string> BuildActivityTags(
         WorkoutDayRecord day,
         IReadOnlyList<WorkoutDayExerciseRecord> exercises,
@@ -2030,7 +2061,7 @@ public sealed class PostgresWorkoutPlanAndSessionStore(PostgresDbContext dbConte
             return [RestTag];
 
         var tags = exercises
-            .Select(e => ClassifyExerciseTag(e, day.WorkoutType, exercisesById))
+            .Select(e => ClassifyExerciseTag(e, day.WorkoutType, exercisesById.GetValueOrDefault(e.ExerciseId)))
             .Distinct(StringComparer.Ordinal)
             .ToList();
         if (tags.Count == 0)
@@ -2046,18 +2077,14 @@ public sealed class PostgresWorkoutPlanAndSessionStore(PostgresDbContext dbConte
         return tags;
     }
 
-    private static string ClassifyExerciseTag(
-        WorkoutDayExerciseRecord exercise,
-        string workoutType,
-        IReadOnlyDictionary<int, Exercise> exercisesById) =>
-        ClassifyExerciseTag(exercise, workoutType, exercisesById.GetValueOrDefault(exercise.ExerciseId));
-
+    /// <summary>The section an exercise's tags place it in.</summary>
     private static string ClassifyExerciseTag(
         WorkoutDayExerciseRecord exercise,
         string workoutType,
         Exercise? catalogExercise) =>
         WorkoutActivityTagRule.Classify(workoutType, catalogExercise?.Name, exercise.DurationSeconds);
 
+    /// <summary>The section title for a tag.</summary>
     private static string BuildSectionTitle(string tag) => tag switch
     {
         CardioTag => "Cardio & Conditioning",
@@ -2066,6 +2093,7 @@ public sealed class PostgresWorkoutPlanAndSessionStore(PostgresDbContext dbConte
         _ => "Strength & Sculpt"
     };
 
+    /// <summary>The section subtitle for a tag.</summary>
     private static string BuildSectionSubtitle(string tag) => tag switch
     {
         CardioTag => "Paced conditioning work.",
@@ -2073,6 +2101,7 @@ public sealed class PostgresWorkoutPlanAndSessionStore(PostgresDbContext dbConte
         _ => "Progressive sets and reps."
     };
 
+    /// <summary>The human duration shown for a day, built from the planned minutes.</summary>
     private static string BuildDurationText(WorkoutDayRecord day, IReadOnlyList<WorkoutDayExerciseRecord> exercises)
     {
         if (day.PlannedMainDurationMinutes is > 0m)
@@ -2091,6 +2120,7 @@ public sealed class PostgresWorkoutPlanAndSessionStore(PostgresDbContext dbConte
         return exercises.Count == 0 ? "Flexible" : $"{Math.Max(20, exercises.Count * FallbackMinutesPerExercise)} min";
     }
 
+    /// <summary>The details text shown under an exercise.</summary>
     private static string BuildDetailsText(
         WorkoutDayRecord day,
         IReadOnlyList<WorkoutDayExerciseRecord> exercises,
@@ -2106,6 +2136,7 @@ public sealed class PostgresWorkoutPlanAndSessionStore(PostgresDbContext dbConte
             : (exercises.Count > 0 ? "Exercise details ready" : $"Planned {day.Name} session.");
     }
 
+    /// <summary>The subtitle of a workout day.</summary>
     private static string BuildWorkoutDaySubtitle(
         WorkoutDayRecord day,
         IReadOnlyList<WorkoutDayExerciseRecord> exercises,
@@ -2127,6 +2158,7 @@ public sealed class PostgresWorkoutPlanAndSessionStore(PostgresDbContext dbConte
             : "Strength work with clear sets, reps, and room to progress.";
     }
 
+    /// <summary>The summary line of a workout day.</summary>
     private static string BuildWorkoutDaySummary(
         WorkoutDayRecord day,
         IReadOnlyList<WorkoutDayExerciseRecord> exercises)
@@ -2137,6 +2169,7 @@ public sealed class PostgresWorkoutPlanAndSessionStore(PostgresDbContext dbConte
         return $"{exercises.Count} {(exercises.Count == 1 ? "exercise" : "exercises")}, about {duration}";
     }
 
+    /// <summary>The numeric planning id encoded in a template code, or null when the code carries none.</summary>
     private static int? ExtractPlanningId(string? code)
     {
         if (string.IsNullOrWhiteSpace(code) || !code.StartsWith("ENGINE_", StringComparison.OrdinalIgnoreCase))
@@ -2146,6 +2179,7 @@ public sealed class PostgresWorkoutPlanAndSessionStore(PostgresDbContext dbConte
             : null;
     }
 
+    /// <summary>How well the exercise matches the injured site's muscles.</summary>
     private static double ComputeMuscleMatchScore(
         ICollection<ExerciseMuscleContribution> current,
         ICollection<ExerciseMuscleContribution> candidate,
@@ -2174,17 +2208,11 @@ public sealed class PostgresWorkoutPlanAndSessionStore(PostgresDbContext dbConte
         return normA <= 0 || normB <= 0 ? 0 : dot / (Math.Sqrt(normA) * Math.Sqrt(normB));
     }
 
+    /// <summary>The equipment name shown to her, with the enum's compound names spaced out.</summary>
     private static string FormatEquipmentName(EquipmentSet required)
     {
         if (required == EquipmentSet.None) return "Bodyweight";
         return required.ToString();
     }
 
-    private static bool ContainsAny(string value, params string[] terms)
-    {
-        // Match activity word stems (run/running), never fragments inside strength names (crunch).
-        var words = value.Split(value.Where(character => !char.IsLetterOrDigit(character)).Distinct().ToArray(),
-            StringSplitOptions.RemoveEmptyEntries);
-        return words.Any(word => terms.Any(term => word.StartsWith(term, StringComparison.OrdinalIgnoreCase)));
-    }
 }

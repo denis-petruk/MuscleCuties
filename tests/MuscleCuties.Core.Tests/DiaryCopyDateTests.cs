@@ -91,10 +91,6 @@ public sealed class DiaryCopyDateTests
         public Task<BatchSaveNutritionDiaryResponse> BatchSaveAsync(Guid userId,
             BatchSaveNutritionDiaryRequest request, CancellationToken cancellationToken) =>
             throw new NotSupportedException();
-
-        public Task<QuickAddNutritionDiaryResponse> QuickAddAsync(Guid userId,
-            QuickAddNutritionDiaryRequest request, CancellationToken cancellationToken) =>
-            throw new NotSupportedException();
     }
 
     private sealed class RecordingNotifier : INutritionBatchAndCopyChangeNotifier

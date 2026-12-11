@@ -1,11 +1,6 @@
-using System.Text.Json;
-using Microsoft.EntityFrameworkCore;
-using MuscleCuties.Core.Domain.Workout.Planning;
-using MuscleCuties.Core.Models.Enums.Workout;
+using MuscleCuties.Core.Domain.Workout;
 using MuscleCuties.Infrastructure.PostgreSql.Models.Catalog;
-using MuscleCuties.Infrastructure.PostgreSql.Persistence;
 using MuscleCuties.UseCases.Features.Workout.Contracts;
-using MuscleCuties.UseCases.Features.Workout.Planning;
 
 namespace MuscleCuties.Infrastructure.PostgreSql.Workout.Planning;
 
@@ -18,6 +13,7 @@ internal static class ExerciseSwapEligibilitySource
     private static readonly JsonSerializerOptions JsonOptions = WorkoutPlanningJson.Create();
 
     // Caller owns the tenant transaction.
+    /// <summary>Evaluates whether a swap is allowed for the user's plan.</summary>
     internal static async Task<ExerciseSwapEligibilityResult> EvaluateAsync(
         PostgresDbContext dbContext,
         Guid userId,
@@ -54,7 +50,7 @@ internal static class ExerciseSwapEligibilitySource
         var experience = ExerciseSwapEligibilityRule.Experience(strengthActivity, history, localDate,
             PlanningSafetyInputs.ProfileTrainingExperience(planningState, profile));
 
-        var excluded = new HashSet<int>(PlanningSafetyInputs.ParseExcludedExerciseIds(
+        var excluded = new HashSet<int>(ExcludedExerciseIds.Parse(
             profile?.ExcludedStrengthExerciseIdsJson));
         if (acceptedRequest?.ExcludedExerciseIds is { } acceptedExclusions)
             excluded.UnionWith(acceptedExclusions.Where(id => id > 0));
@@ -70,6 +66,7 @@ internal static class ExerciseSwapEligibilitySource
             acceptedRequest?.UnknownExperienceAssessmentCompleted == true));
     }
 
+    /// <summary>The accepted preview request the plan was built from.</summary>
     private static async Task<StrengthPlanPreviewRequestV020?> LoadAcceptedRequestAsync(
         PostgresDbContext dbContext, Guid userId, CancellationToken cancellationToken)
     {
@@ -97,5 +94,6 @@ internal static class ExerciseSwapEligibilitySource
         }
     }
 
+    /// <summary>The accepted plan's inputs, frozen so an eligibility decision can be re-checked against what it saw.</summary>
     private sealed record AcceptedInputSnapshot(StrengthPlanPreviewRequestV020? Request);
 }
