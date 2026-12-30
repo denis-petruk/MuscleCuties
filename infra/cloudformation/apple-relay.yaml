@@ -1,0 +1,91 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >-
+  MuscleCuties Apple relay: a small function outside the VPC that carries the backend's
+  Sign in with Apple calls to appleid.apple.com. No secret is described here.
+
+# ---------------------------------------------------------------------------------------
+# The backend function's subnets leave only over IPv6, and appleid.apple.com has only IPv4
+# addresses. A function without a VpcConfig has IPv4 egress at no hourly cost, so the backend
+# invokes this one through the dual-stack Lambda endpoint instead of paying for a NAT gateway.
+#
+# The relay accepts exactly three calls, talks to one host, follows no redirect and never logs
+# a request or an answer: they hold tokens. Only the backend execution role gets the invoke
+# grant, and there is no public URL.
+#
+# Deploy this stack before a server package whose appsettings.json names the function
+# (AppleSignIn:RelayFunctionName).
+# ---------------------------------------------------------------------------------------
+
+Parameters:
+  FunctionName:
+    Type: String
+    Default: musclecuties-apple-relay
+
+  # The Lambda execution role the app stack also references (app.yaml ExecutionRoleArn).
+  BackendApiExecutionRoleName:
+    Type: String
+    Default: musclecuties-backend-api-role-oot9kwhk
+
+Resources:
+  RelayRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - !Sub "arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
+
+  RelayFunction:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: !Ref FunctionName
+      Runtime: python3.12
+      Handler: index.handler
+      Architectures: [arm64]
+      Timeout: 12
+      MemorySize: 256
+      Role: !GetAtt RelayRole.Arn
+      Code:
+        ZipFile: |
+          import http.client
+
+          HOST = "appleid.apple.com"
+          ALLOWED = {("GET", "/auth/keys"), ("POST", "/auth/token"), ("POST", "/auth/revoke")}
+          FORM = "application/x-www-form-urlencoded"
+          MAX_BYTES = 128 * 1024
+
+
+          def handler(event, context):
+              method, path = event.get("method"), event.get("path")
+              if (method, path) not in ALLOWED:
+                  raise ValueError("call not allowed")
+              body = (event.get("body") or "").encode("utf-8") if method == "POST" else None
+              headers = {"Content-Type": FORM} if method == "POST" else {}
+              connection = http.client.HTTPSConnection(HOST, timeout=8)
+              try:
+                  connection.request(method, path, body=body, headers=headers)
+                  response = connection.getresponse()
+                  payload = response.read(MAX_BYTES + 1)
+                  if len(payload) > MAX_BYTES:
+                      raise ValueError("answer too large")
+                  return {"status": response.status, "body": payload.decode("utf-8")}
+              finally:
+                  connection.close()
+
+  BackendInvokeRelayPolicy:
+    Type: AWS::IAM::Policy
+    Properties:
+      PolicyName: MuscleCuties-BackendApi-InvokeAppleRelay
+      Roles:
+        - !Ref BackendApiExecutionRoleName
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Action: lambda:InvokeFunction
+            Resource: !GetAtt RelayFunction.Arn

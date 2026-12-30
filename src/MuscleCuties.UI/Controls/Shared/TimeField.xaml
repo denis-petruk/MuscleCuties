@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<ContentView
+    x:Class="MuscleCuties.UI.Controls.Shared.TimeField"
+    x:Name="Root"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:loc="clr-namespace:MuscleCuties.UI.Services.Localization"
+    xmlns:shared="clr-namespace:MuscleCuties.UI.Controls.Shared"
+    x:DataType="shared:TimeField">
+
+    <!-- One warm input frame: tapping opens hour and minute columns in a warm card under it,
+         instead of the grey system wheel. The reading stays 24-hour regardless of device locale. -->
+    <VerticalStackLayout Spacing="0">
+        <Border Style="{StaticResource PickerContainer}">
+            <Grid ColumnDefinitions="*,Auto"
+                  ColumnSpacing="{StaticResource UiSpaceTight}"
+                  MinimumHeightRequest="{StaticResource PresentationInputMinimumHeight}">
+                <Label Text="{Binding TimeText, Source={x:Reference Root}}"
+                       Style="{StaticResource BodyLabel}"
+                       shared:CappedTextSize.IsCompactLabel="True"
+                       VerticalOptions="Center"
+                       LineBreakMode="TailTruncation"
+                       AutomationProperties.IsInAccessibleTree="False"
+                       InputTransparent="True" />
+                <Path Grid.Column="1"
+                      Data="M6 9L12 15L18 9"
+                      Stroke="{AppThemeBinding Light={StaticResource TextSecondary}, Dark={StaticResource TextSecondaryDark}}"
+                      StrokeThickness="{StaticResource UiStrokeWidth2}"
+                      StrokeLineCap="Round"
+                      StrokeLineJoin="Round"
+                      WidthRequest="{StaticResource UiDimension16}"
+                      HeightRequest="{StaticResource UiDimension16}"
+                      Aspect="Uniform"
+                      HorizontalOptions="Center"
+                      VerticalOptions="Center"
+                      InputTransparent="True">
+                    <Path.Triggers>
+                        <DataTrigger TargetType="Path" Binding="{Binding IsOpen, Source={x:Reference Root}}" Value="True">
+                            <Setter Property="Rotation" Value="180" />
+                        </DataTrigger>
+                    </Path.Triggers>
+                </Path>
+                <shared:CardTapTarget Grid.ColumnSpan="2"
+                                      AutomationId="{Binding FieldAutomationId, Source={x:Reference Root}}"
+                                      Command="{Binding ToggleCommand, Source={x:Reference Root}}"
+                                      IsEnabled="{Binding IsEnabled, Source={x:Reference Root}}"
+                                      SemanticProperties.Description="{Binding AccessibilityText, Source={x:Reference Root}}"
+                                      SemanticProperties.Hint="{Binding Hint, Source={x:Reference Root}}" />
+            </Grid>
+        </Border>
+
+        <Border IsVisible="{Binding IsOpen, Source={x:Reference Root}}"
+                Style="{StaticResource CardSecondary}"
+                Padding="0"
+                Margin="0,4,0,0">
+            <VerticalStackLayout Spacing="0">
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="0">
+                    <ScrollView x:Name="HourScroll" Grid.Column="0" HeightRequest="220">
+                        <VerticalStackLayout Spacing="0"
+                                             BindableLayout.ItemsSource="{Binding HourItems, Source={x:Reference Root}}">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="shared:ThemedTimeOptionItem">
+                                    <Grid>
+                                        <Border Padding="4,0"
+                                                MinimumHeightRequest="44"
+                                                BackgroundColor="Transparent"
+                                                StrokeThickness="0">
+                                            <Border.Triggers>
+                                                <DataTrigger TargetType="Border" Binding="{Binding IsSelected}" Value="True">
+                                                    <Setter Property="BackgroundColor"
+                                                            Value="{AppThemeBinding Light={StaticResource ChoiceSelectedSurfaceLight}, Dark={StaticResource ChoiceSelectedSurfaceDark}}" />
+                                                </DataTrigger>
+                                            </Border.Triggers>
+                                            <Label Text="{Binding Label}"
+                                                   Style="{StaticResource BodyLabel}"
+                                                   FontSize="{StaticResource UiFontSize15}"
+                                                   HorizontalTextAlignment="Center"
+                                                   VerticalOptions="Center"
+                                                   LineBreakMode="NoWrap"
+                                                   InputTransparent="True" />
+                                        </Border>
+                                        <shared:CardTapTarget Command="{Binding SelectHourCommand, Source={x:Reference Root}}"
+                                                              CommandParameter="{Binding .}"
+                                                              SemanticProperties.Description="{Binding Label}" />
+                                    </Grid>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </VerticalStackLayout>
+                    </ScrollView>
+                    <ScrollView x:Name="MinuteScroll" Grid.Column="1" HeightRequest="220">
+                        <VerticalStackLayout Spacing="0"
+                                             BindableLayout.ItemsSource="{Binding MinuteItems, Source={x:Reference Root}}">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="shared:ThemedTimeOptionItem">
+                                    <Grid>
+                                        <Border Padding="4,0"
+                                                MinimumHeightRequest="44"
+                                                BackgroundColor="Transparent"
+                                                StrokeThickness="0">
+                                            <Border.Triggers>
+                                                <DataTrigger TargetType="Border" Binding="{Binding IsSelected}" Value="True">
+                                                    <Setter Property="BackgroundColor"
+                                                            Value="{AppThemeBinding Light={StaticResource ChoiceSelectedSurfaceLight}, Dark={StaticResource ChoiceSelectedSurfaceDark}}" />
+                                                </DataTrigger>
+                                            </Border.Triggers>
+                                            <Label Text="{Binding Label}"
+                                                   Style="{StaticResource BodyLabel}"
+                                                   FontSize="{StaticResource UiFontSize15}"
+                                                   HorizontalTextAlignment="Center"
+                                                   VerticalOptions="Center"
+                                                   LineBreakMode="NoWrap"
+                                                   InputTransparent="True" />
+                                        </Border>
+                                        <shared:CardTapTarget Command="{Binding SelectMinuteCommand, Source={x:Reference Root}}"
+                                                              CommandParameter="{Binding .}"
+                                                              SemanticProperties.Description="{Binding Label}" />
+                                    </Grid>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </VerticalStackLayout>
+                    </ScrollView>
+                </Grid>
+                <Button Text="{loc:LocalizedText Common_Done}"
+                        Command="{Binding DoneCommand, Source={x:Reference Root}}"
+                        Style="{StaticResource ButtonSecondary}"
+                        Margin="{StaticResource UiInsets8}" />
+            </VerticalStackLayout>
+        </Border>
+    </VerticalStackLayout>
+</ContentView>

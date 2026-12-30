@@ -1,4 +1,5 @@
 using MuscleCuties.Core.Models.Enums.Workout;
+using MuscleCuties.Core.Models.Enums.Users;
 
 namespace MuscleCuties.Core.Domain.Workout.Planning;
 
@@ -18,14 +19,13 @@ public sealed record StrengthStyleSelectionResult(
     IReadOnlyList<WorkoutActivityType> FittingUnreducedStyles,
     IReadOnlyList<WorkoutActivityType> FittingReducedStyles,
     IReadOnlyList<StrengthStyleEvaluation> Evaluations,
-    bool RequiresUserChoice,
     bool RequiresReducedVolumeAcknowledgment,
     string? LimitationCode = null);
 
 /// <summary>
 /// Evaluates selected strength styles according to Product Decision 3:
 /// - Evaluates all selected strength styles.
-/// - Prefers an unreduced safe fit; identifies multiple fitting styles if several fit so UI can prompt user choice.
+/// - Prefers an unreduced safe fit; identifies multiple fitting styles without requiring a style interview.
 /// - If none fits unreduced, evaluates safe reduced-volume options within selected styles,
 ///   preferring the option retaining highest proportion of original planned working sets,
 ///   breaking ties by lower demand: General Strength -> High Volume Strength -> High Intensity Strength.
@@ -44,7 +44,6 @@ public static class StrengthStyleSelectionRule
     public const decimal FullRetentionRatio = 1.0m;
     public const decimal ZeroRetentionRatio = 0.0m;
     public const int ZeroWorkingSets = 0;
-    public const int SingleFittingStyleCount = 1;
 
     /// <summary>True when the activity is a strength style.</summary>
     public static bool IsStrengthStyle(WorkoutActivityType activity) => activity is
@@ -64,7 +63,8 @@ public static class StrengthStyleSelectionRule
     /// <summary>Chooses the strength style for the profile's experience and preferences.</summary>
     public static StrengthStyleSelectionResult Select(
         StrengthPlanPreviewChoices? choices,
-        StrengthPlanPreviewData? data)
+        StrengthPlanPreviewData? data,
+        bool isReturningAfterDetraining = false)
     {
         if (choices is null || data is null)
         {
@@ -73,7 +73,6 @@ public static class StrengthStyleSelectionRule
                 FittingUnreducedStyles: Array.Empty<WorkoutActivityType>(),
                 FittingReducedStyles: Array.Empty<WorkoutActivityType>(),
                 Evaluations: Array.Empty<StrengthStyleEvaluation>(),
-                RequiresUserChoice: false,
                 RequiresReducedVolumeAcknowledgment: false,
                 LimitationCode: StrengthPlanPreviewRule.InvalidInputCode);
         }
@@ -81,7 +80,7 @@ public static class StrengthStyleSelectionRule
         // Selected strength styles: strictly from data.SelectedActivities (or choices.Activity if selected).
         // Never evaluate or fall back to an unselected style.
         var selectedStyles = (data.SelectedActivities ?? new HashSet<WorkoutActivityType>())
-            .Where(IsStrengthStyle)
+            .Where(style => IsStrengthStyle(style) && data.RestrictedActivities?.Contains(style) != true)
             .Distinct()
             .ToArray();
 
@@ -92,7 +91,6 @@ public static class StrengthStyleSelectionRule
                 FittingUnreducedStyles: Array.Empty<WorkoutActivityType>(),
                 FittingReducedStyles: Array.Empty<WorkoutActivityType>(),
                 Evaluations: Array.Empty<StrengthStyleEvaluation>(),
-                RequiresUserChoice: false,
                 RequiresReducedVolumeAcknowledgment: false,
                 LimitationCode: NoStrengthStyleSelectedCode);
         }
@@ -140,20 +138,20 @@ public static class StrengthStyleSelectionRule
         if (unreducedFits.Length > 0)
         {
             var fittingUnreducedStyles = unreducedFits.Select(e => e.Activity).ToArray();
-            var requiresUserChoice = fittingUnreducedStyles.Length > SingleFittingStyleCount;
-
-            // If the user already had a requested style that fits unreduced, preserve it;
-            // otherwise break ties by lowest demand.
-            var chosen = unreducedFits.Any(e => e.Activity == choices.Activity)
-                ? choices.Activity
-                : unreducedFits.OrderBy(e => GetDemandRank(e.Activity)).First().Activity;
+            // Volume is a goal preference only for an already selected, fitting style with
+            // recent established experience in that style. Otherwise prefer the gentler fit.
+            var preferVolume = !isReturningAfterDetraining && data.Goal == UserGoal.MuscleTone &&
+                data.ProfileTrainingExperience is TrainingExperienceLevel.Intermediate or TrainingExperienceLevel.Advanced &&
+                ActivityExperienceRule.Classify(nameof(WorkoutActivityType.HighVolumeStrength),
+                    choices.ActivityHistory, choices.LocalDate).Experience == ActivityExperience.Established;
+            var chosen = fittingUnreducedStyles.OrderByDescending(style =>
+                preferVolume && style == WorkoutActivityType.HighVolumeStrength).ThenBy(GetDemandRank).First();
 
             return new StrengthStyleSelectionResult(
                 ChosenStyle: chosen,
                 FittingUnreducedStyles: fittingUnreducedStyles,
                 FittingReducedStyles: Array.Empty<WorkoutActivityType>(),
                 Evaluations: evaluations,
-                RequiresUserChoice: requiresUserChoice,
                 RequiresReducedVolumeAcknowledgment: false,
                 LimitationCode: null);
         }
@@ -178,7 +176,6 @@ public static class StrengthStyleSelectionRule
                 FittingUnreducedStyles: Array.Empty<WorkoutActivityType>(),
                 FittingReducedStyles: fittingReducedStyles,
                 Evaluations: evaluations,
-                RequiresUserChoice: false,
                 RequiresReducedVolumeAcknowledgment: true,
                 LimitationCode: null);
         }
@@ -189,7 +186,6 @@ public static class StrengthStyleSelectionRule
             FittingUnreducedStyles: Array.Empty<WorkoutActivityType>(),
             FittingReducedStyles: Array.Empty<WorkoutActivityType>(),
             Evaluations: evaluations,
-            RequiresUserChoice: false,
             RequiresReducedVolumeAcknowledgment: false,
             LimitationCode: NoSafeStrengthStyleFitCode);
     }

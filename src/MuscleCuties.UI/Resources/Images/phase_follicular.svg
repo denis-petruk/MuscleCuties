@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Shared phase set: 48 grid, 2.4 outline, flat fill, one shade, one highlight. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+    <path d="M15.5 41.5Q24 37.6 32.5 41.5" fill="none" stroke="#4A9656" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M24 39.5C24.4 33.5 24.2 28.5 23.4 23.5" fill="none" stroke="#4A9656" stroke-width="2.8" stroke-linecap="round"/>
+    <path d="M23.4 24.5C14.6 25 8 19 7.2 9.2 17.2 8.4 23.8 14.6 23.4 24.5z" fill="#B9E0B6"/>
+    <path d="M23.4 24.5C14.6 25 8 19 7.2 9.2 12.4 14.6 17.6 19.4 23.4 24.5z" fill="#8CC78E"/>
+    <path d="M23.4 24.5C14.6 25 8 19 7.2 9.2 17.2 8.4 23.8 14.6 23.4 24.5z" fill="none" stroke="#4A9656" stroke-width="2.4" stroke-linejoin="round"/>
+    <path d="M24.4 32C24.2 22.8 30.6 17 40.8 17.6 40.2 27 33.6 32.8 24.4 32z" fill="#B9E0B6"/>
+    <path d="M24.4 32C30 27.4 35.4 22.6 40.8 17.6 40.2 27 33.6 32.8 24.4 32z" fill="#8CC78E"/>
+    <path d="M24.4 32C24.2 22.8 30.6 17 40.8 17.6 40.2 27 33.6 32.8 24.4 32z" fill="none" stroke="#4A9656" stroke-width="2.4" stroke-linejoin="round"/>
+    <path d="M12.8 12.2C15.4 12.6 17.4 13.8 18.8 15.6M29.4 24.4C30.4 22.6 32 21.4 34 20.8" fill="none" stroke="#EFFAEE" stroke-width="2" stroke-linecap="round"/>
+</svg>

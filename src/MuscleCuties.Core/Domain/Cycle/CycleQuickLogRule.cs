@@ -7,7 +7,6 @@ namespace MuscleCuties.Core.Domain.Cycle;
 public readonly record struct CycleQuickLogInput(
     DateTime Date,
     bool? IsPeriodStart,
-    bool? IsPeriodEnd,
     FlowIntensity? FlowIntensity,
     IReadOnlyList<SymptomType> Symptoms,
     CyclePhase? PhaseOverride,
@@ -42,14 +41,12 @@ public static class CycleQuickLogRule
         if (input.PhaseOverride.HasValue &&
             (input.PhaseOverride.Value == CyclePhase.Unknown || !Enum.IsDefined(input.PhaseOverride.Value)))
             throw new ArgumentException("Choose a known phase.", "phaseOverride");
-        if (input.IsPeriodStart == true && input.IsPeriodEnd == true)
-            throw new ArgumentException("Period start and end cannot be recorded for the same day.");
     }
 
     /// <summary>Whether the phase has to be inferred from the flow, rather than taken from her choice.</summary>
     public static bool NeedsInferredPhase(CycleQuickLogInput input)
     {
-        return input.IsPeriodStart != true && input.IsPeriodEnd != true && !input.PhaseOverride.HasValue;
+        return input.IsPeriodStart != true && !input.PhaseOverride.HasValue;
     }
 
     /// <summary>Resolves the day's phase, preferring what she chose over what the flow implies.</summary>
@@ -58,7 +55,6 @@ public static class CycleQuickLogRule
         Validate(input);
 
         var phase = input.IsPeriodStart == true ? CyclePhase.Menstrual :
-            input.IsPeriodEnd == true ? CyclePhase.Follicular :
             input.PhaseOverride ?? inferredPhase;
 
         if (NeedsInferredPhase(input) &&
@@ -69,8 +65,7 @@ public static class CycleQuickLogRule
             throw new InvalidOperationException(
                 "Record a period start before saving symptoms without a known cycle phase.");
 
-        var note = input.IsPeriodStart == true ? input.Note ?? "Period started" :
-            input.IsPeriodEnd == true ? input.Note ?? "Period ended" : input.Note;
+        var note = input.IsPeriodStart == true ? input.Note ?? "Period started" : input.Note;
         return new CycleQuickLogDecision(
             phase,
             !NeedsInferredPhase(input) || input.FlowIntensity.HasValue,

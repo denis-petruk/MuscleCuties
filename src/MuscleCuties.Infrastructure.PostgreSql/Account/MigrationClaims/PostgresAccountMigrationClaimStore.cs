@@ -15,8 +15,9 @@ public sealed class PostgresAccountMigrationClaimStore(PostgresDbContext dbConte
         DateTimeOffset expiresAtUtc,
         CancellationToken cancellationToken)
     {
+        var now = timeProvider.GetUtcNow().UtcDateTime;
         await dbContext.SourceAccountClaimNonces
-            .Where(nonce => nonce.ExpiresAtUtc <= timeProvider.GetUtcNow().UtcDateTime && nonce.RedeemedAtUtc == null)
+            .Where(nonce => nonce.ExpiresAtUtc <= now && nonce.RedeemedAtUtc == null)
             .ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
         var id = Guid.CreateVersion7();
         dbContext.SourceAccountClaimNonces.Add(new SourceAccountClaimNonceRecord
@@ -26,7 +27,7 @@ public sealed class PostgresAccountMigrationClaimStore(PostgresDbContext dbConte
             SourceInstallationKeyHash = installationKeyHash,
             SourceAccountKeyHash = sourceAccountKeyHash,
             NonceHash = nonceHash,
-            CreatedAtUtc = timeProvider.GetUtcNow().UtcDateTime,
+            CreatedAtUtc = now,
             ExpiresAtUtc = expiresAtUtc.UtcDateTime
         });
         await dbContext.SaveChangesAsync(cancellationToken).ConfigureAwait(false);

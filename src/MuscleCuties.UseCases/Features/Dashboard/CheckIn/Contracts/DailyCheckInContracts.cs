@@ -10,7 +10,6 @@ public sealed record TodayReadinessCheckInDto(
     string? Band,
     int? SleepQuality,
     int? Energy,
-    int? Soreness,
     int? Stress,
     int? Fatigue = null);
 
@@ -35,7 +34,6 @@ public sealed record SubmitDailyCheckInRequest(
     bool? HasBloating,
     double? BodyWeightKg,
     int? PlanningSleepQuality = null,
-    int? PlanningSoreness = null,
     int? PlanningStress = null,
     string? PlanningTimeZoneId = null,
     int? PlanningFatigue = null);

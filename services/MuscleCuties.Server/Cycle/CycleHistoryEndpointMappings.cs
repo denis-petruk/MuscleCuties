@@ -63,6 +63,6 @@ public static class CycleHistoryEndpointMappings
 
     /// <summary>A cycle as the client knows it: its id (so a re-send is the same cycle) and its start and optional end.</summary>
     public sealed record SaveCycleBody(Guid Id, DateOnly StartDate, DateOnly? EndDate);
-    /// <summary>One symptom on one day of a cycle, with its severity.</summary>
-    public sealed record SaveSymptomBody(Guid Id, Guid CycleId, DateOnly Date, string Type, int Severity, string? Notes);
+    /// <summary>One symptom on one day, with its severity. The cycle is left out when none covers the day.</summary>
+    public sealed record SaveSymptomBody(Guid Id, Guid? CycleId, DateOnly Date, string Type, int Severity, string? Notes);
 }

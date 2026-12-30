@@ -46,7 +46,6 @@ public sealed record TodayCheckInObservation(
     long Revision,
     decimal? SleepQuality,
     decimal? Energy,
-    decimal? Soreness,
     decimal? Stress);
 
 /// <summary>The score with its band and the sections it flags for review.</summary>
@@ -60,10 +59,8 @@ public sealed record CheckInScoreResult(
 /// Check-in score arithmetic (<see cref="RulesetVersion"/>). The score describes a planning estimate,
 /// not a recovery measurement or medical assessment. This rule never changes a workout or evaluates symptoms.
 /// <para>
-/// Ordinary muscle soreness is not a score input (ratified amendment A-8, 2026-11-15): the score is built
-/// from sleep quality, energy and reported stress only, rescaled to the same 0–100 range so the band
-/// thresholds keep their meaning. Soreness stays in the check-in record for the user's own history and
-/// never reaches a dose decision.
+/// The score is built from sleep quality, energy and reported stress only, rescaled to the same 0–100 range
+/// so the band thresholds keep their meaning.
 /// </para>
 /// <para>
 /// Energy carries two scale shares. Stress is optional: when it is reported it can only lower the second
@@ -104,7 +101,7 @@ public static class TodayCheckInScoreRule
     {
         if (observation is null)
             return Unavailable(CheckInScoreStatus.Incomplete, null);
-        // Gate 91: 3-question check-in compatibility — soreness is optional and never required for scoring.
+        // Gate 91: 3-question check-in compatibility.
         if (observation.SleepQuality is null || observation.Energy is null)
             return Unavailable(CheckInScoreStatus.Incomplete, observation);
         if (string.IsNullOrWhiteSpace(activeTimeZoneId) || string.IsNullOrWhiteSpace(observation.TimeZoneId))
@@ -134,7 +131,6 @@ public static class TodayCheckInScoreRule
             return Unavailable(CheckInScoreStatus.Stale, observation);
 
         if (!IsValidScaleValue(observation.SleepQuality.Value) || !IsValidScaleValue(observation.Energy.Value) ||
-            (observation.Soreness is { } soreness && !IsValidScaleValue(soreness)) ||
             (observation.Stress is { } stress && !IsValidScaleValue(stress)))
             return Unavailable(CheckInScoreStatus.InvalidInput, observation);
 

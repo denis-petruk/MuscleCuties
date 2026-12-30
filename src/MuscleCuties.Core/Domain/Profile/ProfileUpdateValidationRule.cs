@@ -35,9 +35,12 @@ public static class ProfileUpdateValidationRule
         if (update is null)
             return false;
 
-        if (update.SetDateOfBirth && update.DateOfBirth is { } birthDate &&
-            BirthDateEligibilityRule.Assess(birthDate.ToDateTime(TimeOnly.MinValue), today.ToDateTime(TimeOnly.MinValue))
-                != BirthDateEligibility.Eligible)
+        // Setting the date means supplying one: a missing, future or underage date is refused instead of
+        // clearing or replacing a stored eligible date.
+        if (update.SetDateOfBirth &&
+            (update.DateOfBirth is not { } birthDate ||
+             BirthDateEligibilityRule.Assess(birthDate.ToDateTime(TimeOnly.MinValue), today.ToDateTime(TimeOnly.MinValue))
+                 != BirthDateEligibility.Eligible))
             return false;
 
         if (update.HeightCm is { } height && !IsValidHeight((double)height))

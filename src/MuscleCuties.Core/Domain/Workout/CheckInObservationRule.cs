@@ -17,8 +17,6 @@ public static class CheckInObservationRule
     private const decimal MaximumWeightKg = 500m;
     private const int MinimumSleepQuality = 0;
     private const int MaximumSleepQuality = 4;
-    private const int MinimumSoreness = 0;
-    private const int MaximumSoreness = 3;
     private const decimal MinimumPreviousDayLoad = 0m;
     private const decimal MaximumPreviousDayLoad = 100_000m;
     private const int MinimumPlanningScaleValue = 1;
@@ -44,7 +42,6 @@ public static class CheckInObservationRule
         int? pain,
         decimal? weightKg,
         int? sleepQuality,
-        int? soreness,
         decimal? previousDayLoad) =>
         userId != Guid.Empty &&
         id != Guid.Empty &&
@@ -58,18 +55,16 @@ public static class CheckInObservationRule
         IsWithin(pain, MinimumPain, MaximumPain) &&
         IsWithin(weightKg, MinimumWeightKg, MaximumWeightKg) &&
         IsWithin(sleepQuality, MinimumSleepQuality, MaximumSleepQuality) &&
-        IsWithin(soreness, MinimumSoreness, MaximumSoreness) &&
         IsWithin(previousDayLoad, MinimumPreviousDayLoad, MaximumPreviousDayLoad);
 
     /// <summary>True when each planning input of a check-in is inside its allowed range.</summary>
-    public static bool ArePlanningInputsValid(int? energy, int? sleepQuality, int? soreness, int? stress,
+    public static bool ArePlanningInputsValid(int? energy, int? sleepQuality, int? stress,
         string? timeZoneId, int? fatigue = null) =>
-        ((energy is null && sleepQuality is null && soreness is null && stress is null && timeZoneId is null &&
+        ((energy is null && sleepQuality is null && stress is null && timeZoneId is null &&
           fatigue is null) ||
          (IsWithin(energy, MinimumEnergy, MaximumEnergy) && energy.HasValue &&
           IsWithin(sleepQuality, MinimumPlanningScaleValue, MaximumPlanningScaleValue) && sleepQuality.HasValue &&
           IsWithin(fatigue, MinimumPlanningScaleValue, MaximumPlanningScaleValue) && fatigue.HasValue &&
-          IsWithin(soreness, MinimumPlanningScaleValue, MaximumPlanningScaleValue) &&
           IsWithin(stress, MinimumPlanningScaleValue, MaximumPlanningScaleValue) &&
           timeZoneId is not null && IsValidTimeZoneId(timeZoneId)));
 

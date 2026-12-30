@@ -14,6 +14,12 @@ public sealed class PhotoCleanupProcessor(
     private const int MaximumBackoffMinutes = 24 * 60;
     private const int MaximumBackoffExponent = 10;
 
+    /// <summary>
+    ///     The signer caps POST grants at 15 minutes; this margin covers issuer/worker clock skew before an
+    ///     abandoned object may be deleted. Shared with the upload intent store's lazy expiry so the two agree.
+    /// </summary>
+    public static readonly TimeSpan UploadGrantClockSkewMargin = TimeSpan.FromMinutes(5);
+
     /// <summary>Cleans up the objects one owner left behind.</summary>
     public async Task<PhotoCleanupBatchResult> ProcessOwnerAsync(
         Guid ownerId,
@@ -27,6 +33,11 @@ public sealed class PhotoCleanupProcessor(
 
         var bucket = S3StorageConfiguration.RequireBucketName(configuration);
         var startedAt = timeProvider.GetUtcNow().UtcDateTime;
+        // An intent the client abandoned is never revisited by any request, so it is expired here and its
+        // object queued, in this owner's tenant context, before anything is claimed.
+        await store.ExpireAbandonedIntentsAsync(
+                ownerId, startedAt, UploadGrantClockSkewMargin, batchSize, cancellationToken)
+            .ConfigureAwait(false);
         var items = await store.ClaimDueAsync(ownerId, startedAt, leaseDuration, batchSize, cancellationToken).ConfigureAwait(false);
         var completed = 0;
         var retried = 0;

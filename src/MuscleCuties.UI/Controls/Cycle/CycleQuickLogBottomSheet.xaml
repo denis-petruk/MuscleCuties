@@ -1,0 +1,216 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<sharedControls:AnimatedModalView
+    x:Class="MuscleCuties.UI.Controls.Cycle.CycleQuickLogBottomSheet"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:loc="clr-namespace:MuscleCuties.UI.Services.Localization"
+    xmlns:cycleModels="clr-namespace:MuscleCuties.UI.Models.UI.Cycle"
+    xmlns:sharedControls="clr-namespace:MuscleCuties.UI.Controls.Shared"
+    xmlns:vm="clr-namespace:MuscleCuties.UI.ViewModels.Cycle"
+    x:DataType="vm:CycleViewModel"
+    IsOpen="{Binding IsQuickLogSheetVisible}">
+
+    <Grid>
+        <BoxView Style="{StaticResource ModalBackdrop}">
+            <BoxView.GestureRecognizers>
+                <TapGestureRecognizer Command="{Binding CloseQuickLogSheetCommand}" />
+            </BoxView.GestureRecognizers>
+        </BoxView>
+
+        <Border x:Name="SheetSurface" Style="{StaticResource ModalSurface}" VerticalOptions="End">
+            <Grid RowDefinitions="Auto, *, Auto" BackgroundColor="{DynamicResource AdaptiveCanvas}">
+
+                <sharedControls:ModalSheetHeader
+                    Title="{loc:LocalizedText Cycle_QuickLog_Title}"
+                    Subtitle="{Binding QuickLogDateText}"
+                    CloseCommand="{Binding CloseQuickLogSheetCommand}"
+                    CloseDescription="{loc:LocalizedText Common_Close}" />
+
+                <ScrollView x:Name="QuickLogScroll" Grid.Row="1">
+                    <VerticalStackLayout Padding="20,8,20,32" Spacing="22">
+
+                        <!-- Flow: None, Light, Medium, Heavy in one compact row. The cells carry the gap between them, and
+                             the grid gives the outer half of it back, so they line up with the headings. -->
+                        <VerticalStackLayout Spacing="10">
+                            <Label Text="{loc:LocalizedText Cycle_QuickLog_FlowSection}"
+                                   Style="{StaticResource BodyStrong}"
+                                   FontSize="{StaticResource UiFontSize15}" />
+                            <sharedControls:ChoiceGrid Columns="4" NarrowColumns="2" Margin="-4"
+                                        BindableLayout.ItemsSource="{Binding FlowOptions}">
+                                <BindableLayout.ItemTemplate>
+                                    <DataTemplate x:DataType="cycleModels:FlowOptionItem">
+                                        <Grid Padding="4">
+                                            <sharedControls:SelectionCell Style="{StaticResource BloomGridCell}"
+                                                Padding="4,8"
+                                                IsSelected="{Binding IsSelected}"
+                                                SemanticProperties.Description="{Binding AccessibilityText}">
+                                                <sharedControls:SelectionCell.GestureRecognizers>
+                                                    <TapGestureRecognizer
+                                                        Command="{Binding SelectFlowCommand, Source={RelativeSource AncestorType={x:Type vm:CycleViewModel}}, x:DataType=vm:CycleViewModel}"
+                                                        CommandParameter="{Binding .}" />
+                                                </sharedControls:SelectionCell.GestureRecognizers>
+                                                <Grid>
+                                                    <Label Text="{Binding Name, Converter={StaticResource LocalizedStringConverter}}"
+                                                           Style="{StaticResource BloomGridCellLabel}"
+                                                           FontSize="{StaticResource UiFontSize15}"
+                                                           HorizontalTextAlignment="Center"
+                                                           VerticalOptions="Center" />
+                                                    <Path Data="M2 7l3 3 7-7"
+                                                          IsVisible="{Binding IsSelected}"
+                                                          Stroke="{DynamicResource AdaptiveOnAction}"
+                                                          StrokeThickness="{StaticResource UiStrokeWidth2}"
+                                                          StrokeLineCap="Round"
+                                                          StrokeLineJoin="Round"
+                                                          Aspect="Uniform"
+                                                          WidthRequest="10"
+                                                          HeightRequest="10"
+                                                          Margin="0,-3,3,0"
+                                                          HorizontalOptions="End"
+                                                          VerticalOptions="Start"
+                                                          InputTransparent="True" />
+                                                </Grid>
+                                            </sharedControls:SelectionCell>
+                                        </Grid>
+                                    </DataTemplate>
+                                </BindableLayout.ItemTemplate>
+                            </sharedControls:ChoiceGrid>
+                            <!-- A flow alone never starts a cycle: she sees the mark and can turn it on or off. -->
+                            <sharedControls:SelectionCell
+                                Style="{StaticResource CardSecondary}"
+                                MinimumHeightRequest="{StaticResource PresentationMinimumTouchSize}"
+                                IsVisible="{Binding ShowsPeriodStartRow}"
+                                IsSelected="{Binding IsPeriodStarted}"
+                                SemanticProperties.Description="{loc:LocalizedText Cycle_Day_PeriodStartedThisDay}"
+                                SemanticProperties.Hint="{loc:LocalizedText Cycle_Day_PeriodStartedSupport}">
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding TogglePeriodStartedCommand}" />
+                                </Border.GestureRecognizers>
+                                <Grid ColumnDefinitions="*, Auto" ColumnSpacing="{StaticResource UiSpaceCompact}"
+                                      RowDefinitions="Auto, Auto" RowSpacing="{StaticResource UiSpacing3}">
+                                    <Label
+                                        Text="{loc:LocalizedText Cycle_Day_PeriodStartedThisDay}"
+                                        Style="{StaticResource BodyStrong}"
+                                        LineBreakMode="WordWrap" />
+                                    <Label
+                                        Grid.Row="1"
+                                        Text="{loc:LocalizedText Cycle_Day_PeriodStartedSupport}"
+                                        Style="{StaticResource MutedLabel}"
+                                        LineBreakMode="WordWrap" />
+                                    <Border Style="{StaticResource SelectionCheckmark}"
+                                        Grid.Column="1"
+                                        Grid.RowSpan="2"
+                                        VerticalOptions="Center">
+                                        <Border.Triggers>
+                                            <DataTrigger TargetType="Border" Binding="{Binding IsPeriodStarted}" Value="True">
+                                                <Setter Property="BackgroundColor" Value="{DynamicResource AdaptiveAction}" />
+                                                <Setter Property="Stroke" Value="{DynamicResource AdaptiveAction}" />
+                                            </DataTrigger>
+                                        </Border.Triggers>
+                                        <Label
+                                            Text="{loc:LocalizedText Cycle_DatePhaseModal_Checkmark}"
+                                            Style="{StaticResource SelectionCheckmarkText}"
+                                            IsVisible="{Binding IsPeriodStarted}" />
+                                    </Border>
+                                </Grid>
+                            </sharedControls:SelectionCell>
+                        </VerticalStackLayout>
+
+                        <!-- Symptoms: compact three-column grid. -->
+                        <VerticalStackLayout Spacing="10">
+                            <Label Text="{loc:LocalizedText Cycle_QuickLog_SymptomsSection}"
+                                   Style="{StaticResource BodyStrong}"
+                                   FontSize="{StaticResource UiFontSize15}" />
+                            <sharedControls:ChoiceGrid Columns="3" NarrowColumns="2" Margin="-4"
+                                        BindableLayout.ItemsSource="{Binding SymptomOptions}">
+                                <BindableLayout.ItemTemplate>
+                                    <DataTemplate x:DataType="cycleModels:SymptomOptionItem">
+                                        <Grid Padding="4">
+                                            <sharedControls:SelectionCell Style="{StaticResource BloomGridCell}"
+                                                Padding="4,8"
+                                                IsSelected="{Binding IsSelected}"
+                                                SemanticProperties.Description="{Binding AccessibilityText}">
+                                                <sharedControls:SelectionCell.GestureRecognizers>
+                                                    <TapGestureRecognizer
+                                                        Command="{Binding ToggleSymptomCommand, Source={RelativeSource AncestorType={x:Type vm:CycleViewModel}}, x:DataType=vm:CycleViewModel}"
+                                                        CommandParameter="{Binding .}" />
+                                                </sharedControls:SelectionCell.GestureRecognizers>
+                                                <Grid>
+                                                    <Label Text="{Binding Name, Converter={StaticResource LocalizedStringConverter}}"
+                                                           Style="{StaticResource BloomGridCellLabel}"
+                                                           FontSize="{StaticResource UiFontSize15}"
+                                                           HorizontalTextAlignment="Center"
+                                                           VerticalOptions="Center" />
+                                                    <Path Data="M2 7l3 3 7-7"
+                                                          IsVisible="{Binding IsSelected}"
+                                                          Stroke="{DynamicResource AdaptiveOnAction}"
+                                                          StrokeThickness="{StaticResource UiStrokeWidth2}"
+                                                          StrokeLineCap="Round"
+                                                          StrokeLineJoin="Round"
+                                                          Aspect="Uniform"
+                                                          WidthRequest="10"
+                                                          HeightRequest="10"
+                                                          Margin="0,-3,3,0"
+                                                          HorizontalOptions="End"
+                                                          VerticalOptions="Start"
+                                                          InputTransparent="True" />
+                                                </Grid>
+                                            </sharedControls:SelectionCell>
+                                        </Grid>
+                                    </DataTemplate>
+                                </BindableLayout.ItemTemplate>
+                            </sharedControls:ChoiceGrid>
+                        </VerticalStackLayout>
+
+                    </VerticalStackLayout>
+                </ScrollView>
+
+                <sharedControls:ScrollEdgeFade Grid.Row="1" IsAtTop="True" Scroller="{x:Reference QuickLogScroll}" />
+                <sharedControls:ScrollEdgeFade Grid.Row="1" />
+
+                <!-- Pinned action: save the dated entry. The row at the top goes back without writing. -->
+                <Grid Grid.Row="2"
+                      RowDefinitions="Auto,Auto,Auto"
+                      Padding="20,8,20,24"
+                      BackgroundColor="{DynamicResource AdaptiveCanvas}">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource UiSpaceTight}"
+                          IsVisible="{Binding IsQuickLogLoadError}">
+                        <Label Text="{loc:LocalizedText Cycle_QuickLog_LoadFailed}"
+                               Style="{StaticResource MutedLabel}" LineBreakMode="WordWrap" VerticalOptions="Center">
+                            <Label.Behaviors>
+                                <sharedControls:ScreenReaderStatusAnnouncementBehavior />
+                            </Label.Behaviors>
+                        </Label>
+                        <Button Grid.Column="1" Text="{loc:LocalizedText Common_TryAgain}"
+                                Style="{StaticResource ButtonLink}"
+                                Command="{Binding RetryQuickLogLoadCommand}" />
+                    </Grid>
+                    <Label
+                        Grid.Row="1"
+                        Margin="0,0,0,8"
+                        Text="{Binding QuickLogStatusText, Converter={StaticResource LocalizedStringConverter}}"
+                        Style="{StaticResource ErrorLabel}"
+                        LineBreakMode="WordWrap"
+                        IsVisible="{Binding QuickLogStatusText, Converter={StaticResource StringToBoolConverter}}">
+                        <Label.Behaviors>
+                            <sharedControls:ScreenReaderStatusAnnouncementBehavior />
+                        </Label.Behaviors>
+                    </Label>
+                    <Button
+                        Grid.Row="2"
+                        Style="{StaticResource ButtonPrimary}"
+                        Text="{loc:LocalizedText Cycle_QuickLog_SaveButton}"
+                        Command="{Binding SaveQuickLogCommand}"
+                        SemanticProperties.Hint="{Binding SaveQuickLogHint}">
+                        <Button.Triggers>
+                            <DataTrigger TargetType="Button" Binding="{Binding SaveQuickLogCommand.IsRunning}" Value="True">
+                                <Setter Property="Text" Value="{loc:LocalizedText Workout_Session_ButtonSaving}" />
+                            </DataTrigger>
+                        </Button.Triggers>
+                    </Button>
+                </Grid>
+
+            </Grid>
+        </Border>
+    </Grid>
+</sharedControls:AnimatedModalView>

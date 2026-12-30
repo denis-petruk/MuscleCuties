@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Text;
 
 namespace MuscleCuties.Infrastructure.PostgreSql.Account.Authentication;
@@ -5,7 +6,16 @@ namespace MuscleCuties.Infrastructure.PostgreSql.Account.Authentication;
 /// <summary>What a verified Apple identity token asserts: the subject, the email when Apple released one, and whether that email is private.</summary>
 public sealed record AppleVerifiedIdentity(string AppleUserId, string? Email);
 
-/// <summary>Why a token was rejected, kept as distinct values so the API can answer invalid-token separately from expired.
+/// <summary>The verification answer: the outcome, and the identity only when the token was accepted.</summary>
+public sealed record AppleIdentityValidationResult(
+    AppleIdentityValidationOutcome Outcome,
+    AppleVerifiedIdentity? Identity = null)
+{
+    /// <summary>True when the token proved an identity.</summary>
+    public bool IsValid => Outcome == AppleIdentityValidationOutcome.Valid && Identity is not null;
+}
+
+/// <summary>Why a token was rejected, kept as distinct values so the API can answer invalid-token separately from expired.</summary>
 public enum AppleIdentityValidationOutcome
 {
     Valid,
@@ -31,7 +41,7 @@ public enum AppleIdentityValidationOutcome
 /// </summary>
 public sealed class AppleIdentityTokenValidator(
     string appleAudience,
-    IReadOnlyDictionary<string, string> applePublicKeysById,
+    IApplePublicKeySource applePublicKeySource,
     TimeProvider timeProvider)
 {
     private const int MaximumIdentityTokenCharacters = 16_384;
@@ -42,68 +52,95 @@ public sealed class AppleIdentityTokenValidator(
     private const long AllowedIssueTimeFutureSeconds = 60;
     private const string AppleIssuer = "https://appleid.apple.com";
 
-    /// <summary>Validates an Apple identity token and returns the subject it proves.</summary>
-    public AppleIdentityValidationOutcome Validate(
-        string? token,
-        string? nonce,
-        out AppleVerifiedIdentity? identity)
+    /// <summary>The stable code the API returns for a rejected token, so each failure has its own message.</summary>
+    public static string FailureCode(AppleIdentityValidationOutcome outcome) => outcome switch
     {
-        identity = null;
+        AppleIdentityValidationOutcome.Expired => "appleTokenExpired",
+        AppleIdentityValidationOutcome.WrongAudience => "appleWrongAudience",
+        AppleIdentityValidationOutcome.InvalidSignature => "appleInvalidSignature",
+        AppleIdentityValidationOutcome.UnknownKey => "appleUnknownKey",
+        AppleIdentityValidationOutcome.WrongIssuer => "appleWrongIssuer",
+        AppleIdentityValidationOutcome.InvalidNonce => "appleInvalidNonce",
+        AppleIdentityValidationOutcome.MissingConfiguration => "appleNotConfigured",
+        _ => "appleInvalidToken"
+    };
+
+    /// <summary>Validates an Apple identity token and returns the outcome with the subject it proves.</summary>
+    public Task<AppleIdentityValidationResult> ValidateAsync(
+        string? token, string? nonce, CancellationToken cancellationToken = default) =>
+        ValidateCoreAsync(token, nonce, requireNonce: true, cancellationToken);
+
+    /// <summary>Validates a token received directly from Apple's refresh-grant response, which has no new nonce.</summary>
+    internal Task<AppleIdentityValidationResult> ValidateRefreshGrantTokenAsync(
+        string? token, CancellationToken cancellationToken = default) =>
+        ValidateCoreAsync(token, null, requireNonce: false, cancellationToken);
+
+    private async Task<AppleIdentityValidationResult> ValidateCoreAsync(
+        string? token, string? nonce, bool requireNonce, CancellationToken cancellationToken)
+    {
         if (string.IsNullOrWhiteSpace(token) || token.Length > MaximumIdentityTokenCharacters ||
-            string.IsNullOrWhiteSpace(nonce))
-            return AppleIdentityValidationOutcome.MissingToken;
-        if (applePublicKeysById.Count == 0 || string.IsNullOrWhiteSpace(appleAudience))
-            return AppleIdentityValidationOutcome.MissingConfiguration;
+            (requireNonce && string.IsNullOrWhiteSpace(nonce)))
+            return new(AppleIdentityValidationOutcome.MissingToken);
+        if (string.IsNullOrWhiteSpace(appleAudience))
+            return new(AppleIdentityValidationOutcome.MissingConfiguration);
 
         var pieces = token.Split('.');
         if (pieces.Length != 3)
-            return AppleIdentityValidationOutcome.InvalidFormat;
+            return new(AppleIdentityValidationOutcome.InvalidFormat);
 
         try
         {
             using var headerDoc = JsonDocument.Parse(Decode(pieces[0]));
             var header = headerDoc.RootElement;
             if (!header.TryGetProperty("alg", out var alg) || alg.GetString() != "RS256")
-                return AppleIdentityValidationOutcome.UnsupportedAlgorithm;
+                return new(AppleIdentityValidationOutcome.UnsupportedAlgorithm);
             if (!header.TryGetProperty("kid", out var kid) || kid.GetString() is not { } keyId ||
-                !applePublicKeysById.TryGetValue(keyId, out var pem))
-                return AppleIdentityValidationOutcome.UnknownKey;
+                string.IsNullOrWhiteSpace(keyId))
+                return new(AppleIdentityValidationOutcome.UnknownKey);
+
+            var publicKeyPem = await applePublicKeySource
+                .FindPublicKeyPemAsync(keyId, cancellationToken)
+                .ConfigureAwait(false);
+            if (string.IsNullOrWhiteSpace(publicKeyPem))
+                return new(AppleIdentityValidationOutcome.UnknownKey);
 
             using var rsa = RSA.Create();
-            rsa.ImportFromPem(pem);
+            rsa.ImportFromPem(publicKeyPem);
             if (rsa.KeySize < MinimumRsaKeyBits || !rsa.VerifyData(
                     Encoding.ASCII.GetBytes($"{pieces[0]}.{pieces[1]}"), Decode(pieces[2]),
                     HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1))
-                return AppleIdentityValidationOutcome.InvalidSignature;
+                return new(AppleIdentityValidationOutcome.InvalidSignature);
 
             using var claimsDoc = JsonDocument.Parse(Decode(pieces[1]));
             var claims = claimsDoc.RootElement;
             var now = timeProvider.GetUtcNow().ToUnixTimeSeconds();
             if (!ReadString(claims, "iss", out var tokenIssuer) || tokenIssuer != AppleIssuer)
-                return AppleIdentityValidationOutcome.WrongIssuer;
+                return new(AppleIdentityValidationOutcome.WrongIssuer);
             if (!ReadString(claims, "aud", out var tokenAudience) || tokenAudience != appleAudience)
-                return AppleIdentityValidationOutcome.WrongAudience;
+                return new(AppleIdentityValidationOutcome.WrongAudience);
             if (!ReadString(claims, "sub", out var appleUserId))
-                return AppleIdentityValidationOutcome.MissingSubject;
-            if (!ReadString(claims, "nonce", out var tokenNonce) || tokenNonce != Hash(nonce))
-                return AppleIdentityValidationOutcome.InvalidNonce;
+                return new(AppleIdentityValidationOutcome.MissingSubject);
+            if (requireNonce && (!ReadString(claims, "nonce", out var tokenNonce) || tokenNonce != Hash(nonce!)))
+                return new(AppleIdentityValidationOutcome.InvalidNonce);
             if (!claims.TryGetProperty("exp", out var exp) || !exp.TryGetInt64(out var expiresAt) ||
                 expiresAt <= now)
-                return AppleIdentityValidationOutcome.Expired;
+                return new(AppleIdentityValidationOutcome.Expired);
             if (!claims.TryGetProperty("iat", out var iat) || !iat.TryGetInt64(out var issuedAt) ||
                 issuedAt > now + AllowedIssueTimeFutureSeconds || expiresAt <= issuedAt)
-                return AppleIdentityValidationOutcome.InvalidIssuedAt;
+                return new(AppleIdentityValidationOutcome.InvalidIssuedAt);
             if (expiresAt - issuedAt > MaximumIdentityLifetimeSeconds)
-                return AppleIdentityValidationOutcome.LifetimeTooLong;
+                return new(AppleIdentityValidationOutcome.LifetimeTooLong);
 
             var email = ReadString(claims, "email", out var tokenEmail) ? tokenEmail : null;
-            identity = new AppleVerifiedIdentity(appleUserId, email);
-            return AppleIdentityValidationOutcome.Valid;
+            return new(
+                AppleIdentityValidationOutcome.Valid,
+                new AppleVerifiedIdentity(appleUserId, email));
         }
         catch (Exception exception) when (exception is FormatException or JsonException or
                                              CryptographicException or ArgumentException)
         {
-            return AppleIdentityValidationOutcome.InvalidFormat;
+            Trace.WriteLine($"AppleIdentityTokenValidator: token validation failed ({exception.GetType().Name}).");
+            return new(AppleIdentityValidationOutcome.InvalidFormat);
         }
     }
 

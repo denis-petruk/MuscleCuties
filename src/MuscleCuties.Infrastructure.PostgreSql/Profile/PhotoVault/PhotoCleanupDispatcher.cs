@@ -86,9 +86,11 @@ public sealed class PhotoCleanupDispatcher(
                     {
                         throw;
                     }
-                    catch
+                    catch (Exception ex)
                     {
                         // A failed owner remains independently retryable; continue to avoid starving later owners.
+                        System.Diagnostics.Trace.WriteLine(
+                            $"[PhotoCleanupDispatcher] Owner cleanup failed ({ex.GetType().Name}).");
                         failed++;
                     }
                     afterOwnerId = ownerId;

@@ -55,13 +55,11 @@ public static class CheckInAndInjuryEndpointMappings
                         body.Bloating,
                         body.WeightKg,
                         body.SleepQuality,
-                        body.Soreness,
                         body.PreviousDayLoad,
                         body.Phase,
                         body.Sleep3dAvg,
                         body.Steps7dAvg,
                         body.PlanningSleepQuality,
-                        body.PlanningSoreness,
                         body.PlanningStress,
                         body.PlanningTimeZoneId,
                         body.PlanningFatigue),
@@ -155,9 +153,13 @@ public static class CheckInAndInjuryEndpointMappings
             {
                 return Results.Conflict(new { code = "ActiveWorkoutPreventsInjury", message = exception.Message });
             }
-            catch (InvalidOperationException exception)
+            catch (InvalidOperationException)
             {
-                return Results.Conflict(new { code = "InjuryUpdateUnavailable", message = exception.Message });
+                return Results.Conflict(new
+                {
+                    code = "InjuryUpdateUnavailable",
+                    message = "Injury update is currently unavailable."
+                });
             }
             catch (ArgumentOutOfRangeException)
             {
@@ -192,13 +194,11 @@ public static class CheckInAndInjuryEndpointMappings
         bool? Bloating,
         decimal? WeightKg = null,
         int? SleepQuality = null,
-        int? Soreness = null,
         decimal? PreviousDayLoad = null,
         string? Phase = null,
         decimal? Sleep3dAvg = null,
         int? Steps7dAvg = null,
         int? PlanningSleepQuality = null,
-        int? PlanningSoreness = null,
         int? PlanningStress = null,
         string? PlanningTimeZoneId = null,
         int? PlanningFatigue = null);

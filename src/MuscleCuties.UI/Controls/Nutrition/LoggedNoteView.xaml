@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<ContentView
+    x:Class="MuscleCuties.UI.Controls.Nutrition.LoggedNoteView"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:loc="clr-namespace:MuscleCuties.UI.Services.Localization"
+    xmlns:sharedControls="clr-namespace:MuscleCuties.UI.Controls.Shared"
+    xmlns:vm="clr-namespace:MuscleCuties.UI.ViewModels.Nutrition"
+    x:DataType="vm:NutritionViewModel">
+
+    <Border Style="{StaticResource StatusToastSurface}" Padding="16,0,8,0">
+        <Grid ColumnDefinitions="Auto,*,Auto">
+            <!-- The check waits for the save; until then the note only names the meal and offers "Undo". -->
+            <sharedControls:LogMark IsOn="{Binding IsLoggedNoteSaved}"
+                                    IsVisible="{Binding IsFailedNoteVisible, Converter={StaticResource InvertedBoolConverter}}"
+                                    Margin="0,0,8,0" VerticalOptions="Center"
+                                    WidthRequest="{StaticResource UiDimension18}" HeightRequest="{StaticResource UiDimension18}" />
+            <Label Grid.Column="1" Text="{Binding LoggedNoteText}"
+                   Style="{StaticResource BodyStrong}"
+                   LineBreakMode="TailTruncation"
+                   MaxLines="1"
+                   Margin="0,8"
+                   VerticalOptions="Center">
+                <Label.Behaviors>
+                    <sharedControls:ScreenReaderStatusAnnouncementBehavior />
+                </Label.Behaviors>
+            </Label>
+            <HorizontalStackLayout Grid.Column="2" Margin="12,0,0,0" VerticalOptions="Center">
+                <Button Text="{Binding LoggedNoteActionText}"
+                        Style="{StaticResource ButtonLink}"
+                        MinimumWidthRequest="{StaticResource BloomTargetSize}"
+                        MinimumHeightRequest="{StaticResource BloomTargetSize}"
+                        Padding="8,0"
+                        Command="{Binding UndoLoggedNoteCommand}" />
+                <!-- Only a meal that was not saved waits for an answer, so only that note can be put away. -->
+                <Grid IsVisible="{Binding IsFailedNoteVisible}"
+                      WidthRequest="{StaticResource BloomTargetSize}"
+                      HeightRequest="{StaticResource BloomTargetSize}"
+                      VerticalOptions="Center">
+                    <Button Style="{StaticResource ButtonLink}"
+                            Padding="0"
+                            WidthRequest="{StaticResource BloomTargetSize}"
+                            HeightRequest="{StaticResource BloomTargetSize}"
+                            SemanticProperties.Description="{loc:LocalizedText Nutrition_LoggedNote_Dismiss}"
+                            Command="{Binding DismissFailedLogsCommand}" />
+                    <Path Style="{StaticResource ModalCloseIcon}"
+                          InputTransparent="True"
+                          AutomationProperties.IsInAccessibleTree="False" />
+                </Grid>
+            </HorizontalStackLayout>
+        </Grid>
+    </Border>
+</ContentView>

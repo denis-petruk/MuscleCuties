@@ -119,8 +119,6 @@ public sealed record WeeklyPerformanceAndRecoveryRecord(
 
             var poorSleep = AverageSleepQuality.HasValue && AverageSleepQuality.Value <= DeloadTriggerRule.PoorSleepQualityThreshold;
             var lowEnergy = AverageEnergy.HasValue && AverageEnergy.Value <= DeloadTriggerRule.LowEnergyThreshold;
-            // Ordinary soreness is not a recovery input (ratified A-8, 2026-11-15): it has no field on
-            // this record, so it cannot turn underperformance into a deload.
             return poorSleep || lowEnergy;
         }
     }

@@ -10,6 +10,8 @@ namespace MuscleCuties.UseCases.Features.Workout.Planning;
 /// </summary>
 public interface IWorkoutPlanningApplicationService
 {
+    Task<ReadyWorkoutPreview> PreviewReadyAsync(Guid userId, ReadyWorkoutRequest request, CancellationToken cancellationToken, bool supportsTimed = false);
+
     Task<StrengthPlanPreviewResponseV020> PreviewPlanAsync(
         Guid userId,
         StrengthPlanPreviewRequestV020 request,
@@ -37,9 +39,13 @@ public sealed class WorkoutPlanningApplicationService(
     CreateStrengthPlanProposalV020UseCase createProposalUseCase,
     AcceptStrengthPlanProposalV020UseCase acceptProposalUseCase,
     GetWorkoutPlanningCatalogUseCase catalogUseCase,
+    PreviewReadyWorkoutUseCase readyUseCase,
     IPlanningClockPort? clockPort = null) : IWorkoutPlanningApplicationService
 {
     private readonly IPlanningClockPort _clockPort = clockPort ?? new SystemPlanningClockPort();
+
+    public Task<ReadyWorkoutPreview> PreviewReadyAsync(Guid userId, ReadyWorkoutRequest request, CancellationToken cancellationToken, bool supportsTimed = false)
+        => readyUseCase.ExecuteAsync(userId, request, cancellationToken, supportsTimed);
 
     /// <summary>Previews a strength plan for the user.</summary>
     public async Task<StrengthPlanPreviewResponseV020> PreviewPlanAsync(

@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<!-- The digits, for when there is no camera or she prefers to type. The camera itself opens full screen before this.
+     One form for the diary sheet and the meal editor. -->
+<ContentView
+    x:Class="MuscleCuties.UI.Controls.Nutrition.FoodLogBarcodeView"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:loc="clr-namespace:MuscleCuties.UI.Services.Localization"
+    xmlns:sharedControls="clr-namespace:MuscleCuties.UI.Controls.Shared"
+    xmlns:vm="clr-namespace:MuscleCuties.UI.ViewModels.Nutrition"
+    x:DataType="vm:IBarcodeEntry">
+
+    <VerticalStackLayout Spacing="{StaticResource UiSpaceControl}">
+        <!-- The camera first: it is the quick way. Without one, the digits lead. -->
+        <Button Text="{loc:LocalizedText Nutrition_Barcode_ScanWithCamera}" IsVisible="{Binding HasCamera}"
+                Clicked="OnTurnOnCameraClicked" Style="{StaticResource ButtonPrimary}"
+                AutomationId="BarcodeTurnOnCamera"
+                SemanticProperties.Hint="{loc:LocalizedText Nutrition_Barcode_ScanWithCameraDescription}">
+            <Button.Triggers>
+                <DataTrigger TargetType="Button" Binding="{Binding IsCameraDenied}" Value="True">
+                    <Setter Property="Text" Value="{loc:LocalizedText Nutrition_Barcode_TurnOnCamera}" />
+                </DataTrigger>
+            </Button.Triggers>
+        </Button>
+
+        <Label Text="{Binding BarcodeScanStatus, Converter={StaticResource LocalizedStringConverter}}"
+               IsVisible="{Binding BarcodeScanStatus, Converter={StaticResource StringToBoolConverter}}"
+               Style="{StaticResource BodyLabel}" LineBreakMode="WordWrap">
+            <Label.Behaviors>
+                <sharedControls:ScreenReaderStatusAnnouncementBehavior />
+            </Label.Behaviors>
+        </Label>
+
+        <VerticalStackLayout Spacing="{StaticResource PresentationFieldSpacing}">
+            <Label Text="{loc:LocalizedText Nutrition_FoodLog_EnterBarcode}" Style="{StaticResource FormFieldLabel}" />
+            <Border Style="{StaticResource InputContainer}">
+                <Entry x:Name="Digits" AutomationId="FoodBarcodeEntry" Text="{Binding BarcodeInputText}"
+                       Placeholder="{loc:LocalizedText Nutrition_FoodLog_BarcodeExample}"
+                       SemanticProperties.Description="{loc:LocalizedText Nutrition_FoodLog_EnterBarcode}" Keyboard="Numeric"
+                       ReturnType="Search" ReturnCommand="{Binding LookupBarcodeCommand}" ReturnCommandParameter="{Binding BarcodeInputText}" />
+            </Border>
+        </VerticalStackLayout>
+
+        <Button Text="{loc:LocalizedText Nutrition_Barcode_Find}" Style="{StaticResource ButtonPrimary}"
+                AutomationId="BarcodeFind"
+                Command="{Binding LookupBarcodeCommand}" CommandParameter="{Binding BarcodeInputText}"
+                IsEnabled="{Binding IsProcessingBarcode, Converter={StaticResource InvertedBoolConverter}}">
+            <Button.Triggers>
+                <DataTrigger TargetType="Button" Binding="{Binding HasCamera}" Value="True">
+                    <Setter Property="Style" Value="{StaticResource ButtonSecondary}" />
+                </DataTrigger>
+            </Button.Triggers>
+        </Button>
+
+        <!-- The barcode is never required: her own food needs only a name and numbers. A code already typed
+             stays with the form, so the next scan finds it. -->
+        <Button Text="{loc:LocalizedText Nutrition_Barcode_EnterByHand}" Command="{Binding EnterScannedFoodByHandCommand}"
+                Style="{StaticResource ButtonLink}" HorizontalOptions="Center" AutomationId="BarcodeEnterByHand" />
+    </VerticalStackLayout>
+</ContentView>

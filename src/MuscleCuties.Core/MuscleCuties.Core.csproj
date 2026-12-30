@@ -7,6 +7,10 @@
     </PropertyGroup>
 
     <ItemGroup>
+        <EmbeddedResource Include="Domain/Nutrition/Planning/Data/*.json" LogicalName="MealPlan.%(Filename)%(Extension)" />
+    </ItemGroup>
+
+    <ItemGroup>
         <InternalsVisibleTo Include="MuscleCuties.Core.Tests"/>
         <InternalsVisibleTo Include="MuscleCuties.Infrastructure"/>
     </ItemGroup>

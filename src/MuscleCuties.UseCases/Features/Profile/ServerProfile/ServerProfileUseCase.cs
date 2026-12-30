@@ -69,7 +69,8 @@ public sealed class ServerProfileUseCase(
     public Task<ServerProfileWriteResult> UpdateNutritionTargetsAsync(UpdateServerNutritionTargetsRequest request, CancellationToken cancellationToken)
     {
         if (request.UserId == Guid.Empty || request.ExpectedVersion <= 0 || request.Targets is null ||
-            request.Targets.Count == 0 || request.Targets.Count > MaximumTargetCount ||
+            (request.ClearTargets ? request.Targets.Count != 0 : request.Targets.Count == 0) ||
+            request.Targets.Count > MaximumTargetCount ||
             request.Targets.Any(target => string.IsNullOrWhiteSpace(target.Key) || target.Key.Length > MaximumTargetKeyLength ||
                                           string.IsNullOrWhiteSpace(target.Value) ||
                                           !float.TryParse(target.Value, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var value) ||

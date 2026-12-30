@@ -18,17 +18,7 @@ internal static class AppModelConfiguration
         builder.HasKey(x => x.Id);
         builder.Property(x => x.Id).HasColumnName("id").ValueGeneratedNever();
         builder.Property(x => x.UserId).HasColumnName("user_id").IsRequired();
-        foreach (var property in builder.Metadata.GetProperties())
-        {
-            property.SetColumnName(ToSnakeCase(property.Name));
-            if (property.ClrType == typeof(decimal) || property.ClrType == typeof(decimal?))
-                property.SetColumnType("numeric");
-            if (property.Name.EndsWith("Json", StringComparison.Ordinal))
-            {
-                property.SetColumnType("jsonb");
-                property.SetValueConverter(JsonTextValueConverter.Instance);
-            }
-        }
+        ApplyPropertyConventions(builder);
 
         builder.HasAlternateKey(x => new { x.UserId, x.Id }).HasName($"uq_{table}_user_id_id");
         builder.HasIndex(x => x.UserId).HasDatabaseName($"ix_{table}_user_id");
@@ -41,6 +31,12 @@ internal static class AppModelConfiguration
         where TEntity : class
     {
         builder.ToTable(table, "app");
+        ApplyPropertyConventions(builder);
+    }
+
+    /// <summary>Column naming and the numeric/jsonb column types every app table shares.</summary>
+    private static void ApplyPropertyConventions<TEntity>(EntityTypeBuilder<TEntity> builder) where TEntity : class
+    {
         foreach (var property in builder.Metadata.GetProperties())
         {
             property.SetColumnName(ToSnakeCase(property.Name));
@@ -284,6 +280,7 @@ public sealed class UserProfileConfiguration : IEntityTypeConfiguration<UserProf
         AppModelConfiguration.ConfigureTenant(builder, "user_profiles");
         builder.HasIndex(x => x.UserId).IsUnique().HasDatabaseName("uq_user_profiles_user_id");
         builder.Property(x => x.ConcurrencyVersion).HasDefaultValue(1).IsConcurrencyToken();
+        builder.Property(x => x.WorkoutWeekdaysAnswered).HasColumnName("workout_weekdays_answered");
         builder.Property(x => x.AvailableWorkoutWeekdaysJson).HasColumnName("available_workout_weekdays_json")
             .HasColumnType("jsonb").IsRequired();
         builder.Property(x => x.ActivitySessionDurationsJson).HasColumnName("activity_session_durations_json")
@@ -388,6 +385,8 @@ public sealed class CycleLogConfiguration : IEntityTypeConfiguration<CycleLogRec
     {
         AppModelConfiguration.ConfigureTenant(builder, "cycle_logs");
         builder.HasIndex(x => new { x.UserId, x.StartDate }).IsDescending(false, true).HasDatabaseName("ix_cycle_logs_owner_start_date_desc");
+        // A removed start's holder is not a cycle. Only the writes that manage it and the account purge look past this.
+        builder.HasQueryFilter(x => x.CycleLength != CycleLogRecord.RemovedStartLength);
     }
 }
 
@@ -433,6 +432,8 @@ public sealed class DailyReadinessLogConfiguration : IEntityTypeConfiguration<Da
         AppModelConfiguration.ConfigureTenant(builder, "daily_readiness_logs");
         builder.HasIndex(x => new { x.UserId, x.Date }).IsDescending(false, true).HasDatabaseName("ix_daily_readiness_logs_owner_date_desc");
         builder.Property(x => x.ReadinessTier).HasConversion<string>();
+        // The baseline retains this column in the scale constraint. Fatigue has its own column.
+        builder.Property<int?>("PlanningSoreness").HasColumnName("planning_soreness");
         builder.Property(x => x.PlanningRevision).HasDefaultValue(InitialPlanningRevision);
         builder.ToTable("daily_readiness_logs", "app", table =>
         {
@@ -778,6 +779,7 @@ public sealed class PhotoUploadIntentConfiguration : IEntityTypeConfiguration<Ph
         builder.Property(x => x.DeclaredSizeBytes).IsRequired();
         builder.Property(x => x.Sha256Checksum).HasMaxLength(64).IsRequired();
         builder.Property(x => x.State).HasMaxLength(16).IsRequired();
+        // The publication receipt columns are text, matching the migration that adds them.
         builder.HasIndex(x => new { x.UserId, x.IdempotencyKey }).IsUnique()
             .HasDatabaseName("uq_photo_upload_intents_owner_idempotency");
         builder.HasIndex(x => x.S3Key).IsUnique()
@@ -806,8 +808,10 @@ public sealed class PhotoObjectCleanupConfiguration : IEntityTypeConfiguration<P
         builder.Property(x => x.Reason).HasMaxLength(32).IsRequired();
         builder.Property(x => x.State).HasMaxLength(16).IsRequired();
         builder.Property(x => x.LastFailureCategory).HasMaxLength(32);
-        builder.HasIndex(x => new { x.UserId, x.PhotoId, x.Reason }).IsUnique()
-            .HasDatabaseName("uq_photo_object_cleanups_owner_photo_reason");
+        // A committed photo can own two objects - the upload key and the published key the
+        // vault serves - so the key, not the reason alone, is what makes a queue row unique.
+        builder.HasIndex(x => new { x.UserId, x.PhotoId, x.S3Key }).IsUnique()
+            .HasDatabaseName("uq_photo_object_cleanups_owner_photo_key");
         builder.HasIndex(x => new { x.NotBeforeUtc, x.CreatedAtUtc })
             .HasDatabaseName("ix_photo_object_cleanups_due");
     }

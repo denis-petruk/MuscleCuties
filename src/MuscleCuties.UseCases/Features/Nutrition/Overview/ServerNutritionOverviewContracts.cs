@@ -21,11 +21,13 @@ public interface IServerNutritionOverviewStore
         Guid userId,
         DateOnly date,
         string breakfastPreference,
+        DayPlanScreenDto? screen = null,
         CancellationToken cancellationToken = default);
 
     Task<DayMealPlanItemDto> RefreshDayMealAsync(
         Guid userId,
         DayMealPlanItemDto item,
+        DateOnly date,
         string breakfastPreference,
         CancellationToken cancellationToken = default);
 
@@ -33,12 +35,18 @@ public interface IServerNutritionOverviewStore
         Guid userId,
         string mealType,
         string breakfastPreference,
-        IReadOnlySet<string>? excludeConceptNames = null,
+        IReadOnlySet<string>? exclude = null,
+        DateOnly? date = null,
         CancellationToken cancellationToken = default);
 
     Task LogMealAsync(
         Guid userId,
         LogMealRequest request,
+        CancellationToken cancellationToken = default);
+
+    Task DeleteMealAsync(
+        Guid userId,
+        Guid requestId,
         CancellationToken cancellationToken = default);
 
     Task UpdateMealAsync(
@@ -95,23 +103,28 @@ public sealed class ServerNutritionOverviewUseCase(IServerNutritionOverviewStore
         Guid userId,
         DateOnly date,
         string breakfastPreference = "Savoury",
+        DayPlanScreenDto? screen = null,
         CancellationToken cancellationToken = default)
     {
         if (userId == Guid.Empty || !NutritionLogRule.IsSupportedDate(date))
             throw new ArgumentOutOfRangeException(nameof(date));
-        return store.GetDayMealPlanAsync(userId, date, breakfastPreference, cancellationToken);
+        if (screen is not null)
+            DayMealRefreshRequest.Validate(screen);
+        return store.GetDayMealPlanAsync(userId, date, breakfastPreference, screen, cancellationToken);
     }
 
     /// <summary>Regenerates one planned meal for a user.</summary>
     public Task<DayMealPlanItemDto> RefreshDayMealAsync(
         Guid userId,
         DayMealPlanItemDto item,
+        DateOnly date,
         string breakfastPreference = "Savoury",
         CancellationToken cancellationToken = default)
     {
-        if (userId == Guid.Empty || item is null)
+        if (userId == Guid.Empty || item is null || !NutritionLogRule.IsSupportedDate(date))
             throw new ArgumentOutOfRangeException(nameof(item));
-        return store.RefreshDayMealAsync(userId, item, breakfastPreference, cancellationToken);
+        DayMealRefreshRequest.Validate(item);
+        return store.RefreshDayMealAsync(userId, item, date, breakfastPreference, cancellationToken);
     }
 
     /// <summary>The meal suggestions for a user's day.</summary>
@@ -119,12 +132,16 @@ public sealed class ServerNutritionOverviewUseCase(IServerNutritionOverviewStore
         Guid userId,
         string mealType,
         string breakfastPreference = "Savoury",
-        IReadOnlySet<string>? excludeConceptNames = null,
+        IReadOnlySet<string>? exclude = null,
+        DateOnly? date = null,
         CancellationToken cancellationToken = default)
     {
         if (userId == Guid.Empty || string.IsNullOrWhiteSpace(mealType))
             throw new ArgumentOutOfRangeException(nameof(mealType));
-        return store.GetMealSuggestionsAsync(userId, mealType, breakfastPreference, excludeConceptNames, cancellationToken);
+        if (exclude is { Count: > DayMealRefreshRequest.MaximumRefusedDishes } ||
+            date is { } day && !NutritionLogRule.IsSupportedDate(day))
+            throw new ArgumentOutOfRangeException(nameof(exclude));
+        return store.GetMealSuggestionsAsync(userId, mealType, breakfastPreference, exclude, date, cancellationToken);
     }
 
     /// <summary>Logs a meal for a user.</summary>
@@ -139,7 +156,18 @@ public sealed class ServerNutritionOverviewUseCase(IServerNutritionOverviewStore
         if (!NutritionLogRule.IsSupportedDate(request.Date) ||
             !NutritionLogRule.IsValidMeal(request.MealType, request.Ingredients?.Select(i => i.Grams).ToArray()))
             throw new ArgumentException("Meal request contains invalid date, meal type, or ingredient amounts.", nameof(request));
-        return store.LogMealAsync(userId, request, cancellationToken);
+        if (request.RequestId == Guid.Empty)
+            throw new ArgumentException("A request ID must not be empty.", nameof(request));
+        return store.LogMealAsync(userId,
+            request with { MealType = NutritionLogRule.CanonicalMealType(request.MealType)! }, cancellationToken);
+    }
+
+    /// <summary>Removes a whole meal that was logged with a request id.</summary>
+    public Task DeleteMealAsync(Guid userId, Guid requestId, CancellationToken cancellationToken = default)
+    {
+        if (userId == Guid.Empty || requestId == Guid.Empty)
+            throw new ArgumentOutOfRangeException(nameof(requestId));
+        return store.DeleteMealAsync(userId, requestId, cancellationToken);
     }
 
     /// <summary>Updates a user's logged meal.</summary>
@@ -155,7 +183,8 @@ public sealed class ServerNutritionOverviewUseCase(IServerNutritionOverviewStore
             !NutritionLogRule.IsSupportedDate(request.Date) ||
             !NutritionLogRule.IsValidMeal(request.MealType, request.Ingredients?.Select(i => i.Grams).ToArray()))
             throw new ArgumentException("Update meal request contains invalid meal ID, date, or ingredient amounts.", nameof(request));
-        return store.UpdateMealAsync(userId, request, cancellationToken);
+        return store.UpdateMealAsync(userId,
+            request with { MealType = NutritionLogRule.CanonicalMealType(request.MealType)! }, cancellationToken);
     }
 
     /// <summary>The ingredient inputs of a user's planned meal.</summary>
@@ -178,18 +207,7 @@ public sealed class ServerNutritionOverviewUseCase(IServerNutritionOverviewStore
         if (userId == Guid.Empty)
             throw new ArgumentOutOfRangeException(nameof(userId));
         ArgumentNullException.ThrowIfNull(request);
-        if (!CustomFoodCreationRule.IsValidRequest(
-                request.Name,
-                request.ServingAmount,
-                request.ServingUnit,
-                request.Calories,
-                request.Protein,
-                request.Carbs,
-                request.Fats,
-                request.IronMilligrams,
-                request.VitaminB12Micrograms,
-                request.VitaminDMicrograms,
-                request.CalciumMilligrams))
+        if (!CustomFoodRequestRule.IsValid(request))
             throw new ArgumentException("Custom food request contains invalid values.", nameof(request));
         return store.CreateCustomFoodAsync(userId, request, cancellationToken);
     }

@@ -8,8 +8,8 @@ public sealed record CycleSymptom(Guid Id, Guid CycleId, DateOnly Date, string T
 public sealed record CycleHistorySnapshot(IReadOnlyList<CycleObservation> Cycles, IReadOnlyList<CycleSymptom> Symptoms);
 /// <summary>A day's phase she recorded by hand, which overrides the projection.</summary>
 public sealed record CycleManualPhaseLog(string Phase, DateOnly LocalDate);
-/// <summary>The minimal history a prediction needs.</summary>
-public sealed record CyclePredictionInputs(IReadOnlyList<CycleObservation> Cycles, int? ProfileCycleLength, CycleManualPhaseLog? ManualPhaseLog = null);
+/// <summary>The minimal history a prediction needs: the cycles, and the phase logs of the latest one in day order.</summary>
+public sealed record CyclePredictionInputs(IReadOnlyList<CycleObservation> Cycles, int? ProfileCycleLength, IReadOnlyList<CycleManualPhaseLog> PhaseLogs);
 /// <summary>A predicted phase for a future day, with the confidence the inputs allow.</summary>
 public sealed record CyclePredictionProjection(
     DateOnly AsOfDate,
@@ -27,7 +27,7 @@ public sealed record CyclePredictionProjection(
 /// <summary>A cycle to store, scoped to its owner.</summary>
 public sealed record SaveCycleObservation(Guid UserId, Guid Id, DateOnly StartDate, DateOnly? EndDate);
 /// <summary>A symptom to store, scoped to its owner.</summary>
-public sealed record SaveCycleSymptom(Guid UserId, Guid Id, Guid CycleId, DateOnly Date, string Type, int Severity, string? Notes);
+public sealed record SaveCycleSymptom(Guid UserId, Guid Id, Guid? CycleId, DateOnly Date, string Type, int Severity, string? Notes);
 
 /// <summary>A conflicting id was reused for a cycle or symptom.</summary>
 public sealed class CycleHistoryIdConflictException : Exception

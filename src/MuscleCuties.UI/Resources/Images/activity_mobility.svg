@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Matches the phase set: outline, flat fill, one shade, one highlight. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+    <path d="M11.2 21.2L29.7 9.2A8.8 10.2 -33 0 1 40.8 26.3L22.3 38.3z" fill="#C6A9EA"/>
+    <path d="M19.8 34.4L38.3 22.4 43 19.5C43.2 22.4 42.6 25.1 40.8 26.3L22.3 38.3z" fill="#A884D7"/>
+    <path d="M23.6 13.2C29.4 15.8 34 22.8 34.7 30.2" fill="none" stroke="#8760C2" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M11.2 21.2L29.7 9.2A8.8 10.2 -33 0 1 40.8 26.3L22.3 38.3z" fill="none" stroke="#8760C2" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <ellipse cx="16.75" cy="29.75" rx="8" ry="10.2" transform="rotate(-33 16.75 29.75)" fill="#F2E8FC" stroke="#8760C2" stroke-width="2.4"/>
+    <ellipse cx="16.75" cy="29.75" rx="3" ry="4.2" transform="rotate(-33 16.75 29.75)" fill="#A884D7" stroke="#8760C2" stroke-width="2"/>
+    <path d="M29.4 13.4L31.6 12" fill="none" stroke="#F2E8FC" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

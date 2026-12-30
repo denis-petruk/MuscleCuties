@@ -1,10 +1,15 @@
 using MuscleCuties.Core.Domain.Onboarding;
+using MuscleCuties.Core.Models.Enums.Users;
+using MuscleCuties.Core.Models.Enums.Workout;
 
 namespace MuscleCuties.UseCases.Features.Onboarding.Quiz;
 
 /// <summary>Commits the quiz answers once and folds them into the profile.</summary>
 public sealed class OnboardingQuizUseCase(IOnboardingQuizStore store) : IOnboardingQuizUseCase
 {
+    /// <summary>The questions the store already holds.</summary>
+    public IReadOnlyList<QuizQuestionDto>? LoadedQuestions => store.LoadedQuestions;
+
     /// <summary>Loads the onboarding quiz questions.</summary>
     public Task<IReadOnlyList<QuizQuestionDto>> LoadQuestionsAsync(
         bool refresh = false, CancellationToken cancellationToken = default)
@@ -40,5 +45,15 @@ public sealed class OnboardingQuizUseCase(IOnboardingQuizStore store) : IOnboard
             return new QuizCommitResult(false, false, validation.ErrorMessage);
 
         return await store.CommitAsync(selections, cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>Completes a fresh journey without the retired questionnaire, using the profile form's optional
+    /// choices and neutral defaults for the server-required answers.</summary>
+    public async Task<QuizCommitResult> CompleteFreshJourneyAsync(
+        UserGoal? goal, string? cyclePhaseKey, Equipment equipment, CancellationToken cancellationToken = default)
+    {
+        var questions = await store.LoadQuestionsAsync(false, cancellationToken).ConfigureAwait(false);
+        var selections = FreshJourneyQuizDefaults.Build(questions, goal, cyclePhaseKey, equipment);
+        return await CommitAsync(selections, cancellationToken).ConfigureAwait(false);
     }
 }

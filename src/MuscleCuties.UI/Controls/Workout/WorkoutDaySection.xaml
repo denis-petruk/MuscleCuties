@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<ContentView
+    x:Class="MuscleCuties.UI.Controls.Workout.WorkoutDaySection"
+    x:Name="Root"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:workoutControls="clr-namespace:MuscleCuties.UI.Controls.Workout"
+    xmlns:workoutModels="clr-namespace:MuscleCuties.UI.Models.UI.Workout"
+    xmlns:sharedControls="clr-namespace:MuscleCuties.UI.Controls.Shared"
+    x:DataType="workoutModels:WorkoutDayGroup">
+
+    <!-- One weekday of the plan: a calendar-style day header and every session that shares it.
+         The day owns the surface and the grouping; activity rows inside it are compact list rows,
+         not a second stack of full cards. -->
+    <Border Style="{StaticResource CardPrimary}"
+            Padding="{StaticResource UiInsets0}">
+        <Border.Triggers>
+            <DataTrigger TargetType="Border" Binding="{Binding IsCompleted}" Value="True">
+                <Setter Property="Stroke"
+                        Value="{DynamicResource AdaptiveActionBrush}" />
+                <Setter Property="StrokeThickness" Value="{StaticResource UiStrokeWidth1_5}" />
+            </DataTrigger>
+        </Border.Triggers>
+
+        <VerticalStackLayout Spacing="{StaticResource UiSpacing0}">
+
+            <Grid Padding="{StaticResource UiInsets16_12}"
+                  ColumnDefinitions="Auto,*"
+                  ColumnSpacing="{StaticResource UiSpaceCompact}"
+                  SemanticProperties.Description="{Binding AccessibilityDescription}"
+                  sharedControls:AccessibilityDecoration.HideAtAccessibilitySize="True">
+                <Border MinimumWidthRequest="{StaticResource UiDimension48}"
+                        MinimumHeightRequest="{StaticResource UiDimension56}"
+                        Padding="{StaticResource UiInsets8_6}"
+                        StrokeThickness="{StaticResource UiStrokeWidth0}"
+                        StrokeShape="{StaticResource UiRoundRectangleRadius16}"
+                        BackgroundColor="{DynamicResource AdaptiveCanvas}"
+                        VerticalOptions="Center">
+                    <VerticalStackLayout Spacing="{StaticResource UiSpacing0}"
+                                         HorizontalOptions="Center"
+                                         VerticalOptions="Center">
+                        <Label Text="{Binding DayLabel}"
+                               Style="{StaticResource CaptionSmallStrong}"
+                               HorizontalTextAlignment="Center"
+                               TextColor="{DynamicResource AdaptiveAction}" />
+                        <Label Text="{Binding DayNumberText}"
+                               Style="{StaticResource SectionTitle}"
+                               FontSize="{StaticResource UiFontSize22}"
+                               HorizontalTextAlignment="Center"
+                               TextColor="{DynamicResource AdaptiveAction}" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <VerticalStackLayout Grid.Column="1"
+                                     Spacing="{StaticResource UiSpaceMicro}"
+                                     VerticalOptions="Center">
+                    <!-- The day name gets a constrained star column so a long single-word day name
+                         wraps instead of running past the card edge at accessibility sizes. -->
+                    <Grid ColumnDefinitions="Auto,*"
+                          ColumnSpacing="{StaticResource UiSpaceTight}">
+                        <BoxView WidthRequest="{StaticResource UiDimension6}"
+                                 HeightRequest="{StaticResource UiDimension6}"
+                                 CornerRadius="{StaticResource UiCornerRadius3}"
+                                 Color="{DynamicResource AdaptiveAction}"
+                                 IsVisible="{Binding IsToday}"
+                                 VerticalOptions="Center"
+                                 InputTransparent="True" />
+                        <Label Grid.Column="1"
+                               Text="{Binding DayName}"
+                               Style="{StaticResource CardTitle}"
+                               LineBreakMode="CharacterWrap"
+                               VerticalOptions="Center" />
+                    </Grid>
+                    <Label Text="{Binding MetaText}"
+                           Style="{StaticResource MutedLabel}"
+                           LineBreakMode="WordWrap" />
+                </VerticalStackLayout>
+            </Grid>
+
+            <!-- Accessibility layout: a wrapped day name needs the full card width, so the date badge
+                 moves above it instead of squeezing it into the star column. -->
+            <VerticalStackLayout Padding="{StaticResource UiInsets16_12}"
+                                 Spacing="{StaticResource UiSpaceCompact}"
+                                 SemanticProperties.Description="{Binding AccessibilityDescription}"
+                                 sharedControls:AccessibilityDecoration.ShowAtAccessibilitySize="True">
+                <Border MinimumWidthRequest="{StaticResource UiDimension48}"
+                        MinimumHeightRequest="{StaticResource UiDimension56}"
+                        Padding="{StaticResource UiInsets8_6}"
+                        StrokeThickness="{StaticResource UiStrokeWidth0}"
+                        StrokeShape="{StaticResource UiRoundRectangleRadius16}"
+                        BackgroundColor="{DynamicResource AdaptiveCanvas}"
+                        HorizontalOptions="Start">
+                    <VerticalStackLayout Spacing="{StaticResource UiSpacing0}"
+                                         HorizontalOptions="Center"
+                                         VerticalOptions="Center">
+                        <Label Text="{Binding DayLabel}"
+                               Style="{StaticResource CaptionSmallStrong}"
+                               HorizontalTextAlignment="Center"
+                               TextColor="{DynamicResource AdaptiveAction}" />
+                        <Label Text="{Binding DayNumberText}"
+                               Style="{StaticResource SectionTitle}"
+                               FontSize="{StaticResource UiFontSize22}"
+                               HorizontalTextAlignment="Center"
+                               TextColor="{DynamicResource AdaptiveAction}" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <VerticalStackLayout Spacing="{StaticResource UiSpaceMicro}">
+                    <Grid ColumnDefinitions="Auto,*"
+                          ColumnSpacing="{StaticResource UiSpaceTight}">
+                        <BoxView WidthRequest="{StaticResource UiDimension6}"
+                                 HeightRequest="{StaticResource UiDimension6}"
+                                 CornerRadius="{StaticResource UiCornerRadius3}"
+                                 Color="{DynamicResource AdaptiveAction}"
+                                 IsVisible="{Binding IsToday}"
+                                 VerticalOptions="Center"
+                                 InputTransparent="True" />
+                        <Label Grid.Column="1"
+                               Text="{Binding DayName}"
+                               Style="{StaticResource CardTitle}"
+                               LineBreakMode="CharacterWrap"
+                               VerticalOptions="Center" />
+                    </Grid>
+                    <Label Text="{Binding MetaText}"
+                           Style="{StaticResource MutedLabel}"
+                           LineBreakMode="WordWrap" />
+                </VerticalStackLayout>
+            </VerticalStackLayout>
+
+            <BoxView HeightRequest="{StaticResource UiStrokeWidth1}"
+                     Color="{AppThemeBinding Light={StaticResource CardHairlineLight},
+                                             Dark={StaticResource CardHairlineDark}}" />
+
+            <VerticalStackLayout Padding="{StaticResource UiInsets16_12}"
+                                 Spacing="{StaticResource UiSpaceTight}"
+                                 BindableLayout.ItemsSource="{Binding Items}">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="workoutModels:WorkoutItem">
+                        <workoutControls:WorkoutActivityCard
+                            OpenCommand="{Binding OpenCommand, Source={x:Reference Root}}"
+                            ToggleOptionalCommand="{Binding ToggleOptionalCommand, Source={x:Reference Root}}"
+                            ToggleEasierAlternativeCommand="{Binding ToggleEasierAlternativeCommand, Source={x:Reference Root}}"
+                            RescheduleCommand="{Binding RescheduleCommand, Source={x:Reference Root}}"
+                            CommandParameter="{Binding .}" />
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </VerticalStackLayout>
+        </VerticalStackLayout>
+    </Border>
+</ContentView>

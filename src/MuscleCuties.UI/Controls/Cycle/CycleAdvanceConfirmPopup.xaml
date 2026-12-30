@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<sharedControls:AnimatedModalView
+    x:Class="MuscleCuties.UI.Controls.Cycle.CycleAdvanceConfirmPopup"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:loc="clr-namespace:MuscleCuties.UI.Services.Localization"
+    xmlns:sharedControls="clr-namespace:MuscleCuties.UI.Controls.Shared"
+    xmlns:vm="clr-namespace:MuscleCuties.UI.ViewModels.Cycle"
+    x:DataType="vm:CycleViewModel"
+    IsOpen="{Binding IsAdvanceConfirmPopupVisible}"
+    ZIndex="3">
+
+    <Grid>
+        <BoxView Style="{StaticResource ModalBackdrop}">
+            <BoxView.GestureRecognizers>
+                <TapGestureRecognizer Command="{Binding CloseAdvanceConfirmCommand}" />
+            </BoxView.GestureRecognizers>
+        </BoxView>
+
+        <Border
+            x:Name="SheetSurface"
+            Style="{StaticResource ModalSurface}"
+            MaximumHeightRequest="{StaticResource ModalSheetMaximumHeight}"
+            VerticalOptions="End">
+            <Border.GestureRecognizers>
+                <TapGestureRecognizer /> <!-- Absorb tap inside dialog -->
+            </Border.GestureRecognizers>
+
+            <Grid RowDefinitions="Auto, Auto, *, Auto" RowSpacing="{StaticResource UiSpacing0}">
+                <Grid ColumnDefinitions="*, Auto" ColumnSpacing="{StaticResource UiSpaceCompact}" Padding="{DynamicResource PresentationModalHeaderPadding}">
+                    <Label
+                        Text="{Binding AdvanceConfirmTitle}"
+                        Style="{StaticResource ModalTitle}"
+                        VerticalOptions="Center"
+                        LineBreakMode="WordWrap"
+                        SemanticProperties.HeadingLevel="Level2" />
+
+                    <Border
+                        Grid.Column="1"
+                        Style="{StaticResource ModalIconButton}"
+                        SemanticProperties.Description="{loc:LocalizedText Common_Close}">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding CloseAdvanceConfirmCommand}" />
+                        </Border.GestureRecognizers>
+                        <Path
+                            Style="{StaticResource ModalCloseIcon}"
+                            Aspect="Uniform"
+                            WidthRequest="{StaticResource UiDimension14}"
+                            HeightRequest="{StaticResource UiDimension14}"
+                            HorizontalOptions="Center"
+                            VerticalOptions="Center" />
+                    </Border>
+                </Grid>
+
+                <BoxView Grid.Row="1" Style="{StaticResource ModalDivider}" />
+
+                <ScrollView Grid.Row="2">
+                    <Label
+                        Text="{Binding AdvanceConfirmMessage}"
+                        Style="{StaticResource MutedLabel}"
+                        Padding="{DynamicResource PresentationModalBodyPadding}"
+                        LineBreakMode="WordWrap" />
+                </ScrollView>
+
+                <Button
+                    Grid.Row="3"
+                    Margin="{DynamicResource PresentationActionFooterPadding}"
+                    Style="{StaticResource ButtonPrimary}"
+                    Shadow="{x:Null}"
+                    Text="{Binding AdvanceConfirmAction}"
+                    Command="{Binding ConfirmAdvanceCommand}" />
+            </Grid>
+        </Border>
+    </Grid>
+</sharedControls:AnimatedModalView>

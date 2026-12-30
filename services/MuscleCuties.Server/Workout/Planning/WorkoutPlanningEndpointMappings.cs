@@ -8,6 +8,7 @@ namespace MuscleCuties.Server.Workout.Planning;
 /// <summary>The plan-generation and regeneration routes.</summary>
 public static class WorkoutPlanningEndpointMappings
 {
+    internal const string ReadyPreviewRoute = "/api/v1/workouts/ready-preview";
     private const string CatalogRoute = "/api/v1/workouts/catalog";
     private const string StrengthPreviewRoute = "/api/v1/workouts/plan/strength-preview";
     private const string ReconcileRoute = "/api/v1/workouts/plan/reconcile";
@@ -82,6 +83,29 @@ public static class WorkoutPlanningEndpointMappings
                 return Results.Ok(new WorkoutReconciliationResponse(outcome.ToString()));
             })
             .RequireAuthorization();
+
+        endpoints.MapPost(ReadyPreviewRoute, async (HttpRequest http, ClaimsPrincipal principal,
+            [FromServices] IWorkoutPlanningApplicationService planning, CancellationToken cancellationToken) =>
+        {
+            if (!ApiApplication.TryGetUserId(principal, out var owner)) return Results.Unauthorized();
+            if (!http.HasJsonContentType()) return Results.StatusCode(StatusCodes.Status415UnsupportedMediaType);
+            ReadyWorkoutRequest? request;
+            try { request = await http.ReadFromJsonAsync<ReadyWorkoutRequest>(cancellationToken); }
+            catch (System.Text.Json.JsonException) { request = null; }
+            if (request is null) return Results.BadRequest(PreviewReadyWorkoutUseCase.InvalidRequest());
+            const string capability = "X-Ready-Timed";
+            var supportsTimed = http.Headers[capability] is { Count: 1 } values && values[0] == "1";
+            var result = await planning.PreviewReadyAsync(owner, request, cancellationToken, supportsTimed);
+            if (supportsTimed) http.HttpContext.Response.Headers[capability] = "1";
+            return Results.Json(result, statusCode: result.Outcome switch
+            {
+                "TimedRepresentationRequired" => StatusCodes.Status406NotAcceptable,
+                "InvalidData" => StatusCodes.Status400BadRequest,
+                "ServiceUnavailable" => StatusCodes.Status503ServiceUnavailable,
+                "SearchFailure" => StatusCodes.Status500InternalServerError,
+                _ => StatusCodes.Status200OK
+            });
+        }).RequireAuthorization();
 
         endpoints.MapPost(StrengthPreviewRoute, async (
                 StrengthPlanPreviewRequestV020 request,
@@ -203,8 +227,14 @@ public static class WorkoutPlanningEndpointMappings
             { return Results.Conflict(new { code = ErrorCodeWorkoutPreviewOpen, message = exception.Message }); }
             catch (WorkoutPlanningInputsChangedException exception)
             { return Results.Conflict(new { code = ErrorCodeWorkoutPlanningInputsChanged, message = exception.Message }); }
-            catch (InvalidOperationException exception)
-            { return Results.Conflict(new { code = ErrorCodeWorkoutAnswersUnavailable, message = exception.Message }); }
+            catch (InvalidOperationException)
+            {
+                return Results.Conflict(new
+                {
+                    code = ErrorCodeWorkoutAnswersUnavailable,
+                    message = "Workout planning answers cannot be updated right now."
+                });
+            }
         }).RequireAuthorization();
 
         return endpoints;

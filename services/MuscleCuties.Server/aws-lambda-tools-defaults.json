@@ -1,0 +1,13 @@
+{
+  "Information": [
+    "AWS Lambda (.NET 10) packaging profile for MuscleCuties.Server behind API Gateway HTTP API v2 and Amazon RDS Proxy. Deployment goes through infra/cloudformation/app.yaml and tools/deployment/deploy_release.py; do not run dotnet lambda deploy-function with this file, because it replaces the whole environment map and would remove the secret variables."
+  ],
+  "configuration": "Release",
+  "framework": "net10.0",
+  "function-runtime": "dotnet10",
+  "function-memory-size": 3008,
+  "function-timeout": 27,
+  "function-handler": "MuscleCuties.Server",
+  "function-architecture": "arm64",
+  "environment-variables": "\"ASPNETCORE_ENVIRONMENT\"=\"Staging\""
+}

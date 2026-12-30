@@ -1,0 +1,438 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
+
+    <Color x:Key="Primary">#C85A87</Color>
+    <Color x:Key="PrimaryDark">#A6446D</Color>
+    <Color x:Key="ActionSurfaceDark">#F0B8CF</Color>
+    <Color x:Key="ActionPressedLight">#96405F</Color>
+    <Color x:Key="DisabledTextLight">#6E5560</Color>
+    <Color x:Key="DisabledTextDark">#D7B8C5</Color>
+    <Color x:Key="Secondary">#F9E7E5</Color>
+    <Color x:Key="SecondaryDarkText">#F0B8CF</Color>
+    <Color x:Key="ActionPrimaryLight">#B24E76</Color>
+    <Color x:Key="ActionSecondaryLight">#67444F</Color>
+    <!-- Corrected from the proposed #A47F8D so an essential boundary clears 3:1 on CardSurfaceSecondary. -->
+    <Color x:Key="ControlBoundaryLight">#96707F</Color>
+    <Color x:Key="ControlBoundaryDark">#C9A6B4</Color>
+
+    <Color x:Key="PageBackground">#FFFAF6</Color>
+    <!-- Dusk: the legacy page and footer surfaces equal the Dusk canvas, so a pinned footer is not a darker band. -->
+    <Color x:Key="PageBackgroundDark">#362A3B</Color>
+    <!-- The warm surface the background wash settles on; pinned footers and their fade stops use it. -->
+    <Color x:Key="SurfaceWarmLight">#FFFBF7</Color>
+    <Color x:Key="SurfaceWarmDark">#362A3B</Color>
+    <!-- The Workout tab's scroll surface, which its pinned header fade must match exactly. -->
+    <Color x:Key="WorkoutScrollSurfaceLight">#FFF3EA</Color>
+    <Color x:Key="WorkoutScrollSurfaceDark">#36242D</Color>
+
+    <!-- The canvas carries a barely-there sunrise wash instead of one flat fill: pages feel
+         lit from the top while body text still sits on the same warm cream. -->
+    <LinearGradientBrush x:Key="WarmPageBackgroundLight" StartPoint="0,0" EndPoint="0.15,1">
+        <GradientStop Color="#FFF0E6" Offset="0" />
+        <GradientStop Color="#FFF7F1" Offset="0.42" />
+        <GradientStop Color="#FFFBF7" Offset="1" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="WarmPageBackgroundDark" StartPoint="0,0" EndPoint="0.15,1">
+        <GradientStop Color="{StaticResource PageBackgroundDark}" Offset="0" />
+        <GradientStop Color="{StaticResource PageBackgroundDark}" Offset="1" />
+    </LinearGradientBrush>
+
+    <Color x:Key="CardSurface">#FFFDFB</Color>
+    <Color x:Key="CardSurfaceDark">#3A2931</Color>
+    <Color x:Key="CardSurfaceSecondary">#FCEEE8</Color>
+    <Color x:Key="CardSurfaceSecondaryDark">#46313B</Color>
+    <Color x:Key="CardHairlineLight">#F3E1D9</Color>
+    <Color x:Key="CardHairlineDark">#4F3842</Color>
+
+    <!-- A sunlit card surface: the top edge catches the page light and the bottom settles a
+         step warmer, so a stack of cards reads as warm paper rather than identical white tiles.
+         The stops stay within a few points of CardSurface, so text contrast is unchanged. -->
+    <LinearGradientBrush x:Key="CardSurfaceGradientLight" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#FFFEFC" Offset="0" />
+        <GradientStop Color="#FFF6EF" Offset="1" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="CardSurfaceGradientDark" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#3C2B33" Offset="0" />
+        <GradientStop Color="#372630" Offset="1" />
+    </LinearGradientBrush>
+
+    <!-- Shared scroll-body fade for bottom sheets with pinned actions: the copy dissolves into the
+         footer surface instead of ending in a hard cut, so more content below reads as scrollable. -->
+    <LinearGradientBrush x:Key="ModalSheetBodyFadeLight" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#00FFFDFB" Offset="0" />
+        <GradientStop Color="{StaticResource CardSurface}" Offset="1" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="ModalSheetBodyFadeDark" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#003A2931" Offset="0" />
+        <GradientStop Color="{StaticResource CardSurfaceDark}" Offset="1" />
+    </LinearGradientBrush>
+
+
+    <Color x:Key="AccentSurface">#FFF2ED</Color>
+    <!-- Same channel as AccentSurfaceDeepDark: an accent tint has to read as a lift above
+         CardSurfaceDark (#3A2931), otherwise every accent tile in dark sits on the card's own value
+         and disappears. -->
+    <Color x:Key="AccentSurfaceDark">#4C3942</Color>
+    <Color x:Key="RestStatusBadgeSurfaceLight">#F3E1E3</Color>
+    <Color x:Key="RestStatusBadgeSurfaceDark">#55344D</Color>
+    <Color x:Key="RestDaySurfaceLight">#F8EBE7</Color>
+    <Color x:Key="RestDaySurfaceDark">#4A3143</Color>
+    <Color x:Key="RecoverySurfaceLight">#E0F2F1</Color>
+    <Color x:Key="RecoverySurfaceDark">#1A3A38</Color>
+    <Color x:Key="RecoveryTextLight">#1F6F68</Color>
+    <Color x:Key="RecoveryTextDark">#7ECBC5</Color>
+    <Color x:Key="TranslucentPageSurfaceLight">#EEFFF8F3</Color>
+    <Color x:Key="TranslucentPageSurfaceDark">#EE2B1D24</Color>
+    <Color x:Key="WorkoutBusyScrim">#40000000</Color>
+    <Color x:Key="ChoiceSelectedSurfaceLight">#FCEAE7</Color>
+    <Color x:Key="ChoiceSelectedSurfaceDark">#603447</Color>
+    <Color x:Key="ChoiceSelectedStrokeLight">#A6446D</Color>
+    <Color x:Key="ChoiceSelectedStrokeDark">#F0B8CF</Color>
+    <Color x:Key="ActivitySelectedStrokeLight">#8F2F59</Color>
+    <Color x:Key="ActivityUnselectedStrokeLight">#A58492</Color>
+    <Color x:Key="ActivitySelectedSubtitleLight">#3D2C34</Color>
+    <Color x:Key="ActivityDescriptionDark">#E0CFD7</Color>
+
+    <!-- Fields are warm cushions, a step pinker than the cream page rather than white boxes, so a
+         form reads as part of the brand's blush palette. -->
+    <Color x:Key="InputSurface">#FCEEE8</Color>
+    <Color x:Key="InputSurfaceDark">#3E2C35</Color>
+    <Color x:Key="InputStroke">#A8828C</Color>
+    <Color x:Key="InputStrokeDark">#5A424C</Color>
+    <!-- A field boundary is its own role on both appearances: the shared stroke above also paints
+         dividers and slider tracks, so it must not move when a field needs a clearer edge. Measured
+         on the cushions: light 3.92:1, dark 3.61:1, both above the 3:1 control boundary. -->
+    <Color x:Key="InputBoundaryLight">#9B6A79</Color>
+    <Color x:Key="InputBoundaryDark">#A47C8B</Color>
+
+    <Color x:Key="TextPrimary">#2B1D24</Color>
+    <Color x:Key="TextPrimaryDark">#F8EEF4</Color>
+    <Color x:Key="TextSecondary">#5F4550</Color>
+    <Color x:Key="TextSecondaryDark">#D7BFCA</Color>
+    <!-- Hints inside empty fields: clearly softer than typed text, still 4.5:1 on canvas and petal. -->
+    <Color x:Key="PlaceholderTextLight">#7F5F6B</Color>
+    <Color x:Key="PlaceholderTextDark">#C0A2AE</Color>
+    <Color x:Key="TextAccent">#A6446D</Color>
+    <Color x:Key="PrivacyShieldSurface">#FA2B1D24</Color>
+
+    <Color x:Key="White">#FFFFFF</Color>
+    <Color x:Key="Black">#000000</Color>
+    <Color x:Key="ModalScrim">#802B1D24</Color>
+    <Color x:Key="PrimaryLightOverlay">#26C85A87</Color>
+    <Color x:Key="WhiteOverlaySubtle">#22FFFFFF</Color>
+    <Color x:Key="LightInkOverlay">#332B1D24</Color>
+
+
+    <Color x:Key="ErrorLight">#A72E27</Color>
+    <Color x:Key="ErrorDark">#F08B8B</Color>
+    <!-- Corrected from the proposed #2F7D4D so success text clears 4.5:1 on CardSurfaceSecondary. -->
+    <Color x:Key="SuccessLight">#2C7548</Color>
+    <Color x:Key="SuccessDark">#7FD197</Color>
+    <Color x:Key="WarningSurfaceLight">#FFF3E0</Color>
+    <Color x:Key="WarningSurfaceDark">#332B1A</Color>
+    <Color x:Key="WarningAccentLight">#7B4E00</Color>
+    <Color x:Key="WarningAccentDark">#E0A345</Color>
+
+    <Color x:Key="CyclePhaseMenstrualLight">#F9D6D8</Color>
+    <Color x:Key="CyclePhaseFollicularLight">#D6EED6</Color>
+    <Color x:Key="CyclePhaseOvulatoryLight">#FFF0C4</Color>
+    <Color x:Key="CyclePhaseLutealLight">#E8D8F5</Color>
+    <Color x:Key="CyclePhaseDefaultLight">#F8DFF1</Color>
+    <Color x:Key="CyclePhaseDefaultDark">#5A3C50</Color>
+
+    <Color x:Key="CyclePhaseMenstrualTextLight">#7A3A48</Color>
+    <Color x:Key="CyclePhaseMenstrualTextDark">#F9D6D8</Color>
+    <Color x:Key="CyclePhaseFollicularTextLight">#3A6B3A</Color>
+    <Color x:Key="CyclePhaseFollicularTextDark">#D6EED6</Color>
+    <Color x:Key="CyclePhaseOvulatoryTextLight">#7A6000</Color>
+    <Color x:Key="CyclePhaseOvulatoryTextDark">#FFF0C4</Color>
+    <Color x:Key="CyclePhaseLutealTextLight">#5A3B80</Color>
+    <Color x:Key="CyclePhaseLutealTextDark">#E8D8F5</Color>
+
+    <!-- Flat Bloom palette: one palette, two appearances. AppThemeResources publishes the Day or Dusk
+         set from the iOS appearance; these are the Day defaults shared styles bind live. The legacy
+         action/surface/edge role names stay as aliases until each tab adopts the role names above. -->
+    <Color x:Key="AdaptiveCanvas">#FFFAF6</Color>
+    <Color x:Key="AdaptiveInk">#422437</Color>
+    <Color x:Key="AdaptiveMuted">#785864</Color>
+    <Color x:Key="AdaptiveAccent">#982F55</Color>
+    <Color x:Key="AdaptiveOnAccent">#FFFFFF</Color>
+    <Color x:Key="AdaptivePetal">#FBE6E7</Color>
+    <Color x:Key="AdaptiveHairline">#EDDBD9</Color>
+    <Color x:Key="AdaptiveInputEdge">#9E7D8A</Color>
+    <Color x:Key="AdaptiveAction">#982F55</Color>
+    <Color x:Key="AdaptiveSurface">#FFFAF6</Color>
+    <Color x:Key="AdaptiveOnAction">#FFFFFF</Color>
+    <Color x:Key="AdaptiveEdge">#EDDBD9</Color>
+    <Color x:Key="AdaptiveHighlight">#FBE6E7</Color>
+    <x:String x:Key="AdaptiveAssetKey">neutral</x:String>
+    <FileImageSource x:Key="AdaptiveBackIcon" File="nav_back.png" />
+    <SolidColorBrush x:Key="AdaptiveAccentBrush" Color="{StaticResource AdaptiveAccent}" />
+    <SolidColorBrush x:Key="AdaptiveActionBrush" Color="{StaticResource AdaptiveAccent}" />
+    <SolidColorBrush x:Key="AdaptiveInkBrush" Color="{StaticResource AdaptiveInk}" />
+    <SolidColorBrush x:Key="AdaptiveOnActionBrush" Color="{StaticResource AdaptiveOnAction}" />
+    <SolidColorBrush x:Key="AdaptiveOnAccentBrush" Color="{StaticResource AdaptiveOnAccent}" />
+    <SolidColorBrush x:Key="AdaptiveCanvasBrush" Color="{StaticResource AdaptiveCanvas}" />
+    <SolidColorBrush x:Key="AdaptiveSurfaceBrush" Color="{StaticResource AdaptiveCanvas}" />
+    <SolidColorBrush x:Key="AdaptiveEdgeBrush" Color="{StaticResource AdaptiveHairline}" />
+    <SolidColorBrush x:Key="AdaptiveHairlineBrush" Color="{StaticResource AdaptiveHairline}" />
+    <SolidColorBrush x:Key="AdaptivePetalBrush" Color="{StaticResource AdaptivePetal}" />
+    <SolidColorBrush x:Key="AdaptiveHighlightBrush" Color="{StaticResource AdaptivePetal}" />
+    <SolidColorBrush x:Key="AdaptiveMutedBrush" Color="{StaticResource AdaptiveMuted}" />
+    <SolidColorBrush x:Key="AdaptiveInputEdgeBrush" Color="{StaticResource AdaptiveInputEdge}" />
+
+    <!-- Cycle-scoped phase key (B13, B14 only): the four pale fills from the snapshot. No app
+         palette role uses these; labels always accompany colour. -->
+    <Color x:Key="CycleKeyMenstrualFill">#E7AFBF</Color>
+    <Color x:Key="CycleKeyFollicularFill">#AFD6BE</Color>
+    <Color x:Key="CycleKeyOvulatoryFill">#F0CC8E</Color>
+    <Color x:Key="CycleKeyLutealFill">#D3BDEA</Color>
+
+    <Color x:Key="ReadinessHighLight">#2F7D4D</Color>
+    <Color x:Key="ReadinessHighDark">#7FD197</Color>
+
+
+    <!-- Hydration keeps its own hue so it never reads as recovery or sleep, but the family is a warm
+         sea glass instead of cobalt: the pale tint sits on cream without a cold note. -->
+    <Color x:Key="WaterLight">#3F8B86</Color>
+    <Color x:Key="WaterDark">#8FD2CB</Color>
+    <!-- The icon reads on cream, but 13 pt label text needs a deeper ink: 5.4:1 on the
+         card and 5.1:1 on the inset panel. -->
+    <Color x:Key="WaterTextLight">#2C6A66</Color>
+    <Color x:Key="WaterSurfaceLight">#E8F2EF</Color>
+    <Color x:Key="WaterSurfaceDark">#1F3A38</Color>
+    <Color x:Key="SleepLight">#745FA8</Color>
+    <Color x:Key="SleepDark">#C8B8F4</Color>
+    <Color x:Key="SleepSurfaceLight">#F1ECFF</Color>
+    <Color x:Key="SleepSurfaceDark">#342E4A</Color>
+
+    <!-- Daily check-in scales: each rating gets its own hue and a five-step tint ramp, so sleep,
+         energy and fatigue no longer read as three copies of the same outlined row. -->
+    <Color x:Key="CheckInSleepAccentLight">#745FA8</Color>
+    <Color x:Key="CheckInSleepAccentDark">#C8B8F4</Color>
+    <Color x:Key="CheckInSleepSurfaceLight">#F1ECFF</Color>
+    <Color x:Key="CheckInSleepSurfaceDark">#342E4A</Color>
+    <Color x:Key="CheckInSleepBoundaryLight">#CC745FA8</Color>
+    <Color x:Key="CheckInSleepBoundaryDark">#CCC8B8F4</Color>
+    <Color x:Key="CheckInSleepTint1Light">#14745FA8</Color>
+    <Color x:Key="CheckInSleepTint2Light">#1F745FA8</Color>
+    <Color x:Key="CheckInSleepTint3Light">#29745FA8</Color>
+    <Color x:Key="CheckInSleepTint4Light">#33745FA8</Color>
+    <Color x:Key="CheckInSleepTint5Light">#3D745FA8</Color>
+    <Color x:Key="CheckInSleepTint1Dark">#26C8B8F4</Color>
+    <Color x:Key="CheckInSleepTint2Dark">#33C8B8F4</Color>
+    <Color x:Key="CheckInSleepTint3Dark">#40C8B8F4</Color>
+    <Color x:Key="CheckInSleepTint4Dark">#4DC8B8F4</Color>
+    <Color x:Key="CheckInSleepTint5Dark">#59C8B8F4</Color>
+
+    <Color x:Key="CheckInEnergyAccentLight">#A6446D</Color>
+    <Color x:Key="CheckInEnergyAccentDark">#F0B8CF</Color>
+    <Color x:Key="CheckInEnergySurfaceLight">#F9E7E5</Color>
+    <Color x:Key="CheckInEnergySurfaceDark">#4C3942</Color>
+    <Color x:Key="CheckInEnergyBoundaryLight">#CCA6446D</Color>
+    <Color x:Key="CheckInEnergyBoundaryDark">#CCF0B8CF</Color>
+    <Color x:Key="CheckInEnergyTint1Light">#14A6446D</Color>
+    <Color x:Key="CheckInEnergyTint2Light">#1FA6446D</Color>
+    <Color x:Key="CheckInEnergyTint3Light">#29A6446D</Color>
+    <Color x:Key="CheckInEnergyTint4Light">#33A6446D</Color>
+    <Color x:Key="CheckInEnergyTint5Light">#3DA6446D</Color>
+    <Color x:Key="CheckInEnergyTint1Dark">#26F0B8CF</Color>
+    <Color x:Key="CheckInEnergyTint2Dark">#33F0B8CF</Color>
+    <Color x:Key="CheckInEnergyTint3Dark">#40F0B8CF</Color>
+    <Color x:Key="CheckInEnergyTint4Dark">#4DF0B8CF</Color>
+    <Color x:Key="CheckInEnergyTint5Dark">#59F0B8CF</Color>
+
+    <Color x:Key="CheckInFatigueAccentLight">#1F6F68</Color>
+    <Color x:Key="CheckInFatigueAccentDark">#7ECBC5</Color>
+    <Color x:Key="CheckInFatigueSurfaceLight">#E0F2F1</Color>
+    <Color x:Key="CheckInFatigueSurfaceDark">#1A3A38</Color>
+    <Color x:Key="CheckInFatigueBoundaryLight">#CC1F6F68</Color>
+    <Color x:Key="CheckInFatigueBoundaryDark">#CC7ECBC5</Color>
+    <Color x:Key="CheckInFatigueTint1Light">#141F6F68</Color>
+    <Color x:Key="CheckInFatigueTint2Light">#1F1F6F68</Color>
+    <Color x:Key="CheckInFatigueTint3Light">#291F6F68</Color>
+    <Color x:Key="CheckInFatigueTint4Light">#331F6F68</Color>
+    <Color x:Key="CheckInFatigueTint5Light">#3D1F6F68</Color>
+    <Color x:Key="CheckInFatigueTint1Dark">#267ECBC5</Color>
+    <Color x:Key="CheckInFatigueTint2Dark">#337ECBC5</Color>
+    <Color x:Key="CheckInFatigueTint3Dark">#407ECBC5</Color>
+    <Color x:Key="CheckInFatigueTint4Dark">#4D7ECBC5</Color>
+    <Color x:Key="CheckInFatigueTint5Dark">#597ECBC5</Color>
+
+    <!-- Macros as on the B15, B16 and B21 artboards: berry, mustard, green. Every use carries a label. Dusk
+         lightens mustard and green: the artboard green is below 3:1 on the Dusk canvas. -->
+    <Color x:Key="ProteinLight">#982F55</Color>
+    <Color x:Key="ProteinDark">#FFB3C9</Color>
+    <Color x:Key="CarbsLight">#B07A1E</Color>
+    <Color x:Key="CarbsDark">#E0AE5C</Color>
+    <Color x:Key="FatsLight">#3F6B50</Color>
+    <Color x:Key="FatsDark">#8FBF9F</Color>
+    <!-- The fat gram value is text, so it uses a deeper clay than the icon: 6.4:1 on the light card
+         and 6.2:1 on the dark card, where FatsLight measures under 4.5:1. -->
+    <Color x:Key="FatsTextLight">#8A4A2E</Color>
+    <Color x:Key="ShadowColor">#4A2732</Color>
+    <SolidColorBrush x:Key="ShadowBrush" Color="{StaticResource ShadowColor}" />
+
+    <Color x:Key="PhaseThemeMenstrualBackgroundDark">#482B33</Color>
+    <Color x:Key="PhaseThemeFollicularBackgroundDark">#243B27</Color>
+    <Color x:Key="PhaseThemeOvulatoryBackgroundDark">#3E3218</Color>
+    <Color x:Key="PhaseThemeLutealBackgroundDark">#362548</Color>
+    <Color x:Key="PhaseThemeMenstrualDividerLight">#E8B7BE</Color>
+    <Color x:Key="PhaseThemeMenstrualDividerDark">#7A4A54</Color>
+    <Color x:Key="PhaseThemeFollicularDividerLight">#B8D9B8</Color>
+    <Color x:Key="PhaseThemeFollicularDividerDark">#447146</Color>
+    <Color x:Key="PhaseThemeOvulatoryDividerLight">#E6CF88</Color>
+    <Color x:Key="PhaseThemeOvulatoryDividerDark">#776516</Color>
+    <Color x:Key="PhaseThemeLutealDividerLight">#D4BCEB</Color>
+    <Color x:Key="PhaseThemeLutealDividerDark">#5A3F78</Color>
+    <Color x:Key="PhaseThemeMenstrualPredictionLight">#B86B78</Color>
+    <Color x:Key="PhaseThemeFollicularPredictionLight">#679B67</Color>
+    <Color x:Key="PhaseThemeOvulatoryPredictionLight">#B08A00</Color>
+    <Color x:Key="PhaseThemeLutealPredictionLight">#8B6AB8</Color>
+    <Color x:Key="PhaseThemeSelectedDaySurfaceLight">#F6DDE6</Color>
+    <Color x:Key="PhaseThemeSelectedDaySurfaceDark">#4A3240</Color>
+    <Color x:Key="CycleNeutralTextLight">#8B6C79</Color>
+    <Color x:Key="CycleNeutralTodaySurface">#5B3F4B</Color>
+    <Color x:Key="CycleNeutralSurfaceLight">#F6EFEA</Color>
+    <Color x:Key="CycleFallbackTextLight">#5F4550</Color>
+    <Color x:Key="CycleStripDefaultStrokeLight">#E8D8E0</Color>
+    <Color x:Key="CycleStripDefaultStrokeDark">#4A3540</Color>
+    <Color x:Key="WorkoutRecoverySurfaceLight">#E8F5E9</Color>
+    <Color x:Key="WorkoutRecoverySurfaceDark">#1E3520</Color>
+    <Color x:Key="WorkoutRestSurfaceLight">#F7EFE9</Color>
+    <Color x:Key="WorkoutRestSurfaceDark">#3A2E2B</Color>
+    <Color x:Key="WorkoutStrengthSurfaceDark">#3D2435</Color>
+    <Color x:Key="WorkoutRecoveryTextDark">#8FBF8F</Color>
+    <Color x:Key="WorkoutRestTextLight">#6E5550</Color>
+    <Color x:Key="WorkoutStrengthTextLight">#8D3A5F</Color>
+    <Color x:Key="WorkoutStrengthTextDark">#D98AAF</Color>
+    <!-- Ring and sparkline tracks sit on card surfaces, so they stay in the plum-greige family in
+         dark instead of slate; a slate track reads as a cold ring on a warm card. -->
+    <Color x:Key="DashboardRingTrackDark">#4A3A43</Color>
+    <Color x:Key="DashboardRingTrackLight">#EFE7E3</Color>
+    <Color x:Key="DashboardChartTrackDark">#4B3A43</Color>
+    <Color x:Key="DashboardChartTrackLight">#E6DEDA</Color>
+    <Color x:Key="DashboardPhaseCardTextLight">#8B4E68</Color>
+
+    <!-- Semantic colour roles. Consumers reference these by intent; the raw palette above is
+         definition-only and guarded against direct use outside this file. A role that has a palette
+         twin aliases it exactly. The warm neutral roles below exist only here: they sit at the
+         temperature of the page surface, so a divider, track or sunken row never reads cooler than
+         the canvas it lies on. -->
+    <Color x:Key="SurfaceSubtleLight">#F8EDE9</Color>
+    <Color x:Key="SurfaceSubtleDark">#5A424C</Color>
+    <Color x:Key="SurfaceSunkenLight">#FFF9F5</Color>
+    <Color x:Key="SurfaceSunkenDark">#4C3942</Color>
+    <Color x:Key="SurfaceContrastLight">#FFFFFF</Color>
+    <Color x:Key="SurfaceContrastDark">#000000</Color>
+    <Color x:Key="DividerSubtleLight">#F8EDE9</Color>
+    <Color x:Key="DividerSubtleDark">#5A424C</Color>
+    <Color x:Key="TrackSubtleLight">#F8EDE9</Color>
+    <Color x:Key="TrackSubtleDark">#5A424C</Color>
+    <Color x:Key="TrackMutedLight">#F2DDD7</Color>
+    <Color x:Key="TrackMutedDark">#5A424C</Color>
+    <Color x:Key="BorderSubtleLight">#F8EDE9</Color>
+    <Color x:Key="BorderSubtleDark">#5A424C</Color>
+    <Color x:Key="BorderMutedLight">#F0DCD4</Color>
+    <Color x:Key="BorderMutedDark">#5A424C</Color>
+    <Color x:Key="BorderNeutralLight">#8B6C79</Color>
+    <Color x:Key="BorderNeutralDark">#AE8D9B</Color>
+    <Color x:Key="BorderStrongDark">#8B6C79</Color>
+    <Color x:Key="AccentSurfaceMutedLight">#F8DFF1</Color>
+    <Color x:Key="AccentSurfaceDeepDark">#4C3942</Color>
+    <Color x:Key="TextTertiaryDark">#B99AA6</Color>
+    <Color x:Key="TextOnAccentLight">#FFFFFF</Color>
+    <Color x:Key="TextOnAccentDark">#2B1D24</Color>
+    <!-- Platform-owned Sign in with Apple control; Apple defines this surface, not the brand palette. -->
+    <Color x:Key="AppleButtonSurface">#000000</Color>
+    <Color x:Key="AppleButtonPressed">#1C1C1E</Color>
+    <Color x:Key="AppleButtonText">#FFFFFF</Color>
+    <Color x:Key="AppleButtonBorderDark">#66FFFFFF</Color>
+    <Color x:Key="AppleButtonDisabledSurface">#3A3A3C</Color>
+    <Color x:Key="AppleButtonDisabledText">#C7C7CC</Color>
+    <Color x:Key="ContrastInk">#FFFFFF</Color>
+    <Color x:Key="ControlThumbLight">#FFFFFF</Color>
+    <Color x:Key="ControlThumbDark">#F8EEF4</Color>
+    <Color x:Key="DashboardWeightAccent">#C45A86</Color>
+    <!-- Warm clay keeps the readiness sparkline apart from the pink weight line without a blue
+         note on an otherwise blush dashboard. -->
+    <Color x:Key="DashboardReadinessAccent">#C98A5E</Color>
+    <Color x:Key="TextHeadingLight">#5B4650</Color>
+    <Color x:Key="ProgressAccent">#B07E8C</Color>
+    <Color x:Key="IconContrastDark">#000000</Color>
+    <!-- A disabled control's fill, deliberately a step deeper than the muted borders so it reads as
+         unavailable rather than merely outlined. -->
+    <Color x:Key="DisabledSurfaceLight">#F0D8E2</Color>
+    <Color x:Key="DisabledSurfaceDark">#5A424C</Color>
+
+    <Color x:Key="Transparent">#00000000</Color>
+
+    <!-- Shared design tokens needed during root dictionary initialization -->
+    <x:String x:Key="AppFontFamily">Nunito</x:String>
+    <!-- Nunito's 600 face carries the semibold alias; the body alias above stays at regular weight. -->
+    <x:String x:Key="AppFontSemibold">NunitoSemibold</x:String>
+    <x:String x:Key="AppFontDisplay">LiterataSemibold</x:String>
+    <!-- Flat Bloom geometry and type ramp (design.md#Type, geometry, components). -->
+    <x:Double x:Key="BloomPageMargin">20</x:Double>
+    <x:Double x:Key="BloomPageMarginCompact">16</x:Double>
+    <x:Double x:Key="BloomSpaceRhythm">8</x:Double>
+    <x:Double x:Key="BloomSpaceRelated">12</x:Double>
+    <x:Double x:Key="BloomSpaceSection">24</x:Double>
+    <x:Double x:Key="BloomCardRadius">24</x:Double>
+    <x:Double x:Key="BloomControlRadius">18</x:Double>
+    <x:Double x:Key="BloomPrimaryButtonHeight">52</x:Double>
+    <x:Double x:Key="BloomTargetSize">44</x:Double>
+    <x:Double x:Key="BloomFontSizeTitle">30</x:Double>
+    <x:Double x:Key="BloomFontSizeHeroMin">40</x:Double>
+    <x:Double x:Key="BloomFontSizeHeroMax">64</x:Double>
+    <x:Double x:Key="BloomFontSizeSection">19</x:Double>
+    <x:Double x:Key="BloomFontSizeBody">17</x:Double>
+    <x:Double x:Key="BloomFontSizeSupport">13</x:Double>
+    <x:Double x:Key="BloomFontSizeCaption">12</x:Double>
+    <x:Double x:Key="UiFontSize19">19</x:Double>
+    <x:Static x:Key="UiFontAttributesBold" Member="FontAttributes.Bold" />
+    <x:Static x:Key="UiFontAttributesItalic" Member="FontAttributes.Italic" />
+    <x:Static x:Key="UiFontAttributesNone" Member="FontAttributes.None" />
+    <!-- Pill geometry is the brand's warmest shape cue: fields and actions share it, so a form
+         reads as one soft set rather than rectangles stacked on a page. -->
+    <x:Int32 x:Key="UiRadiusButton">18</x:Int32>
+    <x:Double x:Key="UiSpaceMicro">4</x:Double>
+    <x:Double x:Key="UiSpaceTight">8</x:Double>
+    <x:Double x:Key="UiSpaceCompact">12</x:Double>
+    <x:Double x:Key="UiSpaceControl">16</x:Double>
+    <x:Double x:Key="UiSpaceContent">24</x:Double>
+    <x:Double x:Key="UiControlHeight">48</x:Double>
+    <Thickness x:Key="UiInsets0">0</Thickness>
+    <Thickness x:Key="UiInsets12">12</Thickness>
+    <Thickness x:Key="UiInsets14">14</Thickness>
+    <Thickness x:Key="UiInsets19">19</Thickness>
+    <Thickness x:Key="UiInsets16">16</Thickness>
+    <Thickness x:Key="UiInsets24">24</Thickness>
+    <Thickness x:Key="UiInsets28">28</Thickness>
+    <Thickness x:Key="UiInsets10_8">10,8</Thickness>
+    <Thickness x:Key="UiInsets12_10">12,10</Thickness>
+    <Thickness x:Key="UiInsets14_12">14,12</Thickness>
+    <Thickness x:Key="UiInsets14_0">14,0</Thickness>
+    <Thickness x:Key="UiInsets16_14">16,14</Thickness>
+    <RoundRectangle x:Key="UiRoundRectangleRadius14" CornerRadius="14" />
+    <RoundRectangle x:Key="UiRoundRectangleRadius12" CornerRadius="12" />
+    <RoundRectangle x:Key="UiRoundRectangleRadius16" CornerRadius="16" />
+    <RoundRectangle x:Key="UiRoundRectangleRadius24" CornerRadius="24" />
+    <RoundRectangle x:Key="UiRoundRectangleRadius999" CornerRadius="999" />
+    <x:Double x:Key="UiDimension24">24</x:Double>
+    <x:Double x:Key="UiDimension22">22</x:Double>
+    <x:Double x:Key="UiDimension48">48</x:Double>
+    <x:Double x:Key="UiDimension56">56</x:Double>
+    <x:Double x:Key="UiDimensionPlanCheckmark">14</x:Double>
+    <x:Double x:Key="UiStrokeWidth0">0</x:Double>
+    <x:Double x:Key="UiStrokeWidth1">1</x:Double>
+    <x:Double x:Key="UiStrokeWidth1_5">1.5</x:Double>
+    <x:Double x:Key="UiStrokeWidthPlanCheckmark">2</x:Double>
+    <Ellipse x:Key="UiEllipseShape" />
+    <x:Double x:Key="UiFontSize12">12</x:Double>
+    <x:Double x:Key="UiFontSize13">13</x:Double>
+    <x:Double x:Key="UiFontSize14">14</x:Double>
+</ResourceDictionary>

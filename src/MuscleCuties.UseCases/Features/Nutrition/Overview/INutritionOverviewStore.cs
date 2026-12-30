@@ -17,6 +17,11 @@ public interface INutritionOverviewStore
         LogMealRequest request,
         CancellationToken cancellationToken = default);
 
+    /// <summary>Removes the meal logged with this request id. A meal that is already gone is not an error.</summary>
+    Task DeleteMealAsync(
+        Guid requestId,
+        CancellationToken cancellationToken = default);
+
     Task UpdateMealAsync(
         UpdateMealRequest request,
         CancellationToken cancellationToken = default);
@@ -38,6 +43,10 @@ public interface INutritionOverviewStore
     Task<IReadOnlyList<DayMealPlanItemDto>> GetDayMealPlanAsync(
         string breakfastPreference,
         CancellationToken cancellationToken = default);
+
+    /// <summary>The day's plan fitted around the diary, with the choices already on screen.</summary>
+    Task<IReadOnlyList<DayMealPlanItemDto>> GetDayMealPlanAsync(DayPlanScreenDto screen, string breakfastPreference,
+        CancellationToken cancellationToken = default) => GetDayMealPlanAsync(breakfastPreference, cancellationToken);
 
     Task<DayMealPlanItemDto> RefreshDayMealAsync(
         DayMealPlanItemDto item,

@@ -63,8 +63,15 @@ internal static class AutomaticInjuryProvenance
         var snapshots = await db.WorkoutInjuryPrescriptions.AsNoTracking()
             .Where(row => row.UserId == userId && exerciseIds.Contains(row.OriginalWorkoutDayExerciseId))
             .ToListAsync(ct).ConfigureAwait(false);
-        var originalIds = exercises.Select(row => row.InjuryOriginalExerciseId ?? row.ExerciseId)
-            .Concat(omitted.Select(row => row.OriginalExerciseId)).Distinct().ToArray();
+        // Each stored original is read in the space of its own slot. Public ids are linked, or the whole proof fails.
+        var exerciseIdentity = await ExerciseIdentityLoader.LoadAsync(db, ct).ConfigureAwait(false);
+        var originalDefinitionIds = exercises.Select(row => WorkoutDayExerciseIdSpace.DefinitionIdOf(exerciseIdentity,
+                row.PlanningTemplateId, row.PlanningSlotId, row.InjuryOriginalExerciseId ?? row.ExerciseId))
+            .Concat(omitted.Select(row => WorkoutDayExerciseIdSpace.DefinitionIdOf(exerciseIdentity,
+                row.TemplateId, row.SlotId, row.OriginalExerciseId)))
+            .ToArray();
+        if (originalDefinitionIds.Any(id => id is null)) return null;
+        var originalIds = originalDefinitionIds.Select(id => id!.Value).Distinct().ToArray();
         var definitions = await db.WorkoutExerciseDefinitions.AsNoTracking().Where(row => originalIds.Contains(row.Id)).ToListAsync(ct).ConfigureAwait(false);
         if (definitions.Count != originalIds.Length || definitions.Any(row => WorkoutExerciseV020CatalogMapper.Map(row).MetadataGaps.Count != 0)) return null;
         var dayMap = days.ToDictionary(day => day.Id);
@@ -75,7 +82,10 @@ internal static class AutomaticInjuryProvenance
             if (exercise.PlanningTemplateId is null || exercise.PlanningTemplateVersion is null || exercise.PlanningSlotId is null ||
                 exercise.PlanningSessionIndex is null || !dayMap.TryGetValue(exercise.WorkoutDayId, out var day)) return null;
             var original = exercise.InjuryOriginalExerciseId ?? exercise.ExerciseId;
-            var definition = definitions.Single(row => row.Id == original);
+            var definitionId = WorkoutDayExerciseIdSpace.DefinitionIdOf(exerciseIdentity, exercise.PlanningTemplateId,
+                exercise.PlanningSlotId, original);
+            if (definitionId is null) return null;
+            var definition = definitions.Single(row => row.Id == definitionId.Value);
             var requiredActive = activeEpisodes.Where(episode => (definition.Contraindications & (InjuryFlag)episode.SiteFlag) != InjuryFlag.None)
                 .Select(episode => episode.Id).OrderBy(id => id).ToArray();
             var actual = links.Where(link => link.WorkoutDayExerciseId == exercise.Id).ToArray();
@@ -114,7 +124,10 @@ internal static class AutomaticInjuryProvenance
         {
             var first = group.First();
             var priorCauses = group.Select(row => row.EpisodeId).Order().ToArray();
-            var definition = definitions.Single(row => row.Id == first.OriginalExerciseId);
+            var omittedDefinitionId = WorkoutDayExerciseIdSpace.DefinitionIdOf(exerciseIdentity, first.TemplateId,
+                first.SlotId, first.OriginalExerciseId);
+            if (omittedDefinitionId is null) return null;
+            var definition = definitions.Single(row => row.Id == omittedDefinitionId.Value);
             if (priorCauses.Length == 0 || priorCauses.Distinct().Count() != priorCauses.Length ||
                 group.Any(row => row.OriginalExerciseId != first.OriginalExerciseId ||
                     row.OriginWorkoutDayExerciseId != first.OriginWorkoutDayExerciseId || row.OriginalSets != first.OriginalSets ||
@@ -172,14 +185,17 @@ internal static class AutomaticInjuryProvenance
             // that slot is blocked. Preserve that omission only when the original
             // prescription itself is proven contraindicated by a currently active
             // episode. An absent slot for any other reason remains NeedsReview.
-            var originalDefinition = definitions.Single(row => row.Id == match.OriginalExerciseId);
+            var matchDefinitionId = WorkoutDayExerciseIdSpace.DefinitionIdOf(exerciseIdentity, group.Key.TemplateId,
+                group.Key.SlotId, match.OriginalExerciseId!.Value);
+            if (matchDefinitionId is null) return null;
+            var originalDefinition = definitions.Single(row => row.Id == matchDefinitionId.Value);
             if (selected.Length == 0 && !activeEpisodes.Any(episode =>
                     (originalDefinition.Contraindications & (InjuryFlag)episode.SiteFlag) != InjuryFlag.None)) return null;
             var selectedSlot = selected.SingleOrDefault();
             var alternative = selectedSlot?.ExerciseId;
             var alternativeSets = selectedSlot?.Sets;
             var alternativeReps = selectedSlot?.MinimumRepetitions;
-            var isRestoredOriginal = alternative == match.OriginalExerciseId &&
+            var isRestoredOriginal = alternative == matchDefinitionId &&
                 match.CausalEpisodeIds.All(id => episodes.Single(episode => episode.Id == id).ClearedOn is not null);
             if (alternative is null && selectedSlot is not null &&
                 (!selectedSlot.LimitationCodes.Contains(nameof(ExerciseEligibilityReason.ExplicitRestrictionConflict)) ||
@@ -187,7 +203,7 @@ internal static class AutomaticInjuryProvenance
                  selectedSlot.LimitationCodes.Contains(nameof(ExerciseEligibilityReason.UnreviewedCatalogMetadata)))) return null;
             if (alternative is { } alternativeId)
             {
-                if ((alternativeId == match.OriginalExerciseId && !isRestoredOriginal) || alternativeSets is null or <= 0 || alternativeReps is null or <= 0) return null;
+                if ((alternativeId == matchDefinitionId && !isRestoredOriginal) || alternativeSets is null or <= 0 || alternativeReps is null or <= 0) return null;
                 var candidates = source.Catalog.Where(entry => entry.Candidate.ExerciseId == alternativeId).ToArray();
                 if (candidates.Length != 1 || candidates[0].MetadataGaps.Count != 0 ||
                     candidates[0].Candidate.Contraindications is not { } flags ||

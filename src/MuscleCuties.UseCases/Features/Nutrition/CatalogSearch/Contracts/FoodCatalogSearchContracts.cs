@@ -15,6 +15,9 @@ public sealed record FoodCatalogSearchRequest(
 );
 
 /// <param name="Id">Legacy integer projection; use <paramref name="FoodKey"/> for all references.</param>
+/// <param name="SeedCode">Immutable catalog seed code of a shared catalog food; null for custom foods. Old clients ignore it.</param>
+/// <param name="NameRu">Russian name of a shared catalog food; null for custom foods. Old clients ignore it.</param>
+/// <param name="Category">Slug of the food category that picks the icon; null when unknown. Old clients ignore it.</param>
 /// <param name="FoodKey">Stable source-qualified identity for catalog and tenant custom food rows.</param>
 public sealed record FoodCatalogItemDto(
     int Id,
@@ -29,7 +32,10 @@ public sealed record FoodCatalogItemDto(
     string SourceSummary,
     string NutritionSummary,
     bool IsCustom,
-    string FoodKey = ""
+    string FoodKey = "",
+    string? SeedCode = null,
+    string? NameRu = null,
+    string? Category = null
 );
 
 /// <summary>A food's per-100 g headline nutrients, shown in the result row.</summary>
@@ -55,3 +61,9 @@ public sealed record FoodCatalogSearchResponse(
     int PageSize,
     bool HasMore
 );
+
+/// <summary>Food names heard in one phrase, to be matched together.</summary>
+public sealed record FoodMatchRequest(IReadOnlyList<string>? Names);
+
+/// <summary>The best food for each requested name, in the same order; null where nothing fits.</summary>
+public sealed record FoodMatchResponse(IReadOnlyList<FoodCatalogItemDto?> Items);

@@ -19,6 +19,7 @@ public static class FoodCatalogItemMapper
         {
             FoodCatalogSourceKind.CustomFood => "Nutrition_Source_CustomFood",
             FoodCatalogSourceKind.UsdaFoodDataCentral => "Nutrition_Source_UsdaFoodDataCentral",
+            FoodCatalogSourceKind.OpenFoodFacts => FoodCatalogProvenanceRule.OpenFoodFactsSourceKey,
             _ => "Nutrition_Source_LocalFood"
         };
 
@@ -35,7 +36,10 @@ public static class FoodCatalogItemMapper
             sourceSummary,
             string.Empty,
             candidate.IsCustom,
-            FoodCatalogIdentity.ToKey(candidate)
+            FoodCatalogIdentity.ToKey(candidate),
+            candidate.SeedCode,
+            candidate.NameRu,
+            candidate.Category
         );
         return item with { NutritionSummary = FoodCatalogNutritionSummary.Build(item) };
     }

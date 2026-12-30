@@ -1,0 +1,220 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<ContentView
+    x:Class="MuscleCuties.UI.Controls.Nutrition.FoodLogManualEditorView"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:loc="clr-namespace:MuscleCuties.UI.Services.Localization"
+    xmlns:sharedControls="clr-namespace:MuscleCuties.UI.Controls.Shared"
+    xmlns:uiModels="clr-namespace:MuscleCuties.UI.Models.UI.Nutrition"
+    xmlns:vm="clr-namespace:MuscleCuties.UI.ViewModels.Nutrition"
+    x:DataType="vm:FoodLogViewModel">
+
+    <VerticalStackLayout Spacing="{StaticResource UiSpaceCompact}"
+                         IsEnabled="{Binding IsWriting, Converter={StaticResource InvertedBoolConverter}}">
+
+        <!-- After a scan: why the form is open. -->
+        <Label Text="{Binding ScannedFoodNote}" IsVisible="{Binding HasScannedFoodNote}"
+               Style="{StaticResource BodyLabel}" LineBreakMode="WordWrap" AutomationId="ScannedFoodNote" />
+        <!-- The numbers below are for 100 g; the amount she ate is the next step. -->
+        <Label Text="{loc:LocalizedText Nutrition_Barcode_LabelPer100}" IsVisible="{Binding IsLabelForm}"
+               Style="{StaticResource BodyStrong}" LineBreakMode="WordWrap" AutomationId="LabelPer100Hint" />
+
+        <!-- Draft totals first: the edited meal opens on what it contains, in the same
+             summary card the add-meal editor uses, instead of a bare list of numbers. -->
+        <Border Style="{StaticResource CardSecondary}" IsVisible="{Binding IsGroupedEditor}">
+            <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="Auto,*" ColumnSpacing="{StaticResource UiSpacing6}"
+                  RowSpacing="{StaticResource UiSpaceMicro}">
+                <Image Source="{AppThemeBinding Light=icon_fire.png, Dark=icon_fire_dark.png}"
+                       WidthRequest="{StaticResource UiDimension24}" HeightRequest="{StaticResource UiDimension24}"
+                       VerticalOptions="Center" />
+                <Label Grid.Column="1" Text="{Binding EditDraftCaloriesText}"
+                       Style="{StaticResource SubHeadline}" VerticalOptions="Center" />
+                <Grid Grid.Row="1" Grid.ColumnSpan="2" ColumnDefinitions="*,*,*"
+                      ColumnSpacing="{StaticResource UiSpaceCompact}">
+                    <Label Style="{StaticResource CaptionStrong}" LineBreakMode="WordWrap">
+                        <Label.FormattedText>
+                            <FormattedString>
+                                <Span Text="{loc:LocalizedText Nutrition_Macro_ProteinShort}" />
+                                <Span Text=" " />
+                                <Span Text="{Binding EditDraftProteinText}" />
+                            </FormattedString>
+                        </Label.FormattedText>
+                    </Label>
+                    <Label Grid.Column="1" Style="{StaticResource CaptionStrong}" LineBreakMode="WordWrap">
+                        <Label.FormattedText>
+                            <FormattedString>
+                                <Span Text="{loc:LocalizedText Nutrition_Macro_CarbsShort}" />
+                                <Span Text=" " />
+                                <Span Text="{Binding EditDraftCarbsText}" />
+                            </FormattedString>
+                        </Label.FormattedText>
+                    </Label>
+                    <Label Grid.Column="2" Style="{StaticResource CaptionStrong}" LineBreakMode="WordWrap">
+                        <Label.FormattedText>
+                            <FormattedString>
+                                <Span Text="{loc:LocalizedText Nutrition_Macro_FatsShort}" />
+                                <Span Text=" " />
+                                <Span Text="{Binding EditDraftFatsText}" />
+                            </FormattedString>
+                        </Label.FormattedText>
+                    </Label>
+                </Grid>
+            </Grid>
+        </Border>
+
+        <!-- A picked food, named by the sheet's bar: its amount, and totals that follow every digit. -->
+        <VerticalStackLayout IsVisible="{Binding IsPortionEditor}" Spacing="{StaticResource UiSpaceTight}">
+            <VerticalStackLayout Spacing="{StaticResource PresentationFieldSpacing}">
+                <Label Text="{loc:LocalizedText Nutrition_FoodSearch_AmountGrams}" Style="{StaticResource FormFieldLabel}" />
+                <Border Style="{StaticResource InputContainer}">
+                    <Entry Text="{Binding PortionGramsText}" Keyboard="Numeric" AutomationId="FoodPortionGrams"
+                           SemanticProperties.Description="{loc:LocalizedText Nutrition_FoodSearch_AmountGrams}" />
+                </Border>
+                <Label Text="{loc:LocalizedText Nutrition_FoodLog_AmountError}" IsVisible="{Binding HasPortionError}"
+                       Style="{StaticResource CaptionLabel}" LineBreakMode="WordWrap" />
+            </VerticalStackLayout>
+            <!-- The totals in the dish sheet's order: calories, then one line of macros. -->
+            <Border Style="{StaticResource CardSecondary}"
+                    SemanticProperties.Description="{Binding PortionTotalsAccessibilityText}">
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{StaticResource UiSpaceTight}">
+                    <sharedControls:TileArtView Art="{Binding EditingFoodPicture}"
+                                                WidthRequest="{StaticResource UiDimension48}" HeightRequest="{StaticResource UiDimension48}"
+                                                VerticalOptions="Center" AutomationProperties.IsInAccessibleTree="False" />
+                    <VerticalStackLayout Grid.Column="1" Spacing="{StaticResource UiSpaceMicro}" VerticalOptions="Center">
+                        <Label Text="{Binding PortionCaloriesText}" Style="{StaticResource SubHeadline}" />
+                        <Label Text="{Binding PortionMacrosText}" Style="{StaticResource CaptionStrong}" LineBreakMode="WordWrap" />
+                    </VerticalStackLayout>
+                </Grid>
+            </Border>
+        </VerticalStackLayout>
+        <Border Style="{StaticResource CardSecondary}" IsVisible="{Binding IsMealContextLocked}">
+            <VerticalStackLayout Spacing="{StaticResource UiSpaceMicro}">
+                <Label Text="{Binding EditingMealName}" Style="{StaticResource BodyStrong}" LineBreakMode="WordWrap" />
+                <Label Text="{Binding MealContextSummary}" Style="{StaticResource CaptionStrong}" LineBreakMode="WordWrap" />
+            </VerticalStackLayout>
+        </Border>
+        <Label Text="{loc:LocalizedText Nutrition_FoodLog_Category}" Style="{StaticResource FormFieldLabel}"
+               IsVisible="{Binding ShowsMealPicker}" />
+        <sharedControls:ThemedPicker
+            IsVisible="{Binding ShowsMealPicker}"
+            ItemsSource="{Binding MealCategories}"
+            SelectedItem="{Binding SelectedMealCategoryOption, Mode=TwoWay}"
+            FieldDescription="{loc:LocalizedText Nutrition_FoodLog_Category}"
+            Placeholder="{loc:LocalizedText Nutrition_FoodLog_Category}" />
+        <VerticalStackLayout IsVisible="{Binding IsGroupedEditor}" Spacing="{StaticResource UiSpaceTight}">
+            <Label Text="{loc:LocalizedText Nutrition_FoodLog_IngredientsGrams}" Style="{StaticResource SectionTitle}"
+                   LineBreakMode="WordWrap" />
+            <VerticalStackLayout BindableLayout.ItemsSource="{Binding EditingIngredients}"
+                                 Spacing="{StaticResource UiSpaceTight}">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="uiModels:HistoryIngredientEditor">
+                        <!-- NM02: a stacked row keeps the whole editable number full width at
+                             any text size, so a long name or the largest text cannot squeeze
+                             or clip the amount. The macro line makes the portion self-explaining. -->
+                        <VerticalStackLayout Spacing="{StaticResource UiSpaceMicro}">
+                            <Label Text="{Binding DisplayName}" Style="{StaticResource CardTitle}" LineBreakMode="WordWrap" />
+                            <Label Text="{Binding DetailText}" IsVisible="{Binding HasMacros}"
+                                   Style="{StaticResource MutedMedium}" LineBreakMode="WordWrap" />
+                            <Border Style="{StaticResource InputContainer}">
+                                <Entry Text="{Binding GramsText}" Keyboard="Numeric"
+                                       SemanticProperties.Description="{loc:LocalizedText Nutrition_FoodLog_IngredientPortionInGrams}" />
+                            </Border>
+                            <Label Text="{Binding AmountErrorText}" IsVisible="{Binding HasAmountError}"
+                                   Style="{StaticResource CaptionSmallCentered}" LineBreakMode="WordWrap" />
+                            <BoxView Style="{StaticResource ModalDivider}" Margin="{StaticResource UiInsets0_4_0_0}" />
+                        </VerticalStackLayout>
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </VerticalStackLayout>
+        </VerticalStackLayout>
+        <!-- After the amount: the rare ways out of it. -->
+        <Grid IsVisible="{Binding IsPortionEditor}" ColumnDefinitions="Auto,*" ColumnSpacing="{StaticResource UiSpaceCompact}">
+            <Button Style="{StaticResource ButtonLink}" Text="{loc:LocalizedText Common_Back}"
+                    Command="{Binding BackToFoodResultsCommand}" />
+            <Button Grid.Column="1" Style="{StaticResource ButtonLink}" HorizontalOptions="End" LineBreakMode="WordWrap"
+                    Text="{loc:LocalizedText Nutrition_FoodSearch_EditDetails}" Command="{Binding EditFoodDetailsCommand}" />
+        </Grid>
+        <Grid IsVisible="{Binding ShowsPlainFoodFields}"
+              RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto" ColumnDefinitions="*,*"
+              ColumnSpacing="{StaticResource UiSpacing10}" RowSpacing="{StaticResource UiSpaceMicro}">
+            <!-- Food Name -->
+            <Label Grid.Row="0" Grid.ColumnSpan="2" Text="{loc:LocalizedText Nutrition_FoodLog_FoodName}"
+                   Style="{StaticResource FormFieldLabel}" />
+            <Border Grid.Row="1" Grid.ColumnSpan="2" Style="{StaticResource InputContainer}" Margin="{StaticResource UiInsets0_0_0_8}">
+                <Entry
+                    Text="{Binding EditingItemName}"
+                    Placeholder="{loc:LocalizedText Nutrition_FoodLog_EGGreekYogurtZeroPercent}"
+                    SemanticProperties.Description="{loc:LocalizedText Nutrition_FoodLog_FoodItemName}" />
+            </Border>
+
+            <!-- Servings & Portion Size -->
+            <Label Grid.Row="2" Grid.Column="0" IsVisible="{Binding IsLabelForm, Converter={StaticResource InvertedBoolConverter}}" Text="{loc:LocalizedText Nutrition_FoodLog_Servings}"
+                   Style="{StaticResource FormFieldLabel}" />
+            <Label Grid.Row="2" Grid.Column="1" IsVisible="{Binding IsLabelForm, Converter={StaticResource InvertedBoolConverter}}" Text="{loc:LocalizedText Nutrition_FoodLog_PortionSizeLabel}"
+                   Style="{StaticResource FormFieldLabel}" />
+            <Border Grid.Row="3" Grid.Column="0" IsVisible="{Binding IsLabelForm, Converter={StaticResource InvertedBoolConverter}}" Style="{StaticResource InputContainer}" Margin="{StaticResource UiInsets0_0_0_8}">
+                <Entry
+                    Text="{Binding EditingServingsCount}"
+                    Placeholder="{loc:LocalizedText Common_Placeholder_One}"
+                    SemanticProperties.Description="{loc:LocalizedText Nutrition_FoodLog_ServingsCount}"
+                    Keyboard="Numeric" />
+            </Border>
+            <Border Grid.Row="3" Grid.Column="1" IsVisible="{Binding IsLabelForm, Converter={StaticResource InvertedBoolConverter}}" Style="{StaticResource InputContainer}" Margin="{StaticResource UiInsets0_0_0_8}">
+                <Entry
+                    Text="{Binding EditingServingSize}"
+                    Placeholder="{loc:LocalizedText Common_Placeholder_Hundred}"
+                    SemanticProperties.Description="{loc:LocalizedText Nutrition_FoodLog_PortionSizeDescription}"
+                    Keyboard="Numeric" />
+            </Border>
+
+            <!-- Calories & Protein -->
+            <Label Grid.Row="4" Grid.Column="0" Text="{loc:LocalizedText Nutrition_Label_CaloriesKcal}"
+                   Style="{StaticResource FormFieldLabel}" />
+            <Label Grid.Row="4" Grid.Column="1" Text="{loc:LocalizedText Nutrition_Label_ProteinGrams}"
+                   Style="{StaticResource FormFieldLabel}" />
+            <Border Grid.Row="5" Grid.Column="0" Style="{StaticResource InputContainer}" Margin="{StaticResource UiInsets0_0_0_8}">
+                <Entry
+                    Text="{Binding PlainCaloriesText}"
+                    Placeholder="{loc:LocalizedText Common_Placeholder_Zero}"
+                    SemanticProperties.Description="{loc:LocalizedText Nutrition_FoodLog_CaloriesInKilocalories}"
+                    Keyboard="Numeric" />
+            </Border>
+            <Border Grid.Row="5" Grid.Column="1" Style="{StaticResource InputContainer}" Margin="{StaticResource UiInsets0_0_0_8}">
+                <Entry
+                    Text="{Binding PlainProteinText}"
+                    Placeholder="{loc:LocalizedText Common_Placeholder_Zero}"
+                    SemanticProperties.Description="{loc:LocalizedText Nutrition_FoodLog_ProteinInGrams}"
+                    Keyboard="Numeric" />
+            </Border>
+
+            <!-- Carbs & Fat -->
+            <Label Grid.Row="6" Grid.Column="0" Text="{loc:LocalizedText Nutrition_Label_CarbsGrams}"
+                   Style="{StaticResource FormFieldLabel}" />
+            <Label Grid.Row="6" Grid.Column="1" Text="{loc:LocalizedText Nutrition_Label_FatGrams}"
+                   Style="{StaticResource FormFieldLabel}" />
+            <Border Grid.Row="7" Grid.Column="0" Style="{StaticResource InputContainer}">
+                <Entry
+                    Text="{Binding PlainCarbsText}"
+                    Placeholder="{loc:LocalizedText Common_Placeholder_Zero}"
+                    SemanticProperties.Description="{loc:LocalizedText Nutrition_FoodLog_CarbohydratesInGrams}"
+                    Keyboard="Numeric" />
+            </Border>
+            <Border Grid.Row="7" Grid.Column="1" Style="{StaticResource InputContainer}">
+                <Entry
+                    Text="{Binding PlainFatText}"
+                    Placeholder="{loc:LocalizedText Common_Placeholder_Zero}"
+                    SemanticProperties.Description="{loc:LocalizedText Nutrition_FoodLog_FatInGrams}"
+                    Keyboard="Numeric" />
+            </Border>
+        </Grid>
+        <Button Style="{StaticResource ButtonLink}" HorizontalOptions="Start"
+                AutomationId="SaveMealTemplate"
+                IsVisible="{Binding IsEditingExisting}"
+                Text="{loc:LocalizedText Nutrition_FoodLog_SaveMealTemplate}"
+                Command="{Binding SaveEditedMealAsTemplateCommand}" />
+        <!-- Who wrote the label values (Open Database License). -->
+        <Label Text="{Binding ScannedFoodSourceText}" IsVisible="{Binding HasScannedFoodSource}"
+               Style="{StaticResource CaptionLabel}" LineBreakMode="WordWrap" AutomationId="ScannedFoodSource" />
+    </VerticalStackLayout>
+</ContentView>

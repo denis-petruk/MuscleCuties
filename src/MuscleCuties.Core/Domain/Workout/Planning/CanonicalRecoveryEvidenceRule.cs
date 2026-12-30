@@ -5,10 +5,7 @@ namespace MuscleCuties.Core.Domain.Workout.Planning;
 public sealed record ObservedCompoundPerformance(DateOnly LocalDate, int ExerciseId,
     int PrescribedSets, int PrescribedRepetitions, int CompletedSets, int CompletedRepetitions);
 
-/// <summary>
-/// Recovery evidence carries sleep quality and energy only. Ordinary soreness is not a training input
-/// (ratified A-8, 2026-11-15), so it has no field here and cannot reach a deload decision.
-/// </summary>
+/// <summary>Recovery evidence carries sleep quality and energy only.</summary>
 public sealed record ObservedRecovery(DateOnly LocalDate, int? SleepQuality, int? Energy);
 
 /// <summary>Turns that evidence into a recovery signal, ignoring days with no usable sets.</summary>

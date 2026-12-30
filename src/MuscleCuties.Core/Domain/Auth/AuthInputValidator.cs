@@ -1,3 +1,6 @@
+using System.Globalization;
+using System.Text;
+
 namespace MuscleCuties.Core.Domain.Auth;
 
 /// <summary>Takes the field limits the validator enforces, so the caller cannot quietly use looser ones.</summary>
@@ -57,6 +60,47 @@ public static class AuthInputValidator
             return false;
 
         return value.All(c => char.IsLetterOrDigit(c) || c is '_' or '-' or '.');
+    }
+
+    /// <summary>
+    ///     The username a first and last name produce: <c>first_last</c>, lower-cased and reduced to the
+    ///     characters a username allows. Empty when either name is missing, so the caller must not invent one.
+    /// </summary>
+    public static string ComposeFirstLastNameUsername(string? firstName, string? lastName)
+    {
+        var first = NormalizeNamePart(firstName);
+        var last = NormalizeNamePart(lastName);
+        if (first.Length == 0 || last.Length == 0)
+            return string.Empty;
+
+        const int maximumLength = 30;
+        var maximumNameCharacters = (maximumLength - 1) / 2;
+        if (first.Length > maximumNameCharacters)
+            first = first[..maximumNameCharacters];
+        if (last.Length > maximumNameCharacters)
+            last = last[..maximumNameCharacters];
+
+        return IsValidUsername($"{first}_{last}") ? $"{first}_{last}" : string.Empty;
+    }
+
+    /// <summary>Keeps the letters and digits of one name, lower-cased, so an accent or punctuation cannot break the username.</summary>
+    private static string NormalizeNamePart(string? value)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+            return string.Empty;
+
+        var decomposed = value.Trim().Normalize(NormalizationForm.FormD);
+        var builder = new StringBuilder(decomposed.Length);
+        foreach (var character in decomposed)
+        {
+            if (CharUnicodeInfo.GetUnicodeCategory(character) == UnicodeCategory.NonSpacingMark)
+                continue;
+            var lower = char.ToLowerInvariant(character);
+            if (char.IsLetterOrDigit(lower) || lower is '_' or '-' or '.')
+                builder.Append(lower);
+        }
+
+        return builder.ToString().Trim('_', '-', '.');
     }
 
     /// <summary>Whether the address is well formed enough to deliver a code to.</summary>

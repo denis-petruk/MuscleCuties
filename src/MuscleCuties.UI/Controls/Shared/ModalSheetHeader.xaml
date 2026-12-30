@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<ContentView
+    x:Class="MuscleCuties.UI.Controls.Shared.ModalSheetHeader"
+    x:Name="Root"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    x:DataType="shared:ModalSheetHeader"
+    xmlns:shared="clr-namespace:MuscleCuties.UI.Controls.Shared"
+    Padding="{DynamicResource PresentationModalHeaderPadding}">
+
+    <!-- The gaps belong to the buttons, not to the grid: an absent back button must not push the title off the content's edge. -->
+    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="0">
+        <!-- A native button carries the action: a tap gesture on a Border inside a modal sheet
+             was drawn but took no touch on iOS, so the visible icon looked live and did nothing. -->
+        <Grid IsVisible="{Binding ShowBack, Source={x:Reference Root}}"
+              Margin="0,0,8,0"
+              WidthRequest="{StaticResource PresentationMinimumTouchSize}"
+              HeightRequest="{StaticResource PresentationMinimumTouchSize}">
+            <Border Style="{StaticResource ModalIconButton}" InputTransparent="True">
+                <Path
+                    Data="M15 4 7 12l8 8"
+                    Style="{StaticResource NutritionLineIcon}"
+                    WidthRequest="{StaticResource UiDimension20}"
+                    HeightRequest="{StaticResource UiDimension20}" />
+            </Border>
+            <Button Command="{Binding BackCommand, Source={x:Reference Root}}"
+                    BackgroundColor="{StaticResource Transparent}"
+                    BorderWidth="0"
+                    Padding="0"
+                    AutomationId="ModalSheetBackButton"
+                    SemanticProperties.Description="{Binding BackDescription, Source={x:Reference Root}}" />
+        </Grid>
+
+        <VerticalStackLayout
+            Grid.Column="1"
+            Spacing="{StaticResource UiSpaceMicro}"
+            VerticalOptions="Center">
+            <Label x:Name="TitleLabel"
+                Text="{Binding Title, Source={x:Reference Root}}"
+                Style="{StaticResource ModalTitle}"
+                SemanticProperties.HeadingLevel="Level2"
+                LineBreakMode="WordWrap" />
+            <Label
+                Text="{Binding Subtitle, Source={x:Reference Root}}"
+                IsVisible="{Binding HasSubtitle, Source={x:Reference Root}}"
+                Style="{StaticResource ModalSubtitle}"
+                LineBreakMode="WordWrap" />
+        </VerticalStackLayout>
+
+        <Grid Grid.Column="2" VerticalOptions="Start"
+              Margin="8,0,0,0"
+              WidthRequest="{StaticResource PresentationMinimumTouchSize}"
+              HeightRequest="{StaticResource PresentationMinimumTouchSize}"
+              IsVisible="{Binding ShowClose, Source={x:Reference Root}}">
+            <Border Style="{StaticResource ModalIconButton}" InputTransparent="True">
+                <Path Style="{StaticResource ModalCloseIcon}" />
+            </Border>
+            <Button Command="{Binding CloseCommand, Source={x:Reference Root}}"
+                    BackgroundColor="{StaticResource Transparent}"
+                    BorderWidth="0"
+                    Padding="0"
+                    AutomationId="ModalSheetCloseButton"
+                    SemanticProperties.Description="{Binding CloseDescription, Source={x:Reference Root}}" />
+        </Grid>
+    </Grid>
+</ContentView>

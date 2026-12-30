@@ -64,13 +64,17 @@ public sealed class SesEmailChallengeDelivery(
             case RegistrationPurpose:
                 subject = "MuscleCuties — Verify your email";
                 textBody = BuildRegistrationText(code);
-                htmlBody = BuildRegistrationHtml(code);
+                htmlBody = BuildHtml(code, "Confirm", "your email",
+                    "Enter this code in the MuscleCuties app to finish signing up.",
+                    "If you didn’t sign up for MuscleCuties, you can ignore this email.");
                 break;
 
             case PasswordRecoveryPurpose:
                 subject = "MuscleCuties — Password Reset";
                 textBody = BuildPasswordResetText(code);
-                htmlBody = BuildPasswordResetHtml(code);
+                htmlBody = BuildHtml(code, "Reset", "your password",
+                    "Enter this code in the MuscleCuties app to reset your password.",
+                    "If you did not request a password reset, please secure your account immediately.");
                 break;
 
             default:
@@ -103,26 +107,13 @@ public sealed class SesEmailChallengeDelivery(
             await transport.SendAsync(request, cancellationToken).ConfigureAwait(false);
             return true;
         }
-        catch (AmazonServiceException exception)
+        catch (Exception exception) when (
+            exception is AmazonServiceException or AmazonClientException or HttpRequestException ||
+            (exception is OperationCanceledException && !cancellationToken.IsCancellationRequested))
         {
-            // A rejected send, e.g. the sandbox refusing an unverified recipient.
-            LogFailure(exception);
-            return false;
-        }
-        catch (AmazonClientException exception)
-        {
-            // SDK client failures (missing or unreachable credentials, endpoint resolution). Both
-            // this and the service rejection above must degrade to "delivery unavailable", not a 500.
-            LogFailure(exception);
-            return false;
-        }
-        catch (HttpRequestException exception)
-        {
-            LogFailure(exception);
-            return false;
-        }
-        catch (OperationCanceledException exception) when (!cancellationToken.IsCancellationRequested)
-        {
+            // Service rejections (e.g. sandbox refusing an unverified recipient), SDK client failures
+            // (missing/unreachable credentials, endpoint resolution), network errors and timeouts must
+            // degrade to "delivery unavailable", not a 500.
             LogFailure(exception);
             return false;
         }
@@ -161,43 +152,6 @@ public sealed class SesEmailChallengeDelivery(
         If you did not create a MuscleCuties account, you can safely ignore this email.
         """;
 
-    /// <summary>HTML body of the registration email.</summary>
-    private static string BuildRegistrationHtml(string code) =>
-        $$"""
-        <!DOCTYPE html>
-        <html>
-        <head>
-          <meta charset="utf-8">
-          <meta name="viewport" content="width=device-width, initial-scale=1.0">
-          <title>Confirm Your Email</title>
-          <style>
-            body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background-color: #0c0b10; color: #f4f3f7; padding: 40px 20px; margin: 0; }
-            .card { max-width: 480px; margin: 0 auto; background-color: #171520; border-radius: 16px; padding: 36px; border: 1px solid #282435; }
-            .brand { font-size: 26px; font-weight: 800; color: #ff528a; text-align: center; margin-bottom: 24px; letter-spacing: -0.5px; }
-            h1 { font-size: 20px; font-weight: 700; color: #ffffff; text-align: center; margin: 0 0 12px; }
-            p { font-size: 15px; line-height: 1.6; color: #b8b4c5; text-align: center; margin: 0 0 24px; }
-            .code-box { background-color: #201c2e; border: 2px dashed #ff528a; border-radius: 12px; padding: 20px; text-align: center; margin: 0 0 24px; }
-            .code { font-size: 34px; font-weight: 800; letter-spacing: 8px; color: #ff528a; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
-            .expiry { font-size: 13px; color: #8e899f; text-align: center; margin: 0 0 8px; }
-            .footer { font-size: 12px; color: #585368; text-align: center; margin-top: 32px; border-top: 1px solid #282435; padding-top: 16px; }
-          </style>
-        </head>
-        <body>
-          <div class="card">
-            <div class="brand">MuscleCuties</div>
-            <h1>Confirm Your Email</h1>
-            <p>Welcome! Enter the verification code below to activate your account and start your personalized journey.</p>
-            <div class="code-box">
-              <span class="code">{{code}}</span>
-            </div>
-            <p class="expiry">This code will expire in 10 minutes.</p>
-            <p class="expiry">If you did not sign up for MuscleCuties, you can safely ignore this email.</p>
-            <div class="footer">&copy; MuscleCuties. All rights reserved.</div>
-          </div>
-        </body>
-        </html>
-        """;
-
     /// <summary>Plain-text body of the password reset email.</summary>
     private static string BuildPasswordResetText(string code) =>
         $"""
@@ -209,39 +163,48 @@ public sealed class SesEmailChallengeDelivery(
         If you did not request a password reset, please secure your account immediately.
         """;
 
-    /// <summary>HTML body of the password reset email.</summary>
-    private static string BuildPasswordResetHtml(string code) =>
+    private static string BuildHtml(string code, string verb, string target, string instruction, string notice) =>
         $$"""
-        <!DOCTYPE html>
-        <html>
+        <!doctype html>
+        <html lang="en">
         <head>
           <meta charset="utf-8">
-          <meta name="viewport" content="width=device-width, initial-scale=1.0">
-          <title>Reset Your Password</title>
+          <meta name="viewport" content="width=device-width, initial-scale=1">
+          <meta name="color-scheme" content="light dark">
+          <title>{{verb}} {{target}}</title>
           <style>
-            body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background-color: #0c0b10; color: #f4f3f7; padding: 40px 20px; margin: 0; }
-            .card { max-width: 480px; margin: 0 auto; background-color: #171520; border-radius: 16px; padding: 36px; border: 1px solid #282435; }
-            .brand { font-size: 26px; font-weight: 800; color: #ff528a; text-align: center; margin-bottom: 24px; letter-spacing: -0.5px; }
-            h1 { font-size: 20px; font-weight: 700; color: #ffffff; text-align: center; margin: 0 0 12px; }
-            p { font-size: 15px; line-height: 1.6; color: #b8b4c5; text-align: center; margin: 0 0 24px; }
-            .code-box { background-color: #201c2e; border: 2px dashed #ff528a; border-radius: 12px; padding: 20px; text-align: center; margin: 0 0 24px; }
-            .code { font-size: 34px; font-weight: 800; letter-spacing: 8px; color: #ff528a; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
-            .expiry { font-size: 13px; color: #8e899f; text-align: center; margin: 0 0 8px; }
-            .footer { font-size: 12px; color: #585368; text-align: center; margin-top: 32px; border-top: 1px solid #282435; padding-top: 16px; }
+            @font-face { font-family: Literata; font-weight: 600; src: url(https://musclecuties.app/assets/Literata-SemiBold.woff2) format('woff2'); }
+            @font-face { font-family: Nunito; src: url(https://musclecuties.app/assets/Nunito-Regular.woff2) format('woff2'); }
+            @media (prefers-color-scheme: dark) {
+              .page { background-color: #241e28 !important; }
+              .card { background-color: #362a3b !important; }
+              .brand { filter: brightness(0) invert(1); }
+              .code { color: #ffb3c9 !important; }
+              .note { color: #d4b6c1 !important; border-color: #574455 !important; }
+            }
           </style>
         </head>
-        <body>
-          <div class="card">
-            <div class="brand">MuscleCuties</div>
-            <h1>Reset Your Password</h1>
-            <p>We received a request to reset your password. Enter the 6-digit recovery code below to proceed.</p>
-            <div class="code-box">
-              <span class="code">{{code}}</span>
-            </div>
-            <p class="expiry">This code will expire in 10 minutes.</p>
-            <p class="expiry">If you did not request a password reset, please secure your account immediately.</p>
-            <div class="footer">&copy; MuscleCuties. All rights reserved.</div>
-          </div>
+        <body class="page" style="margin:0;background-color:#eee8e5">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" class="page" style="background-color:#eee8e5">
+            <tr><td align="center" style="padding:20px 8px">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" class="card"
+                     style="max-width:480px;background-color:#fffaf6;border-radius:20px;text-align:left;font-family:Nunito,Arial,sans-serif">
+                <tr><td style="padding:21px 7%">
+                  <img class="brand" src="https://musclecuties.app/assets/email-wordmark.png" alt="MuscleCuties"
+                       width="174" height="26" style="display:block;color:#422437;font:bold 22px Arial,sans-serif">
+                </td></tr>
+                <tr><td bgcolor="#8e2a4f" style="padding:26px 7%;color:#fff4ee">
+                  <h1 style="margin:0;font:600 42px/1.06 Literata,Georgia,serif;letter-spacing:-1.5px">{{verb}}<br><span style="color:#ffb3c9">{{target}}</span></h1>
+                  <p style="margin:18px 0 0;font-size:17px;line-height:1.4">{{instruction}}</p>
+                </td></tr>
+                <tr><td style="padding:26px 7% 20px">
+                  <div class="code" style="color:#982f55;font:600 42px/1.1 Literata,Georgia,serif;letter-spacing:5px;white-space:nowrap">{{code}}</div>
+                  <p class="note" style="margin:12px 0 0;color:#785864;font-size:14px;line-height:1.4">Expires in 10 minutes</p>
+                  <p class="note" style="margin:26px 0 0;padding-top:16px;border-top:1px solid #eddbd9;color:#785864;font-size:14px;line-height:1.4">{{notice}}</p>
+                </td></tr>
+              </table>
+            </td></tr>
+          </table>
         </body>
         </html>
         """;

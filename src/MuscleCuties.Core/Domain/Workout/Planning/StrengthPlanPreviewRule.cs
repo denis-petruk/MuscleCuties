@@ -200,7 +200,7 @@ public static class StrengthPlanPreviewRule
             prerequisites.Add(SessionDurationMissingCode);
         }
         else if (data.ActivitySessionDurationsMinutes.Any(pair => !Enum.IsDefined(pair.Key) ||
-                 pair.Key == activity && !IsValidActivityDuration(pair.Key, pair.Value)))
+                                   pair.Key == activity && !WorkoutPreferencesRule.IsValidSessionDuration(pair.Key, pair.Value)))
         {
             // Structurally invalid data is not a user-recoverable prerequisite.
             return Failure(StrengthPlanPreviewStatus.InvalidInput, ActivityExperience.Unknown,
@@ -601,10 +601,6 @@ public static class StrengthPlanPreviewRule
             Count: >= MixedActivityWeekScheduleRule.MinimumAvailableWeekdays and
             <= WorkoutPreferencesRule.MaximumDaysPerWeek
         } && weekdays.All(Enum.IsDefined);
-
-    /// <summary>True when the length is one the activity allows.</summary>
-    private static bool IsValidActivityDuration(WorkoutActivityType activity, int minutes) =>
-        WorkoutPreferencesRule.IsValidSessionDuration(activity, minutes);
 
     /// <summary>True when the identifier is a real catalog id.</summary>
     private static bool IsPositiveIdentifier(int value) => value >= FirstPositiveIdentifier;

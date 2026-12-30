@@ -24,7 +24,7 @@ public sealed class CycleDailyLogUseCase(ICycleDailyLogStore store) : ICycleDail
             ? CycleContractMapper.ToCore(requestedPhase)
             : (MuscleCuties.Core.Models.Enums.Cycle.CyclePhase?)null;
         CycleQuickLogRule.Validate(new CycleQuickLogInput(request.Date.Date,
-            request.IsPeriodStart, request.IsPeriodEnd, flowIntensity,
+            request.IsPeriodStart, flowIntensity,
             symptoms, phaseOverride, request.Note));
         return store.SaveAsync(request with { Date = request.Date.Date }, cancellationToken);
     }

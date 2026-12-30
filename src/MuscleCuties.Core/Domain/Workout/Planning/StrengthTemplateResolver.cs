@@ -198,8 +198,6 @@ public static class StrengthTemplateResolver
                     : 0)
                 // WP02b study-based evidence ranking (hypertrophy efficacy, joint friendliness, compound vs isolation)
                 .ThenByDescending(entry => GetEvidenceScore(entry, slot, input.EvidenceRankingByExerciseId))
-                // Prefer machines only when the selected equipment profile makes them eligible.
-                .ThenByDescending(entry => entry.Candidate.RequiredEquipment?.Contains(ExerciseEquipmentKind.Machine) == true)
                 .ThenByDescending(entry => slot.PreferredPatterns.Contains(entry.Candidate.Pattern))
                 .ThenBy(entry => entry.Candidate.ExerciseId)
                 .FirstOrDefault();
@@ -291,7 +289,7 @@ public static class StrengthTemplateResolver
         $"{StrengthPlanPreviewRule.PolicyId}:{StrengthPlanPreviewRule.Version}:{activity}:{slot.SlotId}";
 
     /// <summary>The prescription a slot carries for the chosen exercise.</summary>
-    private static StrengthSlotPrescription SlotPrescription(
+    internal static StrengthSlotPrescription SlotPrescription(
         ActivitySessionPrescription activityPrescription, StrengthTemplateSlot slot,
         WorkoutActivityType activity)
     {
@@ -304,7 +302,8 @@ public static class StrengthTemplateResolver
         return activity switch
         {
             WorkoutActivityType.HighVolumeStrength => new StrengthSlotPrescription(
-                activityPrescription.Sets == ActivityPrescriptionRule.HighVolumeStartingMainSets
+                // The reviewed floor asks two sets of every required movement, so only optional slots start at one.
+                activityPrescription.Sets == ActivityPrescriptionRule.HighVolumeStartingMainSets && !slot.IsRequired
                     ? ActivityPrescriptionRule.HighVolumeStartingAccessorySets
                     : ActivityPrescriptionRule.HighVolumeAccessorySets,
                 ActivityPrescriptionRule.AccessoryMinimumRepetitions,

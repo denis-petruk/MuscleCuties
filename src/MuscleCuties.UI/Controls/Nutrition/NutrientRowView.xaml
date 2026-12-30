@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<!-- One macro or nutrient of a day: name left, amount right, a thin bar under both. -->
+<ContentView
+    x:Class="MuscleCuties.UI.Controls.Nutrition.NutrientRowView"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:nutritionControls="clr-namespace:MuscleCuties.UI.Controls.Nutrition"
+    xmlns:nutritionModels="clr-namespace:MuscleCuties.UI.Models.UI.Nutrition"
+    xmlns:sharedControls="clr-namespace:MuscleCuties.UI.Controls.Shared"
+    x:DataType="nutritionModels:DayCoverageRow">
+
+    <VerticalStackLayout Spacing="{StaticResource UiSpaceMicro}" SemanticProperties.Description="{Binding AccessibilityText}">
+        <sharedControls:AdaptiveRow Columns="2" ColumnSpacing="{StaticResource UiSpaceCompact}" RowSpacing="{StaticResource UiSpacing2}">
+            <Label Text="{Binding Name}" Style="{StaticResource BodyLabel}" TextColor="{DynamicResource AdaptiveInk}"
+                   LineBreakMode="WordWrap" AutomationProperties.IsInAccessibleTree="False" />
+            <Label Text="{Binding ValueText}" Style="{StaticResource BodyStrong}" TextColor="{DynamicResource AdaptiveInk}"
+                   HorizontalTextAlignment="End" VerticalOptions="End" AutomationProperties.IsInAccessibleTree="False" />
+        </sharedControls:AdaptiveRow>
+        <nutritionControls:DayCoverageBar IsVisible="{Binding HasGoal}" Eaten="{Binding EatenShare}" Planned="{Binding PlannedShare}" />
+    </VerticalStackLayout>
+</ContentView>

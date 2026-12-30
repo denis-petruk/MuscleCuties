@@ -1,13 +1,11 @@
-using System.Text.RegularExpressions;
+using System.Diagnostics;
+using System.Text.Json;
 
 namespace MuscleCuties.Core.Domain.Health;
 
 /// <summary>Encodes the reproductive context for storage, so its values never appear in clear text.</summary>
 public static class ReproductiveContextCodec
 {
-    private static readonly Regex PregnancyRegex = new(@"""Pregnancy""\s*:\s*(-?\d+)", RegexOptions.Compiled);
-    private static readonly Regex ContraceptionRegex = new(@"""Contraception""\s*:\s*(-?\d+)", RegexOptions.Compiled);
-
     /// <summary>The stored form of the context.</summary>
     public static string Serialize(ReproductiveContext context)
     {
@@ -29,24 +27,29 @@ public static class ReproductiveContextCodec
 
         try
         {
-            var matchPregnancy = PregnancyRegex.Match(raw);
-            var matchContraception = ContraceptionRegex.Match(raw);
-
-            if (!matchPregnancy.Success && !matchContraception.Success)
+            using var document = JsonDocument.Parse(raw);
+            if (document.RootElement.ValueKind != JsonValueKind.Object)
                 return ReproductiveContext.Default;
 
-            var pregnancy = matchPregnancy.Success && int.TryParse(matchPregnancy.Groups[1].Value, out var pregnancyNumber)
-                ? ParsePregnancy(pregnancyNumber)
-                : PregnancyStatus.Unknown;
+            var pregnancyNumber = 0;
+            var hasPregnancy = document.RootElement.TryGetProperty("Pregnancy", out var pregnancyElement) &&
+                               pregnancyElement.ValueKind == JsonValueKind.Number &&
+                               pregnancyElement.TryGetInt32(out pregnancyNumber);
+            var contraceptionNumber = 0;
+            var hasContraception = document.RootElement.TryGetProperty("Contraception", out var contraceptionElement) &&
+                                   contraceptionElement.ValueKind == JsonValueKind.Number &&
+                                   contraceptionElement.TryGetInt32(out contraceptionNumber);
 
-            var contraception = matchContraception.Success && int.TryParse(matchContraception.Groups[1].Value, out var contraceptionNumber)
-                ? ParseContraception(contraceptionNumber)
-                : ContraceptionStatus.Unknown;
+            if (!hasPregnancy && !hasContraception)
+                return ReproductiveContext.Default;
 
+            var pregnancy = hasPregnancy ? ParsePregnancy(pregnancyNumber) : PregnancyStatus.Unknown;
+            var contraception = hasContraception ? ParseContraception(contraceptionNumber) : ContraceptionStatus.Unknown;
             return new ReproductiveContext(pregnancy, contraception);
         }
-        catch
+        catch (JsonException)
         {
+            Trace.WriteLine("[ReproductiveContextCodec] Malformed reproductive context JSON; falling back to default.");
             return ReproductiveContext.Default;
         }
     }

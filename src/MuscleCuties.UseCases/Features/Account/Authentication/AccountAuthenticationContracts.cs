@@ -2,8 +2,17 @@ namespace MuscleCuties.UseCases.Features.Account.Authentication;
 
 /// <summary>An address and password presented for sign-in.</summary>
 public sealed record PasswordLoginRequest(string EmailOrUsername, string Password);
-/// <summary>An Apple identity token presented for sign-in, with the nonce it was signed with.</summary>
-public sealed record AppleLoginRequest(string IdentityToken, string Nonce, string NonceChallengeId, string? AuthorizationCode = null);
+/// <summary>
+///     An Apple identity token presented for sign-in, with the nonce it was signed with and the name Apple
+///     released for the account (given name and family name are only sent on first authorization).
+/// </summary>
+public sealed record AppleLoginRequest(
+    string IdentityToken,
+    string Nonce,
+    string NonceChallengeId,
+    string? AuthorizationCode = null,
+    string? FirstName = null,
+    string? LastName = null);
 /// <summary>A refresh token presented to be exchanged for a new pair.</summary>
 public sealed record RefreshSessionRequest(string RefreshToken);
 /// <summary>A new password presented under a verified recovery session.</summary>
@@ -28,8 +37,11 @@ public enum SessionOperationStatus
     Failed
 }
 
-/// <summary>The outcome of a session operation, with the tokens when it succeeded.</summary>
-public sealed record SessionOperationResult(SessionOperationStatus Status, SessionTokens? Tokens = null);
+/// <summary>The outcome of a session operation, with the tokens when it succeeded and a stable code when it was refused.</summary>
+public sealed record SessionOperationResult(
+    SessionOperationStatus Status,
+    SessionTokens? Tokens = null,
+    string? FailureCode = null);
 
 /// <summary>Why a password change was refused, or that it succeeded.</summary>
 public enum PasswordChangeStatus

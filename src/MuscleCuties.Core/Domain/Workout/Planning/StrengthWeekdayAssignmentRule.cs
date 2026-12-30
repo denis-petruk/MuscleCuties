@@ -142,7 +142,7 @@ public static class StrengthWeekdayAssignmentRule
         {
             if (selectedCount == sessionCount)
             {
-                var score = SpacingScore(current);
+                var score = CircularGapPenalty(current);
                 if (score < bestScore)
                 {
                     bestScore = score;
@@ -160,25 +160,23 @@ public static class StrengthWeekdayAssignmentRule
             }
         }
 
-        long SpacingScore(IReadOnlyList<DayOfWeek> selected)
-        {
-            var score = 0L;
-            for (var index = FirstSessionIndex; index < selected.Count; index++)
-            {
-                var currentDay = WeekdayOrder(selected[index]);
-                var nextDay = index == selected.Count - 1
-                    ? WeekdayOrder(selected[FirstSessionIndex]) + WorkoutPreferencesRule.MaximumDaysPerWeek
-                    : WeekdayOrder(selected[index + 1]);
-                var spacingError = (nextDay - currentDay) * sessionCount -
-                                   WorkoutPreferencesRule.MaximumDaysPerWeek;
-                score += (long)spacingError * spacingError;
-            }
-
-            return score;
-        }
-
         Search(FirstSessionIndex, FirstSessionIndex);
         return best;
+    }
+
+    // Days are distinct and in cyclic order; the horizon may start on any local weekday.
+    internal static long CircularGapPenalty(IReadOnlyList<DayOfWeek> selected)
+    {
+        const int week = WorkoutPreferencesRule.MaximumDaysPerWeek;
+        long score = 0;
+        for (var i = 0; i < selected.Count; i++)
+        {
+            var difference = (int)selected[(i + 1) % selected.Count] - (int)selected[i];
+            var gap = difference > 0 ? difference : difference + week;
+            var error = gap * selected.Count - week;
+            score += (long)error * error;
+        }
+        return score;
     }
 
     /// <summary>Position of the day in the training week, Sunday last.</summary>

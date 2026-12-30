@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<ContentPage
+    x:Class="MuscleCuties.UI.Pages.Cycle.CyclePhaseDetailPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:loc="clr-namespace:MuscleCuties.UI.Services.Localization"
+    xmlns:cycleControls="clr-namespace:MuscleCuties.UI.Controls.Cycle"
+    xmlns:sharedControls="clr-namespace:MuscleCuties.UI.Controls.Shared"
+    xmlns:vm="clr-namespace:MuscleCuties.UI.ViewModels.Cycle"
+    x:DataType="vm:CyclePhaseDetailViewModel"
+    Shell.NavBarIsVisible="False"
+    BackgroundColor="{DynamicResource AdaptiveCanvas}">
+
+    <!-- About a phase: the four phases to look at, the phase with its estimated days, and four short sections. -->
+    <Grid RowDefinitions="Auto, *">
+
+        <Grid Padding="20,12,20,0">
+            <sharedControls:BackLink
+                AutomationId="CyclePhaseBack"
+                Text="{loc:LocalizedText Common_Back}"
+                Command="{Binding BackCommand}" />
+        </Grid>
+
+        <ScrollView x:Name="PhaseScroll" Grid.Row="1">
+            <VerticalStackLayout Padding="20,8,20,32" Spacing="24" HorizontalOptions="Fill">
+
+                <Grid ColumnDefinitions="*, *, *, *" ColumnSpacing="4">
+                    <cycleControls:CyclePhaseChoiceCell Grid.Column="0" BindingContext="{Binding PhaseChoices[0]}" />
+                    <cycleControls:CyclePhaseChoiceCell Grid.Column="1" BindingContext="{Binding PhaseChoices[1]}" />
+                    <cycleControls:CyclePhaseChoiceCell Grid.Column="2" BindingContext="{Binding PhaseChoices[2]}" />
+                    <cycleControls:CyclePhaseChoiceCell Grid.Column="3" BindingContext="{Binding PhaseChoices[3]}" />
+                </Grid>
+
+                <Grid ColumnDefinitions="Auto, *" ColumnSpacing="16">
+                    <Image
+                        Source="{Binding IconSource}"
+                        WidthRequest="72"
+                        HeightRequest="72"
+                        Aspect="AspectFit"
+                        VerticalOptions="Center"
+                        AutomationProperties.IsInAccessibleTree="False" />
+                    <VerticalStackLayout Grid.Column="1" Spacing="4" VerticalOptions="Center">
+                        <Label
+                            AutomationId="CyclePhaseHeading"
+                            Text="{Binding Heading}"
+                            Style="{StaticResource PageTitle}"
+                            TextColor="{DynamicResource AdaptiveInk}"
+                            LineBreakMode="WordWrap" />
+                        <Label
+                            Text="{Binding WindowText}"
+                            IsVisible="{Binding HasWindow}"
+                            Style="{StaticResource BodyStrong}" />
+                        <Label
+                            Text="{loc:LocalizedText Cycle_Bloom_EstimateNote}"
+                            IsVisible="{Binding HasWindow}"
+                            Style="{StaticResource MutedLabel}" />
+                    </VerticalStackLayout>
+                </Grid>
+
+                <VerticalStackLayout Spacing="4">
+                    <Label Text="{loc:LocalizedText Cycle_Phase_SectionOverview}" Style="{StaticResource SectionTitle}" />
+                    <Label Text="{Binding OverviewText}" Style="{StaticResource BodyLabel}" />
+                </VerticalStackLayout>
+                <VerticalStackLayout Spacing="4">
+                    <Label Text="{loc:LocalizedText Cycle_Phase_SectionTraining}" Style="{StaticResource SectionTitle}" />
+                    <Label Text="{Binding TrainingText}" Style="{StaticResource BodyLabel}" />
+                </VerticalStackLayout>
+                <VerticalStackLayout Spacing="4">
+                    <Label Text="{loc:LocalizedText Cycle_Phase_SectionFood}" Style="{StaticResource SectionTitle}" />
+                    <Label Text="{Binding FoodText}" Style="{StaticResource BodyLabel}" />
+                </VerticalStackLayout>
+                <VerticalStackLayout Spacing="4">
+                    <Label Text="{loc:LocalizedText Cycle_Phase_SectionRecovery}" Style="{StaticResource SectionTitle}" />
+                    <Label Text="{Binding RecoveryText}" Style="{StaticResource BodyLabel}" />
+                </VerticalStackLayout>
+
+                <Border Style="{StaticResource CardSecondary}" Padding="16">
+                    <Label Text="{Binding QuickRuleText}" Style="{StaticResource BodyStrong}" LineBreakMode="WordWrap" />
+                </Border>
+
+                <Button
+                    Style="{StaticResource ButtonSecondary}"
+                    Text="{loc:LocalizedText Cycle_Bloom_LogAction}"
+                    Command="{Binding LogHowIFeelCommand}" />
+            </VerticalStackLayout>
+        </ScrollView>
+        <sharedControls:ScrollEdgeFade Grid.Row="1" IsAtTop="True" Scroller="{x:Reference PhaseScroll}" />
+    </Grid>
+</ContentPage>

@@ -1,7 +1,11 @@
 using MuscleCuties.Core.Domain.Nutrition;
+using MuscleCuties.Core.Domain.Nutrition.Planning;
 using MuscleCuties.Core.Models.Enums.Cycle;
 using MuscleCuties.Core.Models.Enums.Nutrition;
 using MuscleCuties.Core.Models.Nutrition;
+using MuscleCuties.Core.Models.Nutrition.Planning;
+using MuscleCuties.Core.Models.Enums.Users;
+using MuscleCuties.Infrastructure.PostgreSql.Models.Catalog;
 using MuscleCuties.UseCases.Features.Nutrition.CatalogSearch;
 using MuscleCuties.UseCases.Features.Nutrition.Overview;
 using MuscleCuties.UseCases.Features.Nutrition.Overview.Contracts;
@@ -15,79 +19,11 @@ namespace MuscleCuties.Infrastructure.PostgreSql.Nutrition.Overview;
 public sealed class PostgresNutritionOverviewStore(
     PostgresDbContext db,
     IServerNutritionTargetProjectionStore targetStore,
-    IExternalFoodSource? externalFoodSource = null,
-    OpenSourceIngredientCache? externalIngredientCache = null) : IServerNutritionOverviewStore, INutritionOverviewStore
+    PlanFoodIdCache? planFoodIds = null) : IServerNutritionOverviewStore, INutritionOverviewStore
 {
-    private readonly OpenSourceMealGenerator? _openSourceMealGenerator =
-        externalFoodSource is not null
-            ? new OpenSourceMealGenerator(externalFoodSource, externalIngredientCache)
-            : null;
-    private const float GeneralDefaultCalories = 2000f;
-    private const float GeneralDefaultProtein = 140f;
-    private const float GeneralDefaultCarbs = 200f;
-    private const float GeneralDefaultFats = 60f;
-
-    private static readonly (string Group, string Name, string Unit, float Goal)[] StandardMicronutrients =
-    [
-        ("Fiber", "Fiber", "g", 25f),
-        ("Vitamins", "Vitamin A", "mcg", 700f),
-        ("Vitamins", "Vitamin C", "mg", 75f),
-        ("Vitamins", "Vitamin D", "mcg", 15f),
-        ("Vitamins", "Vitamin B6", "mg", 1.3f),
-        ("Vitamins", "Vitamin B12", "mcg", 2.4f),
-        ("Vitamins", "Folate", "mcg", 400f),
-        ("Minerals", "Calcium", "mg", 1000f),
-        ("Minerals", "Iron", "mg", 18f),
-        ("Minerals", "Magnesium", "mg", 320f),
-        ("Minerals", "Zinc", "mg", 8f),
-        ("Minerals", "Potassium", "mg", 2600f)
-    ];
-
-    private static readonly ReferenceConceptItem[] SavouryBreakfastCatalog =
-    [
-        new("Scrambled Eggs with Toast", "Two scrambled eggs with whole-grain toast and spinach.",
-            ["Eggs", "Whole-Grain Bread", "Spinach", "Olive Oil"]),
-        new("Tofu Scramble with Vegetables", "Seasoned tofu scramble with bell peppers, onions, and avocado.",
-            ["Tofu", "Bell Peppers", "Onions", "Avocado", "Olive Oil"])
-    ];
-
-    private static readonly ReferenceConceptItem[] SweetBreakfastCatalog =
-    [
-        new("Berry Protein Oatmeal", "Rolled oats with vanilla protein powder, chia seeds, and mixed berries.",
-            ["Rolled Oats", "Protein Powder", "Mixed Berries", "Chia Seeds"]),
-        new("Greek Yogurt Parfait", "Greek yogurt layered with honey, walnuts, and blueberries.",
-            ["Greek Yogurt", "Blueberries", "Walnuts", "Honey"])
-    ];
-
-    private static readonly ReferenceConceptItem[] LunchCatalog =
-    [
-        new("Mediterranean Chicken Rice Bowl", "Grilled chicken breast with brown rice, cucumber, and tzatziki.",
-            ["Chicken Breast", "Brown Rice", "Cucumber", "Tzatziki", "Olive Oil"]),
-        new("Tuna Quinoa Salad", "Flaked tuna with quinoa, mixed greens, cherry tomatoes, and olive oil.",
-            ["Tuna", "Quinoa", "Mixed Greens", "Cherry Tomatoes", "Olive Oil"]),
-        new("Chickpea Veggie Power Bowl", "Roasted chickpeas with roasted sweet potato, kale, and tahini drizzle.",
-            ["Chickpeas", "Sweet Potato", "Kale", "Tahini"])
-    ];
-
-    private static readonly ReferenceConceptItem[] DinnerCatalog =
-    [
-        new("Baked Salmon with Sweet Potato", "Wild salmon fillet with baked sweet potato and steamed asparagus.",
-            ["Salmon Fillet", "Sweet Potato", "Asparagus", "Olive Oil"]),
-        new("Lean Turkey Chili", "Ground turkey simmered with black beans, diced tomatoes, and brown rice.",
-            ["Ground Turkey", "Black Beans", "Tomatoes", "Brown Rice"]),
-        new("Tofu Stir-Fry with Edamame", "Crispy tofu with edamame, broccoli, bell peppers, and jasmine rice.",
-            ["Tofu", "Edamame", "Broccoli", "Bell Peppers", "Jasmine Rice", "Sesame Oil"])
-    ];
-
-    private static readonly ReferenceConceptItem[] SnackCatalog =
-    [
-        new("Apple Slices with Peanut Butter", "Crisp apple slices paired with natural creamy peanut butter.",
-            ["Apple", "Peanut Butter"]),
-        new("Cottage Cheese with Berries", "Low-fat cottage cheese topped with fresh raspberries and blueberries.",
-            ["Cottage Cheese", "Raspberries", "Blueberries"]),
-        new("Rice Cakes with Avocado", "Brown rice cakes topped with mashed ripe avocado and sea salt.",
-            ["Rice Cakes", "Avocado", "Sea Salt"])
-    ];
+    private const long PackageLockSalt = 741093;
+    private static readonly MealType[] PlannedSlots = [MealType.Breakfast, MealType.Lunch, MealType.Dinner, MealType.Snack];
+    private readonly PlanFoodIdCache _planFoodIds = planFoodIds ?? new PlanFoodIdCache();
 
     /// <summary>A stable int for a logged meal's GUID, for the DTO fields that still use ints.</summary>
     public static int ToStableLoggedMealIntId(Guid mealId)
@@ -130,70 +66,90 @@ public sealed class PostgresNutritionOverviewStore(
                 .ToListAsync(cancellationToken).ConfigureAwait(false);
 
             var mealIds = meals.Select(x => x.Id).ToArray();
+            MealEntryNutrientRow[] allMealEntries;
+            if (mealIds.Length == 0)
+            {
+                allMealEntries = [];
+            }
+            else
+            {
+                var catalogEntries = await (from entry in db.LoggedMealEntries.AsNoTracking()
+                                            join food in db.CatalogFoodItems.AsNoTracking() on entry.CatalogFoodItemId equals food.Id
+                                            where entry.UserId == userId && mealIds.Contains(entry.LoggedMealId)
+                                            select new MealEntryNutrientRow(
+                                                entry.LoggedMealId,
+                                                entry.Grams,
+                                                food.Name,
+                                                (float?)food.Calories,
+                                                (float?)food.Protein,
+                                                (float?)food.Carbs,
+                                                (float?)food.Fats,
+                                                (float?)food.Fiber,
+                                                (float?)food.VitaminA,
+                                                (float?)food.VitaminC,
+                                                (float?)food.VitaminD,
+                                                (float?)food.VitaminB6,
+                                                (float?)food.VitaminB12,
+                                                (float?)food.Folate,
+                                                (float?)food.Calcium,
+                                                (float?)food.Iron,
+                                                (float?)food.Magnesium,
+                                                (float?)food.Zinc,
+                                                (float?)food.Potassium
+                                            )).ToListAsync(cancellationToken).ConfigureAwait(false);
 
-            var catalogEntries = await (from entry in db.LoggedMealEntries.AsNoTracking()
-                                        join food in db.CatalogFoodItems.AsNoTracking() on entry.CatalogFoodItemId equals food.Id
-                                        where entry.UserId == userId && mealIds.Contains(entry.LoggedMealId)
-                                        select new MealEntryNutrientRow(
-                                            entry.LoggedMealId,
-                                            entry.Grams,
-                                            food.Name,
-                                            (float)(food.Calories ?? 0),
-                                            (float)(food.Protein ?? 0),
-                                            (float)(food.Carbs ?? 0),
-                                            (float)(food.Fats ?? 0),
-                                            (float)(food.Fiber ?? 0),
-                                            (float)(food.VitaminA ?? 0),
-                                            (float)(food.VitaminC ?? 0),
-                                            (float)(food.VitaminD ?? 0),
-                                            (float)(food.VitaminB6 ?? 0),
-                                            (float)(food.VitaminB12 ?? 0),
-                                            (float)(food.Folate ?? 0),
-                                            (float)(food.Calcium ?? 0),
-                                            (float)(food.Iron ?? 0),
-                                            (float)(food.Magnesium ?? 0),
-                                            (float)(food.Zinc ?? 0),
-                                            (float)(food.Potassium ?? 0)
-                                        )).ToListAsync(cancellationToken).ConfigureAwait(false);
+                var userFoodEntries = await (from entry in db.LoggedMealEntries.AsNoTracking()
+                                             join food in db.UserFoodItems.AsNoTracking() on new { entry.UserId, entry.UserFoodItemId } equals new { food.UserId, UserFoodItemId = (Guid?)food.Id }
+                                             where entry.UserId == userId && mealIds.Contains(entry.LoggedMealId)
+                                             select new MealEntryNutrientRow(
+                                                 entry.LoggedMealId,
+                                                 entry.Grams,
+                                                 food.Name,
+                                                 (float?)food.Calories,
+                                                 (float?)food.Protein,
+                                                 (float?)food.Carbs,
+                                                 (float?)food.Fats,
+                                                 (float?)food.Fiber,
+                                                 (float?)food.VitaminA,
+                                                 (float?)food.VitaminC,
+                                                 (float?)food.VitaminD,
+                                                 (float?)food.VitaminB6,
+                                                 (float?)food.VitaminB12,
+                                                 (float?)food.Folate,
+                                                 (float?)food.Calcium,
+                                                 (float?)food.Iron,
+                                                 (float?)food.Magnesium,
+                                                 (float?)food.Zinc,
+                                                 (float?)food.Potassium
+                                             )).ToListAsync(cancellationToken).ConfigureAwait(false);
 
-            var userFoodEntries = await (from entry in db.LoggedMealEntries.AsNoTracking()
-                                         join food in db.UserFoodItems.AsNoTracking() on new { entry.UserId, entry.UserFoodItemId } equals new { food.UserId, UserFoodItemId = (Guid?)food.Id }
-                                         where entry.UserId == userId && mealIds.Contains(entry.LoggedMealId)
-                                         select new MealEntryNutrientRow(
-                                             entry.LoggedMealId,
-                                             entry.Grams,
-                                             food.Name,
-                                             (float)(food.Calories ?? 0),
-                                             (float)(food.Protein ?? 0),
-                                             (float)(food.Carbs ?? 0),
-                                             (float)(food.Fats ?? 0),
-                                             (float)(food.Fiber ?? 0),
-                                             (float)(food.VitaminA ?? 0),
-                                             (float)(food.VitaminC ?? 0),
-                                             (float)(food.VitaminD ?? 0),
-                                             (float)(food.VitaminB6 ?? 0),
-                                             (float)(food.VitaminB12 ?? 0),
-                                             (float)(food.Folate ?? 0),
-                                             (float)(food.Calcium ?? 0),
-                                             (float)(food.Iron ?? 0),
-                                             (float)(food.Magnesium ?? 0),
-                                             (float)(food.Zinc ?? 0),
-                                             (float)(food.Potassium ?? 0)
-                                         )).ToListAsync(cancellationToken).ConfigureAwait(false);
+                allMealEntries = [.. catalogEntries, .. userFoodEntries];
+            }
+
+            var linkedFoods = await LinkedDiaryNutrientReader.LoadAsync(db, snapshots, cancellationToken).ConfigureAwait(false);
 
             await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
 
-            var allMealEntries = catalogEntries.Concat(userFoodEntries).ToArray();
+            var linkedIds = linkedFoods.Select(link => link.EntryId).ToHashSet();
+            var unlinkedSnapshots = snapshots.Where(snapshot => !linkedIds.Contains(snapshot.Id)).ToList();
+            var linkedRows = linkedFoods.Select(link => new MealEntryNutrientRow(
+                Guid.Empty, link.Grams, link.Food.Name,
+                (float?)link.Food.Calories, (float?)link.Food.Protein, (float?)link.Food.Carbs, (float?)link.Food.Fats,
+                (float?)link.Food.Fiber, (float?)link.Food.VitaminA, (float?)link.Food.VitaminC, (float?)link.Food.VitaminD,
+                (float?)link.Food.VitaminB6, (float?)link.Food.VitaminB12, (float?)link.Food.Folate, (float?)link.Food.Calcium,
+                (float?)link.Food.Iron, (float?)link.Food.Magnesium, (float?)link.Food.Zinc, (float?)link.Food.Potassium)).ToArray();
+            var nutrientEntries = allMealEntries.Concat(linkedRows).ToArray();
+            var partialEntries = nutrientEntries.Where(HasUnknownNutrient).ToList();
 
             var snapshotCalories = snapshots.Sum(s => (float)s.Calories);
             var snapshotProtein = snapshots.Sum(s => (float)s.Protein);
             var snapshotCarbs = snapshots.Sum(s => (float)s.Carbs);
             var snapshotFat = snapshots.Sum(s => (float)s.Fat);
 
-            var mealCalories = allMealEntries.Sum(e => e.Calories * (float)e.Grams / 100f);
-            var mealProtein = allMealEntries.Sum(e => e.Protein * (float)e.Grams / 100f);
-            var mealCarbs = allMealEntries.Sum(e => e.Carbs * (float)e.Grams / 100f);
-            var mealFat = allMealEntries.Sum(e => e.Fats * (float)e.Grams / 100f);
+            var mealCalories = allMealEntries.Sum(e => Known(e.Calories, e.Grams));
+            var mealProtein = allMealEntries.Sum(e => Known(e.Protein, e.Grams));
+            var mealCarbs = allMealEntries.Sum(e => Known(e.Carbs, e.Grams));
+            var mealFat = allMealEntries.Sum(e => Known(e.Fats, e.Grams));
 
             var consumed = new NutritionConsumedMacrosDto(
                 snapshotCalories + mealCalories,
@@ -242,10 +198,10 @@ public sealed class PostgresNutritionOverviewStore(
             foreach (var meal in meals)
             {
                 var items = allMealEntries.Where(e => e.LoggedMealId == meal.Id).ToList();
-                var c = items.Sum(i => i.Calories * (float)i.Grams / 100f);
-                var p = items.Sum(i => i.Protein * (float)i.Grams / 100f);
-                var cb = items.Sum(i => i.Carbs * (float)i.Grams / 100f);
-                var f = items.Sum(i => i.Fats * (float)i.Grams / 100f);
+                var c = items.Sum(i => Known(i.Calories, i.Grams));
+                var p = items.Sum(i => Known(i.Protein, i.Grams));
+                var cb = items.Sum(i => Known(i.Carbs, i.Grams));
+                var f = items.Sum(i => Known(i.Fats, i.Grams));
                 var names = items.Select(i => i.Name).Distinct().Take(3).ToList();
                 var ingredientSummary = names.Count == 0 ? string.Empty : string.Join(" + ", names);
                 var name = string.IsNullOrWhiteSpace(meal.AcceptedSuggestionName)
@@ -269,43 +225,48 @@ public sealed class PostgresNutritionOverviewStore(
                 ));
             }
 
-            var micronutrientDtos = StandardMicronutrients.Select(def =>
+            var goals = ResolveNutrientGoals(target);
+            var micronutrientDtos = MealPlanContractMapper.Labels.Select((def, index) =>
             {
                 var amount = def.Name switch
                 {
-                    "Fiber" => allMealEntries.Sum(e => e.Fiber * (float)e.Grams / 100f),
-                    "Vitamin A" => allMealEntries.Sum(e => e.VitaminA * (float)e.Grams / 100f),
-                    "Vitamin C" => allMealEntries.Sum(e => e.VitaminC * (float)e.Grams / 100f),
-                    "Vitamin D" => allMealEntries.Sum(e => e.VitaminD * (float)e.Grams / 100f),
-                    "Vitamin B6" => allMealEntries.Sum(e => e.VitaminB6 * (float)e.Grams / 100f),
-                    "Vitamin B12" => allMealEntries.Sum(e => e.VitaminB12 * (float)e.Grams / 100f),
-                    "Folate" => allMealEntries.Sum(e => e.Folate * (float)e.Grams / 100f),
-                    "Calcium" => allMealEntries.Sum(e => e.Calcium * (float)e.Grams / 100f),
-                    "Iron" => allMealEntries.Sum(e => e.Iron * (float)e.Grams / 100f),
-                    "Magnesium" => allMealEntries.Sum(e => e.Magnesium * (float)e.Grams / 100f),
-                    "Zinc" => allMealEntries.Sum(e => e.Zinc * (float)e.Grams / 100f),
-                    "Potassium" => allMealEntries.Sum(e => e.Potassium * (float)e.Grams / 100f),
+                    "Fiber" => nutrientEntries.Sum(e => Known(e.Fiber, e.Grams)),
+                    "Vitamin A" => nutrientEntries.Sum(e => Known(e.VitaminA, e.Grams)),
+                    "Vitamin C" => nutrientEntries.Sum(e => Known(e.VitaminC, e.Grams)),
+                    "Vitamin D" => nutrientEntries.Sum(e => Known(e.VitaminD, e.Grams)),
+                    "Vitamin B6" => nutrientEntries.Sum(e => Known(e.VitaminB6, e.Grams)),
+                    "Vitamin B12" => nutrientEntries.Sum(e => Known(e.VitaminB12, e.Grams)),
+                    "Folate" => nutrientEntries.Sum(e => Known(e.Folate, e.Grams)),
+                    "Calcium" => nutrientEntries.Sum(e => Known(e.Calcium, e.Grams)),
+                    "Iron" => nutrientEntries.Sum(e => Known(e.Iron, e.Grams)),
+                    "Magnesium" => nutrientEntries.Sum(e => Known(e.Magnesium, e.Grams)),
+                    "Zinc" => nutrientEntries.Sum(e => Known(e.Zinc, e.Grams)),
+                    "Potassium" => nutrientEntries.Sum(e => Known(e.Potassium, e.Grams)),
                     _ => 0f
                 };
-                return new DailyMicronutrientDto(def.Group, def.Name, def.Unit, amount, def.Goal);
+                return new DailyMicronutrientDto(def.Group, def.Name, def.Unit, amount, goals[index]);
             }).ToList();
 
             // Truthful coverage: catalog/user-food meal entries carry nutrient joins; independent
             // food snapshots contribute macros only. Name the uncovered items instead of letting a
             // zero-filled join imply a measured zero.
-            var uncoveredItemNames = snapshots
+            var uncoveredItemNames = unlinkedSnapshots
                 .Select(snapshot => snapshot.Name)
+                .Concat(partialEntries.Select(row => row.Name))
                 .Where(name => !string.IsNullOrWhiteSpace(name))
                 .Distinct(StringComparer.OrdinalIgnoreCase)
                 .Take(5)
                 .ToArray();
-            var coverageStatus = MuscleCuties.Core.Domain.Nutrition.MicronutrientCoverageRule.Classify(
-                allMealEntries.Length, snapshots.Count);
+            var uncoveredCount = unlinkedSnapshots.Count + partialEntries.Count;
+            var coveredCount = nutrientEntries.Length - partialEntries.Count;
+            var coverageStatus = MicronutrientCoverageRule.Classify(coveredCount, uncoveredCount);
             var coverage = new MicronutrientCoverageDto(
                 coverageStatus.ToString(),
-                allMealEntries.Length,
-                snapshots.Count,
-                uncoveredItemNames);
+                coveredCount,
+                uncoveredCount,
+                uncoveredItemNames,
+                [.. MealPlanContractMapper.Labels.Select(def => def.Name)
+                    .Where(name => linkedFoods.Any(link => link.Estimated.Contains(name)))]);
 
             var (focusTitle, focusCopy) = GetPhaseFocus(target.Phase);
 
@@ -322,22 +283,70 @@ public sealed class PostgresNutritionOverviewStore(
                 target.AvailabilityCode,
                 target.Source,
                 targetBreakdown,
-                coverage
+                coverage,
+                target.DietaryTags
             );
         }).ConfigureAwait(false);
     }
 
-    /// <summary>Logs a meal for the day.</summary>
+    /// <summary>Logs a meal for the day. A repeated request id stores nothing new.</summary>
     public async Task LogMealAsync(
         Guid userId,
         LogMealRequest request,
         CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            await InsertMealAsync(userId, request, cancellationToken).ConfigureAwait(false);
+        }
+        catch (DbUpdateException exception) when (request.RequestId is not null &&
+            exception.InnerException is Npgsql.PostgresException { SqlState: Npgsql.PostgresErrorCodes.UniqueViolation })
+        {
+            // Two copies of one request ran at the same time. The other one stored the meal, or the id is not hers.
+            if (!await MealExistsAsync(userId, request.RequestId.Value, cancellationToken).ConfigureAwait(false))
+                throw;
+        }
+    }
+
+    /// <summary>Removes one logged meal with everything in it.</summary>
+    public async Task DeleteMealAsync(Guid userId, Guid requestId, CancellationToken cancellationToken = default)
     {
         await db.Database.CreateExecutionStrategy().ExecuteAsync(async () =>
         {
             db.ChangeTracker.Clear();
             await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken).ConfigureAwait(false);
             await PostgresTenantContext.SetForCurrentTransactionAsync(db, userId, cancellationToken).ConfigureAwait(false);
+            // The meal's foods go with it: logged_meal_entries cascades from logged_meals.
+            await db.LoggedMeals.Where(meal => meal.UserId == userId && meal.Id == requestId)
+                .ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
+            await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
+        }).ConfigureAwait(false);
+    }
+
+    private async Task<bool> MealExistsAsync(Guid userId, Guid mealId, CancellationToken cancellationToken) =>
+        await db.Database.CreateExecutionStrategy().ExecuteAsync(async () =>
+        {
+            db.ChangeTracker.Clear();
+            await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken).ConfigureAwait(false);
+            await PostgresTenantContext.SetForCurrentTransactionAsync(db, userId, cancellationToken).ConfigureAwait(false);
+            var exists = await db.LoggedMeals.AnyAsync(meal => meal.UserId == userId && meal.Id == mealId, cancellationToken)
+                .ConfigureAwait(false);
+            await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
+            return exists;
+        }).ConfigureAwait(false);
+
+    private async Task InsertMealAsync(Guid userId, LogMealRequest request, CancellationToken cancellationToken)
+    {
+        await db.Database.CreateExecutionStrategy().ExecuteAsync(async () =>
+        {
+            db.ChangeTracker.Clear();
+            await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken).ConfigureAwait(false);
+            await PostgresTenantContext.SetForCurrentTransactionAsync(db, userId, cancellationToken).ConfigureAwait(false);
+
+            if (request.RequestId is { } requestId && await db.LoggedMeals
+                    .AnyAsync(existing => existing.UserId == userId && existing.Id == requestId, cancellationToken)
+                    .ConfigureAwait(false))
+                return;
 
             var nowUtc = DateTime.UtcNow;
             var loggedAtUtc = DateTime.SpecifyKind(
@@ -346,7 +355,7 @@ public sealed class PostgresNutritionOverviewStore(
 
             var meal = new LoggedMealRecord
             {
-                Id = Guid.CreateVersion7(),
+                Id = request.RequestId ?? Guid.CreateVersion7(),
                 UserId = userId,
                 Date = request.Date,
                 LoggedAt = loggedAtUtc,
@@ -488,7 +497,8 @@ public sealed class PostgresNutritionOverviewStore(
                 request.Carbs,
                 request.Fats,
                 out var validated,
-                out var error))
+                out var error,
+                request.IsLabelData))
         {
             throw new ArgumentException(error);
         }
@@ -502,6 +512,10 @@ public sealed class PostgresNutritionOverviewStore(
                 out var micronutrients))
             throw new ArgumentException("Micronutrients are outside the supported range.", nameof(request));
 
+        var barcode = request.GtinUpc is null ? null : Barcode.Create(request.GtinUpc);
+        if (barcode is { IsValid: false })
+            throw new ArgumentException("The barcode is not valid.", nameof(request));
+
         return await db.Database.CreateExecutionStrategy().ExecuteAsync<CustomFoodResultDto>(async () =>
         {
             db.ChangeTracker.Clear();
@@ -509,21 +523,51 @@ public sealed class PostgresNutritionOverviewStore(
             await PostgresTenantContext.SetForCurrentTransactionAsync(db, userId, cancellationToken).ConfigureAwait(false);
 
             var nowUtc = DateTime.UtcNow;
+            if (barcode is not null)
+            {
+                // One package is one food: scanning it again never adds a second copy.
+                // Without the lock two requests at once would both find nothing and store it twice.
+                var codes = barcode.GetExactLookupValues().ToArray();
+                await LockPackageAsync(userId, barcode, cancellationToken).ConfigureAwait(false);
+                var known = await db.UserFoodItems.AsNoTracking()
+                    .Where(food => food.UserId == userId && food.DataType != GeneratedMealSnapshotMetadata.DataType &&
+                                   food.GtinUpc != null && codes.Contains(food.GtinUpc) &&
+                                   food.Calories != null && food.Protein != null && food.Carbs != null && food.Fats != null &&
+                                   food.ServingSize != null && food.ServingSizeUnit != null)
+                    .OrderBy(food => food.CreatedAt)
+                    .FirstOrDefaultAsync(cancellationToken).ConfigureAwait(false);
+                if (known is not null)
+                {
+                    await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
+                    return ToCustomFoodResult(known);
+                }
+            }
+
+            var scanned = barcode is not null;
             var record = new UserFoodItemRecord
             {
                 Id = Guid.CreateVersion7(),
                 UserId = userId,
                 Name = validated.Name,
-                Calories = (decimal)validated.CaloriesPer100Grams,
-                Protein = (decimal)validated.ProteinPer100Grams,
-                Carbs = (decimal)validated.CarbsPer100Grams,
-                Fats = (decimal)validated.FatsPer100Grams,
+                Calories = PerHundredGrams((decimal)validated.CaloriesPer100Grams, scanned),
+                Protein = PerHundredGrams((decimal)validated.ProteinPer100Grams, scanned),
+                Carbs = PerHundredGrams((decimal)validated.CarbsPer100Grams, scanned),
+                Fats = PerHundredGrams((decimal)validated.FatsPer100Grams, scanned),
                 BrandOwner = string.IsNullOrWhiteSpace(request.CompanySource) ? null : request.CompanySource.Trim(),
-                Iron = micronutrients.IronMilligramsPer100Grams,
-                VitaminB12 = micronutrients.VitaminB12MicrogramsPer100Grams,
-                VitaminD = micronutrients.VitaminDMicrogramsPer100Grams,
-                Calcium = micronutrients.CalciumMilligramsPer100Grams,
-                DataType = "Custom",
+                Iron = PerHundredGrams(micronutrients.IronMilligramsPer100Grams, scanned),
+                VitaminB12 = PerHundredGrams(micronutrients.VitaminB12MicrogramsPer100Grams, scanned),
+                VitaminD = PerHundredGrams(micronutrients.VitaminDMicrogramsPer100Grams, scanned),
+                Calcium = PerHundredGrams(micronutrients.CalciumMilligramsPer100Grams, scanned),
+                Fiber = LabelNutrient(request.FiberGrams, validated.ServingGrams, scanned),
+                VitaminC = LabelNutrient(request.VitaminCMilligrams, validated.ServingGrams, scanned),
+                VitaminA = LabelNutrient(request.VitaminAMicrograms, validated.ServingGrams, scanned),
+                VitaminB6 = LabelNutrient(request.VitaminB6Milligrams, validated.ServingGrams, scanned),
+                Folate = LabelNutrient(request.FolateMicrograms, validated.ServingGrams, scanned),
+                Magnesium = LabelNutrient(request.MagnesiumMilligrams, validated.ServingGrams, scanned),
+                Zinc = LabelNutrient(request.ZincMilligrams, validated.ServingGrams, scanned),
+                Potassium = LabelNutrient(request.PotassiumMilligrams, validated.ServingGrams, scanned),
+                DataType = request.IsLabelData ? FoodCatalogProvenanceRule.OpenFoodFactsDataType : "Custom",
+                GtinUpc = barcode?.NormalizedValue,
                 ServingSize = (decimal)validated.ServingAmount,
                 ServingSizeUnit = validated.ServingUnit,
                 CreatedAt = nowUtc,
@@ -531,27 +575,50 @@ public sealed class PostgresNutritionOverviewStore(
             };
             db.UserFoodItems.Add(record);
             await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+            // IsShared from a client is ignored: in 1.0 a custom food is its owner's alone.
             await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
 
-            var numericId = ToStableCustomFoodIntId(record.Id);
-            var cals = (float)record.Calories.Value;
-            var pro = (float)record.Protein.Value;
-            var carbs = (float)record.Carbs.Value;
-            var fats = (float)record.Fats.Value;
-            return new CustomFoodResultDto(
-                numericId,
-                record.Name,
-                cals,
-                pro,
-                carbs,
-                fats,
-                record.BrandOwner ?? "Custom food",
-                (float)record.ServingSize.Value,
-                record.ServingSizeUnit,
-                null,
-                $"{cals:N0} kcal · P {pro:N1}g · C {carbs:N1}g · F {fats:N1}g per 100g");
+            return ToCustomFoodResult(record);
         }).ConfigureAwait(false);
     }
+
+    /// <summary>Lets one request at a time store a package for this person, until its transaction ends. A UPC and its EAN form
+    /// differ only in leading zeros and share the lock.</summary>
+    private Task<int> LockPackageAsync(Guid userId, Barcode barcode, CancellationToken cancellationToken) =>
+        db.Database.ExecuteSqlInterpolatedAsync(
+            $"SELECT pg_advisory_xact_lock(hashtextextended({$"{userId:D}:{barcode.NormalizedValue.TrimStart('0')}"}, {PackageLockSalt}))",
+            cancellationToken);
+
+    /// <summary>A stored personal food as the client receives it.</summary>
+    private static CustomFoodResultDto ToCustomFoodResult(UserFoodItemRecord record)
+    {
+        var numericId = ToStableCustomFoodIntId(record.Id);
+        var cals = (float)record.Calories!.Value;
+        var pro = (float)record.Protein!.Value;
+        var carbs = (float)record.Carbs!.Value;
+        var fats = (float)record.Fats!.Value;
+        return new CustomFoodResultDto(
+            numericId,
+            record.Name,
+            cals,
+            pro,
+            carbs,
+            fats,
+            record.BrandOwner ?? "Custom food",
+            (float)record.ServingSize!.Value,
+            record.ServingSizeUnit!,
+            null,
+            $"{cals:N0} kcal · P {pro:N1}g · C {carbs:N1}g · F {fats:N1}g per 100g");
+    }
+
+    private static decimal? LabelNutrient(float? value, float servingGrams, bool round) =>
+        CustomFoodCreationRule.TryNormalizeOptionalMicronutrient(value, servingGrams, out var perHundredGrams)
+            ? PerHundredGrams(perHundredGrams, round)
+            : throw new ArgumentException("Micronutrients are outside the supported range.", nameof(value));
+
+    // A label value went through "per serving" and back, so the noise of that conversion is cut off.
+    private static decimal? PerHundredGrams(decimal? value, bool round) =>
+        value is { } amount && round ? Math.Round(amount, 3) : value;
 
     /// <summary>The entries a meal is made of.</summary>
     private async Task<List<LoggedMealEntryRecord>> ResolveMealEntriesAsync(
@@ -561,13 +628,21 @@ public sealed class PostgresNutritionOverviewStore(
         DateTime nowUtc,
         CancellationToken cancellationToken)
     {
+        if (ingredients.Count == 0)
+            return [];
+
         var userCustomFoods = await db.UserFoodItems
             .Where(f => f.UserId == userId)
             .ToListAsync(cancellationToken)
             .ConfigureAwait(false);
-        var catalogFoods = await db.CatalogFoodItems.AsNoTracking()
-            .ToListAsync(cancellationToken)
-            .ConfigureAwait(false);
+        var wantedIds = ingredients.Where(i => i.FoodItemId > 0).Select(i => i.FoodItemId).Distinct().ToArray();
+        var wantedNames = ingredients.Where(i => i.FoodItemId <= 0 || wantedIds.Length == 0).Select(i => i.Name).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+        var catalogFoods = wantedIds.Length == 0 && wantedNames.Length == 0
+            ? new List<FoodItem>()
+            : await db.CatalogFoodItems.AsNoTracking()
+                .Where(f => wantedIds.Contains(f.Id) || wantedNames.Contains(f.Name))
+                .ToListAsync(cancellationToken)
+                .ConfigureAwait(false);
 
         var entries = new List<LoggedMealEntryRecord>(ingredients.Count);
         foreach (var ingredient in ingredients)
@@ -658,172 +733,160 @@ public sealed class PostgresNutritionOverviewStore(
         return new NutritionTargetMacrosDto(target.Calories, target.Protein, target.Carbs, target.Fats);
     }
 
-    /// <summary>The day's meal plan.</summary>
+    /// <summary>
+    /// The day's meal plan, computed on the server from the catalog with no network call. Once she has eaten something the
+    /// open slots are fitted around it; the dishes she chose are kept as long as they belong to the same first plan.
+    /// </summary>
     public async Task<IReadOnlyList<DayMealPlanItemDto>> GetDayMealPlanAsync(
         Guid userId,
         DateOnly date,
         string breakfastPreference,
+        DayPlanScreenDto? screen = null,
         CancellationToken cancellationToken = default)
     {
-        var target = await targetStore.LoadAsync(userId, date, cancellationToken).ConfigureAwait(false);
-        var totalCalories = float.IsFinite(target.Calories) && target.Calories > 0 ? target.Calories : GeneralDefaultCalories;
-        var totalProtein = float.IsFinite(target.Protein) && target.Protein >= 0 ? target.Protein : GeneralDefaultProtein;
-        var totalCarbs = float.IsFinite(target.Carbs) && target.Carbs >= 0 ? target.Carbs : GeneralDefaultCarbs;
-        var totalFats = float.IsFinite(target.Fats) && target.Fats >= 0 ? target.Fats : GeneralDefaultFats;
-        var shares = GetMealShares(breakfastPreference);
+        var inputs = await LoadPlanInputsAsync(userId, date, breakfastPreference, cancellationToken).ConfigureAwait(false);
+        if (!inputs.DietReadable)
+            return UnreadableDietItems(inputs);
+        var catalog = MealPlanCatalog.Embedded;
+        var logged = await LoggedSlotNutrientReader.LoadAsync(db, userId, date, catalog, inputs.CaloriesOf, cancellationToken)
+            .ConfigureAwait(false);
+        IReadOnlyList<DayMealPlanItemDto> Items(DayPlanResult plan) => MealPlanContractMapper.ToDayItems(plan, catalog, inputs.Goals,
+            inputs.Calories, inputs.Protein, inputs.Carbs, inputs.Fats, inputs.Style, inputs.FoodItemIdOf);
 
-        var isSweet = string.Equals(breakfastPreference, "Sweet", StringComparison.OrdinalIgnoreCase);
-        var seed = date.DayNumber;
+        var first = DayMealPlanner.Plan(catalog, inputs.Request(PlannedSlots));
+        var firstItems = Items(first);
+        var firstDishes = firstItems.ToDictionary(item => item.MealType, MealPlanContractMapper.DishKey);
+        var known = screen is not null && firstDishes.All(dish => screen.FirstDishes.GetValueOrDefault(dish.Key) == dish.Value) ? screen : null;
+        var refused = (known?.Refused ?? new Dictionary<string, IReadOnlyList<string>>())
+            .Where(item => Enum.TryParse<MealType>(item.Key, true, out _))
+            .GroupBy(item => Enum.Parse<MealType>(item.Key, true))
+            .ToDictionary(group => group.Key, group => (IReadOnlySet<string>)group.SelectMany(item => item.Value).ToHashSet(StringComparer.Ordinal));
+        var plan = DayMealPlanner.Adapt(catalog, inputs.Request(PlannedSlots) with { ExcludedRecipeIds = refused }, first,
+            DayMealRefreshRequest.Meals(known?.Picked, catalog, inputs.KnownFoodItemIdOf),
+            DayMealRefreshRequest.Meals(known?.Shown, catalog, inputs.KnownFoodItemIdOf), logged);
 
-        var breakfastTask = BuildDayMealPlanItemAsync(
-            "Breakfast",
-            breakfastPreference,
-            totalCalories * shares.Breakfast,
-            totalProtein * shares.Breakfast,
-            totalCarbs * shares.Breakfast,
-            totalFats * shares.Breakfast,
-            totalCalories,
-            isSweet ? SweetBreakfastCatalog[0] : SavouryBreakfastCatalog[0],
-            seed,
-            cancellationToken);
-
-        var lunchTask = BuildDayMealPlanItemAsync(
-            "Lunch",
-            breakfastPreference,
-            totalCalories * shares.Lunch,
-            totalProtein * shares.Lunch,
-            totalCarbs * shares.Lunch,
-            totalFats * shares.Lunch,
-            totalCalories,
-            LunchCatalog[0],
-            seed,
-            cancellationToken);
-
-        var dinnerTask = BuildDayMealPlanItemAsync(
-            "Dinner",
-            breakfastPreference,
-            totalCalories * shares.Dinner,
-            totalProtein * shares.Dinner,
-            totalCarbs * shares.Dinner,
-            totalFats * shares.Dinner,
-            totalCalories,
-            DinnerCatalog[0],
-            seed,
-            cancellationToken);
-
-        var snackTask = BuildDayMealPlanItemAsync(
-            "Snack",
-            breakfastPreference,
-            totalCalories * shares.Snack,
-            totalProtein * shares.Snack,
-            totalCarbs * shares.Snack,
-            totalFats * shares.Snack,
-            totalCalories,
-            SnackCatalog[0],
-            seed,
-            cancellationToken);
-
-        var items = await Task.WhenAll(breakfastTask, lunchTask, dinnerTask, snackTask).ConfigureAwait(false);
-        return items;
+        return (ReferenceEquals(plan, first) ? firstItems : Items(plan)).Select(item =>
+        {
+            var answer = item with { FirstDish = firstDishes[item.MealType] };
+            if (!logged.TryGetValue(Enum.Parse<MealType>(item.MealType), out var eaten))
+                return answer;
+            answer = answer with { Logged = MealPlanContractMapper.ToLogged(eaten, inputs.Goals) };
+            // What she ate may not be the planned dish, so a slot that was eaten carries no suggestion.
+            return eaten.TakesSlot ? answer with { IsAlreadyLogged = true, Suggestion = null, ErrorMessage = string.Empty } : answer;
+        }).ToList();
     }
 
-    /// <summary>Regenerates one planned meal.</summary>
+    /// <summary>
+    /// Replaces one planned dish with a different one; every other meal keeps its dish and grams. A client that says what is
+    /// on its screen gets a dish that fits that day; an older client gets one that fits the first plan of the day.
+    /// </summary>
     public async Task<DayMealPlanItemDto> RefreshDayMealAsync(
         Guid userId,
         DayMealPlanItemDto item,
+        DateOnly date,
         string breakfastPreference,
         CancellationToken cancellationToken = default)
     {
-        var currentName = item.Suggestion?.ConceptName;
-        if (_openSourceMealGenerator is not null)
-        {
-            var openSourceSuggestion = await _openSourceMealGenerator.GenerateMealAsync(
-                item.MealType,
-                breakfastPreference,
-                item.TargetCalories,
-                item.TargetFats,
-                excludeConceptName: currentName,
-                cancellationToken: cancellationToken).ConfigureAwait(false);
-            if (openSourceSuggestion is not null)
-            {
-                return new DayMealPlanItemDto(
-                    item.MealType,
-                    item.TargetCalories,
-                    item.TargetProtein,
-                    item.TargetCarbs,
-                    item.TargetFats,
-                    item.DailyCaloriesTarget,
-                    false,
-                    openSourceSuggestion,
-                    string.Empty);
-            }
-        }
-
-        var catalog = GetCatalogForMealType(item.MealType, breakfastPreference);
-        if (catalog.Count == 0)
+        ArgumentNullException.ThrowIfNull(item);
+        var inputs = await LoadPlanInputsAsync(userId, date, breakfastPreference, cancellationToken).ConfigureAwait(false);
+        if (!inputs.DietReadable || !Enum.TryParse<MealType>(item.MealType, true, out var slot))
             return item;
 
-        var currentIndex = string.IsNullOrWhiteSpace(currentName)
-            ? -1
-            : catalog.ToList().FindIndex(c => string.Equals(c.Name, currentName, StringComparison.OrdinalIgnoreCase));
-        var candidate = currentIndex >= 0
-            ? catalog[(currentIndex + 1) % catalog.Count]
-            : catalog[0];
+        var catalog = MealPlanCatalog.Embedded;
+        // The diary knows what she ate; the request only knows what the plan had there.
+        // Whatever this slot already holds, she asked for a dish next to it.
+        var logged = (await LoggedSlotNutrientReader.LoadAsync(db, userId, date, catalog, inputs.CaloriesOf, cancellationToken).ConfigureAwait(false))
+            .ToDictionary(meal => meal.Key, meal => meal.Key == slot ? meal.Value with { TakesSlot = false } : meal.Value);
+        var refused = DayMealRefreshRequest.Refused(item, catalog).ToList();
+        var locked = DayMealRefreshRequest.OnScreen(item, slot, catalog, inputs.KnownFoodItemIdOf);
+        if (item.RefusedRecipeIds is null ||
+            PlannedSlots.Any(other => other != slot && !locked.ContainsKey(other) && !(logged.TryGetValue(other, out var eaten) && eaten.TakesSlot)))
+        {
+            var baseline = DayMealPlanner.Plan(catalog, inputs.Request(PlannedSlots));
+            foreach (var meal in baseline.Meals.Where(meal => meal.MealType != slot))
+                locked.TryAdd(meal.MealType, PlanLockedMeal.From(meal));
+            if (item.RefusedRecipeIds is null && baseline.Meals.FirstOrDefault(meal => meal.MealType == slot) is { } current)
+                refused.Insert(0, current.Recipe.Id);
+        }
 
-        return BuildDayMealPlanItem(
-            item.MealType,
-            item.TargetCalories,
-            item.TargetProtein,
-            item.TargetCarbs,
-            item.TargetFats,
-            item.DailyCaloriesTarget,
-            candidate);
+        // When every dish was refused the choice starts over: first without the dish on screen, then with every dish.
+        DayPlanResult? plan = null;
+        foreach (var excluded in new[] { refused, refused.TakeLast(1), [] })
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            plan = DayMealPlanner.Replace(catalog, inputs.Request([slot]) with
+            {
+                Locked = locked,
+                ExcludedRecipeIds = new Dictionary<MealType, IReadOnlySet<string>>
+                    { [slot] = excluded.ToHashSet(StringComparer.Ordinal) }
+            }, slot, logged);
+            if (plan.Meals.Any(meal => meal.MealType == slot))
+                break;
+        }
+
+        return MealPlanContractMapper.ToDayItems(plan!, catalog, inputs.Goals, inputs.Calories, inputs.Protein,
+                inputs.Carbs, inputs.Fats, inputs.Style, inputs.FoodItemIdOf)
+            .Single(day => day.MealType == slot.ToString());
     }
 
-    /// <summary>The meal suggestions for the day.</summary>
+    /// <summary>Three dishes for a slot, sized to what is left of the day after what she has logged.</summary>
     public async Task<IReadOnlyList<MealSuggestionDto>> GetMealSuggestionsAsync(
         Guid userId,
         string mealType,
         string breakfastPreference,
-        IReadOnlySet<string>? excludeConceptNames = null,
+        IReadOnlySet<string>? exclude = null,
+        DateOnly? date = null,
         CancellationToken cancellationToken = default)
     {
-        var target = await targetStore.LoadAsync(userId, DateOnly.FromDateTime(DateTime.UtcNow), cancellationToken)
-            .ConfigureAwait(false);
-        var shares = GetMealShares(breakfastPreference);
-        var catalog = GetCatalogForMealType(mealType, breakfastPreference);
-        var targetRatio = mealType.ToLowerInvariant() switch
+        var day = date ?? DateOnly.FromDateTime(DateTime.UtcNow);
+        var inputs = await LoadPlanInputsAsync(userId, day, breakfastPreference, cancellationToken).ConfigureAwait(false);
+        if (!inputs.DietReadable || !Enum.TryParse<MealType>(mealType, true, out var slot))
+            return [];
+
+        var catalog = MealPlanCatalog.Embedded;
+        var overview = await GetOverviewAsync(userId, day, breakfastPreference, cancellationToken).ConfigureAwait(false);
+        var loggedSlots = overview.Meals
+            .Select(meal => Enum.TryParse<MealType>(meal.MealType, true, out var parsed) ? parsed : (MealType?)null)
+            .OfType<MealType>()
+            .ToHashSet();
+        var shares = MealDistributionRule.GetShares(inputs.Style);
+        var unlogged = PlannedSlots.Where(s => s == slot || !loggedSlots.Contains(s)).ToArray();
+        var shareOf = (MealType s) => s switch
         {
-            "breakfast" => shares.Breakfast,
-            "lunch" => shares.Lunch,
-            "dinner" => shares.Dinner,
-            "snack" => shares.Snack,
-            _ => shares.Lunch
+            MealType.Breakfast => shares.Breakfast,
+            MealType.Lunch => shares.Lunch,
+            MealType.Dinner => shares.Dinner,
+            _ => shares.Snack
         };
+        var fraction = shareOf(slot) / Math.Max(unlogged.Sum(shareOf), 0.0001f);
 
-        var targetCals = target.Calories * targetRatio;
-        var targetFats = target.Fats * targetRatio;
-
-        if (_openSourceMealGenerator is not null)
+        var consumed = overview.Consumed;
+        var remaining = (float value) => Math.Max(0f, value) * fraction;
+        var remainingGoals = new float[PlanNutrientGoals.TrackedCount];
+        for (var i = 0; i < remainingGoals.Length; i++)
         {
-            var openSourceSuggestions = await _openSourceMealGenerator.GenerateSuggestionsAsync(
-                mealType,
-                breakfastPreference,
-                targetCals,
-                targetFats,
-                excludeConceptNames,
-                cancellationToken).ConfigureAwait(false);
-            if (openSourceSuggestions.Count > 0)
-                return openSourceSuggestions;
+            var name = MealPlanContractMapper.Labels[i].Name;
+            var eaten = overview.Micronutrients.FirstOrDefault(m => m.Name == name)?.Amount ?? 0f;
+            remainingGoals[i] = remaining(inputs.Goals[i] - eaten);
         }
-
-        var suggestions = catalog
-            .Where(c => excludeConceptNames == null || !excludeConceptNames.Contains(c.Name))
-            .Select(c => MapConceptToSuggestion(c, targetCals, targetFats))
-            .OfType<MealSuggestionDto>()
-            .ToList();
-
-        return suggestions;
+        var excludedIds = catalog.Recipes
+            .Where(recipe => exclude is not null && (exclude.Contains(recipe.Id) || exclude.Contains(recipe.Name)))
+            .Select(recipe => recipe.Id)
+            .ToHashSet(StringComparer.Ordinal);
+        var request = inputs.Request([slot]) with
+        {
+            Calories = remaining(overview.Targets.Calories - consumed.Calories),
+            Protein = remaining(overview.Targets.Protein - consumed.Protein),
+            Carbs = remaining(overview.Targets.Carbs - consumed.Carbs),
+            Fats = remaining(overview.Targets.Fats - consumed.Fats),
+            NutrientGoals = remainingGoals,
+            ExcludedRecipeIds = new Dictionary<MealType, IReadOnlySet<string>> { [slot] = excludedIds }
+        };
+        var dishes = DayMealPlanner.RankSlot(catalog, request, slot, 3);
+        if (dishes.Count == 0 && excludedIds.Count > 0)
+            // Every dish was offered already, so the list starts over.
+            dishes = DayMealPlanner.RankSlot(catalog, request with { ExcludedRecipeIds = null }, slot, 3);
+        return MealPlanContractMapper.ToSuggestions(dishes, catalog, inputs.Goals, inputs.FoodItemIdOf);
     }
 
     /// <summary>Loads the nutrition overview, ignoring the user because the store is already scoped.</summary>
@@ -841,6 +904,10 @@ public sealed class PostgresNutritionOverviewStore(
     /// <summary>Logs a meal through the scoped store.</summary>
     public Task LogMealAsync(LogMealRequest request, CancellationToken cancellationToken = default) =>
         LogMealAsync(Guid.Empty, request, cancellationToken);
+
+    /// <summary>Removes a logged meal through the scoped store.</summary>
+    public Task DeleteMealAsync(Guid requestId, CancellationToken cancellationToken = default) =>
+        DeleteMealAsync(Guid.Empty, requestId, cancellationToken);
 
     /// <summary>Updates a logged meal through the scoped store.</summary>
     public Task UpdateMealAsync(UpdateMealRequest request, CancellationToken cancellationToken = default) =>
@@ -864,158 +931,102 @@ public sealed class PostgresNutritionOverviewStore(
         string breakfastPreference,
         IReadOnlySet<string>? excludeConceptNames,
         CancellationToken cancellationToken = default) =>
-        GetMealSuggestionsAsync(Guid.Empty, mealType, breakfastPreference, excludeConceptNames, cancellationToken);
+        GetMealSuggestionsAsync(Guid.Empty, mealType, breakfastPreference, excludeConceptNames, null, cancellationToken);
 
     /// <summary>The day's meal plan.</summary>
     public Task<IReadOnlyList<DayMealPlanItemDto>> GetDayMealPlanAsync(
         string breakfastPreference,
         CancellationToken cancellationToken = default) =>
-        GetDayMealPlanAsync(Guid.Empty, DateOnly.FromDateTime(DateTime.UtcNow), breakfastPreference, cancellationToken);
+        GetDayMealPlanAsync(Guid.Empty, DateOnly.FromDateTime(DateTime.UtcNow), breakfastPreference, null, cancellationToken);
 
     /// <summary>Regenerates one planned meal.</summary>
     public Task<DayMealPlanItemDto> RefreshDayMealAsync(
         DayMealPlanItemDto item,
         string breakfastPreference,
         CancellationToken cancellationToken = default) =>
-        RefreshDayMealAsync(Guid.Empty, item, breakfastPreference, cancellationToken);
+        RefreshDayMealAsync(Guid.Empty, item, DateOnly.FromDateTime(DateTime.UtcNow), breakfastPreference, cancellationToken);
 
     /// <summary>Ensures the reference rows the overview reads are present.</summary>
     public Task EnsureReferenceDataReadyAsync(CancellationToken cancellationToken = default) =>
         Task.CompletedTask;
 
-    /// <summary>The meal concepts offered for a phase, filtered so an empty list is never shown as a suggestion.</summary>
-    private static IReadOnlyList<ReferenceConceptItem> GetCatalogForMealType(string mealType, string breakfastPreference)
-    {
-        var isSweet = string.Equals(breakfastPreference, "Sweet", StringComparison.OrdinalIgnoreCase);
-        return mealType.ToLowerInvariant() switch
-        {
-            "breakfast" => isSweet ? SweetBreakfastCatalog : SavouryBreakfastCatalog,
-            "lunch" => LunchCatalog,
-            "dinner" => DinnerCatalog,
-            "snack" => SnackCatalog,
-            _ => LunchCatalog
-        };
-    }
-
-    /// <summary>The meal shares the breakfast preference implies.</summary>
-    private static MealDistributionShare GetMealShares(string breakfastPreference) =>
-        MealDistributionRule.GetShares(
-            string.Equals(breakfastPreference, nameof(BreakfastPreference.Sweet), StringComparison.OrdinalIgnoreCase)
-                ? BreakfastPreference.Sweet
-                : BreakfastPreference.Savoury);
-
-    /// <summary>Builds one planned meal item, generating it when absent.</summary>
-    private async Task<DayMealPlanItemDto> BuildDayMealPlanItemAsync(
-        string mealType,
+    /// <summary>Everything a planning call reads from storage: the targets, the diet, the goals and the food ids.</summary>
+    private async Task<PlanInputs> LoadPlanInputsAsync(
+        Guid userId,
+        DateOnly date,
         string breakfastPreference,
-        float targetCalories,
-        float targetProtein,
-        float targetCarbs,
-        float targetFats,
-        float dailyTargetCalories,
-        ReferenceConceptItem fallbackConcept,
-        int seedIndex,
         CancellationToken cancellationToken)
     {
-        if (_openSourceMealGenerator is not null)
+        var target = await targetStore.LoadAsync(userId, date, cancellationToken).ConfigureAwait(false);
+        var catalog = MealPlanCatalog.Embedded;
+        var dietReadable = DietaryTagParser.TryParse(target.DietaryTags, out var diet);
+        var idBySeedCode = await _planFoodIds.GetAsync(db, catalog.Foods.Select(f => f.SeedCode).ToArray(), cancellationToken)
+            .ConfigureAwait(false);
+        var available = catalog.Foods.Where(f => idBySeedCode.ContainsKey(f.SeedCode)).Select(f => f.Slug)
+            .ToHashSet(StringComparer.Ordinal);
+        var style = string.Equals(breakfastPreference, nameof(BreakfastPreference.Sweet), StringComparison.OrdinalIgnoreCase)
+            ? BreakfastPreference.Sweet
+            : BreakfastPreference.Savoury;
+        return new PlanInputs(
+            date,
+            BitConverter.ToUInt64(userId.ToByteArray(), 0),
+            target.Calories,
+            target.Protein,
+            target.Carbs,
+            target.Fats,
+            ResolveNutrientGoals(target),
+            diet,
+            dietReadable,
+            style,
+            available,
+            idBySeedCode);
+    }
+
+    /// <summary>Her own nutrient goals; fibre she has not set follows the calculated calories, as settings show it.</summary>
+    private static float[] ResolveNutrientGoals(ServerNutritionTargetProjection target) =>
+        PlanNutrientGoals.Resolve(target.SavedGoals, target.CalculatedCalories is > 0f and var calories
+            ? ProfileNutritionTargetsRule.FiberTarget(calories, target.Phase)
+            : null);
+
+    private static IReadOnlyList<DayMealPlanItemDto> UnreadableDietItems(PlanInputs inputs) =>
+        PlannedSlots.Select(slot => new DayMealPlanItemDto(
+            slot.ToString(), 0f, 0f, 0f, 0f, inputs.Calories, false, null,
+            "Dietary preferences could not be read, so no plan is shown.")).ToList();
+
+    /// <summary>The planning inputs for one day, read once per request.</summary>
+    private sealed record PlanInputs(
+        DateOnly Date,
+        ulong Seed,
+        float Calories,
+        float Protein,
+        float Carbs,
+        float Fats,
+        float[] Goals,
+        IReadOnlySet<DietaryTag> Diet,
+        bool DietReadable,
+        BreakfastPreference Style,
+        IReadOnlySet<string> AvailableFoods,
+        IReadOnlyDictionary<string, int> IdBySeedCode)
+    {
+        public DayPlanRequest Request(IReadOnlyCollection<MealType> slots) => new(
+            Date, Seed, Calories, Protein, Carbs, Fats, Goals, Diet, Style, slots, null, null, AvailableFoods);
+
+        /// <summary>The calories planned for a slot.</summary>
+        public float CaloriesOf(MealType slot)
         {
-            var openSourceSuggestion = await _openSourceMealGenerator.GenerateMealAsync(
-                mealType,
-                breakfastPreference,
-                targetCalories,
-                targetFats,
-                seedIndex: seedIndex,
-                cancellationToken: cancellationToken).ConfigureAwait(false);
-            if (openSourceSuggestion is not null)
+            var shares = MealDistributionRule.GetShares(Style);
+            return Calories * slot switch
             {
-                return new DayMealPlanItemDto(
-                    mealType,
-                    targetCalories,
-                    targetProtein,
-                    targetCarbs,
-                    targetFats,
-                    dailyTargetCalories,
-                    false,
-                    openSourceSuggestion,
-                    string.Empty);
-            }
+                MealType.Breakfast => shares.Breakfast,
+                MealType.Lunch => shares.Lunch,
+                MealType.Dinner => shares.Dinner,
+                _ => shares.Snack
+            };
         }
 
-        return BuildDayMealPlanItem(
-            mealType,
-            targetCalories,
-            targetProtein,
-            targetCarbs,
-            targetFats,
-            dailyTargetCalories,
-            fallbackConcept);
-    }
+        public int FoodItemIdOf(PlanFood food) => IdBySeedCode[food.SeedCode];
 
-    /// <summary>Shapes a stored plan row into the response item.</summary>
-    private static DayMealPlanItemDto BuildDayMealPlanItem(
-        string mealType,
-        float targetCalories,
-        float targetProtein,
-        float targetCarbs,
-        float targetFats,
-        float dailyTargetCalories,
-        ReferenceConceptItem concept)
-    {
-        var suggestion = MapConceptToSuggestion(concept, targetCalories, targetFats);
-        return new DayMealPlanItemDto(
-            mealType,
-            targetCalories,
-            targetProtein,
-            targetCarbs,
-            targetFats,
-            dailyTargetCalories,
-            false,
-            suggestion,
-            string.Empty
-        );
-    }
-
-    public const float MaxGeneratedOilGrams = PortionCalculationRule.MaxOilGrams;
-
-    /// <summary>Maps a meal concept onto a suggestion, or nothing when it has no foods.</summary>
-    private static MealSuggestionDto? MapConceptToSuggestion(
-        ReferenceConceptItem concept, float targetCalories, float targetFats)
-    {
-        var profiles = GeneratedMealIngredientCatalog.Resolve(concept.Ingredients);
-        var portions = GeneratedMealPortionRule.Calculate(profiles, targetCalories, targetFats);
-        if (portions.Count == 0)
-            return null;
-
-        var components = portions.Select(portion => new MealSuggestionComponentDto(
-            0,
-            portion.Profile.Name,
-            portion.Profile.IsOil ? "Sauce" : "Ingredient",
-            portion.Profile.IsOil ? "SauceOnSide" : "Base",
-            portion.Grams,
-            false,
-            portion.Profile.CaloriesPer100Grams,
-            portion.Profile.ProteinPer100Grams,
-            portion.Profile.CarbsPer100Grams,
-            portion.Profile.FatsPer100Grams)).ToList();
-        var totals = MacroNutrients.Sum(portions.Select(portion => portion.Nutrients));
-
-        var group = new MealSuggestionComponentGroupDto("Ingredients", "Food24", components);
-
-        return new MealSuggestionDto(
-            concept.Name,
-            concept.Description,
-            [],
-            components,
-            [group],
-            totals.Calories,
-            totals.Protein,
-            totals.Carbs,
-            totals.Fats,
-            1.0f,
-            "Balanced",
-            "Food24",
-            concept.Description
-        );
+        public int? KnownFoodItemIdOf(PlanFood food) => IdBySeedCode.TryGetValue(food.SeedCode, out var id) ? id : null;
     }
 
     /// <summary>The macro breakdown of a day, computed from its entries so the parts always sum to the totals shown.</summary>
@@ -1049,26 +1060,30 @@ public sealed class PostgresNutritionOverviewStore(
         Guid LoggedMealId,
         decimal Grams,
         string Name,
-        float Calories,
-        float Protein,
-        float Carbs,
-        float Fats,
-        float Fiber,
-        float VitaminA,
-        float VitaminC,
-        float VitaminD,
-        float VitaminB6,
-        float VitaminB12,
-        float Folate,
-        float Calcium,
-        float Iron,
-        float Magnesium,
-        float Zinc,
-        float Potassium);
+        float? Calories,
+        float? Protein,
+        float? Carbs,
+        float? Fats,
+        float? Fiber,
+        float? VitaminA,
+        float? VitaminC,
+        float? VitaminD,
+        float? VitaminB6,
+        float? VitaminB12,
+        float? Folate,
+        float? Calcium,
+        float? Iron,
+        float? Magnesium,
+        float? Zinc,
+        float? Potassium);
 
-    /// <summary>A meal concept offered as a suggestion, with the slots it can fill.</summary>
-    private sealed record ReferenceConceptItem(
-        string Name,
-        string Description,
-        IReadOnlyList<string> Ingredients);
+    /// <summary>A nutrient's amount for the grams eaten; an unknown value (null) contributes nothing and is reported as partial coverage.</summary>
+    private static float Known(float? per100g, decimal grams) => per100g is { } v ? v * (float)grams / 100f : 0f;
+
+    /// <summary>True when any of the sixteen per-100 g values is unknown, so the row cannot prove a full day total.</summary>
+    private static bool HasUnknownNutrient(MealEntryNutrientRow row) =>
+        row.Calories is null || row.Protein is null || row.Carbs is null || row.Fats is null || row.Fiber is null ||
+        row.VitaminA is null || row.VitaminC is null || row.VitaminD is null || row.VitaminB6 is null ||
+        row.VitaminB12 is null || row.Folate is null || row.Calcium is null || row.Iron is null ||
+        row.Magnesium is null || row.Zinc is null || row.Potassium is null;
 }

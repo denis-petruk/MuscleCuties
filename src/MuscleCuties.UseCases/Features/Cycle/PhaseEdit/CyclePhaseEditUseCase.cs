@@ -13,7 +13,7 @@ public sealed class CyclePhaseEditUseCase(ICyclePhaseEditStore store) : ICyclePh
         try
         {
             CycleQuickLogRule.Validate(new CycleQuickLogInput(request.Date.Date,
-                false, false, null, [], CycleContractMapper.ToCore(request.Phase), request.Note));
+                false, null, [], CycleContractMapper.ToCore(request.Phase), request.Note));
         }
         catch (ArgumentException)
         {
@@ -22,4 +22,8 @@ public sealed class CyclePhaseEditUseCase(ICyclePhaseEditStore store) : ICyclePh
 
         return store.SaveAsync(request with { Date = request.Date.Date }, cancellationToken);
     }
+
+    /// <summary>Removes the period start on a day.</summary>
+    public Task<CyclePhaseEditResult> RemoveStartAsync(DateTime date, CancellationToken cancellationToken = default) =>
+        store.RemoveStartAsync(date.Date, cancellationToken);
 }

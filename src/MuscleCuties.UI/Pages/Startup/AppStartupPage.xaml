@@ -1,0 +1,192 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<ContentPage
+    x:Class="MuscleCuties.UI.Pages.Startup.AppStartupPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:loc="clr-namespace:MuscleCuties.UI.Services.Localization"
+    xmlns:local="clr-namespace:MuscleCuties.UI.Pages.Startup"
+    xmlns:sharedControls="clr-namespace:MuscleCuties.UI.Controls.Shared"
+    x:DataType="local:AppStartupPage"
+    Shell.NavBarIsVisible="False">
+
+    <!-- The launch logo sits at the exact centre of the screen, where the native launch screen draws it, so the
+         hand-over is invisible. It ignores the safe area for that reason; everything else keeps it. -->
+    <Grid x:Name="StartupCanvas" SafeAreaEdges="None">
+    <Image
+        x:Name="StartupLogo"
+        Source="{AppThemeBinding Light=brand_wordmark_day.png, Dark=brand_wordmark_dusk.png}"
+        Aspect="AspectFit"
+        WidthRequest="236"
+        HeightRequest="34"
+        HorizontalOptions="Center"
+        VerticalOptions="Center"
+        SemanticProperties.Description="{loc:LocalizedText Dashboard_Startup_LogoA11y}" />
+    <Grid
+        x:Name="StartupRoot"
+        RowDefinitions="*,Auto">
+    <ScrollView Grid.Row="0">
+        <VerticalStackLayout Padding="{DynamicResource PresentationAuthPagePadding}" Spacing="{StaticResource UiSpaceControl}" MaximumWidthRequest="{StaticResource PageContentMaxWidth}" HorizontalOptions="Fill" VerticalOptions="Center">
+            <VerticalStackLayout
+                x:Name="StartupLoadingContent"
+                IsVisible="False"
+                Spacing="{StaticResource UiSpaceControl}">
+                <Image
+                    x:Name="StartupStateLogo"
+                    Source="{AppThemeBinding Light=brand_wordmark_day.png, Dark=brand_wordmark_dusk.png}"
+                    Aspect="AspectFit"
+                    WidthRequest="236"
+                    HeightRequest="34"
+                    HorizontalOptions="Center"
+                    VerticalOptions="Center"
+                    BackgroundColor="{StaticResource Transparent}"
+                    SemanticProperties.Description="{loc:LocalizedText Dashboard_Startup_LogoA11y}" />
+                <ActivityIndicator
+                    Style="{StaticResource StateBusyPage}"
+                    x:Name="StartupActivityIndicator"
+                    IsRunning="False"
+                    IsVisible="False"
+                    HorizontalOptions="Center"
+                    SemanticProperties.Description="{loc:LocalizedText Dashboard_Startup_LoadingApplicationA11y}" />
+                <Label
+                    x:Name="StartupStatusLabel"
+                    AutomationId="StartupStatusLabel"
+                    IsVisible="False"
+                    Text="{loc:LocalizedText Dashboard_Startup_GettingReady}"
+                    Style="{StaticResource MutedCentered}"
+                    LineBreakMode="WordWrap">
+                    <Label.Behaviors>
+                        <sharedControls:ScreenReaderStatusAnnouncementBehavior />
+                    </Label.Behaviors>
+                </Label>
+                <Label
+                    x:Name="StartupErrorLabel"
+                    AutomationId="StartupErrorLabel"
+                    IsVisible="False"
+                    Text="{loc:LocalizedText Dashboard_Startup_UnlockFailedTitle}"
+                    Style="{StaticResource SectionTitle}"
+                    LineBreakMode="WordWrap"
+                    HorizontalTextAlignment="Center"
+                    SemanticProperties.HeadingLevel="Level1">
+                    <Label.Behaviors>
+                        <sharedControls:ScreenReaderStatusAnnouncementBehavior />
+                    </Label.Behaviors>
+                </Label>
+                <Label
+                    x:Name="StartupRecoveryLabel"
+                    IsVisible="False"
+                    Text="{loc:LocalizedText Dashboard_Startup_UnlockFailedMessage}"
+                    Style="{StaticResource MutedCentered}"
+                    LineBreakMode="WordWrap" />
+            </VerticalStackLayout>
+        </VerticalStackLayout>
+    </ScrollView>
+    <VerticalStackLayout
+        x:Name="StartupErrorFooter"
+        IsVisible="False"
+        Grid.Row="1"
+        Padding="{DynamicResource PresentationActionFooterPadding}"
+        Spacing="{StaticResource UiSpaceTight}"
+        MaximumWidthRequest="{StaticResource PageContentMaxWidth}"
+        HorizontalOptions="Fill">
+        <Button Style="{StaticResource ButtonPrimary}"
+            x:Name="RetryButton"
+            AutomationId="StartupRetryButton"
+            IsVisible="False"
+            Text="{loc:LocalizedText Dashboard_Shared_Retry}"
+            Clicked="OnRetryClicked"
+            SemanticProperties.Description="{loc:LocalizedText Dashboard_Shared_Retry}" />
+        <Button
+            x:Name="ResetButton"
+            AutomationId="StartupResetButton"
+            IsVisible="False"
+            Text="{loc:LocalizedText Startup_ResetLocalData}"
+            Clicked="OnResetClicked"
+            Style="{StaticResource ButtonSecondary}"
+            SemanticProperties.Description="{loc:LocalizedText Startup_ResetLocalData}"
+            SemanticProperties.Hint="{loc:LocalizedText Startup_ResetLocalDataHint}" />
+    </VerticalStackLayout>
+
+    <!-- B01 Welcome: the wordmark on the text rail, the petal art card with the whole kitten centred
+         in it, the serif title, and the two actions pinned within thumb reach. -->
+    <Grid
+        x:Name="StartupWelcomeContent"
+        Grid.RowSpan="2"
+        IsVisible="False"
+        RowDefinitions="*,Auto">
+        <ScrollView Grid.Row="0">
+            <VerticalStackLayout
+                Padding="20,12,20,24"
+                Spacing="{StaticResource UiSpaceContent}"
+                MaximumWidthRequest="{StaticResource PageContentMaxWidth}"
+                HorizontalOptions="Fill">
+                <Image
+                    Source="{AppThemeBinding Light=brand_wordmark_day.png, Dark=brand_wordmark_dusk.png}"
+                    Aspect="AspectFit"
+                    WidthRequest="236"
+                    HeightRequest="34"
+                    HorizontalOptions="Start"
+                    SemanticProperties.Description="{loc:LocalizedText Bloom_Entry_Wordmark}" />
+
+                <Border BackgroundColor="{DynamicResource AdaptivePetal}"
+                        Stroke="{DynamicResource AdaptiveHairline}"
+                        StrokeThickness="{StaticResource UiStrokeWidth1}"
+                        Padding="0"
+                        HeightRequest="256">
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="{StaticResource BloomCardRadius}" />
+                    </Border.StrokeShape>
+                    <sharedControls:AdaptiveKittenArt
+                        Pose="Strength"
+                        WidthRequest="244"
+                        HeightRequest="244"
+                        HorizontalOptions="Center"
+                        VerticalOptions="End" />
+                </Border>
+
+                <VerticalStackLayout Spacing="{StaticResource UiSpaceTight}">
+                    <Label
+                        AutomationId="StartupWelcomeTitle"
+                        Text="{loc:LocalizedText Startup_Welcome_Title}"
+                        Style="{StaticResource PageTitle}"
+                        LineBreakMode="WordWrap"
+                        SemanticProperties.HeadingLevel="Level1" />
+                    <Label
+                        Text="{loc:LocalizedText Bloom_Entry_Purpose}"
+                        Style="{StaticResource BodyLabel}"
+                        TextColor="{DynamicResource AdaptiveMuted}" />
+                </VerticalStackLayout>
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <BoxView
+            Grid.Row="1"
+            HeightRequest="{StaticResource UiStrokeWidth1}"
+            VerticalOptions="Start"
+            Color="{DynamicResource AdaptiveHairline}"
+            AutomationProperties.IsInAccessibleTree="False" />
+        <VerticalStackLayout
+            Grid.Row="1"
+            Padding="20,12,20,8"
+            Spacing="{StaticResource UiSpaceTight}"
+            MaximumWidthRequest="{StaticResource PageContentMaxWidth}"
+            HorizontalOptions="Fill">
+            <Button
+                Style="{StaticResource ButtonPrimary}"
+                AutomationId="StartupCreateAccountButton"
+                Text="{loc:LocalizedText Auth_CreateAccount}"
+                Clicked="OnWelcomeCreateAccountClicked"
+                LineBreakMode="WordWrap"
+                SemanticProperties.Description="{loc:LocalizedText Auth_Register_CreateYourAccount}" />
+            <Button
+                Style="{StaticResource ButtonSecondary}"
+                AutomationId="StartupLoginButton"
+                Text="{loc:LocalizedText Auth_LogIn}"
+                Clicked="OnWelcomeLoginClicked"
+                LineBreakMode="WordWrap"
+                SemanticProperties.Description="{loc:LocalizedText Auth_LogIn}" />
+        </VerticalStackLayout>
+    </Grid>
+</Grid>
+</Grid>
+</ContentPage>

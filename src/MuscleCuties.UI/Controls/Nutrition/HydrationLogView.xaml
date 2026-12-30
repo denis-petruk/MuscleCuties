@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<ContentView
+    x:Class="MuscleCuties.UI.Controls.Nutrition.HydrationLogView"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:loc="clr-namespace:MuscleCuties.UI.Services.Localization"
+    xmlns:models="clr-namespace:MuscleCuties.UI.Models.UI.Nutrition"
+    xmlns:nutritionControls="clr-namespace:MuscleCuties.UI.Controls.Nutrition"
+    xmlns:sharedControls="clr-namespace:MuscleCuties.UI.Controls.Shared"
+    xmlns:vm="clr-namespace:MuscleCuties.UI.ViewModels.Nutrition"
+    x:DataType="vm:FoodLogViewModel">
+
+    <VerticalStackLayout Spacing="{StaticResource UiSpaceControl}">
+        <!-- One compact row: the whole information area opens the water sheet, while the quick-add
+             control keeps its own touch target. The old second row of pill buttons left a large
+             empty shelf under the value and made two secondary actions compete. When Dynamic Type
+             makes the quick-add control too wide, flex wrapping moves it below the value instead
+             of squeezing the amount into one-character lines. -->
+        <FlexLayout Direction="Row" Wrap="Wrap" AlignItems="Center" JustifyContent="End">
+            <Grid FlexLayout.Grow="1" FlexLayout.Basis="200" FlexLayout.Shrink="0"
+                  Margin="{StaticResource UiInsets0_0_8_0}"
+                  ColumnDefinitions="Auto,*,Auto" ColumnSpacing="{StaticResource UiSpaceCompact}"
+                  MinimumHeightRequest="{StaticResource PresentationMinimumTouchSize}">
+                <Border WidthRequest="{StaticResource UiControlHeight}"
+                        HeightRequest="{StaticResource UiControlHeight}"
+                        StrokeShape="{StaticResource UiRoundRectangleRadius12}"
+                        BackgroundColor="{AppThemeBinding Light={StaticResource WaterSurfaceLight}, Dark={StaticResource WaterSurfaceDark}}"
+                        StrokeThickness="{StaticResource UiStrokeWidth0}"
+                        VerticalOptions="Center"
+                        InputTransparent="True">
+                    <!-- The level rises by the amount that was logged. -->
+                    <nutritionControls:WaterLevel IsLogging="{Binding IsWaterChangeShown}" Millilitres="{Binding WaterIntakeMl}"
+                                                  WidthRequest="{StaticResource UiDimension30}"
+                                                  HeightRequest="{StaticResource UiDimension30}"
+                                                  HorizontalOptions="Center"
+                                                  VerticalOptions="Center" />
+                </Border>
+
+                <VerticalStackLayout Grid.Column="1"
+                                     Spacing="{StaticResource UiSpaceMicro}"
+                                     VerticalOptions="Center"
+                                     InputTransparent="True">
+                    <Label Text="{loc:LocalizedText Nutrition_FoodLog_Water}"
+                           Style="{StaticResource BodyStrong}"
+                           LineBreakMode="WordWrap"
+                           AutomationProperties.IsInAccessibleTree="False" />
+                    <Label Text="{Binding WaterIntakeMl, Converter={StaticResource LocalizedFormatConverter}, ConverterParameter=Nutrition_FoodLog_ValueMl}"
+                           Style="{StaticResource SectionTitle}"
+                           LineBreakMode="WordWrap"
+                           AutomationProperties.IsInAccessibleTree="False" />
+                </VerticalStackLayout>
+
+                <Path Grid.Column="2"
+                      Style="{StaticResource RowChevron}"
+                      InputTransparent="True"
+                      IsVisible="{Binding CanOpenHydrationDetails}" />
+
+                <sharedControls:CardTapTarget Grid.ColumnSpan="3"
+                                               Command="{Binding ToggleHydrationDetailsCommand}"
+                                               IsVisible="{Binding CanOpenHydrationDetails}"
+                                               SemanticProperties.Description="{Binding WaterSummaryAccessibility}"
+                                               SemanticProperties.Hint="{loc:LocalizedText Nutrition_Hydration_ShowDetails}" />
+            </Grid>
+
+            <HorizontalStackLayout FlexLayout.Shrink="0" Spacing="{StaticResource UiSpaceTight}"
+                                   VerticalOptions="Center">
+                <Button Style="{StaticResource ButtonSecondary}"
+                        Text="{loc:LocalizedText Nutrition_FoodLog_SubtractWaterTwoFiftyMl}"
+                        Command="{Binding RemoveWaterCommand}" CommandParameter="{x:Int32 250}"
+                        IsVisible="{Binding IsLegacyHydration}"
+                        IsEnabled="{Binding CanChangeHydration}" />
+                <Button Style="{StaticResource ButtonSecondary}"
+                        Text="{loc:LocalizedText Nutrition_FoodLog_AddWaterTwoFiftyMl}"
+                        Command="{Binding AddWaterCommand}" CommandParameter="{x:Int32 250}"
+                        IsEnabled="{Binding CanChangeHydration}" />
+            </HorizontalStackLayout>
+        </FlexLayout>
+        <ActivityIndicator Style="{StaticResource StateBusyInline}"
+                           IsVisible="{Binding IsHydrationBusy}" IsRunning="{Binding IsHydrationBusy}" />
+        <Label Style="{StaticResource ErrorLabel}" Text="{Binding HydrationError}"
+               IsVisible="{Binding HasHydrationError}"
+               LineBreakMode="WordWrap">
+            <Label.Behaviors>
+                <sharedControls:ScreenReaderStatusAnnouncementBehavior />
+            </Label.Behaviors>
+        </Label>
+        <Button Style="{StaticResource ButtonSecondary}"
+                Text="{loc:LocalizedText Common_TryAgain}"
+                IsVisible="{Binding HasHydrationRetry}" Command="{Binding RetryHydrationCommand}" />
+
+    </VerticalStackLayout>
+</ContentView>

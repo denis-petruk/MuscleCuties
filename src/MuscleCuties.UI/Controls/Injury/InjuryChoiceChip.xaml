@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<ContentView
+    x:Class="MuscleCuties.UI.Controls.Injury.InjuryChoiceChip"
+    x:Name="Root"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:injuryControls="clr-namespace:MuscleCuties.UI.Controls.Injury"
+    xmlns:shared="clr-namespace:MuscleCuties.UI.Controls.Shared"
+    x:DataType="injuryControls:InjuryChoiceChip">
+    <ContentView.Resources>
+        <!-- Same chip typography as the rest of the app, with centring. -->
+        <Style x:Key="InjuryChoiceLabel" TargetType="Label" BasedOn="{StaticResource CaptionSmallStrong}">
+            <Setter Property="HorizontalTextAlignment" Value="Center" />
+            <Setter Property="HorizontalOptions" Value="Fill" />
+            <Setter Property="VerticalOptions" Value="Center" />
+            <Setter Property="LineBreakMode" Value="WordWrap" />
+        </Style>
+    </ContentView.Resources>
+
+    <!-- A slightly tighter inset than the shared chip leaves room for long site names
+         such as Shoulder and Low back in the four-up body-area grid. Every answer is the same pill. -->
+    <shared:SelectionCell Style="{StaticResource ChoiceCell}" Padding="6,6"
+                          IsSelected="{Binding IsSelected, Source={x:Reference Root}}"
+                          SemanticProperties.Description="{Binding Text, Source={x:Reference Root}}">
+        <shared:SelectionCell.GestureRecognizers>
+            <TapGestureRecognizer Command="{Binding SelectCommand, Source={x:Reference Root}}"
+                                  CommandParameter="{Binding SelectCommandParameter, Source={x:Reference Root}}" />
+        </shared:SelectionCell.GestureRecognizers>
+        <!-- Two labels instead of a trigger setter: the unselected ink keeps its theme binding,
+             and hiding one label is always reliable after the selection moves. -->
+        <Grid HorizontalOptions="Fill">
+            <Label x:Name="UnselectedLabel"
+                   Text="{Binding Text, Source={x:Reference Root}}"
+                   Style="{StaticResource InjuryChoiceLabel}"
+                   TextColor="{AppThemeBinding Light={StaticResource TextSecondary}, Dark={StaticResource TextSecondaryDark}}"
+                   IsVisible="{Binding IsSelected, Source={x:Reference Root}, Converter={StaticResource InvertedBoolConverter}}" />
+            <Label x:Name="SelectedLabel"
+                   Text="{Binding Text, Source={x:Reference Root}}"
+                   Style="{StaticResource InjuryChoiceLabel}"
+                   TextColor="{StaticResource ContrastInk}"
+                   IsVisible="{Binding IsSelected, Source={x:Reference Root}}" />
+        </Grid>
+    </shared:SelectionCell>
+</ContentView>

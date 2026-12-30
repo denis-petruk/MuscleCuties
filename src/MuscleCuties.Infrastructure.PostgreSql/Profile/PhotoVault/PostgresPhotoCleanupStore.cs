@@ -27,6 +27,60 @@ public enum PhotoCleanupFailureCategory
 /// <summary>Durable database state only; S3 work is performed by a separately scoped worker.</summary>
 public sealed class PostgresPhotoCleanupStore(PostgresDbContext dbContext)
 {
+    /// <summary>
+    ///     Expires the owner's abandoned upload intents and queues their objects. Nothing else revisits an intent
+    ///     the client stopped touching, so without this an upload that was authorised and never completed keeps
+    ///     its private object forever. Runs under the owner's tenant context, so it touches only that account.
+    /// </summary>
+    /// <returns>How many objects were queued for deletion.</returns>
+    public async Task<int> ExpireAbandonedIntentsAsync(
+        Guid userId,
+        DateTime nowUtc,
+        TimeSpan uploadGrantMargin,
+        int limit,
+        CancellationToken cancellationToken = default)
+    {
+        if (userId == Guid.Empty) throw new ArgumentException("A non-empty owner is required.", nameof(userId));
+        if (uploadGrantMargin < TimeSpan.Zero) throw new ArgumentOutOfRangeException(nameof(uploadGrantMargin));
+        if (limit <= 0) throw new ArgumentOutOfRangeException(nameof(limit));
+
+        return await dbContext.Database.CreateExecutionStrategy().ExecuteAsync(async () =>
+        {
+            dbContext.ChangeTracker.Clear();
+            await using var tx = await dbContext.Database.BeginTransactionAsync(IsolationLevel.ReadCommitted, cancellationToken);
+            await PostgresTenantContext.SetForCurrentTransactionAsync(dbContext, userId, cancellationToken);
+            await using var command = new NpgsqlCommand("""
+                WITH stale AS (
+                    SELECT id, s3_key, expires_at_utc FROM app.photo_upload_intents
+                    WHERE user_id = @user_id AND state = 'Pending' AND expires_at_utc <= @now_utc
+                    ORDER BY expires_at_utc
+                    FOR UPDATE SKIP LOCKED
+                    LIMIT @limit
+                ), expired AS (
+                    UPDATE app.photo_upload_intents AS i
+                    SET state = 'Expired'
+                    FROM stale
+                    WHERE i.user_id = @user_id AND i.id = stale.id
+                    RETURNING i.id, i.user_id, i.s3_key, i.expires_at_utc
+                )
+                INSERT INTO app.photo_object_cleanups
+                    (id, user_id, photo_id, s3_key, reason, not_before_utc, state, attempt_count,
+                     lease_generation, created_at_utc)
+                SELECT gen_random_uuid(), e.user_id, e.id, e.s3_key, 'ExpiredUpload',
+                       e.expires_at_utc + @upload_grant_margin, 'Pending', 0, 0, @now_utc
+                FROM expired AS e
+                ON CONFLICT (user_id, photo_id, s3_key) DO NOTHING
+                """, (NpgsqlConnection)dbContext.Database.GetDbConnection(), (NpgsqlTransaction)tx.GetDbTransaction());
+            command.Parameters.AddWithValue("user_id", userId);
+            command.Parameters.AddWithValue("now_utc", nowUtc);
+            command.Parameters.AddWithValue("limit", limit);
+            command.Parameters.AddWithValue("upload_grant_margin", uploadGrantMargin);
+            var queued = await command.ExecuteNonQueryAsync(cancellationToken);
+            await tx.CommitAsync(cancellationToken);
+            return queued;
+        }).ConfigureAwait(false);
+    }
+
     /// <summary>Claims the cleanup work items that are due.</summary>
     public async Task<IReadOnlyList<PhotoObjectCleanupWorkItem>> ClaimDueAsync(
         Guid userId,

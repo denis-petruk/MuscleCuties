@@ -190,26 +190,26 @@ public static class HydrationAndFastingEndpointMappings
             CancellationToken cancellationToken) =>
         {
             if (!ApiApplication.TryGetUserId(principal, out _)) return Results.Unauthorized();
-            try
+            return await ExecuteSafeResultAsync(async () =>
             {
                 await useCase.ExecuteAsync(new DeleteBodyMeasurementInputDto(id, commandId, expectedVersion), cancellationToken).ConfigureAwait(false);
                 return Results.NoContent();
-            }
-            catch (KeyNotFoundException) { return Results.NotFound(); }
-            catch (InvalidOperationException ex) { return Results.Conflict(new { error = ex.Message }); }
-            catch (ArgumentException ex) { return Results.BadRequest(new { error = ex.Message }); }
+            }).ConfigureAwait(false);
         });
 
         return endpoints;
     }
 
-    /// <summary>Runs a hydration operation and turns a thrown failure into a problem response, so one bad request cannot take</summary>
+    /// <summary>Runs a hydration operation and turns a thrown failure into a problem response, so one bad request cannot take
     /// the endpoint down with a bare 500.</summary>
-    private static async Task<IResult> ExecuteSafeAsync<T>(Func<Task<T>> operation)
+    private static Task<IResult> ExecuteSafeAsync<T>(Func<Task<T>> operation) =>
+        ExecuteSafeResultAsync(async () => Results.Ok(await operation().ConfigureAwait(false)));
+
+    private static async Task<IResult> ExecuteSafeResultAsync(Func<Task<IResult>> operation)
     {
         try
         {
-            return Results.Ok(await operation().ConfigureAwait(false));
+            return await operation().ConfigureAwait(false);
         }
         catch (KeyNotFoundException)
         {

@@ -1,0 +1,183 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<!-- Water for the day: the total, one row of amounts that log at once, a custom amount, and the day's entries
+     with remove. Saved amounts sit behind one quiet action. -->
+<sharedControls:AnimatedModalView
+    x:Class="MuscleCuties.UI.Controls.Nutrition.HydrationSheetModal"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:loc="clr-namespace:MuscleCuties.UI.Services.Localization"
+    xmlns:models="clr-namespace:MuscleCuties.UI.Models.UI.Nutrition"
+    xmlns:nutritionControls="clr-namespace:MuscleCuties.UI.Controls.Nutrition"
+    xmlns:sharedControls="clr-namespace:MuscleCuties.UI.Controls.Shared"
+    xmlns:vm="clr-namespace:MuscleCuties.UI.ViewModels.Nutrition"
+    x:DataType="vm:FoodLogViewModel"
+    IsOpen="{Binding IsHydrationExpanded}">
+
+    <sharedControls:AnimatedModalView.Resources>
+        <DataTemplate x:Key="WaterAmountChipTemplate" x:DataType="models:WaterAmountChip">
+            <Button Style="{StaticResource ButtonSecondary}" Text="{Binding Label}" HorizontalOptions="Fill" Margin="0"
+                    Command="{Binding AddWaterChipCommand, Source={RelativeSource AncestorType={x:Type vm:FoodLogViewModel}}, x:DataType=vm:FoodLogViewModel}"
+                    CommandParameter="{Binding .}" />
+        </DataTemplate>
+    </sharedControls:AnimatedModalView.Resources>
+
+    <Grid>
+        <BoxView Style="{StaticResource ModalBackdrop}">
+            <BoxView.GestureRecognizers>
+                <TapGestureRecognizer Command="{Binding CloseHydrationSheetCommand}" />
+            </BoxView.GestureRecognizers>
+        </BoxView>
+
+        <Border
+            x:Name="HydrationSheetSurface"
+            Style="{StaticResource ModalSurface}"
+            MaximumHeightRequest="{StaticResource ModalSheetMaximumHeight}"
+            VerticalOptions="End">
+            <Border.GestureRecognizers>
+                <TapGestureRecognizer /> <!-- Absorb taps inside the sheet -->
+            </Border.GestureRecognizers>
+
+            <Grid RowDefinitions="Auto,Auto,*">
+                <sharedControls:ModalSheetHeader
+                    Grid.Row="0"
+                    Title="{loc:LocalizedText Nutrition_FoodLog_Water}"
+                    Subtitle="{Binding WaterIntakeMl, Converter={StaticResource LocalizedFormatConverter}, ConverterParameter=Nutrition_FoodLog_ValueMl}"
+                    CloseCommand="{Binding CloseHydrationSheetCommand}"
+                    CloseDescription="{loc:LocalizedText Common_Close}" />
+
+                <BoxView Grid.Row="1" Style="{StaticResource ModalDivider}" />
+
+                <ScrollView x:Name="HydrationScroll" Grid.Row="2" Style="{StaticResource ModalSheetBody}">
+                    <VerticalStackLayout Spacing="{StaticResource UiSpaceContent}" Padding="{DynamicResource PresentationModalBodyPadding}">
+
+                        <ActivityIndicator Style="{StaticResource StateBusyInline}"
+                                           IsVisible="{Binding IsHydrationBusy}" IsRunning="{Binding IsHydrationBusy}" />
+                        <Label Style="{StaticResource ErrorLabel}" Text="{Binding HydrationError}"
+                               IsVisible="{Binding HasHydrationError}" LineBreakMode="WordWrap">
+                            <Label.Behaviors>
+                                <sharedControls:ScreenReaderStatusAnnouncementBehavior />
+                            </Label.Behaviors>
+                        </Label>
+                        <Button Style="{StaticResource ButtonSecondary}" Text="{loc:LocalizedText Common_TryAgain}"
+                                IsVisible="{Binding HasHydrationRetry}" Command="{Binding RetryHydrationCommand}" />
+
+                        <!-- One row of amounts: her saved ones, or the suggested ones. One tap logs it. -->
+                        <VerticalStackLayout Spacing="{StaticResource UiSpaceTight}" IsEnabled="{Binding CanChangeHydration}">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <Label Text="{loc:LocalizedText Nutrition_Hydration_AddTitle}" Style="{StaticResource FormFieldLabel}"
+                                       VerticalOptions="End" LineBreakMode="WordWrap" />
+                                <nutritionControls:WaterLevel Grid.Column="1" IsLogging="{Binding IsWaterChangeShown}" Millilitres="{Binding WaterIntakeMl}"
+                                                              WidthRequest="{StaticResource UiDimension48}" HeightRequest="{StaticResource UiDimension48}" />
+                            </Grid>
+                            <!-- Amounts share the row evenly; at accessibility sizes the shared row stacks them. -->
+                            <sharedControls:AdaptiveRow Columns="{Binding WaterChipColumns}" StackAtXXL="True"
+                                                        ColumnSpacing="{StaticResource UiSpaceTight}" RowSpacing="{StaticResource UiSpaceTight}"
+                                                        BindableLayout.ItemsSource="{Binding WaterAmountChips}"
+                                                        BindableLayout.ItemTemplate="{StaticResource WaterAmountChipTemplate}" />
+                        </VerticalStackLayout>
+
+                        <!-- Any other amount, and, behind one quiet action, a name to keep it as a saved amount. -->
+                        <VerticalStackLayout Spacing="{StaticResource UiSpaceTight}" IsEnabled="{Binding CanChangeHydration}">
+                            <Label Text="{loc:LocalizedText Nutrition_Hydration_Amount}" Style="{StaticResource FormFieldLabel}" LineBreakMode="WordWrap" />
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource UiSpaceTight}">
+                                <Border Style="{StaticResource InputContainer}">
+                                    <Entry Text="{Binding HydrationCustomAmount}" Keyboard="Numeric"
+                                           ReturnType="Done" ReturnCommand="{Binding AddCustomWaterCommand}"
+                                           SemanticProperties.Description="{loc:LocalizedText Nutrition_Hydration_Amount}" />
+                                </Border>
+                                <Button Grid.Column="1" Style="{StaticResource ButtonSecondary}"
+                                        Text="{loc:LocalizedText Common_Add}" Command="{Binding AddCustomWaterCommand}" />
+                            </Grid>
+                            <Button Style="{StaticResource ButtonLink}" HorizontalOptions="Start"
+                                    Text="{loc:LocalizedText Nutrition_Hydration_SaveNamed}" Command="{Binding ToggleNamingWaterAmountCommand}"
+                                    IsVisible="{Binding IsNamingWaterAmount, Converter={StaticResource InvertedBoolConverter}}" />
+                            <VerticalStackLayout IsVisible="{Binding IsNamingWaterAmount}" Spacing="{StaticResource UiSpaceTight}">
+                                <Label Text="{loc:LocalizedText Nutrition_Hydration_PresetName}" Style="{StaticResource FormFieldLabel}" LineBreakMode="WordWrap" />
+                                <Border Style="{StaticResource InputContainer}">
+                                    <Entry Text="{Binding HydrationPresetLabel}"
+                                           SemanticProperties.Description="{loc:LocalizedText Nutrition_Hydration_PresetName}" />
+                                </Border>
+                                <Button Style="{StaticResource ButtonSecondary}" Text="{loc:LocalizedText Nutrition_Hydration_SavePreset}"
+                                        Command="{Binding SaveNamedWaterAmountCommand}" />
+                            </VerticalStackLayout>
+                        </VerticalStackLayout>
+
+                        <!-- Today's entries, each with remove. -->
+                        <VerticalStackLayout Spacing="{StaticResource UiSpaceTight}">
+                            <Label Text="{loc:LocalizedText Nutrition_Hydration_LoggedWater}" Style="{StaticResource FormFieldLabel}" LineBreakMode="WordWrap" />
+                            <Label Text="{loc:LocalizedText Nutrition_Hydration_NoEntries}" Style="{StaticResource MutedLabel}"
+                                   LineBreakMode="WordWrap"
+                                   IsVisible="{Binding HasHydrationEntries, Converter={StaticResource InvertedBoolConverter}}" />
+                            <VerticalStackLayout BindableLayout.ItemsSource="{Binding HydrationEntries}" Spacing="{StaticResource UiSpaceMicro}">
+                                <BindableLayout.ItemTemplate>
+                                    <DataTemplate x:DataType="models:HydrationEntry">
+                                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource UiSpaceTight}"
+                                              MinimumHeightRequest="{StaticResource PresentationMinimumTouchSize}">
+                                            <Label Text="{Binding DisplayText}" Style="{StaticResource BodyLabel}"
+                                                   LineBreakMode="WordWrap" VerticalOptions="Center" />
+                                            <Button Grid.Column="1" Style="{StaticResource ButtonLink}"
+                                                    Text="{loc:LocalizedText Nutrition_Hydration_RemoveEntry}"
+                                                    Command="{Binding RemoveHydrationEntryCommand, Source={RelativeSource AncestorType={x:Type vm:FoodLogViewModel}}, x:DataType=vm:FoodLogViewModel}"
+                                                    CommandParameter="{Binding .}" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </BindableLayout.ItemTemplate>
+                            </VerticalStackLayout>
+                        </VerticalStackLayout>
+
+                        <!-- Saved amounts, behind one quiet action. "Save with a name" above makes the first one, so
+                             there is nothing here before it. Water reminders return here when the app can send them. -->
+                        <VerticalStackLayout IsVisible="{Binding HasHydrationPresets}" Spacing="{StaticResource UiSpaceControl}">
+                        <Button Style="{StaticResource ButtonLink}" HorizontalOptions="Start"
+                                Text="{loc:LocalizedText Nutrition_Hydration_Manage}" Command="{Binding ToggleWaterManageCommand}" />
+                        <VerticalStackLayout IsVisible="{Binding IsWaterManageVisible}"
+                                             IsEnabled="{Binding CanChangeHydration}"
+                                             Spacing="{StaticResource UiSpaceControl}">
+            <VerticalStackLayout IsVisible="{Binding CanConfigureHydrationPresets}"
+                                 Spacing="{StaticResource UiSpaceTight}">
+                <sharedControls:ThemedPicker ItemsSource="{Binding HydrationPresets}"
+                                             ItemLabelPath="DisplayText"
+                                             SelectedItem="{Binding SelectedHydrationPreset, Mode=TwoWay}"
+                                             Placeholder="{loc:LocalizedText Nutrition_Hydration_ChoosePreset}"
+                                             EmptyText="{loc:LocalizedText Nutrition_Hydration_NoSavedAmounts}"
+                                             FieldDescription="{loc:LocalizedText Nutrition_Hydration_Presets}" />
+                <Button Style="{StaticResource ButtonSecondary}" Text="{loc:LocalizedText Nutrition_Hydration_LogPreset}"
+                        IsVisible="{Binding CanEditHydrationPreset}" Command="{Binding AddPresetWaterCommand}" />
+                <Button Style="{StaticResource ButtonSecondary}" Text="{loc:LocalizedText Nutrition_Hydration_UseDefaults}"
+                        IsVisible="{Binding CanInitializeHydrationPresets}" Command="{Binding InitializeHydrationPresetsCommand}" />
+                <Button Style="{StaticResource ButtonLink}" Text="{loc:LocalizedText Nutrition_Hydration_NewPreset}"
+                        IsVisible="{Binding CanEditHydrationPreset}" Command="{Binding NewHydrationPresetCommand}" />
+                <Label Text="{loc:LocalizedText Nutrition_Hydration_PresetName}" Style="{StaticResource FormFieldLabel}" />
+                <Border Style="{StaticResource InputContainer}">
+                    <Entry Text="{Binding HydrationPresetLabel}"
+                           SemanticProperties.Description="{loc:LocalizedText Nutrition_Hydration_PresetName}" />
+                </Border>
+                <Label Text="{loc:LocalizedText Nutrition_Hydration_Amount}" Style="{StaticResource FormFieldLabel}" />
+                <Border Style="{StaticResource InputContainer}">
+                    <Entry Text="{Binding HydrationPresetAmount}" Keyboard="Numeric"
+                           SemanticProperties.Description="{loc:LocalizedText Nutrition_Hydration_Amount}" />
+                </Border>
+                <Button Style="{StaticResource ButtonSecondary}" Text="{loc:LocalizedText Nutrition_Hydration_SavePreset}"
+                        Command="{Binding SaveHydrationPresetCommand}" />
+                <FlexLayout IsVisible="{Binding CanEditHydrationPreset}" Wrap="Wrap">
+                    <Button Style="{StaticResource ButtonLink}" Text="{loc:LocalizedText Nutrition_Hydration_MovePresetUp}"
+                            Margin="{StaticResource UiInsets0_0_8_8}"
+                            IsEnabled="{Binding CanMoveHydrationPresetUp}" Command="{Binding MoveHydrationPresetUpCommand}" />
+                    <Button Style="{StaticResource ButtonLink}" Text="{loc:LocalizedText Nutrition_Hydration_MovePresetDown}"
+                            Margin="{StaticResource UiInsets0_0_8_8}"
+                            IsEnabled="{Binding CanMoveHydrationPresetDown}" Command="{Binding MoveHydrationPresetDownCommand}" />
+                    <Button Style="{StaticResource ButtonLink}" Text="{loc:LocalizedText Nutrition_Hydration_DeletePreset}"
+                            Command="{Binding DeleteHydrationPresetCommand}" />
+                </FlexLayout>
+            </VerticalStackLayout>
+                        </VerticalStackLayout>
+                        </VerticalStackLayout>
+                    </VerticalStackLayout>
+                </ScrollView>
+                <sharedControls:ScrollEdgeFade Grid.Row="2" IsAtTop="True" Scroller="{x:Reference HydrationScroll}" />
+                <sharedControls:ScrollEdgeFade Grid.Row="2" Scroller="{x:Reference HydrationScroll}" />
+            </Grid>
+        </Border>
+    </Grid>
+</sharedControls:AnimatedModalView>

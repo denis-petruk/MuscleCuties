@@ -1,0 +1,331 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<ContentPage
+    x:Class="MuscleCuties.UI.Pages.Nutrition.NutritionPage"
+    x:Name="NutritionRoot"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:loc="clr-namespace:MuscleCuties.UI.Services.Localization"
+    xmlns:nutritionControls="clr-namespace:MuscleCuties.UI.Controls.Nutrition"
+    xmlns:nutritionModels="clr-namespace:MuscleCuties.UI.Models.UI.Nutrition"
+    xmlns:dashboard="clr-namespace:MuscleCuties.UI.Controls.Dashboard"
+    xmlns:sharedControls="clr-namespace:MuscleCuties.UI.Controls.Shared"
+    xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+    xmlns:vm="clr-namespace:MuscleCuties.UI.ViewModels.Nutrition"
+    x:DataType="vm:NutritionViewModel"
+    Shell.NavBarIsVisible="False"
+    SafeAreaEdges="All"
+    BackgroundColor="{DynamicResource AdaptiveCanvas}">
+
+    <!-- B15 Nutrition: title, Diary and Add meal, the calorie ring and kitten card with live macro bars, and today's
+         menu, which runs free down to the tab bar. Data comes from today's overview. -->
+    <Grid x:Name="PageRoot" RowDefinitions="Auto,*,Auto">
+
+        <Grid Padding="20,12,20,10" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="{StaticResource UiSpaceTight}"
+              MaximumWidthRequest="{StaticResource UiDimension640}" HorizontalOptions="Fill">
+            <Label
+                Text="{loc:LocalizedText Nutrition_Page_Nutrition}"
+                Style="{StaticResource PageTitle}"
+                TextColor="{DynamicResource AdaptiveInk}"
+                VerticalOptions="Center"
+                LineBreakMode="WordWrap" />
+            <Button
+                Grid.Column="1"
+                AutomationId="OpenFoodLog"
+                Text="{loc:LocalizedText Nutrition_Bloom_Diary}"
+                Style="{StaticResource HeaderPill}"
+                Clicked="OnOpenDailyFoodLogClicked"
+                SemanticProperties.Description="{loc:LocalizedText Nutrition_Bloom_Diary}"
+                SemanticProperties.Hint="{loc:LocalizedText Nutrition_Page_OpensDailyFoodLog}" />
+            <!-- The tab's one filled action. In the header it is always in reach and covers no meal. -->
+            <Button
+                Grid.Column="2"
+                AutomationId="AddMeal"
+                Style="{StaticResource HeaderAddButton}"
+                Command="{Binding OpenMealEntryCommand}"
+                SemanticProperties.Description="{loc:LocalizedText Nutrition_Page_AddMeal}"
+                SemanticProperties.Hint="{loc:LocalizedText Nutrition_Page_OpensMealLogger}" />
+        </Grid>
+
+        <ScrollView x:Name="NutritionScroll"
+            Grid.Row="1"
+            Padding="{DynamicResource PresentationCollectionHorizontalInset}"
+            VerticalScrollBarVisibility="Never">
+            <VerticalStackLayout MaximumWidthRequest="{StaticResource UiDimension640}" Padding="0,8,0,24" Spacing="{StaticResource UiSpaceControl}">
+
+                <!-- Hero: calorie ring over the real target, the kitten, and the petal macro panel. -->
+                <Border
+                    BackgroundColor="{DynamicResource AdaptiveCanvas}"
+                    Stroke="{DynamicResource AdaptiveHairline}"
+                    StrokeThickness="{StaticResource UiStrokeWidth1}"
+                    Padding="0">
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="{StaticResource BloomCardRadius}" />
+                    </Border.StrokeShape>
+                    <VerticalStackLayout Spacing="0">
+                        <Grid
+                            BackgroundColor="{DynamicResource AdaptivePetal}"
+                            Padding="18,12,14,0"
+                            ColumnDefinitions="*,Auto"
+                            ColumnSpacing="8">
+                            <Grid.Resources>
+                                <RoundRectangle x:Key="HeroTopShape" CornerRadius="24,24,0,0" />
+                            </Grid.Resources>
+                            <VerticalStackLayout Spacing="8" Padding="0,4,0,16" VerticalOptions="Center">
+                                <Grid
+                                    WidthRequest="132"
+                                    HeightRequest="132"
+                                    HorizontalOptions="Start"
+                                    SemanticProperties.Description="{Binding CaloriesRingAccessibilityText}">
+                                    <dashboard:DashboardProgressRing
+                                        TrackColor="{DynamicResource AdaptiveCanvas}"
+                                        sharedControls:CalmProgress.Value="{Binding CaloriesProgress}"
+                                        RingColor="{DynamicResource AdaptiveAction}"
+                                        WidthRequest="132"
+                                        HeightRequest="132" />
+                                    <VerticalStackLayout
+                                        VerticalOptions="Center"
+                                        HorizontalOptions="Center"
+                                        Spacing="0"
+                                        MaximumWidthRequest="104">
+                                        <Label
+                                            Text="{Binding ConsumedCaloriesText}"
+                                            FontAutoScalingEnabled="False"
+                                            Style="{StaticResource BloomHeroNumber}"
+                                            FontSize="{StaticResource BloomFontSizeHeroMin}"
+                                            TextColor="{DynamicResource AdaptiveInk}"
+                                            HorizontalTextAlignment="Center"
+                                            LineBreakMode="NoWrap" />
+                                        <Label
+                                            Text="{Binding CaloriesOfTargetText}"
+                                            FontAutoScalingEnabled="False"
+                                            Style="{StaticResource CaptionLabel}"
+                                            FontSize="{StaticResource BloomFontSizeCaption}"
+                                            TextColor="{DynamicResource AdaptiveMuted}"
+                                            HorizontalTextAlignment="Center"
+                                            LineBreakMode="WordWrap" />
+                                    </VerticalStackLayout>
+                                </Grid>
+                                <Border
+                                    IsVisible="{Binding CaloriesLeftText, Converter={StaticResource StringToBoolConverter}}"
+                                    BackgroundColor="{DynamicResource AdaptiveCanvas}"
+                                    StrokeThickness="{StaticResource UiStrokeWidth0}"
+                                    Padding="12,5"
+                                    MaximumWidthRequest="176"
+                                    HorizontalOptions="Start">
+                                    <Border.StrokeShape>
+                                        <RoundRectangle CornerRadius="14" />
+                                    </Border.StrokeShape>
+                                    <Label
+                                        Text="{Binding CaloriesLeftText}"
+                                        HorizontalTextAlignment="Center"
+                                        Style="{StaticResource BodyStrong}"
+                                        FontSize="{StaticResource BloomFontSizeSupport}"
+                                        TextColor="{DynamicResource AdaptiveAccent}"
+                                        LineBreakMode="WordWrap" />
+                                </Border>
+                            </VerticalStackLayout>
+                            <sharedControls:AdaptiveKittenArt
+                                Grid.Column="1"
+                                Pose="Meal"
+                                WidthRequest="140"
+                                HeightRequest="140"
+                                VerticalOptions="End"
+                                HorizontalOptions="End" />
+                        </Grid>
+
+                        <VerticalStackLayout Padding="18,14,18,14" Spacing="12">
+                            <VerticalStackLayout
+                                Spacing="4"
+                                SemanticProperties.Description="{Binding ProteinAccessibilityText}">
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                    <Label Text="{loc:LocalizedText Nutrition_Macro_Protein}"
+                                           Style="{StaticResource BodyStrong}"
+                                           TextColor="{DynamicResource AdaptiveInk}" />
+                                    <Label Grid.Column="1"
+                                           Text="{Binding ProteinText}"
+                                           Style="{StaticResource BodyStrong}"
+                                           TextColor="{DynamicResource AdaptiveInk}"
+                                           HorizontalTextAlignment="End" />
+                                </Grid>
+                                <ProgressBar
+                                    sharedControls:CalmProgress.Value="{Binding ProteinProgress}"
+                                    ProgressColor="{AppThemeBinding Light={StaticResource ProteinLight}, Dark={StaticResource ProteinDark}}"
+                                    HeightRequest="8" />
+                            </VerticalStackLayout>
+
+                            <VerticalStackLayout
+                                Spacing="4"
+                                SemanticProperties.Description="{Binding CarbsAccessibilityText}">
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                    <Label Text="{loc:LocalizedText Nutrition_Macro_Carbs}"
+                                           Style="{StaticResource BodyStrong}"
+                                           TextColor="{DynamicResource AdaptiveInk}" />
+                                    <Label Grid.Column="1"
+                                           Text="{Binding CarbsText}"
+                                           Style="{StaticResource BodyStrong}"
+                                           TextColor="{DynamicResource AdaptiveInk}"
+                                           HorizontalTextAlignment="End" />
+                                </Grid>
+                                <ProgressBar
+                                    sharedControls:CalmProgress.Value="{Binding CarbsProgress}"
+                                    ProgressColor="{AppThemeBinding Light={StaticResource CarbsLight}, Dark={StaticResource CarbsDark}}"
+                                    HeightRequest="8" />
+                            </VerticalStackLayout>
+
+                            <VerticalStackLayout
+                                Spacing="4"
+                                SemanticProperties.Description="{Binding FatsAccessibilityText}">
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                    <Label Text="{loc:LocalizedText Nutrition_Macro_Fat}"
+                                           Style="{StaticResource BodyStrong}"
+                                           TextColor="{DynamicResource AdaptiveInk}" />
+                                    <Label Grid.Column="1"
+                                           Text="{Binding FatsText}"
+                                           Style="{StaticResource BodyStrong}"
+                                           TextColor="{DynamicResource AdaptiveInk}"
+                                           HorizontalTextAlignment="End" />
+                                </Grid>
+                                <ProgressBar
+                                    sharedControls:CalmProgress.Value="{Binding FatsProgress}"
+                                    ProgressColor="{AppThemeBinding Light={StaticResource FatsLight}, Dark={StaticResource FatsDark}}"
+                                    HeightRequest="8" />
+                            </VerticalStackLayout>
+
+                            <BoxView
+                                HeightRequest="{StaticResource UiDimension1}"
+                                Color="{DynamicResource AdaptiveHairline}"
+                                BackgroundColor="{DynamicResource AdaptiveHairline}" />
+
+                            <Grid
+                                ColumnDefinitions="*,Auto"
+                                ColumnSpacing="{StaticResource UiSpaceCompact}"
+                                MinimumHeightRequest="{StaticResource BloomTargetSize}"
+                                SemanticProperties.Description="{loc:LocalizedText Nutrition_Balance_ViewMicronutrientTargets}">
+                                <Grid.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding OpenMicronutrientsModalCommand}" />
+                                </Grid.GestureRecognizers>
+                                <Label Text="{loc:LocalizedText Nutrition_Bloom_Micros}"
+                                       Style="{StaticResource BodyStrong}"
+                                       TextColor="{DynamicResource AdaptiveInk}"
+                                       VerticalOptions="Center" />
+                                <Path Grid.Column="1" Style="{StaticResource RowChevron}" />
+                            </Grid>
+                        </VerticalStackLayout>
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- The tab's main thing: today's four meals, planned and logged in one list. -->
+                <nutritionControls:DayMenuSection AutomationId="DayMenu" />
+
+                <Label
+                    Text="{Binding PageStatusMessage}"
+                    IsVisible="{Binding IsPageStatusVisible}"
+                    Style="{StaticResource BodyLabel}"
+                    LineBreakMode="WordWrap">
+                    <Label.Behaviors>
+                        <sharedControls:ScreenReaderStatusAnnouncementBehavior />
+                    </Label.Behaviors>
+                </Label>
+
+                <Label
+                    Text="{loc:LocalizedText Nutrition_Page_Meals}"
+                    IsVisible="{Binding ShowMealsTitle}"
+                    Style="{StaticResource SectionTitle}"
+                    TextColor="{DynamicResource AdaptiveInk}"
+                    Margin="0,4,0,0" />
+
+                <!-- First day: one line on what to do, and one button that does it. -->
+                <Border
+                    Style="{StaticResource CardPrimary}"
+                    IsVisible="{Binding ShowNoMealsCard}">
+                    <VerticalStackLayout Spacing="{StaticResource UiSpaceTight}">
+                        <Label
+                            Text="{loc:LocalizedText Nutrition_Page_NoMealsLoggedYet}"
+                            Style="{StaticResource StateEmptyTitle}"
+                            LineBreakMode="WordWrap" />
+                        <Label
+                            Text="{loc:LocalizedText Nutrition_Page_FirstMealHint}"
+                            Style="{StaticResource MutedLabel}"
+                            LineBreakMode="WordWrap" />
+                        <Button
+                            Style="{StaticResource ButtonPrimary}"
+                            Text="{loc:LocalizedText Nutrition_Page_AddMeal}"
+                            Command="{Binding OpenMealEntryCommand}"
+                            AutomationId="NutritionFirstMealButton" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Only while there is no menu to hold them. A scrolled column, not a list: the menu above changes height. -->
+                <VerticalStackLayout
+                    BindableLayout.ItemsSource="{Binding MealsOutsideMenu}">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="nutritionModels:MealItem">
+                            <nutritionControls:MealCardView
+                                Heading="{Binding MealType, Converter={StaticResource LocalizedStringConverter}}"
+                                MealName="{Binding DisplayName}"
+                                DetailText="{Binding DetailText}"
+                                MealTypeIconData="{Binding MealTypeIconData}"
+                                SemanticDescription="{Binding DisplayName, Converter={StaticResource LocalizedFormatConverter}, ConverterParameter=Nutrition_Page_MealValueTapToViewBreakdown}"
+                                OpenCommand="{Binding OpenMealBreakdownCommand, Source={RelativeSource AncestorType={x:Type vm:NutritionViewModel}}, x:DataType=vm:NutritionViewModel}"
+                                OpenCommandParameter="{Binding .}" />
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+            </VerticalStackLayout>
+        </ScrollView>
+        <sharedControls:ScrollEdgeFade Grid.Row="1" IsAtTop="True" Scroller="{x:Reference NutritionScroll}" />
+        <!-- The menu dissolves above the note instead of being cut across a line. -->
+        <sharedControls:ScrollEdgeFade Grid.Row="1" Scroller="{x:Reference NutritionScroll}" />
+
+        <!-- "Logged. Undo" for four seconds, or food that was not saved. It has its own row, so it covers no meal. -->
+        <nutritionControls:LoggedNoteView Grid.Row="2" AutomationId="LoggedNote"
+                                          Margin="20,8,20,12"
+                                          HorizontalOptions="Center"
+                                          IsVisible="{Binding IsLoggedNoteVisible}" />
+
+        <toolkit:LazyView Grid.RowSpan="3"
+            x:Name="Breakdown"
+            x:TypeArguments="nutritionControls:NutritionBreakdownModal"
+            IsVisible="{Binding IsBreakdownModalVisible}"
+            InputTransparent="{Binding IsBreakdownModalVisible, Converter={StaticResource InvertedBoolConverter}}" />
+        <toolkit:LazyView Grid.RowSpan="3"
+            x:Name="Suggestions"
+            x:TypeArguments="nutritionControls:MealSuggestionModal"
+            IsVisible="{Binding IsSuggestionModalVisible}"
+            InputTransparent="{Binding IsSuggestionModalVisible, Converter={StaticResource InvertedBoolConverter}}" />
+        <toolkit:LazyView Grid.RowSpan="3"
+            x:Name="DaySheet"
+            x:TypeArguments="nutritionControls:DaySheetModal"
+            IsVisible="{Binding IsDaySheetVisible}"
+            InputTransparent="{Binding IsDaySheetVisible, Converter={StaticResource InvertedBoolConverter}}" />
+        <toolkit:LazyView Grid.RowSpan="3"
+            x:Name="MealDetail"
+            x:TypeArguments="nutritionControls:MealDetailModal"
+            IsVisible="{Binding IsMealDetailVisible}"
+            InputTransparent="{Binding IsMealDetailVisible, Converter={StaticResource InvertedBoolConverter}}" />
+        <toolkit:LazyView Grid.RowSpan="3"
+            x:Name="DishSheet"
+            x:TypeArguments="nutritionControls:DishDetailModal"
+            IsVisible="{Binding IsDishDetailVisible}"
+            InputTransparent="{Binding IsDishDetailVisible, Converter={StaticResource InvertedBoolConverter}}" />
+        <toolkit:LazyView Grid.RowSpan="3"
+            x:Name="MealEditor"
+            x:TypeArguments="nutritionControls:MealEditorModal"
+            IsVisible="{Binding IsMealEditorVisible}"
+            InputTransparent="{Binding IsMealEditorVisible, Converter={StaticResource InvertedBoolConverter}}" />
+        <!-- "+": the diary's own add-food sheet, bound to its own state in code. It takes no touch while closed (NM01). -->
+        <Grid Grid.RowSpan="3"
+              InputTransparent="{Binding IsMealEntryModalVisible, Converter={StaticResource InvertedBoolConverter}}">
+            <toolkit:LazyView
+                x:Name="AddFoodSheet"
+                x:TypeArguments="nutritionControls:FoodLogEntrySheet" />
+        </Grid>
+        <toolkit:LazyView Grid.RowSpan="3"
+            x:Name="SaluteOverlay"
+            x:TypeArguments="sharedControls:PhaseSaluteOverlay"
+            IsVisible="False"
+            InputTransparent="True" />
+        <sharedControls:PageLoadingOverlay Grid.RowSpan="3" />
+    </Grid>
+</ContentPage>

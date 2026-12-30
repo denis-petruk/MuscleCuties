@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using MuscleCuties.Core.Domain.Workout;
 using MuscleCuties.Infrastructure.PostgreSql.Models.Catalog;
 using MuscleCuties.UseCases.Features.Workout.Contracts;
@@ -31,7 +32,7 @@ internal static class ExerciseSwapEligibilitySource
         var episodes = await dbContext.WorkoutInjuryEpisodes.AsNoTracking()
             .Where(row => row.UserId == userId).ToListAsync(cancellationToken).ConfigureAwait(false);
         var today = PlanningSafetyInputs.AccountToday(planningState?.TimeZoneId);
-        var relevantInjuries = PlanningSafetyInputs.RelevantInjuries(injuries, episodes, today);
+        var relevantInjuries = PlanningSafetyInputs.RelevantInjuries(injuries, episodes, today, DateTimeOffset.UtcNow);
         var acceptedRequest = await LoadAcceptedRequestAsync(dbContext, userId, cancellationToken).ConfigureAwait(false);
 
         var strengthActivity = workoutActivityTypeId is { } activityTypeId &&
@@ -61,7 +62,7 @@ internal static class ExerciseSwapEligibilitySource
             PlanningSafetyInputs.ParseEquipment(profile?.EquipmentLevel),
             experience,
             excluded,
-            PlanningSafetyInputs.BlockedMovementPatterns(relevantInjuries, definitions),
+            PlanningSafetyInputs.BlockedMovementPatterns(relevantInjuries),
             PlanningSafetyInputs.ActiveInjuryFlags(relevantInjuries),
             acceptedRequest?.UnknownExperienceAssessmentCompleted == true));
     }
@@ -90,6 +91,7 @@ internal static class ExerciseSwapEligibilitySource
         }
         catch (JsonException)
         {
+            Trace.WriteLine("[ExerciseSwapEligibilitySource] Malformed InputSnapshotJson; falling back to default swap context.");
             return null;
         }
     }

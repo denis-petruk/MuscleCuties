@@ -14,7 +14,7 @@ public sealed class PostgresIdempotencyExecutor
     private const int MaximumCommandKeyLength = 128;
     private const int Sha256HexLength = 64;
     private const string IdempotencyConstraint = "uq_command_idempotency_user_key";
-    private readonly JsonSerializerOptions _jsonOptions = new(JsonSerializerDefaults.Web);
+    private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
 
     /// <summary>The request's hash, compared on replay so the same key with different content is refused.</summary>
     public static string ComputeRequestHash<TRequest>(TRequest request)
@@ -74,7 +74,7 @@ public sealed class PostgresIdempotencyExecutor
                 await context.SaveChangesAsync(strategyCancellationToken);
 
                 var response = await operation(context, strategyCancellationToken);
-                journalEntry.ResponseJson = JsonSerializer.Serialize(response, _jsonOptions);
+                journalEntry.ResponseJson = JsonSerializer.Serialize(response, JsonOptions);
                 journalEntry.CompletedAt = DateTime.UtcNow;
                 await context.SaveChangesAsync(strategyCancellationToken);
                 await transaction.CommitAsync(strategyCancellationToken);
@@ -129,7 +129,7 @@ public sealed class PostgresIdempotencyExecutor
         if (entry.ResponseJson is null || entry.CompletedAt is null)
             throw new InvalidOperationException("A committed idempotency journal row is incomplete.");
 
-        return JsonSerializer.Deserialize<TResponse>(entry.ResponseJson, _jsonOptions)
+        return JsonSerializer.Deserialize<TResponse>(entry.ResponseJson, JsonOptions)
             ?? throw new InvalidOperationException("The persisted idempotency response could not be restored.");
     }
 

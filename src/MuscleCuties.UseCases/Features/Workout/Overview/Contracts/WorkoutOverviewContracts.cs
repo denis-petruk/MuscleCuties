@@ -71,7 +71,8 @@ public sealed record WorkoutActivitySummaryDto(string Tag, string Title, int Exe
 public sealed record WorkoutDayExercisePreview(
     int WorkoutDayId,
     IReadOnlyList<string> Names,
-    IReadOnlyList<WorkoutActivitySummaryDto> Activities);
+    IReadOnlyList<WorkoutActivitySummaryDto> Activities,
+    IReadOnlyList<int>? ExerciseIds = null);
 
 /// <summary>The whole overview payload: the list, the schedule and the previews.</summary>
 public sealed record WorkoutOverviewResponse(

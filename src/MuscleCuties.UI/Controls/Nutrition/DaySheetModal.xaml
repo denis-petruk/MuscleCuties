@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<sharedControls:AnimatedModalView
+    x:Class="MuscleCuties.UI.Controls.Nutrition.DaySheetModal"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:loc="clr-namespace:MuscleCuties.UI.Services.Localization"
+    xmlns:nutritionControls="clr-namespace:MuscleCuties.UI.Controls.Nutrition"
+    xmlns:nutritionModels="clr-namespace:MuscleCuties.UI.Models.UI.Nutrition"
+    xmlns:sharedControls="clr-namespace:MuscleCuties.UI.Controls.Shared"
+    xmlns:vm="clr-namespace:MuscleCuties.UI.ViewModels.Nutrition"
+    x:DataType="vm:NutritionViewModel"
+    IsOpen="{Binding IsDaySheetVisible}">
+
+    <Grid>
+        <BoxView Style="{StaticResource ModalBackdrop}">
+            <BoxView.GestureRecognizers>
+                <TapGestureRecognizer Command="{Binding CloseDaySheetCommand}" />
+            </BoxView.GestureRecognizers>
+        </BoxView>
+
+        <Border
+            x:Name="SheetSurface"
+            Style="{StaticResource ModalSurface}"
+            MaximumHeightRequest="{StaticResource ModalSheetMaximumHeight}"
+            VerticalOptions="End">
+            <Grid RowDefinitions="Auto,Auto,*">
+                <Grid
+                    Padding="{DynamicResource PresentationModalHeaderPadding}"
+                    ColumnDefinitions="*,Auto"
+                    ColumnSpacing="{StaticResource UiSpaceCompact}">
+                    <VerticalStackLayout Spacing="{StaticResource UiSpacing2}" VerticalOptions="Center">
+                        <Label Text="{loc:LocalizedText Nutrition_DaySheet_Title}" Style="{StaticResource ModalTitle}" LineBreakMode="WordWrap" />
+                        <Label Text="{Binding DayMenuTotalText}" Style="{StaticResource ModalSubtitle}" LineBreakMode="WordWrap" />
+                    </VerticalStackLayout>
+                    <Border
+                        Grid.Column="1"
+                        Style="{StaticResource ModalIconButton}"
+                        VerticalOptions="Start"
+                        SemanticProperties.Description="{loc:LocalizedText Nutrition_DaySheet_Close}">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding CloseDaySheetCommand}" />
+                        </Border.GestureRecognizers>
+                        <Path Style="{StaticResource ModalCloseIcon}" />
+                    </Border>
+                </Grid>
+
+                <BoxView Grid.Row="1" Style="{StaticResource ModalDivider}" />
+
+                <ScrollView x:Name="DayScroll" Grid.Row="2" Style="{StaticResource ModalSheetBody}">
+                    <VerticalStackLayout Spacing="{StaticResource UiSpaceContent}" Padding="{DynamicResource PresentationModalBodyPadding}">
+                        <!-- Two shades need names only while a bar really has both. -->
+                        <FlexLayout Wrap="Wrap" AlignItems="Center" IsVisible="{Binding ShowsDayLegend}">
+                            <HorizontalStackLayout Spacing="{StaticResource UiSpacing6}" Margin="0,0,16,0">
+                                <nutritionControls:DayCoverageBar Eaten="1" WidthRequest="{StaticResource UiDimension20}" VerticalOptions="Center" />
+                                <Label Text="{loc:LocalizedText Nutrition_DaySheet_LegendEaten}" Style="{StaticResource MutedLabel}" VerticalOptions="Center" />
+                            </HorizontalStackLayout>
+                            <HorizontalStackLayout Spacing="{StaticResource UiSpacing6}">
+                                <nutritionControls:DayCoverageBar Planned="1" WidthRequest="{StaticResource UiDimension20}" VerticalOptions="Center" />
+                                <Label Text="{loc:LocalizedText Nutrition_DaySheet_LegendPlanned}" Style="{StaticResource MutedLabel}" VerticalOptions="Center" />
+                            </HorizontalStackLayout>
+                        </FlexLayout>
+                        <VerticalStackLayout BindableLayout.ItemsSource="{Binding DayMacroRows}" Spacing="{StaticResource UiSpaceCompact}">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="nutritionModels:DayCoverageRow">
+                                    <nutritionControls:NutrientRowView />
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </VerticalStackLayout>
+                        <Label
+                            Text="{loc:LocalizedText Nutrition_DaySheet_Nutrients}"
+                            Style="{StaticResource SectionTitle}"
+                            TextColor="{DynamicResource AdaptiveInk}"
+                            IsVisible="{Binding HasDayNutrients}"
+                            LineBreakMode="WordWrap"
+                            SemanticProperties.HeadingLevel="Level2" />
+                        <VerticalStackLayout BindableLayout.ItemsSource="{Binding DayNutrientRows}" Spacing="{StaticResource UiSpaceCompact}">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="nutritionModels:DayCoverageRow">
+                                    <nutritionControls:NutrientRowView />
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </VerticalStackLayout>
+                        <Label Text="{Binding DayPlanUnknownNote}" IsVisible="{Binding HasDayPlanUnknownNote}" Style="{StaticResource MutedLabel}" LineBreakMode="WordWrap" />
+
+                        <VerticalStackLayout Spacing="{StaticResource UiSpaceTight}" IsVisible="{Binding CanChooseBreakfast}">
+                            <Label
+                                Text="{loc:LocalizedText Nutrition_MealType_Breakfast}"
+                                Style="{StaticResource BodyStrong}"
+                                TextColor="{DynamicResource AdaptiveInk}" />
+                            <Grid ColumnDefinitions="*,*" ColumnSpacing="{StaticResource UiSpacing10}">
+                                <sharedControls:SelectionCell
+                                    x:Name="SavouryCell"
+                                    Grid.Column="0"
+                                    Style="{StaticResource ChoiceCellCompact}"
+                                    IsSelected="{Binding IsSavouryBreakfast}"
+                                    SemanticProperties.Description="{loc:LocalizedText Nutrition_Breakfast_Savoury}">
+                                    <Border.GestureRecognizers>
+                                        <TapGestureRecognizer Command="{Binding SetBreakfastPreferenceCommand}" CommandParameter="Savoury" />
+                                    </Border.GestureRecognizers>
+                                    <Label
+                                        Text="{loc:LocalizedText Nutrition_Breakfast_Savoury}"
+                                        BindingContext="{Binding Source={x:Reference SavouryCell}}"
+                                        Style="{StaticResource ChoiceCellLabel}" />
+                                </sharedControls:SelectionCell>
+                                <sharedControls:SelectionCell
+                                    x:Name="SweetCell"
+                                    Grid.Column="1"
+                                    Style="{StaticResource ChoiceCellCompact}"
+                                    IsSelected="{Binding IsSweetBreakfast}"
+                                    SemanticProperties.Description="{loc:LocalizedText Nutrition_Breakfast_Sweet}">
+                                    <Border.GestureRecognizers>
+                                        <TapGestureRecognizer Command="{Binding SetBreakfastPreferenceCommand}" CommandParameter="Sweet" />
+                                    </Border.GestureRecognizers>
+                                    <Label
+                                        Text="{loc:LocalizedText Nutrition_Breakfast_Sweet}"
+                                        BindingContext="{Binding Source={x:Reference SweetCell}}"
+                                        Style="{StaticResource ChoiceCellLabel}" />
+                                </sharedControls:SelectionCell>
+                            </Grid>
+                        </VerticalStackLayout>
+
+                        <Button
+                            Text="{loc:LocalizedText Nutrition_DaySheet_NewMenu}"
+                            Command="{Binding MakeNewMenuCommand}"
+                            Style="{StaticResource ButtonSecondary}"
+                            IsEnabled="{Binding CanMakeNewMenu}"
+                            LineBreakMode="WordWrap"
+                            SemanticProperties.Hint="{loc:LocalizedText Nutrition_DaySheet_NewMenuHint}" />
+                    </VerticalStackLayout>
+                </ScrollView>
+                <sharedControls:ScrollEdgeFade Grid.Row="2" IsAtTop="True" Scroller="{x:Reference DayScroll}" />
+                <sharedControls:ScrollEdgeFade Grid.Row="2" Scroller="{x:Reference DayScroll}" />
+            </Grid>
+        </Border>
+    </Grid>
+</sharedControls:AnimatedModalView>

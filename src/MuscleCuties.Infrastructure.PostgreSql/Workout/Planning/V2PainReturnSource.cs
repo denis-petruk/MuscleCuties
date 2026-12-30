@@ -17,26 +17,29 @@ internal static class V2PainReturnSource
         var state = await db.WorkoutAccountPlanningStates.AsNoTracking().SingleOrDefaultAsync(
             row => row.UserId == userId, ct).ConfigureAwait(false);
         var today = PlanningSafetyInputs.AccountToday(state?.TimeZoneId);
-        var relevant = PlanningSafetyInputs.RelevantInjuries(injuries, episodes, today).Select(row => row.Id).ToHashSet();
+        var relevant = PlanningSafetyInputs.RelevantInjuries(injuries, episodes, today, DateTimeOffset.UtcNow).Select(row => row.Id).ToHashSet();
         var definitions = await db.WorkoutExerciseDefinitions.AsNoTracking().ToListAsync(ct).ConfigureAwait(false);
+        var identity = await ExerciseIdentityLoader.LoadAsync(db, ct).ConfigureAwait(false);
         var sessionIds = observed.Select(set => set.SessionId).Distinct().ToArray();
-        var sessions = (await db.WorkoutSessionLogs.AsNoTracking().Where(row => row.UserId == userId &&
-                sessionIds.Contains(row.Id)).ToListAsync(ct).ConfigureAwait(false))
-            .ToDictionary(row => row.Id);
+        var sessions = sessionIds.Length == 0
+            ? new Dictionary<Guid, WorkoutSessionLogRecord>()
+            : (await db.WorkoutSessionLogs.AsNoTracking().Where(row => row.UserId == userId &&
+                    sessionIds.Contains(row.Id)).ToListAsync(ct).ConfigureAwait(false))
+                .ToDictionary(row => row.Id);
         var result = new List<PainRestrictionV2>();
         foreach (var injury in injuries.Where(row => relevant.Contains(row.Id)))
         {
             var reported = injury.ReportedAtUtc is { } timestamp
                 ? new DateTimeOffset(DateTime.SpecifyKind(timestamp, DateTimeKind.Utc)) : (DateTimeOffset?)null;
             result.Add(new PainRestrictionV2(null, null, (InjuryFlag)injury.SiteFlag, reported, false));
-            foreach (var pattern in PlanningSafetyInputs.BlockedMovementPatterns([injury], definitions))
+            foreach (var pattern in PlanningSafetyInputs.BlockedMovementPatterns([injury]))
                 result.Add(new PainRestrictionV2(null, pattern, InjuryFlag.None, reported, false));
         }
         foreach (var injury in injuries.Where(row => !relevant.Contains(row.Id) && row.ReportedAtUtc is not null &&
                      row.ClearedAtUtc is not null && row.ClearedAtUtc <= DateTime.UtcNow))
         {
             var flags = (InjuryFlag)injury.SiteFlag;
-            var patterns = PlanningSafetyInputs.BlockedMovementPatterns([injury], definitions);
+            var patterns = PlanningSafetyInputs.BlockedMovementPatterns([injury]);
             foreach (var definition in definitions.Where(row => (row.Contraindications & flags) != InjuryFlag.None ||
                          patterns.Contains(row.Pattern)))
             {
@@ -59,7 +62,13 @@ internal static class V2PainReturnSource
                         var snapshot = PlannedPrescriptionSnapshot.Deserialize(session.PlannedPrescriptionSnapshotJson);
                         if (snapshot?.DayId != plannedDayId || snapshot.Exercises is null)
                             return null;
-                        var prescriptions = snapshot.Exercises.Where(exercise => exercise.ExerciseId == definition.Id).ToArray();
+                        // A V2 snapshot stores definition ids. A legacy snapshot stores public ids, so it is matched only
+                        // through the public id the shared map proves for this definition.
+                        var snapshotIsV2 = snapshot.GenerationV2 is not null || snapshot.Exercises.Any(exercise =>
+                            exercise.PlanningSlotId?.StartsWith("v2-", StringComparison.Ordinal) == true);
+                        if ((snapshotIsV2 ? definition.Id : identity.PublicIdForDefinition(definition.Id)) is not { } snapshotKey)
+                            return null;
+                        var prescriptions = snapshot.Exercises.Where(exercise => exercise.ExerciseId == snapshotKey).ToArray();
                         if (prescriptions.Length != 1) return null;
                         if (!usesNonKgLoading && before is null && snapshot.GenerationV2?.Exercises.SingleOrDefault(
                             exercise => exercise.ExerciseId == definition.Id)?.LoadStatus != "CalibrationRequired")

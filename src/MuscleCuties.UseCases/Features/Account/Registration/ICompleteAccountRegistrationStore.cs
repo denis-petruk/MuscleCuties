@@ -18,6 +18,9 @@ public sealed record AccountRegistrationQuizAnswer(int Id, string Text, int Orde
 /// <summary>Proof that the provider delivered the registration email.</summary>
 public sealed record RegistrationEmailReceipt(string Id, DateTimeOffset ExpiresAt);
 
+/// <summary>The acceptance the challenge row itself recorded for a pending registration.</summary>
+public sealed record PendingPrivacyConsent(string NoticeVersion, DateTimeOffset AcceptedAtUtc);
+
 /// <summary>Verifies such a receipt, so registration cannot complete without delivery.</summary>
 public interface IRegistrationEmailReceiptVerifier
 {
@@ -37,7 +40,7 @@ public interface ICompleteAccountRegistrationStore
     Task<IReadOnlyList<AccountRegistrationQuizQuestion>> LoadQuizQuestionsAsync(
         CancellationToken cancellationToken);
 
-    Task<RegistrationPrivacyConsent?> GetPendingPrivacyConsentAsync(
+    Task<PendingPrivacyConsent?> GetPendingPrivacyConsentAsync(
         string emailReceiptId, string challengeId, string normalizedEmail, CancellationToken cancellationToken);
 
     Task<CompleteAccountRegistrationResult> CreateAccountAsync(
@@ -47,6 +50,5 @@ public interface ICompleteAccountRegistrationStore
         string passwordHash,
         string emailReceiptId,
         DateTimeOffset emailReceiptExpiresAt,
-        RegistrationPrivacyConsent privacyConsent,
         CancellationToken cancellationToken);
 }

@@ -19,7 +19,11 @@ public sealed class ProfileFeedbackUseCase(IProfileFeedbackComposer composer) : 
         var attachmentText = attachment is null
             ? "None"
             : $"{attachment.FileName} ({attachment.SizeBytes / 1024f:N1} KB)";
+        var version = string.IsNullOrWhiteSpace(request.AppVersion)
+            ? string.Empty
+            : $"App version: {request.AppVersion.Trim()}\n";
         var body =
+            version +
             $"Contact email: {email}\n" +
             $"Topic: {topic}\n" +
             $"Priority: {Optional(request.Priority)}\n" +

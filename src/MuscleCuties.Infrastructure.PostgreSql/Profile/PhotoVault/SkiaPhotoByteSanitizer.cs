@@ -16,6 +16,7 @@ public sealed class SkiaPhotoByteSanitizer : IPhotoByteSanitizer
     private const int JpegApp2Marker = 0xe2;
     /// <summary>The signature of an MPF payload, which marks a file carrying extra images that must be stripped.</summary>
     private static ReadOnlySpan<byte> MultiPictureFormatSignature => "MPF\0"u8;
+    private static ReadOnlySpan<byte> PngSignature => [137, 80, 78, 71, 13, 10, 26, 10];
 
     /// <summary>Decodes, applies the EXIF orientation and re-encodes, returning the canonical bytes; a file that decodes to nothing is rejected rather than stored.</summary>
     public SanitizedPhotoBytes Sanitize(ReadOnlyMemory<byte> source, CancellationToken cancellationToken = default)
@@ -92,7 +93,7 @@ public sealed class SkiaPhotoByteSanitizer : IPhotoByteSanitizer
         if (bytes.Length >= 6 && (bytes[..6].SequenceEqual("GIF87a"u8) || bytes[..6].SequenceEqual("GIF89a"u8))) return false;
         if (bytes.Length >= 12 && bytes[..4].SequenceEqual("RIFF"u8) && bytes.Slice(8, 4).SequenceEqual("WEBP"u8)) return false;
         if (bytes.Length >= 12 && bytes[4..8].SequenceEqual("ftyp"u8)) return false;
-        if (bytes.Length >= 8 && bytes[..8].SequenceEqual(new byte[] { 137, 80, 78, 71, 13, 10, 26, 10 })) return IsCanonicalPng(bytes);
+        if (bytes.Length >= 8 && bytes[..8].SequenceEqual(PngSignature)) return IsCanonicalPng(bytes);
         return IsCanonicalJpeg(bytes);
     }
 
@@ -107,7 +108,6 @@ public sealed class SkiaPhotoByteSanitizer : IPhotoByteSanitizer
             var length = BinaryPrimitives.ReadUInt32BigEndian(bytes.Slice(offset, 4));
             if (length > int.MaxValue || offset + 12L + length > bytes.Length) return false;
             var type = bytes.Slice(offset + 4, 4);
-            var data = bytes.Slice(offset + 8, (int)length);
             var expectedCrc = BinaryPrimitives.ReadUInt32BigEndian(bytes.Slice(offset + 8 + (int)length, 4));
             if (PngCrc(bytes.Slice(offset + 4, 4 + (int)length)) != expectedCrc) return false;
             if (!sawHeader && !type.SequenceEqual("IHDR"u8)) return false;

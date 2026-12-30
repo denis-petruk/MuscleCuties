@@ -1,11 +1,15 @@
 using System.Data;
+using System.Diagnostics;
+using MuscleCuties.Core.Domain.Dashboard;
 using MuscleCuties.Core.Domain.Health;
 using MuscleCuties.Core.Domain.Workout;
 using MuscleCuties.Core.Models.Enums.Cycle;
 using MuscleCuties.Core.Models.Workout.Planning;
+using MuscleCuties.Infrastructure.PostgreSql.Cycle.History;
 using MuscleCuties.Infrastructure.PostgreSql.Workout.ActiveSession;
 using MuscleCuties.Infrastructure.PostgreSql.Workout.Planning;
 using MuscleCuties.UseCases.Features.CheckInAndInjury;
+using MuscleCuties.UseCases.Features.Cycle.History;
 
 namespace MuscleCuties.Infrastructure.PostgreSql.CheckInAndInjury;
 
@@ -93,7 +97,14 @@ public sealed class PostgresCheckInAndInjuryStore(PostgresDbContext dbContext, T
                 .SingleOrDefaultAsync(item => item.UserId == request.UserId, cancellationToken)
                 .ConfigureAwait(false);
             var reproductiveContext = ReproductiveContextCodec.Parse(profile?.ReproductiveContextJson);
-            var requestedPhase = TryParsePhase(request.Phase ?? profile?.CurrentCyclePhase);
+            // The profile only holds the last logged phase, so the day's phase comes from the same estimate as Today.
+            var requestedPhase = request.Phase is not null
+                ? TryParsePhase(request.Phase)
+                : DashboardPhaseSelectionRule.Resolve(
+                    CycleHistoryUseCase.Estimate(await PostgresCyclePredictionInputs.LoadAsync(
+                        dbContext, request.UserId, request.Date, cancellationToken).ConfigureAwait(false),
+                        request.Date).CurrentPhase,
+                    TryParsePhase(profile?.CurrentCyclePhase));
             var effectivePhase = reproductiveContext.AllowsCyclePhaseTrainingAdjustments
                 ? requestedPhase
                 : CyclePhase.Unknown;
@@ -111,7 +122,6 @@ public sealed class PostgresCheckInAndInjuryStore(PostgresDbContext dbContext, T
                 request.Bloating ?? false,
                 (double?)request.WeightKg,
                 SleepQuality: request.SleepQuality is { } sq ? (SleepQuality)sq : null,
-                Soreness: request.Soreness is { } s ? (SorenessLevel)s : null,
                 PreviousDayLoad: request.PreviousDayLoad is { } load
                     ? new WorkoutLoad(WorkoutLoadKind.AggregateOnly, (double)load)
                     : null);
@@ -127,9 +137,9 @@ public sealed class PostgresCheckInAndInjuryStore(PostgresDbContext dbContext, T
                 row.Sleep3dAvg == sleep3dAvg && row.StepsYesterday == request.StepsYesterday &&
                 row.Steps7dAvg == steps7dAvg && row.Energy == request.Energy && row.Pain == request.Pain &&
                 row.Bloating == request.Bloating && row.WeightKg == request.WeightKg &&
-                row.SleepQuality == request.SleepQuality && row.Soreness == request.Soreness &&
+                row.SleepQuality == request.SleepQuality &&
                 row.PlanningSleepQuality == request.PlanningSleepQuality &&
-                row.PlanningFatigue == request.PlanningFatigue && row.PlanningSoreness == request.PlanningSoreness &&
+                row.PlanningFatigue == request.PlanningFatigue &&
                 row.PlanningStress == request.PlanningStress && row.PlanningTimeZoneId == request.PlanningTimeZoneId &&
                 row.PreviousDayLoad == request.PreviousDayLoad && row.ReadinessScore == readiness.Score &&
                 row.ReadinessTier == readiness.Tier && row.Phase == effectivePhase.ToString())
@@ -157,10 +167,8 @@ public sealed class PostgresCheckInAndInjuryStore(PostgresDbContext dbContext, T
             row.Bloating = request.Bloating;
             row.WeightKg = request.WeightKg;
             row.SleepQuality = request.SleepQuality;
-            row.Soreness = request.Soreness;
             row.PlanningSleepQuality = request.PlanningSleepQuality;
             row.PlanningFatigue = request.PlanningFatigue;
-            row.PlanningSoreness = request.PlanningSoreness;
             row.PlanningStress = request.PlanningStress;
             row.PlanningTimeZoneId = request.PlanningTimeZoneId;
             row.PlanningRecordedAtUtc = timeProvider.GetUtcNow().UtcDateTime;
@@ -341,7 +349,6 @@ public sealed class PostgresCheckInAndInjuryStore(PostgresDbContext dbContext, T
             if (!isClearing)
                 await SuppressFutureStrengthForInjuryAsync(request.UserId, request.Id, episode?.Id, cancellationToken).ConfigureAwait(false);
 
-            await MarkSafetyRegenerationPendingAsync(request.UserId, cancellationToken).ConfigureAwait(false);
             await InvalidatePlanningPreviewsAsync(request.UserId, cancellationToken).ConfigureAwait(false);
 
             try
@@ -385,12 +392,74 @@ public sealed class PostgresCheckInAndInjuryStore(PostgresDbContext dbContext, T
                 .ToListAsync(cancellationToken).ConfigureAwait(false);
             foreach (var episode in episodes) episode.SourceDeleted = true;
             dbContext.WorkoutInjuryLogs.Remove(row);
-            await MarkSafetyRegenerationPendingAsync(userId, cancellationToken).ConfigureAwait(false);
+            // A deleted report must not keep its future sessions hidden: clear the days it removed,
+            // or hand them to another injury that still restricts strength work.
+            await RestoreDaysSuppressedByDeletedInjuryAsync(userId, injuryId, cancellationToken).ConfigureAwait(false);
             await InvalidatePlanningPreviewsAsync(userId, cancellationToken).ConfigureAwait(false);
             await dbContext.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
             await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
             return true;
         }).ConfigureAwait(false);
+
+    /// <summary>
+    /// Restores the future workout days that the deleted injury removed, so no day is left removed
+    /// for an injury that no longer exists. When another injury still restricts strength work, the
+    /// days stay removed and point to that injury instead.
+    /// </summary>
+    private async Task RestoreDaysSuppressedByDeletedInjuryAsync(Guid userId, Guid injuryId,
+        CancellationToken cancellationToken)
+    {
+        var today = await AccountLocalDateOrUtcAsync(userId, cancellationToken).ConfigureAwait(false);
+        var remainingInjuries = await dbContext.WorkoutInjuryLogs.AsNoTracking()
+            .Where(item => item.UserId == userId && item.Id != injuryId)
+            .Select(item => new { item.Id, item.Status, item.ClearedDate })
+            .ToListAsync(cancellationToken).ConfigureAwait(false);
+        var otherActiveInjuryId = remainingInjuries
+            .Where(item => !string.Equals(item.Status, ClearedStatus, StringComparison.OrdinalIgnoreCase) ||
+                item.ClearedDate is null || item.ClearedDate > today)
+            .OrderBy(item => item.Id)
+            .Select(item => (Guid?)item.Id)
+            .FirstOrDefault();
+        var suppressedDays = await dbContext.WorkoutDays
+            .Where(day => day.UserId == userId && day.SafetyInjuryId == injuryId &&
+                day.Date != null && day.Date >= today)
+            .ToListAsync(cancellationToken).ConfigureAwait(false);
+        foreach (var day in suppressedDays)
+        {
+            // A day also removed by an activity safety rule keeps that removal; only its reason changes.
+            if (otherActiveInjuryId is { } remainingInjuryId)
+            {
+                day.SafetyInjuryId = remainingInjuryId;
+                continue;
+            }
+
+            day.SafetyInjuryId = null;
+            if (day.IsRemovedBySafety && day.SafetyActivityTypeId == null)
+                day.IsRemovedBySafety = false;
+        }
+    }
+
+    /// <summary>Today in the account's own zone, falling back to UTC when the account has none, so a delete still finishes.</summary>
+    private async Task<DateOnly> AccountLocalDateOrUtcAsync(Guid userId, CancellationToken cancellationToken)
+    {
+        var zoneId = await dbContext.WorkoutAccountPlanningStates.AsNoTracking()
+            .Where(state => state.UserId == userId).Select(state => state.TimeZoneId)
+            .SingleOrDefaultAsync(cancellationToken).ConfigureAwait(false);
+        var now = timeProvider.GetUtcNow();
+        if (string.IsNullOrWhiteSpace(zoneId)) return DateOnly.FromDateTime(now.UtcDateTime);
+        try
+        {
+            return WorkoutAccountCalendarRule.LocalDate(now, TimeZoneInfo.FindSystemTimeZoneById(zoneId));
+        }
+        catch (TimeZoneNotFoundException)
+        {
+            return DateOnly.FromDateTime(now.UtcDateTime);
+        }
+        catch (InvalidTimeZoneException)
+        {
+            return DateOnly.FromDateTime(now.UtcDateTime);
+        }
+    }
 
     /// <summary>Drops any cached planning preview, because a new check-in makes the previous preview wrong.</summary>
     private async Task InvalidatePlanningPreviewsAsync(Guid userId, CancellationToken cancellationToken)
@@ -408,18 +477,6 @@ public sealed class PostgresCheckInAndInjuryStore(PostgresDbContext dbContext, T
         }
     }
 
-    /// <summary>Flags the account so the next plan build runs with the new safety input, instead of leaving the old plan in force.</summary>
-    private async Task MarkSafetyRegenerationPendingAsync(Guid userId, CancellationToken cancellationToken)
-    {
-        if (!await dbContext.WorkoutPlans.AnyAsync(plan => plan.UserId == userId && plan.IsActive, cancellationToken)
-                .ConfigureAwait(false))
-            return;
-        var state = await dbContext.WorkoutAccountPlanningStates.SingleOrDefaultAsync(item => item.UserId == userId,
-            cancellationToken).ConfigureAwait(false)
-            ?? throw new InvalidOperationException("Establish the account timezone before changing an injury.");
-        state.SafetyRegenerationPending = true;
-    }
-
     /// <summary>Marks the future strength work the injury rules out.</summary>
     private async Task SuppressFutureStrengthForInjuryAsync(Guid userId, Guid injuryId, Guid? episodeId,
         CancellationToken cancellationToken)
@@ -435,7 +492,7 @@ public sealed class PostgresCheckInAndInjuryStore(PostgresDbContext dbContext, T
                     credit.SourceWorkoutLogId != null && dbContext.WorkoutLogs.Any(log =>
                         log.UserId == userId && log.Id == credit.SourceWorkoutLogId && log.WorkoutDayId == day.Id)) &&
                 !dbContext.WorkoutSessionLogs.Any(session => session.UserId == userId &&
-                    session.PlannedWorkoutDayId == day.Id && session.CompletedAt != null))
+                    !session.IsDeleted && session.PlannedWorkoutDayId == day.Id && session.CompletedAt != null))
             .ToListAsync(cancellationToken).ConfigureAwait(false);
         if (episodeId is { } observedEpisodeId && days.Count > 0)
         {
@@ -506,11 +563,8 @@ public sealed class PostgresCheckInAndInjuryStore(PostgresDbContext dbContext, T
                 });
             }
         }
-        foreach (var day in days)
-        {
-            day.IsRemovedBySafety = true;
-            day.SafetyInjuryId ??= injuryId;
-        }
+        // The injury no longer removes whole days. Its exercises are swapped or skipped one by one at planning time.
+        foreach (var day in days) day.SafetyInjuryId ??= injuryId;
         await LinkKnownAffectedPrescriptionsAsync(userId, activePlanId.Value, days, cancellationToken)
             .ConfigureAwait(false);
     }
@@ -541,7 +595,12 @@ public sealed class PostgresCheckInAndInjuryStore(PostgresDbContext dbContext, T
                 !dbContext.WorkoutExerciseLogs.Any(log => log.UserId == userId && log.WorkoutDayExerciseId == exercise.Id))
             .ToListAsync(cancellationToken).ConfigureAwait(false);
         if (exercises.Count == 0) return;
-        var definitionIds = exercises.Select(exercise => exercise.InjuryOriginalExerciseId ?? exercise.ExerciseId).Distinct().ToArray();
+        // Each original is read in the space of its own slot. A legacy public id with no proven definition is skipped.
+        var exerciseIdentity = await ExerciseIdentityLoader.LoadAsync(dbContext, cancellationToken).ConfigureAwait(false);
+        var definitionOf = exercises.ToDictionary(exercise => exercise.Id, exercise =>
+            WorkoutDayExerciseIdSpace.DefinitionIdOf(exerciseIdentity, exercise.PlanningTemplateId, exercise.PlanningSlotId,
+                exercise.InjuryOriginalExerciseId ?? exercise.ExerciseId));
+        var definitionIds = definitionOf.Values.Where(id => id is not null).Select(id => id!.Value).Distinct().ToArray();
         // The caller already holds the account lock; retain the catalog lock until commit.
         await PlanningCatalogFingerprint.LockCatalogAsync(dbContext, cancellationToken).ConfigureAwait(false);
         var definitions = await dbContext.WorkoutExerciseDefinitions.AsNoTracking()
@@ -566,10 +625,11 @@ public sealed class PostgresCheckInAndInjuryStore(PostgresDbContext dbContext, T
         {
             var originalId = exercise.InjuryOriginalExerciseId ?? exercise.ExerciseId;
             var day = daysById[exercise.WorkoutDayId];
-            if (!originals.Contains(((DayOfWeek)day.DayOfWeek, originalId)) ||
-                exercises.Count(other => other.WorkoutDayId == day.Id &&
-                    (other.InjuryOriginalExerciseId ?? other.ExerciseId) == originalId) != 1 ||
-                !reviewed.TryGetValue(originalId, out var definition)) continue;
+            if (definitionOf[exercise.Id] is not { } definitionId ||
+                // The stored proposal names definition ids, so the proof is checked in definition space.
+                !originals.Contains(((DayOfWeek)day.DayOfWeek, definitionId)) ||
+                exercises.Count(other => other.WorkoutDayId == day.Id && definitionOf[other.Id] == definitionId) != 1 ||
+                !reviewed.TryGetValue(definitionId, out var definition)) continue;
             foreach (var episode in episodes.Where(episode => !ambiguousSources.Contains(episode.InjuryLogId) &&
                 (definition.Contraindications & (InjuryFlag)episode.SiteFlag) != InjuryFlag.None))
             {
@@ -632,12 +692,15 @@ public sealed class PostgresCheckInAndInjuryStore(PostgresDbContext dbContext, T
                     result.Add((assignment.Weekday, id));
             }
         }
-        catch (JsonException) { return []; }
-        catch (InvalidOperationException) { return []; }
+        catch (Exception exception) when (exception is JsonException or InvalidOperationException)
+        {
+            Trace.WriteLine($"PostgresCheckInAndInjuryStore: failed to parse plan revision JSON ({exception.GetType().Name}).");
+            return [];
+        }
         return result;
     }
 
-    /// <summary>Today in the account's own zone, falling back to UTC when the account has none, which is what dates a check-in.</summary>
+    /// <summary>Today in the account's own zone, failing closed when no valid timezone is established.</summary>
     private async Task<DateOnly> AccountLocalDateAsync(Guid userId, CancellationToken cancellationToken)
     {
         var zoneId = await dbContext.WorkoutAccountPlanningStates.AsNoTracking()
@@ -649,11 +712,7 @@ public sealed class PostgresCheckInAndInjuryStore(PostgresDbContext dbContext, T
         {
             return WorkoutAccountCalendarRule.LocalDate(timeProvider.GetUtcNow(), TimeZoneInfo.FindSystemTimeZoneById(zoneId));
         }
-        catch (TimeZoneNotFoundException)
-        {
-            throw new InvalidOperationException("Establish the account timezone before changing an injury.");
-        }
-        catch (InvalidTimeZoneException)
+        catch (Exception exception) when (exception is TimeZoneNotFoundException or InvalidTimeZoneException)
         {
             throw new InvalidOperationException("Establish the account timezone before changing an injury.");
         }
@@ -673,13 +732,11 @@ public sealed class PostgresCheckInAndInjuryStore(PostgresDbContext dbContext, T
             row.Bloating,
             row.WeightKg,
             row.SleepQuality,
-            row.Soreness,
             row.PreviousDayLoad,
             row.ReadinessScore,
             row.ReadinessTier.ToString(),
             row.Phase,
             row.PlanningSleepQuality,
-            row.PlanningSoreness,
             row.PlanningStress,
             row.PlanningTimeZoneId,
             row.PlanningRecordedAtUtc is { } recorded ? new DateTimeOffset(DateTime.SpecifyKind(recorded, DateTimeKind.Utc)) : null,

@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<ContentView
+    x:Class="MuscleCuties.UI.Controls.Nutrition.DayMenuSection"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:loc="clr-namespace:MuscleCuties.UI.Services.Localization"
+    xmlns:nutritionControls="clr-namespace:MuscleCuties.UI.Controls.Nutrition"
+    xmlns:nutritionModels="clr-namespace:MuscleCuties.UI.Models.UI.Nutrition"
+    xmlns:sharedControls="clr-namespace:MuscleCuties.UI.Controls.Shared"
+    xmlns:vm="clr-namespace:MuscleCuties.UI.ViewModels.Nutrition"
+    x:DataType="vm:NutritionViewModel">
+
+    <VerticalStackLayout Spacing="{StaticResource UiSpaceTight}">
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource UiSpaceCompact}">
+            <Label
+                Text="{loc:LocalizedText Nutrition_DayMenu_Title}"
+                Style="{StaticResource SectionTitle}"
+                TextColor="{DynamicResource AdaptiveInk}"
+                VerticalOptions="Center"
+                LineBreakMode="WordWrap"
+                SemanticProperties.HeadingLevel="Level2" />
+            <!-- What the day adds up to: every tracked nutrient, eaten and planned. -->
+            <Button
+                Grid.Column="1"
+                AutomationId="OpenDayPlan"
+                Text="{loc:LocalizedText Nutrition_DayMenu_WholeDay}"
+                Style="{StaticResource ButtonLink}"
+                MinimumHeightRequest="{StaticResource BloomTargetSize}"
+                MinimumWidthRequest="{StaticResource BloomTargetSize}"
+                Padding="{StaticResource UiInsets0}"
+                VerticalOptions="Center"
+                IsVisible="{Binding HasDayMenu}"
+                Command="{Binding StartDayPlanCommand}"
+                SemanticProperties.Hint="{loc:LocalizedText Nutrition_DayMenu_WholeDayHint}" />
+        </Grid>
+
+        <!-- Nothing to show: one sentence and one way out. -->
+        <Border Style="{StaticResource CardPrimary}" IsVisible="{Binding IsDayMenuUnavailable}">
+            <VerticalStackLayout Spacing="{StaticResource UiSpaceCompact}">
+                <Label
+                    Text="{loc:LocalizedText Nutrition_DayMenu_Unavailable}"
+                    Style="{StaticResource BodyStrong}"
+                    TextColor="{DynamicResource AdaptiveInk}"
+                    LineBreakMode="WordWrap">
+                    <Label.Behaviors>
+                        <sharedControls:ScreenReaderStatusAnnouncementBehavior />
+                    </Label.Behaviors>
+                </Label>
+                <Button
+                    Text="{loc:LocalizedText Nutrition_DayMenu_Retry}"
+                    Style="{StaticResource ButtonSecondary}"
+                    HorizontalOptions="Start"
+                    Command="{Binding LoadDayPlanCommand}" />
+            </VerticalStackLayout>
+        </Border>
+
+        <!-- The bottom margin tucks the last row's hairline under the card's own edge. -->
+        <Border Style="{StaticResource CardPrimary}" Padding="{StaticResource UiInsets0}" IsVisible="{Binding HasDayMenu}">
+            <VerticalStackLayout BindableLayout.ItemsSource="{Binding DayMenuRows}" Spacing="0"
+                                 Margin="0,0,0,-1">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="nutritionModels:DayMenuRowItem">
+                        <nutritionControls:DayMenuRowView
+                            OpenCommand="{Binding OpenDayMenuRowCommand, Source={RelativeSource AncestorType={x:Type vm:NutritionViewModel}}, x:DataType=vm:NutritionViewModel}"
+                            CheckCommand="{Binding ToggleDayMenuRowCommand, Source={RelativeSource AncestorType={x:Type vm:NutritionViewModel}}, x:DataType=vm:NutritionViewModel}" />
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </VerticalStackLayout>
+        </Border>
+    </VerticalStackLayout>
+</ContentView>

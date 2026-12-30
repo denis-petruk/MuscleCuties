@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Text.RegularExpressions;
 
 namespace MuscleCuties.Infrastructure.PostgreSql.Persistence;
@@ -305,6 +306,7 @@ public static partial class PostgresSchemaDriftInspector
         catch (Exception exception) when (exception is not OperationCanceledException)
         {
             // A missing metadata table is reported as absent metadata rather than a provider failure.
+            Trace.WriteLine($"PostgresSchemaDriftInspector: failed to read schema metadata fingerprint ({exception.GetType().Name}).");
             return null;
         }
     }

@@ -1,7 +1,10 @@
+using System.Data.Common;
+using MuscleCuties.Core.Domain.Nutrition;
 using MuscleCuties.UseCases.Features.Nutrition.Barcode;
 using MuscleCuties.UseCases.Features.Nutrition.Barcode.Contracts;
 using MuscleCuties.UseCases.Features.Nutrition.CatalogSearch;
 using MuscleCuties.UseCases.Features.Nutrition.CatalogSearch.Contracts;
+using MuscleCuties.UseCases.Features.Nutrition.SharedFoods;
 
 namespace MuscleCuties.Server.Nutrition;
 
@@ -34,14 +37,43 @@ public static class FoodCatalogEndpointMappings
             BarcodeLookupRequest request,
             HttpContext context,
             ILookupBarcodeUseCase lookup,
+            ISharedFoodStore sharedFoods,
+            ILoggerFactory loggers,
             CancellationToken cancellationToken) =>
         {
             if (!ApiApplication.TryGetUserId(context.User, out var ownerUserId))
                 return Results.Forbid();
             var response = await lookup.ExecuteAsync(request, ownerUserId, cancellationToken).ConfigureAwait(false);
-            return response.IsValidBarcode && response.FoodItem is not null
-                ? Results.Ok(response)
-                : Results.NotFound(response);
+            if (response.IsValidBarcode && response.FoodItem is not null)
+                return Results.Ok(response);
+            if (response.IsValidBarcode && request.Symbology != BarcodeSymbologyDto.Code128)
+            {
+                try
+                {
+                    await sharedFoods.CountBarcodeMissAsync(
+                        Barcode.Create(request.BarcodeText), cancellationToken).ConfigureAwait(false);
+                }
+                catch (DbException exception)
+                {
+                    // The count is only a hint for us; losing one must not fail her scan.
+                    loggers.CreateLogger(nameof(FoodCatalogEndpointMappings))
+                        .LogWarning("Barcode miss was not counted ({Error}).", exception.GetType().Name);
+                }
+            }
+
+            return Results.NotFound(response);
+        });
+        group.MapPost("/report", async (
+            ReportSharedFoodRequest request,
+            HttpContext context,
+            ISharedFoodStore sharedFoods,
+            CancellationToken cancellationToken) =>
+        {
+            if (!ApiApplication.TryGetUserId(context.User, out var userId))
+                return Results.Forbid();
+            return await sharedFoods.ReportAsync(userId, request.FoodKey, cancellationToken).ConfigureAwait(false)
+                ? Results.NoContent()
+                : Results.NotFound();
         });
         return endpoints;
     }

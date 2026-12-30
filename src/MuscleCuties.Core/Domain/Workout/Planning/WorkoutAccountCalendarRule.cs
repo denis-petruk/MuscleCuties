@@ -21,8 +21,10 @@ public static class WorkoutAccountCalendarRule
             _ = TimeZoneInfo.FindSystemTimeZoneById(timeZoneId);
             return true;
         }
-        catch (TimeZoneNotFoundException) { return false; }
-        catch (InvalidTimeZoneException) { return false; }
+        catch (Exception exception) when (exception is TimeZoneNotFoundException or InvalidTimeZoneException)
+        {
+            return false;
+        }
     }
 
     /// <summary>

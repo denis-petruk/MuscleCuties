@@ -1,0 +1,299 @@
+order,category,name_en,name_ru,icon,new_drawing,off_tags,words
+1,baby_food,Baby food,Детское питание,category_baby_food,1,baby-foods baby-milks,baby food|infant formula|детск питан|детская смесь
+2,vitamins,Vitamins and supplements,Витамины и добавки,category_vitamins,1,vitamins multivitamin-and-mineral-supplements dietary-supplements/!bodybuilding-supplements/!protein-powders/!protein-bars/!herbal-teas/!teas,vitamin|vitamins|multivitamin|витамин
+3,omega3,Omega-3 and fish oil,Омега-3 и рыбий жир,category_omega3,1,fish-oils,omega 3|fish oil|cod liver oil|омега 3|рыбий жир
+4,creatine,Creatine and pre-workout,Креатин и предтреник,category_creatine,1,creatine,creatine|pre workout|креатин
+5,protein_shake,Protein shake,Протеиновый коктейль,category_protein_shake,1,protein-shakes,protein shake|nutrition shake|протеиновый коктейль
+6,protein_bar,Protein and cereal bar,Протеиновый и злаковый батончик,category_protein_bar,1,protein-bars energy-bars cereal-bars bars,protein bar|granola bar|granola bars|cereal bar|energy bar|snack bar|nut bar|батончик
+7,protein_powder,Protein powder,Протеин,food_whey_protein_powder,0,protein-powders bodybuilding-supplements,whey protein|protein powder|collagen peptides|протеин порошок|изолят
+8,burger,Burger,Бургер,category_burger,1,hamburgers cheeseburgers,burger|burgers|cheeseburger|hamburger|big mac|whopper|бургер|гамбургер|чизбургер
+9,hot_dog,Hot dog,Хот-дог,category_hot_dog,1,hot-dog-sandwiches,hot dog|hot dogs|corn dog|corn dogs|хот дог
+10,shawarma,Shawarma and doner,Шаурма и донер,category_shawarma,1,doner-kebab,shawarma|doner|gyro|gyros|шаурма|шаверма|донер
+11,burrito,Burrito and wrap,Буррито и ролл,category_burrito,1,burritos wraps,burrito|burritos|wrap|wraps|буррито
+12,bagel,Bagel,Бейгл,category_bagel,1,bagel-breads,bagel|bagels|бейгл|бублик
+13,quiche,Quiche and savoury pie,Киш и несладкий пирог,category_quiche,1,quiches salted-pies,quiche|pot pie|киш|пирог с мясом
+14,pizza,Pizza,Пицца,category_pizza,1,pizzas,pizza|pizzas|пицца
+15,chicken_burger,Chicken burger,Куриный бургер,category_chicken_burger,1,chicken-hamburgers,chicken burger|chicken sandwich|mcchicken|чикенбургер
+16,breakfast_sandwich,Breakfast sandwich,Сэндвич на завтрак,category_breakfast_sandwich,1,,breakfast sandwich|egg mcmuffin|макмаффин
+17,taco,Taco,Тако,category_taco,1,tacos,taco|tacos|тако
+18,quesadilla,Quesadilla,Кесадилья,category_quesadilla,1,quesadillas,queso quesadilla|quesadilla|quesadillas|кесадиль
+19,burrito_bowl,Burrito bowl,Буррито-боул,category_burrito_bowl,1,,burrito bowl|burrito bowls
+20,poke_bowl,Poke bowl,Поке,category_poke_bowl,1,poke-bowls,poke bowl|poke|поке
+21,nachos,Nachos,Начос,category_nachos,1,,nachos|начос
+22,sandwich,Sandwich and wrap,Сэндвич,category_sandwich,1,sandwiches,sandwich|sandwiches|panini|sub|сэндвич|сендвич|бутерброд
+23,sushi,Sushi and rolls,Суши и роллы,category_sushi,1,sushi-and-maki sushis,sushi|california roll|суши|роллы
+24,dumplings,Dumplings,Пельмени и вареники,category_dumplings,1,dumplings gyoza ravioli stuffed-pastas,dumpling|dumplings|potstickers|pierogi|ravioli|tortellini|wontons|пельмен|вареник|манты|хинкал|равиоли
+25,ramen,Ramen and noodle soup,Рамен и суп с лапшой,category_ramen,1,ramen-soup,ramen|рамен
+26,bouillon,Bouillon and stock,Бульон и бульонные кубики,category_bouillon,1,bouillon-cubes bouillon-pots bouillon-powders dehydrated-broths,bouillon|broth|stock|бульон
+27,instant_noodles,Instant noodles,Лапша быстрого приготовления,category_instant_noodles,1,instant-noodles instant-pasta,instant noodles|cup noodles|лапша быстрого|роллтон|доширак
+28,soup,Soup,Суп,category_soup,1,soups broths,soup|soups|chowder|bisque|chili with beans|суп|борщ|солянка|щи
+29,lasagna,Lasagna,Лазанья,category_lasagna,1,prepared-lasagne,lasagna|lasagne|лазань
+30,fried_rice,Fried rice and pilaf,Жареный рис и плов,category_fried_rice,1,fried-rice rice-dishes,fried rice|risotto|pilaf|biryani|paella|плов|ризотто
+31,curry,Curry,Карри,category_curry,1,chicken-curry,curry|tikka masala|карри
+32,pasta_dish,Pasta dish,"Паста, готовое блюдо",category_pasta_dish,1,pasta-dishes,mac cheese|macaroni cheese|alfredo|spaghetti with|паста с|макароны с сыром
+33,spring_roll,Spring rolls,Спринг-роллы,category_spring_roll,1,spring-rolls,spring roll|spring rolls|egg roll|egg rolls|спринг ролл
+34,samsa,Samsa and samosa,Самса и самоса,category_samsa,1,samosas,samosa|samosas|empanada|empanadas|самса|самоса|чебурек
+35,falafel,Falafel,Фалафель,category_falafel,1,falafels,falafel|фалафел
+36,omelette,Omelette,Омлет,category_omelette,1,spanish-omelettes omelettes,omelette|omelet|омлет
+37,fried_egg,Fried eggs,Яичница,category_fried_egg,1,,fried egg|fried eggs|scrambled eggs|яичниц
+38,mashed_potatoes,Mashed potatoes,Картофельное пюре,category_mashed_potatoes,1,mashed-potatoes instant-mashed-potatoes,mashed potatoes|mashed potato|пюре картофельн|картофельное пюре
+39,nuggets,Nuggets,Наггетсы,category_nuggets,1,poultry-nuggets chicken-nuggets,nuggets|mcnuggets|chicken bites|наггетс
+40,fried_chicken,Fried chicken,Жареная курица,category_fried_chicken,1,,fried chicken|chicken wings|wings|hot wings|крылышк|крылья
+41,cutlet,Breaded cutlet,Котлета и шницель,category_cutlet,1,breaded-chicken cordons-bleus,schnitzel|cutlet|cutlets|patties|cordon bleu|котлет|шницель
+42,meatballs,Meatballs,Тефтели и фрикадельки,category_meatballs,1,meatballs meat-balls,meatball|meatballs|тефтел|фрикадел
+43,kebab,Kebab and skewers,Шашлык и кебаб,category_kebab,1,skewers,kebab|kebabs|kabob|skewers|шашлык|кебаб|люля
+44,steak,Grilled steak,Стейк,category_steak,1,,steak|steaks|стейк
+45,onion_rings,Onion rings,Луковые кольца,category_onion_rings,1,breaded-onion-rings,onion rings|луковые кольца
+46,hash_brown,Hash browns,Хашбраун и драники,category_hash_brown,1,rostis hash-browns,hash browns|hash brown|tater tots|драник|хашбраун
+47,fish_sticks,Fish sticks,Рыбные палочки,category_fish_sticks,1,fish-fingers breaded-fish,fish sticks|fish fingers|рыбные палочки
+48,salad,Prepared salad,Готовый салат,category_salad,1,prepared-salads salads,salad|salads|coleslaw|slaw|салат
+49,fries,Fries,Картофель фри,category_fries,1,fries potato-fries,fries|french fries|картофель фри
+50,milkshake,Milkshake,Молочный коктейль,category_milkshake,1,milkshakes,milkshake|shake|shakes|milk shake|молочный коктейль
+51,popsicle,Popsicle and sorbet,Фруктовый лёд и сорбет,category_popsicle,1,ice-pops sorbets,popsicle|popsicles|ice pops|sorbet|fruit bars|сорбет|фруктовый лед
+52,soft_serve,Soft serve,Мягкое мороженое,category_soft_serve,1,,soft serve|ice cream cone|мягкое мороженое|рожок
+53,ice_cream,Ice cream,Мороженое,category_ice_cream,1,ice-creams-and-sorbets ice-creams frozen-desserts,ice cream|sundae|sundaes|gelato|frozen yogurt|мороженое|пломбир|эскимо
+54,curd_bar,Glazed curd bar,Глазированный сырок,category_curd_bar,1,glazed-curd-bars,сырок|сырки|glazed curd
+55,plant_milk,Plant drink,Растительное молоко,food_fortified_soy_milk_unsweetened,0,plant-based-milk-alternatives milk-substitutes,almond milk|almondmilk|soy milk|soymilk|oat milk|oatmilk|rice milk|cashew milk|овсяное молоко|миндальное молоко|соевое молоко
+56,coconut_milk,Coconut milk,Кокосовое молоко,food_nuts_coconut_milk_raw_liquid_expressed_from_grated_flesh,0,coconut-milks-and-creams coconut-milks,coconut milk|coconut cream|кокосовое молоко
+57,kefir,Kefir and drinking yogurt,Кефир и питьевой йогурт,category_kefir,1,kefir drinkable-yogurts fermented-milk-drinks ayran buttermilks,kefir|drinkable yogurt|кефир|айран|ряженк|снежок|питьевой йогурт|йогурт питьевой|тан
+58,milk_powder,Milk powder,Сухое молоко,category_milk_powder,1,milk-powders,milk powder|dry milk|powdered milk|сухое молоко
+59,condensed_milk,Condensed milk,Сгущённое молоко,category_condensed_milk,1,whole-condensed-milk-with-sugar whole-condensed-milk-without-sugar condensed-milks,condensed milk|evaporated milk|сгущен|сгущён
+60,whipped_cream,Whipped cream,Взбитые сливки,category_whipped_cream,1,whipped-creams,whipped cream|whipped topping|взбитые сливки
+61,yogurt,Yogurt,Йогурт,food_greek_yogurt_plain_nonfat,0,yogurts skyrs fermented-dairy-desserts/!cream-cheeses/!cheeses/!fromages-blancs-petit-suisses-and-skyr,yogurt|yoghurt|skyr|йогурт|скир
+62,cottage_cheese,Cottage cheese,Творог,food_cottage_cheese_low_fat,0,cottage-cheeses quarks fromages-blancs-petit-suisses-and-skyr,cottage cheese|ricotta|quark|творог|творож
+63,sour_cream,Cream and sour cream,Сливки и сметана,food_sour_cream_reduced_fat,0,sour-creams creams,sour cream|heavy cream|half half|creamer|сметан|сливки
+64,cream_cheese,Cream cheese,Творожный и плавленый сыр,category_cream_cheese,1,cream-cheeses processed-cheeses cheese-spreads,cream cheese|cheese spread|processed cheese|плавленый сыр|творожный сыр
+65,mozzarella,Mozzarella,Моцарелла,food_mozzarella_cheese_part_skim,0,mozzarella,mozzarella|burrata|моцарелл|сулугуни
+66,feta,Feta and brined cheese,Фета и рассольный сыр,food_cheese_feta,0,feta brined-cheeses,feta|фета|брынза
+67,parmesan,Parmesan and hard cheese,Пармезан и твёрдый сыр,food_parmesan_cheese,0,parmigiano-reggiano grana-padano pecorino-romano,parmesan|parmigiano|pecorino|romano cheese|пармезан
+68,soft_cheese,Soft cheese,Мягкий сыр,category_soft_cheese,1,soft-cheeses soft-cheeses-with-bloomy-rind blue-veined-cheeses goat-cheeses,brie|camembert|goat cheese|blue cheese|gorgonzola|бри|камамбер
+69,cheese,Cheese,Сыр,food_cheese_cheddar_sharp,0,cheeses,cheese|cheddar|gouda|swiss cheese|provolone|сыр
+70,butter,Butter and margarine,Масло и маргарин,category_butter,1,butters margarines dairy-spreads spreadable-fats,butter|margarine|ghee|масло сливочное|маргарин|спред|топленое масло
+71,cheesecake,Cheesecake,Чизкейк,category_cheesecake,1,cheesecakes,cheesecake|чизкейк
+72,jelly,Jelly dessert,Желе,category_jelly,1,jelly-desserts,jello|gelatin dessert|желе
+73,dessert_cup,Pudding and dessert,Пудинг и десерт,category_dessert_cup,1,puddings sweet-mousses dairy-desserts entremets-mousses-and-creamy-puddings non-dairy-desserts,pudding|custard|mousse|parfait|пудинг|мусс|панна котта
+74,milk,Milk,Молоко,food_milk_reduced_fat_1_milkfat_with_added_vitamin_a_and_vitamin_d,0,milks flavoured-milks milks-liquid-and-powder dairy-drinks,milk|молоко
+75,eggs,Eggs,Яйца,food_eggs_whole_raw,0,eggs,egg|eggs|яйцо|яйца
+76,caviar,Caviar,Икра,category_caviar,1,caviars fish-eggs,caviar|roe|икра
+77,crab_sticks,Crab sticks,Крабовые палочки,category_crab_sticks,1,surimi,crab sticks|imitation crab|surimi|крабовые палочки
+78,crab,Crab,Краб,category_crab,1,crab,crab|crab meat|crabmeat|lobster|краб
+79,squid,Squid and octopus,Кальмар и осьминог,category_squid,1,squid calamari octopus,squid|calamari|octopus|кальмар|осьминог
+80,shrimp,Shrimp,Креветки,food_shrimp_raw,0,shrimps prawns crustaceans,shrimp|shrimps|prawns|креветк
+81,shellfish,Mussels and shellfish,Мидии и моллюски,category_shellfish,1,mussels oysters scallop mollusc,mussels|oysters|clams|scallops|мидии|устриц
+82,smoked_fish,Smoked and salted fish,Копчёная и солёная рыба,food_smoked_salmon,0,smoked-salmons smoked-fishes,smoked salmon|smoked trout|lox|слабосол|копченая рыба
+83,canned_tuna,Canned tuna,Тунец консервированный,food_tuna_canned_in_water,0,canned-tunas,canned tuna|tuna in water|tuna in oil|тунец консерв
+84,canned_fish,Canned fish,Рыбные консервы,food_sardines_atlantic_canned_in_oil_drained,0,canned-fishes sardines anchovy,sardines|anchovies|шпроты|сардин|килька|сайра
+85,salmon,Salmon,Лосось,food_salmon_cooked,0,salmons,salmon|лосось|семга|форель|горбуша
+86,white_fish,White fish,Белая рыба,food_cod_atlantic_raw,0,cods white-fishes fish-fillets breaded-fish,cod|tilapia|haddock|pollock|halibut|flounder|треск|минтай|тилапия|хек|судак
+87,tuna,Tuna,Тунец,category_tuna,1,tunas,tuna|ahi|тунец
+88,fish,Fish,Рыба,food_trout_rainbow_cooked_dry_heat,0,fishes seafood,fish|trout|mackerel|herring|catfish|рыб|скумбри|сельдь|селедка
+89,meat_stick,Meat sticks,Мясные палочки,category_meat_stick,1,meat-sticks,meat stick|meat sticks|beef stick|beef sticks|slim jim|колбаск вялен
+90,jerky,Jerky and dried meat,Вяленое мясо,category_jerky,1,beef-jerkies dried-meats,jerky|biltong|вялен|джерки
+91,bacon,Bacon,Бекон,category_bacon,1,bacon,bacon|бекон
+92,liver,Liver and offal,Печень и субпродукты,category_liver,1,calf-liver offals,liver|gizzards|печень|сердечк|субпродукт
+93,pate,Pâté and canned meat,Паштет и тушёнка,category_pate,1,pate terrines rillettes foies-gras canned-meats liver-sausages meat-spreads,pate|corned beef|spam|паштет|тушенка|тушёнка
+94,salami,Salami and cured sausage,Салями и сырокопчёная колбаса,food_turkey_pepperoni,0,salami cured-sausages dry-sausages pepperoni,salami|pepperoni|chorizo|prosciutto|салями|сервелат|сырокопчен
+95,sausage,Sausages,Колбаса и сосиски,food_turkey_sausage,0,sausages,sausage|sausages|bratwurst|frankfurters|franks|wieners|kielbasa|колбас|сосиск|сардельк
+96,ham,Ham and cold cuts,Ветчина и нарезка,food_turkey_ham_sliced,0,hams prepared-meats/!meals/!chickens/!poultries,ham|bologna|lunch meat|ветчина|карбонад|буженина
+97,tofu,Tofu,Тофу,food_firm_tofu_calcium_set,0,plain-tofu tofu smoked-tofu silken-tofu,tofu|тофу
+98,tempeh,Tempeh,Темпе,food_tempeh,0,tempeh,tempeh|темпе
+99,plant_protein,Meat alternative,Растительная замена мяса,food_wheat_gluten_base_of_seitan,0,seitan meat-alternatives meat-analogues,veggie burger|plant based|seitan|meatless|соевое мясо|растительное мясо
+100,duck,Duck,Утка,category_duck,1,duck-breasts ducks/!foies-gras/!foies-gras-from-ducks,duck|утка|утин
+101,minced_meat,Minced meat,Фарш,food_ground_beef_90_lean,0,ground-meats ground-beef-steaks ground-beef-preparations,ground beef|ground turkey|ground chicken|ground pork|фарш
+102,chicken,Chicken,Курица,food_chicken_breast_raw,0,chickens poultries/!meals/!turkeys,chicken|rotisserie chicken|куриц|цыпл|куриное филе|куриная грудка|куриное бедро
+103,turkey,Turkey,Индейка,category_turkey,1,turkeys,turkey|индейк|индюш
+104,lamb,Lamb,Баранина,category_lamb,1,lamb-meat,lamb|mutton|баранин|ягнен
+105,pork,Pork,Свинина,food_pork_tenderloin_raw,0,pork,pork|ribs|свинина|свинин
+106,beef,Beef and other meat,Говядина и другое мясо,food_beef_top_sirloin_lean_only_raw,0,beef veal-meat horse-meat meats/!meals,beef|veal|говядин|телятин|говяж
+107,ready_meal,Ready meal,Готовое блюдо,category_ready_meal,1,meals microwave-meals frozen-ready-made-meals,entree|dinner|casserole|готовое блюдо
+108,jam,Jam,Варенье и джем,category_jam,1,jams fruit-preserves marmalades,jam|preserves|marmalade|jelly|варенье|джем|повидло|конфитюр
+109,chocolate_spread,Chocolate spread,Шоколадная паста,category_chocolate_spread,1,chocolate-spreads hazelnut-spreads cocoa-and-hazelnuts-spreads,nutella|нутелла|hazelnut spread|chocolate spread|шоколадная паста
+110,peanut_butter,Peanut butter,Арахисовая паста,food_peanut_butter_natural,0,peanut-butters,peanut butter|арахисовая паста
+111,nut_butter,Nut butter,Ореховая паста,food_nuts_almond_butter_plain,0,nut-butters almond-butters oilseed-purees/!tahini,almond butter|cashew butter|nut butter|миндальная паста|ореховая паста
+112,tahini,Tahini,Тахини,food_sesame_seed_paste_tahini,0,tahini,tahini|тахини|кунжутная паста
+113,honey,Honey,Мёд,food_honey,0,honeys,honey|мед|мёд
+114,maple_syrup,Maple syrup,Кленовый сироп,food_maple_syrup,0,maple-syrups,maple syrup|pancake syrup|кленовый сироп
+115,sweetener,Sweetener,Подсластитель,category_sweetener,1,stevia-and-their-products stevia-sweetener sugar-substitutes sweeteners/!sugars/!syrups/!honeys,sweetener|stevia|erythritol|monk fruit|sucralose|подсластит|стевия|эритрит|фитпарад|сахарозаменит
+116,syrup,Syrup,Сироп,category_syrup,1,flavoured-syrups simple-syrups syrups,syrup|agave|сироп|топинг
+117,sugar,Sugar,Сахар,category_sugar,1,sugars,sugar|сахар
+118,pancakes,Pancakes and crepes,Блины и оладьи,category_pancakes,1,crepes-and-pancakes crepes pancakes,pancake|pancakes|crepes|блины|оладьи|блинчик|сырники
+119,waffle,Waffles,Вафли,category_waffle,1,waffles,waffle|waffles|вафли
+120,muffin,Muffin and cupcake,Маффин и капкейк,category_muffin,1,muffins cupcakes,muffin|muffins|cupcake|cupcakes|маффин|капкейк
+121,brownie,Brownie,Брауни,category_brownie,1,brownies,brownie|brownies|брауни
+122,gingerbread,Gingerbread,Пряник,category_gingerbread,1,gingerbreads,gingerbread|пряник|коврижка
+123,donut,Donut,Пончик,category_donut,1,doughnuts,donut|donuts|doughnut|doughnuts|пончик|донат
+124,cinnamon_roll,Cinnamon roll,Булочка с корицей,category_cinnamon_roll,1,cinnamon-rolls,cinnamon roll|cinnamon rolls|cinnamon buns|синнабон|булочка с корицей
+125,macaron,Macarons,Макарон,category_macaron,1,macarons,macaron|macarons|макарон миндальн
+126,pie,Sweet pie,Сладкий пирог,category_pie,1,pies sweet-pies,pie|pies|cobbler|пирог|шарлотка
+127,cake,Cake,Торт и кекс,category_cake,1,cakes,cake|cakes|торт|кекс|рулет бисквитн|пирожное
+128,pastry,Pastry and buns,Выпечка,category_pastry,1,viennoiseries pastries brioches croissants doughnuts sweet-pastries-and-pies,churros|churro|croissant|croissants|danish|pastry|pastries|strudel|scone|scones|круассан|слойка|булочка|пирожок
+129,pretzel,Pretzel,Крендель,category_pretzel,1,pretzel,pretzel|pretzels|крендел
+130,rice_cakes,Rice cakes,Рисовые хлебцы,category_rice_cakes,1,puffed-rice-cakes puffed-cereal-cakes rice-cakes,rice cake|rice cakes|хлебцы рисов
+131,toast,Toast,Тост,category_toast,1,toasts,toast|тост|гренки
+132,crackers,Crackers and crispbread,Крекеры и хлебцы,category_crackers,1,crackers crispbreads crackers-appetizers rusks,cracker|crackers|crispbread|matzo|крекер|хлебцы|сушки|баранки|сухари
+133,cookies,Cookies,Печенье,category_cookies,1,biscuits biscuits-and-cakes,cookie|cookies|biscuit|biscuits|wafers|shortbread|oreo|печенье
+134,marshmallow,Marshmallow and zefir,Маршмеллоу и зефир,category_marshmallow,1,marshmallows,marshmallow|marshmallows|зефир|маршмеллоу|пастила
+135,halva,Halva,Халва,category_halva,1,halva,halva|halvah|халва|козинак
+136,lollipop,Lollipop,Леденец на палочке,category_lollipop,1,lollipops,lollipop|lollipops|чупа чупс|леденц
+137,gummies,Gummies and marmalade,Жевательный мармелад,category_gummies,1,gummi-candies jelly-beans,gummies|gummy|gummi|jelly beans|licorice|мармелад
+138,chocolate,Chocolate,Шоколад,food_dark_chocolate_70,0,chocolates chocolate-candies,chocolate|chocolates|truffles|шоколад
+139,candy,Candy,Конфеты и мармелад,category_candy,1,candies confectioneries gummi-candies chewing-gum,candy|candies|caramels|caramel|mints|gum|taffy|конфет|карамель|ириск|лукум|щербет
+140,popcorn,Popcorn,Попкорн,category_popcorn,1,popcorn,popcorn|попкорн
+141,chips,Chips,Чипсы,category_chips,1,crisps chips-and-fries corn-chips salty-snacks-made-from-potato puffed-salty-snacks,chips|crisps|tortilla chips|cheese puffs|чипсы
+142,muesli,Granola and muesli,Гранола и мюсли,food_certified_gluten_free_rolled_oats_dry,0,mueslis,granola|muesli|гранола|мюсли
+143,oats,Oats,Овсянка,food_oats_rolled_dry,0,rolled-oats porridge oats-and-their-products/!breakfast-cereals,oats|oatmeal|porridge|овсянк|овсяные хлопья|геркулес
+144,breakfast_cereal,Breakfast cereal,Сухой завтрак,category_breakfast_cereal,1,breakfast-cereals,cereal|corn flakes|flakes|cheerios|хлопья кукуруз|сухой завтрак
+145,tortilla,Tortilla and flatbread,Лаваш и тортилья,food_flour_tortilla_whole_wheat,0,tortillas flatbreads pitas,tortilla|tortillas|pita|naan|flatbread|taco shells|лаваш|тортиль|пита|лепешка
+146,bun,Burger bun,Булочка для бургера,food_hamburger_bun_whole_wheat,0,hamburger-buns hot-dog-buns,buns|hamburger buns|rolls|булочки для
+147,bread,Bread,Хлеб,food_whole_wheat_bread,0,breads,bread|loaf|baguette|sourdough|ciabatta|хлеб|батон|багет
+148,noodles,Noodles,Лапша,food_noodles_egg_dry_enriched,0,noodles,noodles|noodle|лапша|фунчоза
+149,pasta,Pasta,Макароны,food_pasta_dry_enriched,0,pastas,pasta|spaghetti|macaroni|penne|linguine|fettuccine|макарон|спагетти|паст|вермишел
+150,buckwheat,Buckwheat,Гречка,food_buckwheat_groats_cooked,0,buckwheat buckwheat-groats,buckwheat|kasha|гречк|гречнев
+151,rice,Rice,Рис,food_brown_rice_cooked,0,rices,rice|рис|рисовая
+152,quinoa,Quinoa,Киноа,food_quinoa_cooked,0,quinoa,quinoa|киноа
+153,couscous,Couscous and bulgur,Кускус и булгур,food_couscous_dry,0,couscous bulgur,couscous|bulgur|кускус|булгур
+154,grains,Other grains,Другие крупы,food_polenta_cooked_corn_grits_yellow_regular_and_quick_enriched,0,cereal-semolinas cereal-grains millet barley,barley|millet|farro|semolina|polenta|grits|пшено|перловк|манная|манка|ячнев|круп
+155,flour,Flour and baking mixes,Мука и смеси для выпечки,category_flour,1,flours baking-mixes cake-mixes dessert-mixes pastry-helpers baking-powders raw-doughs pie-dough baking-decorations,flour|baking mix|cake mix|bread crumbs|baking powder|corn starch|мук|крахмал|разрыхлитель
+156,cocoa,Cocoa powder,Какао,category_cocoa,1,cocoa-powders cocoa-and-chocolate-powders,cocoa|cocoa powder|какао
+157,guacamole,Guacamole,Гуакамоле,category_guacamole,1,guacamoles,guacamole|гуакамоле
+158,hummus,Hummus,Хумус,food_hummus,0,hummus,hummus|хумус
+159,pesto,Pesto,Песто,food_pesto_sauce,0,pestos,pesto|песто
+160,ketchup,Ketchup,Кетчуп,food_ketchup_zero_sugar,0,ketchup,ketchup|catsup|кетчуп
+161,tomato_paste,Tomato paste,Томатная паста,food_tomato_paste,0,tomato-pastes tomato-purees,tomato paste|tomato puree|томатная паста
+162,tomato_sauce,Tomato sauce,Томатный соус,food_marinara_sauce,0,tomato-sauces pasta-sauces,tomato sauce|pasta sauce|marinara|marinara sauce|spaghetti sauce|томатный соус
+163,salsa,Salsa,Сальса,food_salsa_no_sugar_added,0,salsa,salsa|pico de gallo|сальса
+164,mayonnaise,Mayonnaise,Майонез,category_mayonnaise,1,mayonnaises,mayonnaise|mayo|майонез
+165,mustard,Mustard,Горчица,food_yellow_mustard,0,mustards,mustard|горчиц
+166,soy_sauce,Soy sauce,Соевый соус,category_soy_sauce,1,soy-sauces,soy sauce|tamari|teriyaki sauce|соевый соус
+167,hot_sauce,Hot sauce,Острый соус,food_hot_sauce_generic,0,hot-sauces sweet-chili-sauces,hot sauce|sriracha|sriracha sauce|buffalo sauce|шрирача|табаско|аджика
+168,vinegar,Vinegar,Уксус,food_apple_cider_vinegar,0,vinegars,vinegar|уксус
+169,barbecue_sauce,Barbecue sauce,Соус барбекю,category_barbecue_sauce,1,barbecue-sauces,bbq sauce|barbecue sauce|соус барбекю
+170,salad_dressing,Salad dressing,Заправка для салата,category_salad_dressing,1,salad-dressings,dressing|vinaigrette|ranch|заправка
+171,sauce,Sauces and dips,Соусы и дипы,category_sauce,1,barbecue-sauces sauces dips tapenades,queso|sauce|dip|gravy|marinade|relish|соус
+172,olive_oil,Oil,Растительное масло,food_olive_oil,0,olive-oils vegetable-oils vegetable-fats,olive oil|oil|vegetable oil|coconut oil|масло оливковое|масло подсолнечное|масло растительное
+173,spices,Salt and spices,Соль и специи,category_spices,1,spices herbs-and-spices aromatic-plants salts,seasoning|spice|salt|pepper ground|black pepper|cinnamon|paprika|специ|приправ|соль|перец молотый|корица
+174,olives,Olives,Оливки,food_olives_ripe_canned,0,olives,olives|olive|оливки|маслины
+175,pickles,Pickles,Соленья,category_pickles,1,pickles pickled-vegetables sauerkrauts kimchi plant-based-pickles,pickles|pickle|dill pickles|kimchi|sauerkraut|capers|огурцы соленые|огурцы маринованные|корнишон|квашен
+176,sports_drink,Sports drink,Изотоник,category_sports_drink,1,sports-drinks,gatorade|powerade|electrolyte drink|изотоник
+177,kombucha,Kombucha,Комбуча,category_kombucha,1,kombuchas,kombucha|комбуча|чайный гриб
+178,coconut_water,Coconut water,Кокосовая вода,category_coconut_water,1,coconut-waters,coconut water|кокосовая вода
+179,smoothie,Smoothie,Смузи,category_smoothie,1,smoothies,smoothie|smoothies|смузи
+180,energy_drink,Energy drink,Энергетик,category_energy_drink,1,energy-drinks,energy drink|red bull|monster energy|энергетик
+181,beer,Beer,Пиво,category_beer,1,beers ciders,beer|ale|lager|ipa|cider|пиво|сидр
+182,champagne,Sparkling wine,Игристое вино,category_champagne,1,champagnes sparkling-wines,champagne|prosecco|sparkling wine|шампанское|игристое
+183,wine,Wine,Вино,category_wine,1,wines,wine|вино
+184,cocktail,Cocktail,Коктейль,category_cocktail,1,alcoholic-cocktails cocktails alcohol-free-cocktails,cocktail|margarita mix|коктейль алкогольн
+185,spirits,Spirits and cocktails,Крепкий алкоголь,category_spirits,1,hard-liquors alcoholic-beverages,vodka|whiskey|whisky|rum|tequila|gin|liqueur|водк|виски|коньяк|ликер
+186,iced_coffee,Iced coffee,Холодный кофе,category_iced_coffee,1,iced-coffees,iced coffee|cold brew|холодный кофе|айс кофе
+187,cappuccino,Cappuccino,Капучино,category_cappuccino,1,cappuccino,cappuccino|кофе капучино|капучино
+188,latte,Latte,Латте,category_latte,1,latte-macchiato,latte|кофе латте|flat white|macchiato|mocha|латте|раф|мокка
+189,espresso,Espresso,Эспрессо,category_espresso,1,espressos,espresso|americano|эспрессо|американо
+190,frappe,Frappe,Фраппе,category_frappe,1,,frappe|frappuccino|фраппе|фраппучино
+191,hot_chocolate,Hot chocolate,Горячий шоколад,category_hot_chocolate,1,hot-chocolates,hot chocolate|hot cocoa|горячий шоколад
+192,matcha,Matcha,Матча,category_matcha,1,matcha-teas matcha,matcha|матча
+193,coffee,Coffee,Кофе,category_coffee,1,coffees coffee-drinks ground-coffees instant-coffees,coffee|кофе
+194,iced_tea,Iced tea,Холодный чай,category_iced_tea,1,iced-teas,iced tea|sweet tea|холодный чай
+195,bubble_tea,Bubble tea,Бабл-ти,category_bubble_tea,1,bubble-teas,bubble tea|boba|бабл ти
+196,tea,Tea,Чай,category_tea,1,teas herbal-teas tea-based-beverages,tea|чай
+197,juice,Juice and smoothie,Сок и смузи,food_orange_juice_fortified_with_calcium_and_vitamin_d,0,fruit-juices juices-and-nectars fruit-nectars vegetable-juices fruit-based-beverages,juice|nectar|cider apple|juice drink|сок|нектар|морс
+198,lemonade,Lemonade,Лимонад,category_lemonade,1,lemonades lemonade,lemonade|limeade|лимонад
+199,soda,Soda and soft drinks,Газировка и напитки,category_soda,1,sodas carbonated-drinks/!waters soft-drinks sweetened-beverages artificially-sweetened-beverages,soda|pepsi|coca cola|float|freeze|cola|root beer|ginger ale|tonic water|газировк|кола|квас|напиток газирован
+200,water,Water,Вода,category_water,1,waters,water|sparkling water|seltzer|вод
+201,frozen_vegetables,Frozen vegetables,Замороженные овощи,category_frozen_vegetables,1,frozen-vegetables,frozen vegetables|stir fry vegetables|замороженные овощи|овощная смесь
+202,canned_beans,Canned beans,Фасоль консервированная,category_canned_beans,1,canned-common-beans canned-legumes,baked beans|refried beans|фасоль в томат|фасоль консерв
+203,canned_vegetables,Canned vegetables,Овощные консервы,category_canned_vegetables,1,canned-vegetables/!canned-legumes/!canned-tomatoes,canned corn|canned vegetables|кукуруза консерв
+204,canned_tomatoes,Canned tomatoes,Томаты консервированные,food_crushed_tomatoes_canned,0,canned-tomatoes,diced tomatoes|crushed tomatoes|peeled tomatoes|томаты в собствен
+205,canned_fruit,Canned fruit and purée,Фруктовые консервы и пюре,category_canned_fruit,1,canned-fruits compotes fruits-in-syrup apple-compotes,applesauce|apple sauce|fruit cocktail|фруктовое пюре|ананасы консерв
+206,raisins,Raisins,Изюм,category_raisins,1,raisins,raisins|raisin|изюм
+207,prunes,Prunes,Чернослив,category_prunes,1,dried-prunes,prunes|чернослив
+208,dried_fruit,Dried fruit,Сухофрукты,food_apricots_dried_sulfured_uncooked,0,dried-fruits,dried apricots|dried cranberries|dried mango|dried fruit|fruit snacks|fruit leather|курага|сухофрукт
+209,dates,Dates,Финики,food_dates_medjool,0,dates,dates|medjool dates|финик
+210,trail_mix,Trail mix,Смесь орехов и сухофруктов,category_trail_mix,1,mixed-nuts-and-dried-fruits trail-mix mixed-nuts,trail mix|mixed nuts|nut mix|смесь орех|ореховая смесь
+211,cashew,Cashews,Кешью,category_cashew,1,cashew-nuts cashews,cashews|cashew|кешью
+212,hazelnut,Hazelnuts,Фундук,category_hazelnut,1,hazelnuts,hazelnuts|hazelnut|фундук
+213,peanuts,Peanuts,Арахис,category_peanuts,1,peanuts,peanuts|peanut|арахис
+214,pecan,Pecans,Пекан,category_pecan,1,pecan-nuts,pecans|pecan|пекан
+215,macadamia,Macadamia nuts,Макадамия,category_macadamia,1,macadamia-nuts,macadamia|macadamia nuts|макадамия
+216,walnuts,Walnuts,Грецкий орех,food_nuts_walnuts_english,0,walnuts,walnut|walnuts|грецкий орех|грецкие орехи
+217,pistachios,Pistachios,Фисташки,food_nuts_pistachio_nuts_raw,0,pistachios,pistachios|pistachio|фисташк
+218,nuts,Nuts,Орехи,food_nuts_almonds,0,nuts nuts-and-their-products,almonds|almond|nuts|brazil nuts|миндаль|орехи|орех
+219,chia,Chia,Чиа,food_chia_seeds,0,chia,chia|chia seeds|чиа
+220,sesame,Sesame,Кунжут,food_seeds_sesame_seeds_whole_dried,0,sesame,sesame seeds|кунжут
+221,green_beans,Green beans,Стручковая фасоль,food_beans_snap_green_cooked_boiled_drained,0,green-beans,green beans|стручковая фасоль
+222,chickpeas,Chickpeas,Нут,food_chickpeas_cooked,0,chickpeas,chickpeas|garbanzo beans|garbanzos|нут
+223,lentils,Lentils,Чечевица,food_lentils_cooked,0,lentils,lentils|lentil|чечевиц
+224,peas,Peas,Горох,food_peas_green_cooked_boiled,0,peas green-peas,peas|green peas|split peas|горох|горошек
+225,black_beans,Black beans,Чёрная фасоль,food_black_beans_cooked,0,black-beans,black beans|черная фасоль
+226,white_beans,White beans,Белая фасоль,food_cannellini_beans_cooked,0,white-beans,white beans|navy beans|cannellini beans|great northern beans|белая фасоль
+227,pinto_beans,Pinto beans,Фасоль пинто,food_pinto_beans_cooked,0,pinto-beans,pinto beans
+228,edamame,Edamame,Эдамаме,food_edamame_frozen_prepared,0,edamame,edamame|эдамаме
+229,seaweed,Seaweed,Водоросли и нори,category_seaweed,1,seaweeds-and-their-products,seaweed|nori|kelp|нори|морская капуста|ламинария
+230,beans,Beans,Фасоль,food_kidney_beans_red_mature_seeds_cooked_boiled,0,common-beans legumes legume-seeds,beans|kidney beans|фасол
+231,sunflower_seeds,Sunflower seeds,Семечки подсолнуха,category_sunflower_seeds,1,sunflower-seeds sunflower-seeds-and-their-products,sunflower seeds|sunflower kernels|семечки подсолн|семечки
+232,flax_seeds,Flax seeds,Семена льна,category_flax_seeds,1,flax-seeds,flax|flaxseed|flax seeds|семена льна|льнян
+233,hemp_seeds,Hemp seeds,Семена конопли,food_seeds_hemp_seed_hulled,0,hemp-seeds,hemp seeds|hemp hearts|семена конопли
+234,nutritional_yeast,Yeast,Дрожжи,food_nutritional_yeast_fortified,0,nutritional-yeast yeast,nutritional yeast|yeast|дрожж
+235,seeds,Seeds,Семечки,food_pumpkin_seeds,0,pumpkin-seeds sunflower-seeds flax-seeds,pumpkin seeds|pepitas|seeds|тыквенные семечки|семена
+236,mushrooms,Mushrooms,Грибы,food_mushrooms_uv_exposed_vitamin_d,0,mushrooms mushrooms-and-their-products,mushroom|mushrooms|гриб|шампиньон
+237,avocado,Avocado,Авокадо,food_avocado_raw,0,avocados,avocado|avocados|авокадо
+238,celery,Celery,Сельдерей,category_celery,1,celery,celery|сельдерей
+239,radish,Radish,Редис,category_radish,1,radishes red-radishes,radish|radishes|редис|редька
+240,ginger,Ginger,Имбирь,category_ginger,1,ginger,ginger|ginger root|имбирь
+241,green_onion,Green onion and leek,Зелёный лук и порей,category_green_onion,1,leeks,green onions|scallions|leek|leeks|зеленый лук|лук порей
+242,chili,Chili pepper,Перец чили,category_chili,1,chili-peppers,jalapeno|jalapenos|chili peppers|chile|халапеньо|перец чили
+243,artichoke,Artichoke,Артишок,category_artichoke,1,artichokes artichoke-hearts,artichoke|artichokes|artichoke hearts|артишок
+244,brussels_sprouts,Brussels sprouts,Брюссельская капуста,category_brussels_sprouts,1,brussels-sprouts,brussels sprouts|брюссельская капуста
+245,butternut_squash,Butternut squash,Баттернат,category_butternut_squash,1,butternut-squashes,butternut squash|winter squash|баттернат
+246,bok_choy,Bok choy,Пак-чой,food_pak_choi_bok_choy_raw,0,bok-choy,bok choy|pak choi|пак чой
+247,kale,Kale,Кейл,food_kale_raw,0,kale curly-kale,kale|кейл
+248,spinach,Spinach,Шпинат,food_spinach_raw,0,spinachs,spinach|шпинат
+249,green_pepper,Green pepper,Зелёный перец,food_peppers_sweet_green_raw,0,green-peppers,green bell pepper|green pepper
+250,corn,Corn,Кукуруза,category_corn,1,sweet-corn corn,corn|sweet corn|кукуруз
+251,garlic,Garlic,Чеснок,category_garlic,1,garlic,garlic|чеснок
+252,onion,Onion,Лук,food_onion_raw,0,onions,onion|onions|shallots|лук
+253,potato,Potato,Картофель,food_white_potato_baked,0,potatoes,potato|potatoes|картофель|картошка
+254,sweet_potato,Sweet potato,Батат,food_sweet_potato_baked,0,sweet-potatoes,sweet potato|sweet potatoes|yams|батат
+255,carrot,Carrot,Морковь,food_carrot_raw,0,carrots,carrot|carrots|морков
+256,tomato,Tomato,Помидор,food_tomato_raw,0,tomatoes,tomato|tomatoes|помидор|томаты|томат
+257,cucumber,Cucumber,Огурец,food_cucumber_with_peel_raw,0,cucumbers,cucumber|cucumbers|огурец|огурцы
+258,pepper,Bell pepper,Сладкий перец,food_red_bell_pepper_raw,0,sweet-peppers peppers,bell pepper|sweet pepper|bell peppers|red pepper|peppers|перец сладкий|перец болгарский
+259,cabbage,Cabbage,Капуста,food_cabbage_raw,0,cabbages,cabbage|капуст
+260,broccoli,Broccoli,Брокколи,food_broccoli_raw,0,broccoli,broccoli|брокколи
+261,cauliflower,Cauliflower,Цветная капуста,food_cauliflower_raw,0,cauliflowers,cauliflower|цветная капуста
+262,zucchini,Zucchini,Кабачок,food_squash_summer_zucchini_includes_skin_raw,0,zucchini,zucchini|summer squash|кабач|цукини
+263,eggplant,Eggplant,Баклажан,food_eggplant_cooked_boiled_drained,0,aubergines prepared-eggplants,eggplant|баклажан
+264,beet,Beetroot,Свёкла,food_beets_cooked_boiled_drained,0,beetroot,beet|beets|beetroot|свекл
+265,asparagus,Asparagus,Спаржа,food_asparagus_cooked_boiled_drained,0,asparagus,asparagus|спаржа
+266,pumpkin,Pumpkin,Тыква,category_pumpkin,1,pumpkins squash butternut-squashes,pumpkin|тыкв
+267,leafy_greens,Salad greens,Листовая зелень,food_lettuce_romaine,0,lettuces leaf-vegetables spinachs,lettuce|arugula|spring mix|greens|salad greens|romaine|руккола|листья салата|айсберг
+268,herbs,Fresh herbs,Свежая зелень,category_herbs,1,fresh-aromatic-plants frozen-aromatic-plants potted-aromatic-plants,basil|parsley|cilantro|dill|mint leaves|базилик|петрушка|укроп|кинза|зелень
+269,raspberry,Raspberry,Малина,food_raspberries_raw,0,raspberries,raspberry|raspberries|малин
+270,cranberry,Cranberry,Клюква,category_cranberry,1,cranberries,cranberry|cranberries|клюкв
+271,cherry,Cherry,Вишня и черешня,category_cherry,1,cherries,cherry|cherries|вишн|черешн
+272,plum,Plum,Слива,category_plum,1,plums,plum|plums|слива
+273,pomegranate,Pomegranate,Гранат,category_pomegranate,1,pomegranates,pomegranate|гранат
+274,fig,Fig,Инжир,category_fig,1,figs,fig|figs|инжир
+275,persimmon,Persimmon,Хурма,category_persimmon,1,kakis persimmons,persimmon|persimmons|хурма
+276,grapefruit,Grapefruit,Грейпфрут,category_grapefruit,1,grapefruits,grapefruit|грейпфрут
+277,lime,Lime,Лайм,category_lime,1,limes,lime|limes|лайм
+278,papaya,Papaya,Папайя,category_papaya,1,papayas,papaya|папайя
+279,melon,Melon,Дыня,category_melon,1,muskmelons cantaloupe-melons,melon|cantaloupe|honeydew|дыня
+280,strawberry,Strawberry,Клубника,food_strawberries_raw,0,strawberries,strawberry|strawberries|клубник
+281,berries,Berries,Ягоды,food_blueberries_raw,0,berries blueberries raspberries,blueberry|blueberries|blackberries|berries|mixed berries|черника|голубика|ежевика|смородина|ягод
+282,grapes,Grapes,Виноград,category_grapes,1,grapes,grapes|grape|виноград
+283,watermelon,Watermelon,Арбуз,category_watermelon,1,watermelons,watermelon|арбуз
+284,pineapple,Pineapple,Ананас,category_pineapple,1,pineapples,pineapple|ананас
+285,mango,Mango,Манго,food_mangos_raw,0,mangoes,mango|mangoes|mangos|манго
+286,kiwi,Kiwi,Киви,food_kiwifruit_green_raw,0,kiwifruits,kiwi|kiwifruit|киви
+287,banana,Banana,Банан,food_banana_raw,0,bananas,banana|bananas|банан
+288,lemon,Lemon,Лимон,category_lemon,1,lemons,lemon|lemons|лимон
+289,orange,Orange and mandarin,Апельсин и мандарин,food_oranges_raw_navel,0,oranges mandarin-oranges citrus,orange|oranges|mandarins|tangerines|clementines|апельсин|мандарин
+290,peach,Peach and apricot,Персик и абрикос,category_peach,1,peaches nectarines apricots,peach|peaches|nectarines|apricots|персик|нектарин|абрикос
+291,apple,Apple,Яблоко,food_apples_raw_without_skin,0,apples,apple|apples|яблок
+292,pear,Pear,Груша,food_pears_raw,0,pears,pear|pears|груша
+293,fruit,Fruit,Фрукты,category_fruit,1,fruits,fruit|fruits|фрукт
+294,vegetables,Vegetables,Овощи,category_vegetables,1,vegetables vegetables-based-foods prepared-vegetables mixed-vegetables,vegetables|veggies|овощи
+295,snack,Other snacks,Другие снеки,meal_bowl,0,salty-snacks appetizers snacks/!sweet-snacks,
+296,sweets,Other sweets,Другие сладости,meal_bowl,0,sweet-snacks desserts,
+297,drink,Other drinks,Другие напитки,category_drink,1,beverages beverage-preparations,punch|drink|drink mix|beverage|напиток|кисель|компот
+298,grocery,Other food,Другое,meal_bowl,0,,

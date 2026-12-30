@@ -12,6 +12,7 @@ namespace MuscleCuties.Server.Nutrition;
 public static class NutritionBatchAndCopyEndpointMappings
 {
     private const string DiaryRoute = "/api/v1/nutrition/diary";
+    private static readonly JsonSerializerOptions WebJsonOptions = new(JsonSerializerDefaults.Web);
 
     /// <summary>Registers the batch and copy endpoints.</summary>
     public static IEndpointRouteBuilder MapNutritionBatchAndCopyEndpoints(this IEndpointRouteBuilder endpoints)
@@ -112,7 +113,7 @@ public static class NutritionBatchAndCopyEndpointMappings
 
     /// <summary>Deserializes a JSON body with web defaults and rejects an absent body.</summary>
     private static T Deserialize<T>(JsonElement body) =>
-        body.Deserialize<T>(new JsonSerializerOptions(JsonSerializerDefaults.Web))
+        body.Deserialize<T>(WebJsonOptions)
         ?? throw new ArgumentException("A request body is required.");
 
     /// <summary>Turns the older batch body into the current request shape, so a client built before the change keeps working.</summary>
@@ -140,7 +141,8 @@ public static class NutritionBatchAndCopyEndpointMappings
                 entry.Protein,
                 entry.Carbs,
                 entry.Fat,
-                entry.LoggedAtUtc)).ToArray());
+                entry.LoggedAtUtc,
+                entry.CatalogFoodSeedCode)).ToArray());
     }
 
     /// <summary>The same for the copy request.</summary>

@@ -88,7 +88,13 @@ public sealed record ReviewedExerciseCandidate(
     bool ReviewEvidencePresent = true,
     IReadOnlyList<DirectedSubstitutionReview>? DirectedSubstitutionReviews = null,
     bool UnilateralDoublesTime = false,
-    ExerciseEvidenceRanking? EvidenceRanking = null);
+    ExerciseEvidenceRanking? EvidenceRanking = null)
+{
+    /// <summary>Catalog skill demand from 1 (simple) to 3 (technical); null when the source has none.</summary>
+    public int? SkillDemand { get; init; }
+    /// <summary>Catalog fatigue cost from 1 (light) to 5 (heavy); null when the source has none.</summary>
+    public int? FatigueCost { get; init; }
+}
 
 /// <summary>What eligibility is judged against: equipment, injuries and reviewed verdicts.</summary>
 public sealed record ExerciseEligibilityContext(

@@ -13,4 +13,12 @@ public interface IFoodCatalogSearchStore
         string query,
         Guid? ownerUserId,
         CancellationToken cancellationToken = default) => SearchCandidatesAsync(query, cancellationToken);
+
+    /// <summary>
+    /// The shared product database, best first and at most <paramref name="limit"/> rows. Only the server has one.
+    /// </summary>
+    Task<IReadOnlyList<FoodCatalogCandidate>> SearchSharedFoodsAsync(
+        string query,
+        int limit,
+        CancellationToken cancellationToken = default) => Task.FromResult<IReadOnlyList<FoodCatalogCandidate>>([]);
 }

@@ -19,7 +19,11 @@ public static class WorkoutActivityRequirements
     {
         var activities = selected.Where(activity => Enum.IsDefined(activity))
             .Select(WorkoutActivityContractMapper.ToCore).ToArray();
-        var answers = evidence.Select(answer =>
+        return ActivitySafetyAnswersRule.Missing(activities, MapAnswers(evidence, localDate));
+    }
+
+    internal static ActivitySafetyAnswers[] MapAnswers(IEnumerable<ActivityEligibilityInputV020> evidence, DateOnly localDate) =>
+        evidence.Select(answer =>
         {
             var activity = WorkoutActivityContractMapper.ToCore(answer.Activity);
             var experience = answer.ActivityHistory is { } history
@@ -32,6 +36,4 @@ public static class WorkoutActivityRequirements
                 answer.CanSwimIndependently, answer.WantsContinuousSwimming, answer.HasRopeClimbingCompetence,
                 answer.AppropriateClimbingInstructionAvailable, answer.IsDemandingYogaContent, experience);
         }).ToArray();
-        return ActivitySafetyAnswersRule.Missing(activities, answers);
-    }
 }

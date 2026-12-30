@@ -198,6 +198,8 @@ public sealed class UserProfileRecord : ITenantRecord
     public int WorkoutDaysPerWeek { get; set; }
     /// <summary>The weekdays she can train, as JSON.</summary>
     public string AvailableWorkoutWeekdaysJson { get; set; } = "[]";
+    /// <summary>True for an explicit selection, false for an unanswered new profile, null for legacy unknown intent.</summary>
+    public bool? WorkoutWeekdaysAnswered { get; set; }
     /// <summary>Her cycle length in days, which the phase projection counts with.</summary>
     public int CycleLength { get; set; }
     /// <summary>Comma-separated dietary preferences the meal planner filters on.</summary>
@@ -326,6 +328,11 @@ public sealed class CycleLogRecord : ITenantRecord
     public DateOnly StartDate { get; set; }
     /// <summary>Last day; null while the cycle is still running.</summary>
     public DateOnly? EndDate { get; set; }
+    /// <summary>Marks a row that is not a cycle: it only holds the logs no cycle covers, such as symptoms logged before
+    /// any start or left over after the only start was removed, because a symptom must belong to a row of this table.
+    /// Reads of cycles never return it.</summary>
+    public const int RemovedStartLength = -1;
+
     /// <summary>Days the cycle lasted, which the next prediction counts from.</summary>
     public int CycleLength { get; set; }
     /// <summary>When the row was written.</summary>
@@ -344,7 +351,7 @@ public sealed class CyclePhaseLogRecord : ITenantRecord
     public Guid UserId { get; set; }
     /// <summary>The cycle it belongs to; null for a log made before any cycle was recorded.</summary>
     public Guid? CycleLogId { get; set; }
-    /// <summary>The phase recorded for that day, stored as text.</summary>
+    /// <summary>The phase recorded for that day, stored as text; empty when she logged a flow and no phase could be told.</summary>
     public string Phase { get; set; } = string.Empty;
     /// <summary>The flow she recorded; null when she recorded none.</summary>
     public string? FlowIntensity { get; set; }
@@ -376,7 +383,7 @@ public sealed class SymptomLogRecord : ITenantRecord
     public Guid Id { get; set; }
     /// <summary>The owning account; every read is filtered by it.</summary>
     public Guid UserId { get; set; }
-    /// <summary>The cycle the symptom belongs to; a symptom row always has one.</summary>
+    /// <summary>The cycle the symptom belongs to, or the holder row when no cycle covers its day.</summary>
     public Guid CycleLogId { get; set; }
     /// <summary>The day it was felt.</summary>
     public DateOnly Date { get; set; }
@@ -417,14 +424,10 @@ public sealed class DailyReadinessLogRecord : ITenantRecord
     public decimal? WeightKg { get; set; }
     /// <summary>Sleep quality she reported, on the app's fixed scale.</summary>
     public int? SleepQuality { get; set; }
-    /// <summary>Soreness she reported, on the app's fixed scale.</summary>
-    public int? Soreness { get; set; }
     /// <summary>The sleep quality the plan actually used, kept separate from what she edited later.</summary>
     public int? PlanningSleepQuality { get; set; }
     /// <summary>The fatigue value the plan used.</summary>
     public int? PlanningFatigue { get; set; }
-    /// <summary>The soreness value the plan used.</summary>
-    public int? PlanningSoreness { get; set; }
     /// <summary>The stress value the plan used.</summary>
     public int? PlanningStress { get; set; }
     /// <summary>The zone the planning values were computed in.</summary>
@@ -934,6 +937,8 @@ public sealed class FoodItemEntryRecord : ITenantRecord
     public bool IsDeleted { get; set; }
     /// <summary>When it was soft-deleted; rows are kept so history stays readable.</summary>
     public DateTime? DeletedAt { get; set; }
+    /// <summary>Immutable seed code of the shared catalog food this entry was logged as; null when it is not linked.</summary>
+    public string? CatalogFoodSeedCode { get; set; }
     /// <summary>When the entry was written.</summary>
     public DateTime CreatedAt { get; set; }
     /// <summary>When it last changed.</summary>

@@ -14,7 +14,8 @@ public static class CustomFoodCreationRule
         float carbs,
         float fats,
         out CustomFoodNutrition nutrition,
-        out string error)
+        out string error,
+        bool allowZeroCalories = false)
     {
         nutrition = default;
         error = string.Empty;
@@ -23,7 +24,7 @@ public static class CustomFoodCreationRule
             error = "Enter a food name.";
             return false;
         }
-        if (!float.IsFinite(calories) || calories <= 0f)
+        if (!float.IsFinite(calories) || calories < 0f || (calories == 0f && !allowZeroCalories))
         {
             error = "Enter calories greater than zero.";
             return false;
@@ -76,10 +77,11 @@ public static class CustomFoodCreationRule
         float? ironMilligrams,
         float? vitaminB12Micrograms,
         float? vitaminDMicrograms,
-        float? calciumMilligrams)
+        float? calciumMilligrams,
+        bool allowZeroCalories = false)
     {
         if (!TryCreate(name, servingAmount, servingUnit, calories, protein, carbs, fats,
-                out var nutrition, out _))
+                out var nutrition, out _, allowZeroCalories))
             return false;
 
         return TryNormalizeMicronutrients(

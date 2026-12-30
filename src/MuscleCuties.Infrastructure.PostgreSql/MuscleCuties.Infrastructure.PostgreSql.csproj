@@ -23,6 +23,7 @@
         <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.3"/>
     </ItemGroup>
     <ItemGroup>
+        <PackageReference Include="AWSSDK.Lambda" Version="4.1.0"/>
         <PackageReference Include="AWSSDK.SimpleEmailV2" Version="4.1.1"/>
         <PackageReference Include="SkiaSharp" Version="3.119.1"/>
         <PackageReference Include="SkiaSharp.NativeAssets.Linux" Version="3.119.1"/>
@@ -44,6 +45,19 @@
         <EmbeddedResource Include="Persistence/Schema/012_drop_food_sync_logs.sql"/>
         <EmbeddedResource Include="Persistence/Schema/013_maintenance_audit.sql"/>
         <EmbeddedResource Include="Persistence/Schema/014_maintenance_audit_caller.sql"/>
+        <EmbeddedResource Include="Persistence/Schema/015_photo_publication_cleanup.sql"/>
+        <EmbeddedResource Include="Persistence/Schema/016_dashboard_and_open_session_indexes.sql"/>
+        <EmbeddedResource Include="Persistence/Schema/017_abandoned_photo_upload_intent_sweep.sql"/>
+        <EmbeddedResource Include="Persistence/Schema/018_photo_publication_receipt.sql"/>
+        <EmbeddedResource Include="Persistence/Schema/019_account_deletion_audit.sql"/>
+        <EmbeddedResource Include="Persistence/Schema/020_workout_weekdays_answered.sql"/>
+        <EmbeddedResource Include="Persistence/Schema/021_rolling_plan.sql"/>
+        <EmbeddedResource Include="Persistence/Schema/022_occurrence_prescription_adjustments.sql"/>
+        <EmbeddedResource Include="Persistence/Schema/023_legacy_rolling_plan_provisioning.sql"/>
+        <EmbeddedResource Include="Persistence/Schema/024_food_entry_catalog_link.sql"/>
+        <EmbeddedResource Include="Persistence/Schema/025_catalog_seed_stamp.sql"/>
+        <EmbeddedResource Include="Persistence/Schema/026_food_products.sql"/>
+        <EmbeddedResource Include="Persistence/Schema/027_shared_foods.sql"/>
         <EmbeddedResource Include="Persistence/Schema/security.sql"/>
         <EmbeddedResource Include="Persistence/Schema/schema_supplement.sql"/>
         <EmbeddedResource Include="Persistence/Seed/CanonicalCatalogManifest.json"/>

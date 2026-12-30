@@ -1,3 +1,4 @@
+#if DEBUG
 using MuscleCuties.Core.Domain.Nutrition;
 
 namespace MuscleCuties.UseCases.Features.Nutrition.CatalogSearch;
@@ -44,3 +45,4 @@ public static class DevelopmentFoodCatalog
             GtinUpc: null, Ingredients: null, ServingSize: 100, ServingSizeUnit: "g",
             ServingOptionsJson: null);
 }
+#endif

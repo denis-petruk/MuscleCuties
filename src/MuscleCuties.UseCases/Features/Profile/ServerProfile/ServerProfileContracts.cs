@@ -74,11 +74,12 @@ public sealed record UpdateServerWorkoutPreferencesRequest(
     bool? GluteFocus = null,
     EquipmentCapabilities? EquipmentCapabilities = null);
 
-/// <summary>A change to the nutrition targets.</summary>
+/// <summary>The complete set of nutrition target overrides, replacing the stored set; <see cref="ClearTargets" /> removes every stored override.</summary>
 public sealed record UpdateServerNutritionTargetsRequest(
     Guid UserId,
     int ExpectedVersion,
-    IReadOnlyDictionary<string, string> Targets);
+    IReadOnlyDictionary<string, string> Targets,
+    bool ClearTargets = false);
 
 /// <summary>How a profile write ended.</summary>
 public enum ServerProfileWriteStatus
@@ -92,6 +93,12 @@ public enum ServerProfileWriteStatus
 
 /// <summary>The outcome of a profile write, with the new version when it applied.</summary>
 public sealed record ServerProfileWriteResult(ServerProfileWriteStatus Status, int? Version);
+
+/// <summary>Makes a stored private photo the profile avatar; a null photo clears it.</summary>
+public sealed record SetProfilePhotoRequest(Guid? PhotoId);
+
+/// <summary>The avatar photo and a fresh short-lived URL for it.</summary>
+public sealed record ProfilePhotoResponse(Guid? PhotoId, string DownloadUrl, DateTime? ExpiresAtUtc);
 
 /// <summary>The server profile persistence.</summary>
 public interface IServerProfileDataStore

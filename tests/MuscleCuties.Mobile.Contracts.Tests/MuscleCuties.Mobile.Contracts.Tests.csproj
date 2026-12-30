@@ -1,0 +1,166 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsTestProject>true</IsTestProject>
+    <IsPackable>false</IsPackable>
+    <AssetTargetFallback>net8.0;net8.0-macos14.0;net8.0-windows10.0.19041;$(AssetTargetFallback)</AssetTargetFallback>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.0" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/MuscleCuties.Contracts/MuscleCuties.Contracts.csproj" />
+    <ProjectReference Include="../../src/MuscleCuties.Infrastructure/MuscleCuties.Infrastructure.csproj" />
+    <Compile Include="../../src/MuscleCuties.UI/ViewModels/Workout/WorkoutListFilterRule.cs" Link="Mobile/WorkoutListFilterRule.cs" />
+    <Compile Include="../../src/MuscleCuties.UI/ViewModels/Workout/WorkoutViewModel.cs" Link="Mobile/WorkoutViewModel.cs" />
+    <Compile Include="../../src/MuscleCuties.UI/ViewModels/Workout/WorkoutViewModel.PlanChanges.cs" Link="Mobile/WorkoutViewModel.PlanChanges.cs" />
+    <Compile Include="../../src/MuscleCuties.UI/ViewModels/Workout/WorkoutViewModel.Bloom.cs" Link="Mobile/WorkoutViewModel.Bloom.cs" />
+    <Compile Include="../../src/MuscleCuties.UI/ViewModels/Workout/WorkoutViewModel.WeekRows.cs" Link="Mobile/WorkoutViewModel.WeekRows.cs" />
+    <Compile Include="../../src/MuscleCuties.UI/Models/UI/Workout/ScheduleDayItem.cs" Link="Mobile/ScheduleDayItem.cs" />
+    <Compile Include="../../src/MuscleCuties.UI/Models/UI/Workout/WorkoutHistoryFirstPage.cs" Link="Mobile/WorkoutHistoryFirstPage.cs" />
+    <Compile Include="../../src/MuscleCuties.UI/Models/UI/Workout/WorkoutAdvisoryCopy.cs" Link="Mobile/WorkoutAdvisoryCopy.cs" />
+    <Compile Include="../../src/MuscleCuties.UI/Models/UI/Workout/WorkoutDayGroup.cs" Link="Mobile/WorkoutDayGroup.cs" />
+    <Compile Include="../../src/MuscleCuties.UI/Models/UI/Workout/FilterChipItem.cs" Link="Mobile/FilterChipItem.cs" />
+    <Compile Include="../../src/MuscleCuties.UI/ViewModels/Quiz/QuizViewModel.cs" Link="Mobile/QuizViewModel.cs" />
+    <Compile Include="../../src/MuscleCuties.UI/ViewModels/Dashboard/DailyCheckInViewModel.cs" Link="Mobile/DailyCheckInViewModel.cs" />
+    <Compile Include="../../src/MuscleCuties.UI/ViewModels/Dashboard/DashboardViewModel.cs" Link="Mobile/DashboardViewModel.cs" />
+    <Compile Include="../../src/MuscleCuties.UI/ViewModels/Dashboard/FirstEntryOffer.cs" Link="Mobile/FirstEntryOffer.cs" />
+    <Compile Include="../../src/MuscleCuties.UI/ViewModels/Dashboard/DashboardViewModel.Trends.cs" Link="Mobile/DashboardViewModel.Trends.cs" />
+    <Compile Include="../../src/MuscleCuties.UI/ViewModels/Dashboard/DashboardViewModel.NextMeal.cs" Link="Mobile/DashboardViewModel.NextMeal.cs" />
+    <Compile Include="../../src/MuscleCuties.UI/Services/Units/UnitsFormatter.cs" Link="Mobile/UnitsFormatter.cs" />
+    <Compile Include="../../src/MuscleCuties.UI/Models/UI/Dashboard/DashboardTrendPoint.cs" Link="Mobile/DashboardTrendPoint.cs" />
+    <Compile Include="../../src/MuscleCuties.UI/Models/UI/Dashboard/BloomWeekDay.cs" Link="Mobile/BloomWeekDay.cs" />
+    <Compile Include="../../src/MuscleCuties.UI/Models/UI/Workout/WorkoutPresentationModels.cs" Link="Mobile/WorkoutPresentationModels.cs" />
+    <Compile Include="../../src/MuscleCuties.UI/Models/UI/Workout/WorkoutAgendaGrouping.cs" Link="Mobile/WorkoutAgendaGrouping.cs" />
+    <Compile Include="../../src/MuscleCuties.UI/ViewModels/Auth/LoginViewModel.cs" Link="Mobile/LoginViewModel.cs" />
+    <Compile Include="../../src/MuscleCuties.UI/ViewModels/Auth/PasswordRecoveryViewModel.cs" Link="Mobile/PasswordRecoveryViewModel.cs" />
+    <Compile Include="../../src/MuscleCuties.UI/ViewModels/Auth/RegisterViewModel.cs" Link="Mobile/RegisterViewModel.cs" />
+    <Compile Include="../../src/MuscleCuties.UI/ViewModels/Auth/OtpVerificationViewModel.cs" Link="Mobile/OtpVerificationViewModel.cs" />
+    <Compile Include="../../src/MuscleCuties.UI/Services/Auth/AccountLoginScheduler.cs" Link="Mobile/AccountLoginScheduler.cs" />
+    <Compile Include="../../src/MuscleCuties.UI/Services/Auth/OtpCodeRules.cs" Link="Mobile/OtpCodeRules.cs" />
+    <Compile Include="../../src/MuscleCuties.UI/Services/Auth/PlatformAccountSignInAdapter.cs" Link="Mobile/PlatformAccountSignInAdapter.cs" />
+    <Compile Include="../../src/MuscleCuties.UI/Services/Profile/IPhotoCacheAccountLifecycle.cs" Link="Mobile/IPhotoCacheAccountLifecycle.cs" />
+    <Compile Include="../../src/MuscleCuties.UI/Services/Formatting/DisplayFormat.cs" Link="Mobile/DisplayFormat.cs" />
+    <Compile Include="../../src/MuscleCuties.UI/Services/Localization/LocalizedFormat.cs" Link="Mobile/LocalizedFormat.cs" />
+    <Compile Include="../../src/MuscleCuties.UI/ViewModels/Auth/ResendCountdownCoordinator.cs" Link="Mobile/ResendCountdownCoordinator.cs" />
+    <Compile Include="../../src/MuscleCuties.UI/ViewModels/Profile/ProfileNavigationGuard.cs" Link="Mobile/ProfileNavigationGuard.cs" />
+    <Compile Include="../../src/MuscleCuties.UI/ViewModels/Profile/ProfileViewModel.cs" Link="Mobile/ProfileViewModel.cs" />
+    <Compile Include="../../src/MuscleCuties.UI/ViewModels/Profile/ProfileSetupViewModel.cs" Link="Mobile/ProfileSetupViewModel.cs" />
+    <Compile Include="../../src/MuscleCuties.UI/Controls/Shared/OptionColumnMath.cs" Link="Mobile/OptionColumnMath.cs" />
+    <Compile Include="../../src/MuscleCuties.UI/Controls/Shared/ScrollEdgeFadeRule.cs" Link="Mobile/ScrollEdgeFadeRule.cs" />
+    <Compile Include="../../src/MuscleCuties.UI/Controls/Shared/DatePartsDraft.cs" Link="Mobile/DatePartsDraft.cs" />
+    <Compile Include="../../src/MuscleCuties.UI/Controls/Shared/KeyboardLiftHold.cs" Link="Mobile/KeyboardLiftHold.cs" />
+    <Compile Include="../../src/MuscleCuties.UI/Services/Profile/ProfileWorkoutActivityOptions.cs" Link="Mobile/ProfileWorkoutActivityOptions.cs" />
+    <Compile Include="../../src/MuscleCuties.UI/ViewModels/Profile/ProfileViewModel.Bloom.cs" Link="Mobile/ProfileViewModel.Bloom.cs" />
+    <Compile Include="../../src/MuscleCuties.UI/ViewModels/Profile/ProfileFeedbackViewModel.cs" Link="Mobile/ProfileFeedbackViewModel.cs" />
+    <Compile Include="../../src/MuscleCuties.UI/ViewModels/Profile/ProfileNutritionSettingsViewModel.cs" Link="Mobile/ProfileNutritionSettingsViewModel.cs" />
+    <Compile Include="../../src/MuscleCuties.UI/ViewModels/Profile/ProfilePersonalInfoViewModel.cs" Link="Mobile/ProfilePersonalInfoViewModel.cs" />
+    <Compile Include="../../src/MuscleCuties.UI/ViewModels/Profile/ProfilePersonalInfoViewModel.Measurements.cs" Link="Mobile/ProfilePersonalInfoViewModel.Measurements.cs" />
+    <Compile Include="../../src/MuscleCuties.UI/Models/UI/Common/BodyMeasurementPresentation.cs" Link="Mobile/BodyMeasurementPresentation.cs" />
+    <Compile Include="../../src/MuscleCuties.UI/Services/Profile/BodyMeasurementClient.cs" Link="Mobile/BodyMeasurementClient.cs" />
+    <Compile Include="../../src/MuscleCuties.UI/ViewModels/Profile/ProfileUnitsDisplayViewModel.cs" Link="Mobile/ProfileUnitsDisplayViewModel.cs" />
+    <Compile Include="../../src/MuscleCuties.UI/ViewModels/Profile/ProfilePhaseVisibilityViewModel.cs" Link="Mobile/ProfilePhaseVisibilityViewModel.cs" />
+    <Compile Include="../../src/MuscleCuties.UI/ViewModels/Cycle/*.cs" Link="Mobile/Cycle/%(Filename)%(Extension)" />
+    <Compile Include="../../src/MuscleCuties.UI/ViewModels/CyclePhaseDetailViewModel.cs" Link="Mobile/CyclePhaseDetailViewModel.cs" />
+    <Compile Include="../../src/MuscleCuties.UI/Models/UI/Cycle/*.cs" Link="Mobile/CycleModels/%(Filename)%(Extension)" />
+    <Compile Include="../../src/MuscleCuties.UI/Services/Dashboard/PhaseThemePalette.cs" Link="Mobile/PhaseThemePalette.cs" />
+    <Compile Include="../../src/MuscleCuties.UI/Services/Dashboard/AdaptivePhaseContext.cs" Link="Mobile/AdaptivePhaseContext.cs" />
+    <Compile Include="../../src/MuscleCuties.UI/Services/Profile/PhaseVisibilityStore.cs" Link="Mobile/PhaseVisibilityStore.cs" />
+    <Compile Include="../../src/MuscleCuties.UI/ViewModels/Profile/PhotoJourneyVaultViewModel.cs" Link="Mobile/PhotoJourneyVaultViewModel.cs" />
+    <Compile Include="../../src/MuscleCuties.UI/ViewModels/Profile/PhotoLockSettingViewModel.cs" Link="Mobile/PhotoLockSettingViewModel.cs" />
+    <Compile Include="../../src/MuscleCuties.UI/Services/Privacy/PhotoLock.cs" Link="Mobile/PhotoLock.cs" />
+    <Compile Include="../../src/MuscleCuties.UI/Services/Notifications/ILocalNotificationService.cs" Link="Mobile/ILocalNotificationService.cs" />
+    <Compile Include="../../src/MuscleCuties.UI/Services/Notifications/ReminderSettings.cs" Link="Mobile/ReminderSettings.cs" />
+    <Compile Include="../../src/MuscleCuties.UI/ViewModels/Profile/RemindersViewModel.cs" Link="Mobile/RemindersViewModel.cs" />
+    <Compile Include="../../src/MuscleCuties.UI/Services/Notifications/ReminderScheduler.cs" Link="Mobile/ReminderScheduler.cs" />
+    <Compile Include="../../src/MuscleCuties.UI/ViewModels/Nutrition/NutritionViewModel*.cs" Link="Mobile/Nutrition/%(Filename)%(Extension)" />
+    <Compile Include="../../src/MuscleCuties.UI/ViewModels/Nutrition/IBarcodeEntry.cs" Link="Mobile/IBarcodeEntry.cs" />
+    <Compile Include="../../src/MuscleCuties.UI/Services/Localization/InjurySummaryText.cs" Link="Mobile/InjurySummaryText.cs" />
+    <Compile Include="../../src/MuscleCuties.UI/ViewModels/Nutrition/FoodLogViewModel*.cs" Link="Mobile/Nutrition/%(Filename)%(Extension)" />
+    <Compile Include="../../src/MuscleCuties.UI/Models/UI/Common/TileArt.cs" Link="Mobile/TileArt.cs" />
+    <Compile Include="../../src/MuscleCuties.UI/Models/UI/Common/SelectionOption.cs" Link="Mobile/NutritionModels/SelectionOption.cs" />
+    <Compile Include="../../src/MuscleCuties.UI/Models/UI/Nutrition/*.cs" Link="Mobile/NutritionModels/%(Filename)%(Extension)" />
+    <Compile Include="../../src/MuscleCuties.UI/Services/Nutrition/NutritionPresentationMapper*.cs" Link="Mobile/NutritionServices/%(Filename)%(Extension)" />
+    <Compile Include="../../src/MuscleCuties.UI/Services/Nutrition/FoodIconMap.cs" Link="Mobile/NutritionServices/FoodIconMap.cs" />
+    <Compile Include="../../src/MuscleCuties.UI/Services/Nutrition/FoodCategoryIconMap.cs" Link="Mobile/NutritionServices/FoodCategoryIconMap.cs" />
+    <Compile Include="../../src/MuscleCuties.UI/Services/Nutrition/NutritionBreakdownPresenter.cs" Link="Mobile/NutritionServices/NutritionBreakdownPresenter.cs" />
+    <Compile Include="../../src/MuscleCuties.UI/Services/Nutrition/FoodSearchDictation.cs" Link="Mobile/NutritionServices/FoodSearchDictation.cs" />
+    <Compile Include="../../src/MuscleCuties.UI/Services/Nutrition/SpeechEndpoint.cs" Link="Mobile/NutritionServices/SpeechEndpoint.cs" />
+    <Compile Include="../../src/MuscleCuties.UI/Services/Nutrition/BarcodeScanCoordinator.cs" Link="Mobile/NutritionServices/BarcodeScanCoordinator.cs" />
+    <Compile Include="../../src/MuscleCuties.UI/Services/Nutrition/HydrationClient.cs" Link="Mobile/NutritionServices/HydrationClient.cs" />
+    <Compile Include="../../src/MuscleCuties.UI/Services/Nutrition/IBarcodeScannerHardwareService.cs" Link="Mobile/NutritionServices/IBarcodeScannerHardwareService.cs" />
+    <Compile Include="../../src/MuscleCuties.UI/Models/UI/Profile/PhotoVaultItem.cs" Link="Mobile/PhotoVaultItem.cs" />
+    <Compile Include="../../src/MuscleCuties.UI/Infrastructure/Network/HttpRetryPolicy.cs" Link="Mobile/HttpRetryPolicy.cs" />
+    <Compile Include="../../src/MuscleCuties.UI/Controls/Shared/ViewModelSubscription.cs" Link="Mobile/ViewModelSubscription.cs" />
+    <Compile Include="../../src/MuscleCuties.UI/Models/UI/Quiz/SelectableQuizAnswer.cs" Link="Mobile/SelectableQuizAnswer.cs" />
+    <Compile Include="../../src/MuscleCuties.UI/Services/Dashboard/MacroProgressFormatter.cs" Link="Mobile/MacroProgressFormatter.cs" />
+    <Compile Include="../../src/MuscleCuties.UI/Services/Profile/AppPageLoadGate.cs" Link="Mobile/AppPageLoadGate.cs" />
+    <Compile Include="../../src/MuscleCuties.UI/ViewModels/Common/IPageLoadAware.cs" Link="Mobile/IPageLoadAware.cs" />
+    <Compile Include="../../src/MuscleCuties.UI/ViewModels/Workout/InjuryLogViewModel.cs" Link="Mobile/InjuryLogViewModel.cs" />
+    <Compile Include="../../src/MuscleCuties.UI/ViewModels/Workout/WorkoutHistoryViewModel.cs" Link="Mobile/WorkoutHistoryViewModel.cs" />
+    <Compile Include="../../src/MuscleCuties.UI/ViewModels/Workout/WorkoutHistoryViewModel.Bloom.cs" Link="Mobile/WorkoutHistoryViewModel.Bloom.cs" />
+    <Compile Include="../../src/MuscleCuties.UI/ViewModels/Workout/WorkoutSessionViewModel.cs" Link="Mobile/WorkoutSessionViewModel.cs" />
+    <Compile Include="../../src/MuscleCuties.UI/ViewModels/Workout/ReadyWorkoutState.cs" Link="Mobile/ReadyWorkoutState.cs" />
+    <Compile Include="../../src/MuscleCuties.UI/ViewModels/Workout/SymptomStartPrompt.cs" Link="Mobile/SymptomStartPrompt.cs" />
+    <Compile Include="../../src/MuscleCuties.UI/ViewModels/Workout/RollingPlanChangeFlow.cs" Link="Mobile/RollingPlanChangeFlow.cs" />
+    <Compile Include="../../src/MuscleCuties.UI/ViewModels/Workout/FirstSetupCopy.cs" Link="Mobile/FirstSetupCopy.cs" />
+    <Compile Include="../../src/MuscleCuties.UI/ViewModels/Workout/WorkoutRecoveryCheckpoint.cs" Link="Mobile/WorkoutRecoveryCheckpoint.cs" />
+    <Compile Include="../../src/MuscleCuties.UI/ViewModels/Workout/WorkoutStartIntent.cs" Link="Mobile/WorkoutStartIntent.cs" />
+    <Compile Include="../../src/MuscleCuties.UI/ViewModels/Workout/WorkoutSessionCopies.cs" Link="Mobile/WorkoutSessionCopies.cs" />
+    <Compile Include="../../src/MuscleCuties.UI/ViewModels/Workout/WorkoutSessionViewModel.Opening.cs" Link="Mobile/WorkoutSessionViewModel.Opening.cs" />
+    <Compile Include="../../src/MuscleCuties.UI/Services/Formatting/NumberField.cs" Link="Mobile/NumberField.cs" />
+    <Compile Include="../../src/MuscleCuties.UI/ViewModels/Workout/WorkoutSessionViewModel.Sets.cs" Link="Mobile/WorkoutSessionViewModel.Sets.cs" />
+    <Compile Include="../../src/MuscleCuties.UI/Services/Exercise/*.cs" Link="Mobile/Exercise/%(Filename)%(Extension)" />
+    <Compile Include="../../src/MuscleCuties.UI/Services/Workout/WorkoutSessionPresentationMapper.cs" Link="Mobile/WorkoutSessionPresentationMapper.cs" />
+    <Compile Include="../../src/MuscleCuties.UI/Services/Workout/WorkoutPresentationPalette.cs" Link="Mobile/WorkoutPresentationPalette.cs" />
+    <Compile Include="../../src/MuscleCuties.UI/Services/Workout/WorkoutActivityOptionCatalog.cs" Link="Mobile/WorkoutActivityOptionCatalog.cs" />
+    <Compile Include="../../src/MuscleCuties.UI/Models/UI/Workout/WorkoutActivityOptionItem.cs" Link="Mobile/WorkoutActivityOptionItem.cs" />
+    <Compile Include="../../src/MuscleCuties.UI/Models/UI/Workout/WorkoutActivityGroupSection.cs" Link="Mobile/WorkoutActivityGroupSection.cs" />
+    <Compile Include="../../src/MuscleCuties.UI/Models/UI/Workout/WorkoutActivitySectionItem.cs" Link="Mobile/WorkoutActivitySectionItem.cs" />
+    <Compile Include="../../src/MuscleCuties.UI/Models/UI/Workout/WorkoutExerciseItem.cs" Link="Mobile/WorkoutExerciseItem.cs" />
+    <Compile Include="../../src/MuscleCuties.UI/Models/UI/Workout/ActivityMovementRow.cs" Link="Mobile/ActivityMovementRow.cs" />
+    <Compile Include="../../src/MuscleCuties.UI/Models/UI/Workout/ExerciseSwapOption.cs" Link="Mobile/ExerciseSwapOption.cs" />
+    <Compile Include="../../src/MuscleCuties.UI/Models/UI/Workout/WorkoutArchiveUiModels.cs" Link="Mobile/WorkoutArchiveUiModels.cs" />
+    <Compile Include="../../src/MuscleCuties.UI/Models/UI/Workout/MonthFilterItem.cs" Link="Mobile/MonthFilterItem.cs" />
+    <Compile Include="../../src/MuscleCuties.UI/Models/UI/Workout/EditableExerciseSetItem.cs" Link="Mobile/EditableExerciseSetItem.cs" />
+    <Compile Include="../../src/MuscleCuties.UI/Models/UI/Workout/ExerciseSetInputItem.cs" Link="Mobile/ExerciseSetInputItem.cs" />
+    <Compile Include="../../src/MuscleCuties.UI/Models/UI/Workout/InjuryLogItem.cs" Link="Mobile/InjuryLogItem.cs" />
+    <Compile Include="../../src/MuscleCuties.UI/Models/UI/Workout/WorkoutActivityIcons.cs" Link="Mobile/WorkoutActivityIcons.cs" />
+    <Compile Include="../../src/MuscleCuties.UI/Models/UI/Workout/InjuryFlagOption.cs" Link="Mobile/InjuryFlagOption.cs" />
+    <Compile Include="../../src/MuscleCuties.UI/Models/UI/Workout/InjuryStatusOption.cs" Link="Mobile/InjuryStatusOption.cs" />
+    <Compile Include="../../src/MuscleCuties.UI/Models/UI/Workout/InjuryAdviceOption.cs" Link="Mobile/InjuryAdviceOption.cs" />
+    <Compile Include="../../src/MuscleCuties.UI/ViewModels/Workout/ActivityAnswersPendingSave.cs" Link="Mobile/ActivityAnswersPendingSave.cs" />
+    <Compile Include="../../src/MuscleCuties.UI/ViewModels/Workout/StrengthPlanGenerationDisplayModels.cs" Link="Mobile/StrengthPlanGenerationDisplayModels.cs" />
+    <Compile Include="../../src/MuscleCuties.UI/ViewModels/Workout/StrengthPlanSessionDisplay.cs" Link="Mobile/StrengthPlanSessionDisplay.cs" />
+    <Compile Include="../../src/MuscleCuties.UI/ViewModels/Workout/StrengthPlanGenerationViewModel.cs" Link="Mobile/StrengthPlanGenerationViewModel.cs" />
+    <Compile Include="../../src/MuscleCuties.UI/ViewModels/Workout/StrengthPlanGenerationInputReader.cs" Link="Mobile/StrengthPlanGenerationInputReader.cs" />
+    <Compile Include="../../src/MuscleCuties.UI/ViewModels/Workout/HiitEligibilityEvidenceCaptureViewModel.cs" Link="Mobile/HiitEligibilityEvidenceCaptureViewModel.cs" />
+    <Compile Include="../../src/MuscleCuties.UI/ViewModels/Workout/StrengthPlanActivityEvidenceMapper.cs" Link="Mobile/StrengthPlanActivityEvidenceMapper.cs" />
+    <Compile Include="../../src/MuscleCuties.UI/ViewModels/Profile/ProfileWorkoutPreferencesViewModel.cs" Link="Mobile/ProfileWorkoutPreferencesViewModel.cs" />
+    <Compile Include="../../src/MuscleCuties.UI/Services/Workout/WorkoutAccountCalendarClient.cs" Link="Mobile/WorkoutAccountCalendarClient.cs" />
+    <Compile Include="../../src/MuscleCuties.UI/Services/Navigation/INavigationContextService.cs" Link="Mobile/INavigationContextService.cs" />
+    <Compile Include="../../src/MuscleCuties.UI/Models/UI/Workout/WorkoutExerciseExclusionOptionItem.cs" Link="Mobile/WorkoutExerciseExclusionOptionItem.cs" />
+    <Compile Include="../../src/MuscleCuties.UI/Models/UI/Workout/WorkoutWeekdayOptionItem.cs" Link="Mobile/WorkoutWeekdayOptionItem.cs" />
+    <Compile Include="../../src/MuscleCuties.UI/ViewModels/Workout/StrengthPlanGenerationDecisions.cs" Link="Mobile/StrengthPlanGenerationDecisions.cs" />
+    <Compile Include="../../src/MuscleCuties.UI/ViewModels/Workout/StrengthPlanGenerationDisplayMapper.cs" Link="Mobile/StrengthPlanGenerationDisplayMapper.cs" />
+    <Compile Include="../../src/MuscleCuties.UI/ViewModels/Workout/StrengthPlanNotes.cs" Link="Mobile/StrengthPlanNotes.cs" />
+    <Compile Include="../../src/MuscleCuties.UI/ViewModels/Workout/StrengthPlanReasonTexts.cs" Link="Mobile/StrengthPlanReasonTexts.cs" />
+    <Compile Include="../../src/MuscleCuties.UI/Services/Profile/AppAccountPurgeService.cs" Link="Mobile/AppAccountPurgeService.cs" />
+    <Compile Include="../../src/MuscleCuties.UI/Services/Profile/LocalProfilePurgeAdapters.cs" Link="Mobile/LocalProfilePurgeAdapters.cs" />
+    <Compile Include="../../src/MuscleCuties.UI/Services/Profile/ILocalPhotoCacheService.cs" Link="Mobile/ILocalPhotoCacheService.cs" />
+    <Compile Include="../../src/MuscleCuties.UI/Services/Profile/MobilePhotoVaultStore.cs" Link="Mobile/MobilePhotoVaultStore.cs" />
+    <Compile Include="../../src/MuscleCuties.UI/Services/Profile/ProgressPhotoSanitizer.cs" Link="Mobile/ProgressPhotoSanitizer.cs" />
+    <Compile Include="../../src/MuscleCuties.UI/Services/Configuration/AppEndpointConfiguration.cs" Link="Mobile/AppEndpointConfiguration.cs" />
+    <Compile Include="../../src/MuscleCuties.UI/Services/Api/ApiFailurePresenter.cs" Link="Mobile/ApiFailurePresenter.cs" />
+    <Compile Include="../../src/MuscleCuties.UI/Services/Workout/TimedActivityProgress.cs" Link="Mobile/TimedActivityProgress.cs" />
+    <Compile Include="../../src/MuscleCuties.UI/Navigation/ShellNavigationRoute.cs" Link="Mobile/ShellNavigationRoute.cs" />
+    <Compile Include="../../src/MuscleCuties.UI/Navigation/NutritionNavigation.cs" Link="Mobile/NutritionNavigation.cs" />
+    <Compile Include="../../src/MuscleCuties.UI/Navigation/NutritionMealEntryHandoff.cs" Link="Mobile/NutritionMealEntryHandoff.cs" />
+  </ItemGroup>
+</Project>

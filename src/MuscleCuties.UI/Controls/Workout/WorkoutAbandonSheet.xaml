@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<sharedControls:AnimatedModalView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:loc="clr-namespace:MuscleCuties.UI.Services.Localization"
+             xmlns:sharedControls="clr-namespace:MuscleCuties.UI.Controls.Shared"
+             xmlns:vm="clr-namespace:MuscleCuties.UI.ViewModels.Workout"
+             x:Class="MuscleCuties.UI.Controls.Workout.WorkoutAbandonSheet"
+             x:DataType="vm:WorkoutSessionViewModel"
+             IsOpen="{Binding IsAbandonConfirmationVisible}">
+
+    <Grid>
+        <BoxView Style="{StaticResource ModalBackdrop}">
+            <BoxView.GestureRecognizers>
+                <TapGestureRecognizer Command="{Binding CancelAbandonPlannedSessionCommand}" />
+            </BoxView.GestureRecognizers>
+        </BoxView>
+
+        <Border x:Name="SheetSurface" Style="{StaticResource ModalSurface}"
+                MaximumHeightRequest="{StaticResource ModalSheetMaximumHeight}"
+                Padding="20,10,20,16"
+                VerticalOptions="End">
+            <!-- S40: what was already logged is shown before Stop and save finishes the session. -->
+            <ScrollView>
+                <VerticalStackLayout Spacing="{StaticResource UiSpaceCompact}">
+                    <BoxView WidthRequest="44" HeightRequest="4" CornerRadius="2" HorizontalOptions="Center"
+                             Color="{DynamicResource AdaptiveHairline}"
+                             BackgroundColor="{DynamicResource AdaptiveHairline}" />
+                    <Border WidthRequest="56" HeightRequest="56" HorizontalOptions="Center"
+                            StrokeThickness="{StaticResource UiStrokeWidth0}"
+                            StrokeShape="{StaticResource UiRoundRectangleRadius130}"
+                            BackgroundColor="{DynamicResource AdaptivePetal}">
+                        <HorizontalStackLayout Spacing="5" HorizontalOptions="Center" VerticalOptions="Center">
+                            <BoxView WidthRequest="5" HeightRequest="18" CornerRadius="2"
+                                     Color="{DynamicResource AdaptiveAction}" BackgroundColor="{DynamicResource AdaptiveAction}" />
+                            <BoxView WidthRequest="5" HeightRequest="18" CornerRadius="2"
+                                     Color="{DynamicResource AdaptiveAction}" BackgroundColor="{DynamicResource AdaptiveAction}" />
+                        </HorizontalStackLayout>
+                    </Border>
+                    <Label LineBreakMode="WordWrap" HorizontalTextAlignment="Center"
+                           Text="{loc:LocalizedText Workout_Bloom_StopTitle}"
+                           Style="{StaticResource PageTitle}"
+                           SemanticProperties.HeadingLevel="Level1" />
+                    <Label LineBreakMode="WordWrap" HorizontalTextAlignment="Center"
+                           Text="{loc:LocalizedText Workout_Bloom_StopBody}"
+                           Style="{StaticResource MutedLabel}" />
+                    <Grid ColumnDefinitions="*,*,*" ColumnSpacing="{StaticResource UiSpaceTight}" Margin="0,4,0,4">
+                        <Border Style="{StaticResource CardSecondary}" Padding="8,10">
+                            <VerticalStackLayout Spacing="{StaticResource UiSpacing2}">
+                                <Label Text="{Binding StopSetsText}" Style="{StaticResource BloomHeroNumber}" />
+                                <Label Text="{Binding StopSetsLabel}" Style="{StaticResource CaptionLabel}" HorizontalTextAlignment="Center" />
+                            </VerticalStackLayout>
+                        </Border>
+                        <Border Grid.Column="1" Style="{StaticResource CardSecondary}" Padding="8,10">
+                            <VerticalStackLayout Spacing="{StaticResource UiSpacing2}">
+                                <Label Text="{Binding StopExercisesText}" Style="{StaticResource BloomHeroNumber}" />
+                                <Label Text="{Binding StopExercisesLabel}" Style="{StaticResource CaptionLabel}" HorizontalTextAlignment="Center" />
+                            </VerticalStackLayout>
+                        </Border>
+                        <Border Grid.Column="2" Style="{StaticResource CardSecondary}" Padding="8,10">
+                            <VerticalStackLayout Spacing="{StaticResource UiSpacing2}">
+                                <Label Text="{Binding StopMinutesText}" Style="{StaticResource BloomHeroNumber}" />
+                                <Label Text="{loc:LocalizedText Workout_Bloom_StopMin}" Style="{StaticResource CaptionLabel}" HorizontalTextAlignment="Center" />
+                            </VerticalStackLayout>
+                        </Border>
+                    </Grid>
+                    <Button Style="{StaticResource ButtonPrimary}"
+                            AutomationId="WorkoutSessionAbandonCancelButton"
+                            Text="{loc:LocalizedText Workout_Bloom_StopKeep}"
+                            Command="{Binding CancelAbandonPlannedSessionCommand}" />
+                    <Button Style="{StaticResource ButtonSecondary}"
+                            AutomationId="WorkoutSessionAbandonConfirmButton"
+                            Text="{loc:LocalizedText Workout_Bloom_StopAndSave}"
+                            Command="{Binding StopAndSaveCommand}" />
+                    <Button Style="{StaticResource ButtonLink}"
+                            AutomationId="WorkoutSessionStopReportPainButton"
+                            Text="{loc:LocalizedText Workout_Bloom_StopReportPain}"
+                            Command="{Binding StopReportPainCommand}"
+                            HorizontalOptions="Center" />
+                    <Button Style="{StaticResource ButtonLink}"
+                            AutomationId="WorkoutSessionPauseButton"
+                            Text="{loc:LocalizedText Workout_Bloom_PauseWorkout}"
+                            Command="{Binding PauseWorkoutCommand}"
+                            IsVisible="{Binding CanPauseWorkout}"
+                            HorizontalOptions="Center" />
+                </VerticalStackLayout>
+            </ScrollView>
+        </Border>
+    </Grid>
+</sharedControls:AnimatedModalView>

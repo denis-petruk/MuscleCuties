@@ -88,6 +88,15 @@ public static class StrengthProgressionAdviceRule
     public static StrengthProgressionAdvice StartingWeight() =>
         new(StartingWeightCode, null, LoadIncreased: false);
 
+    public const string BodyweightCode = "Workout_Recommendation_Bodyweight";
+
+    /// <summary>A movement with no added weight states that instead of asking her to choose a weight.</summary>
+    public static StrengthProgressionAdvice ForAddedWeight(StrengthProgressionAdvice advice, bool isBodyweight) =>
+        isBodyweight && advice.PrescribedLoad is not > 0m && advice.RecommendationCode is
+            StartingWeightCode or "Workout_Recommendation_Calibration"
+            ? advice with { RecommendationCode = BodyweightCode }
+            : advice;
+
     /// <summary>Guidance to start a band movement at the tension recorded last time.</summary>
     public static StrengthProgressionAdvice BandStartingTension() =>
         new(BandStartingTensionCode, null, LoadIncreased: false);

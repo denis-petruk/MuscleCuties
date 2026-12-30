@@ -5,7 +5,8 @@ public enum FoodCatalogSourceKind
 {
     LocalFood,
     CustomFood,
-    UsdaFoodDataCentral
+    UsdaFoodDataCentral,
+    OpenFoodFacts
 }
 
 /// <summary>How uncertain a source's values are, which the ranking weighs.</summary>
@@ -23,14 +24,22 @@ public static class FoodCatalogProvenanceRule
     public const string CustomFoodSourceKey = "Nutrition_Source_CustomFood";
     public const string UsdaFoodDataCentralSourceKey = "Nutrition_Source_UsdaFoodDataCentral";
 
+    public const string OpenFoodFactsSourceKey = "Nutrition_Source_OpenFoodFacts";
+
+    /// <summary>The stored record kind of a food whose label values came from Open Food Facts.</summary>
+    public const string OpenFoodFactsDataType = "OpenFoodFacts";
+
     /// <summary>Classifies a food's source from the record itself, defaulting to the least trusted kind.</summary>
     public static FoodCatalogSourceKind Classify(FoodCatalogCandidate candidate)
     {
         ArgumentNullException.ThrowIfNull(candidate);
-        // An FDC identifier marks USDA data even on an owner-scoped row: foods imported by the
-        // external search fallback are stored per account but did not originate from the user.
+        // An FDC identifier marks USDA data even on an owner-scoped row: earlier
+        // versions stored USDA search results per account, and those did not originate from the user.
         if (candidate.FdcId.HasValue)
             return FoodCatalogSourceKind.UsdaFoodDataCentral;
+        // The phone sees the source key where the server sees the stored record kind.
+        if (candidate.DataType is OpenFoodFactsDataType or OpenFoodFactsSourceKey)
+            return FoodCatalogSourceKind.OpenFoodFacts;
 
         return candidate.IsCustom
             ? FoodCatalogSourceKind.CustomFood
@@ -46,6 +55,7 @@ public static class FoodCatalogProvenanceRule
         {
             FoodCatalogSourceKind.CustomFood => CustomFoodSourceKey,
             FoodCatalogSourceKind.UsdaFoodDataCentral => UsdaFoodDataCentralSourceKey,
+            FoodCatalogSourceKind.OpenFoodFacts => OpenFoodFactsSourceKey,
             _ => LocalFoodSourceKey
         };
 

@@ -119,6 +119,9 @@ public sealed record ExerciseCatalogItemV2(
     bool IsGluteDominant = false,
     IReadOnlySet<ExerciseTimingMethod>? SupportedTimingMethods = null)
 {
+    /// <summary>False for inferred selection hints, which are not reviewed muscle credits.</summary>
+    public bool HasReviewedMuscleContributions { get; init; } = true;
+
     /// <summary>True when the profile's equipment preference is machines or cables.</summary>
     public bool PrefersMachineOrCable =>
         RequiredEquipment.Contains(ExerciseEquipmentKind.Machine) ||
@@ -139,7 +142,25 @@ public sealed record ObservedSetRecordV2(
     bool TechniqueAcceptable = true,
     int? LeftSideReps = null,
     int? RightSideReps = null,
-    bool IsDeloadSession = false);
+    bool IsDeloadSession = false)
+{
+    // Only the immutable prescription frozen for this completed occurrence is comparable.
+    public ObservedPrescriptionV2? Prescription { get; init; }
+}
+
+public sealed record ObservedPrescriptionV2(Guid DayId, string Slot, int RequiredWorkingSets, int MinimumReps)
+{
+    /// <summary>The frozen top of the rep range, when the snapshot recorded it.</summary>
+    public int MaximumReps { get; init; }
+    /// <summary>The frozen effort target, when the snapshot recorded it.</summary>
+    public int TargetRir { get; init; }
+    /// <summary>The frozen rest after each set, when the snapshot recorded it.</summary>
+    public int RestSeconds { get; init; }
+    /// <summary>The frozen exercise order within the session.</summary>
+    public int OrderIndex { get; init; }
+    /// <summary>The frozen reviewed equipment codes in ordinal order.</summary>
+    public IReadOnlyList<string> EquipmentCodes { get; init; } = [];
+}
 
 /// <summary>One completed cardio session, the evidence cardio progression reads.</summary>
 public sealed record CardioActualRecordV2(
@@ -150,7 +171,13 @@ public sealed record CardioActualRecordV2(
     int? Steps,
     int? Rpe,
     int? HeartRateBpm,
-    int? CyclingPowerWatts);
+    int? CyclingPowerWatts)
+{
+    // Only a completed, owner-scoped log can carry this provenance. Preferences and
+    // reported weekly aggregates do not identify a bout or establish elapsed time.
+    public Guid? CompletedSessionId { get; init; }
+    public int? ObservedDurationSeconds { get; init; }
+}
 
 /// <summary>A recorded restriction, which bars the exercises it names from the plan.</summary>
 public sealed record PainRestrictionV2(
@@ -169,7 +196,6 @@ public sealed record DailyReadinessInputV2(
     int? FatigueLevel,    // 1-3 (None/Moderate/High) or 1-5
     int? SleepQuality,    // 1-3 (Poor/Normal/Good) or 1-5
     decimal? SleepHours,
-    int? SorenessDoms,    // Always ignored by dosing rules (Gate 89)
     bool HasSystemicRedFlagSymptoms = false,
     bool HasSignificantMenstrualSymptoms = false);
 
@@ -219,7 +245,21 @@ public sealed record WorkoutGenerationInputV2(
     string PolicyVersion = WorkoutPolicyV2.Version,
     string InputContractVersion = WorkoutPolicyV2.InputContractVersion,
     string CatalogVersion = "MC-CATALOG-V2.0",
-    IReadOnlySet<DateOnly>? PreviousWeekStrengthDays = null);
+    IReadOnlySet<DateOnly>? PreviousWeekStrengthDays = null,
+    IReadOnlyList<WeeklyCompanionSlotV2>? CompanionSessions = null)
+{
+    /// <summary>Completed strength timings that may refine future duration estimates.</summary>
+    public IReadOnlyList<ObservedExerciseTimingV2> PriorExerciseTimings { get; init; } = [];
+    /// <summary>Working sets of the active accepted plan, used for gradual return.</summary>
+    public IReadOnlyDictionary<int, int> BaselineWorkingSetsByExerciseId { get; init; } =
+        new Dictionary<int, int>();
+    /// <summary>Working sets the active accepted plan currently prescribes, so a reduced plan can restore gradually.</summary>
+    public IReadOnlyDictionary<int, int> CurrentWorkingSetsByExerciseId { get; init; } =
+        new Dictionary<int, int>();
+}
+
+/// <summary>A non-strength session already placed in the saved week, which strength must fit beside.</summary>
+public sealed record WeeklyCompanionSlotV2(WorkoutActivityType Activity, DayOfWeek Weekday, bool IsHard, decimal DurationMinutes);
 
 /// <summary>One exercise's sets, reps and effort in the generated session.</summary>
 public sealed record PlannedExercisePrescriptionV2(
@@ -238,7 +278,23 @@ public sealed record PlannedExercisePrescriptionV2(
     decimal? PrescribedLoadKg,
     decimal EstimatedMinutes,
     int? SupersetGroupId,
-    string SelectionReasonCode);
+    string SelectionReasonCode)
+{
+    /// <summary>Ordered reviewed targets: direct before indirect, higher credit first, ties by muscle enum.</summary>
+    public IReadOnlyList<string> PrimaryTargets { get; init; } = [];
+    /// <summary>Reviewed equipment names in ordinal order, so the client can explain the setup.</summary>
+    public IReadOnlyList<string> EquipmentCodes { get; init; } = [];
+    /// <summary>Working sets before the response policy set change, for display.</summary>
+    public int? ResponseBeforeWorkingSets { get; init; }
+    /// <summary>Working sets after the response policy set change, for display.</summary>
+    public int? ResponseAfterWorkingSets { get; init; }
+    /// <summary>Full explanation key produced by the response policy.</summary>
+    public string? ResponseExplanationCode { get; init; }
+    /// <summary>Policy effort target in reps left in reserve, without replacing the prescription dose.</summary>
+    public int? ResponseTargetRir { get; init; }
+    /// <summary>Policy upper effort bound in reps left in reserve.</summary>
+    public int? ResponseMaxRir { get; init; }
+}
 
 /// <summary>The cardio work appended to a strength session, when the plan asks for it.</summary>
 public sealed record CardioFinisherPrescriptionV2(
@@ -261,7 +317,22 @@ public sealed record PlannedSessionV2(
     IReadOnlyList<PlannedExercisePrescriptionV2> Exercises,
     CardioFinisherPrescriptionV2? AttachedFinisher = null,
     CardioIntensityBandV2? CardioIntensity = null,
-    decimal? CardioDistanceKmTarget = null);
+    decimal? CardioDistanceKmTarget = null)
+{
+    /// <summary>The independent timing components that reconcile the returned dose to its total.</summary>
+    public WorkoutTimingBreakdownV2? DurationBreakdown { get; init; }
+}
+
+/// <summary>Delivered strength rows identified by a real date or a flexible split position.</summary>
+public sealed record DeliveredStrengthOccurrenceV2(WeeklyCalendarSlotV2 Slot,
+    IReadOnlyList<PlannedExercisePrescriptionV2> Exercises);
+
+public enum ExposureShortfallV2
+{
+    FewerThanTwoDeliveredOccurrences,
+    MissingReviewedAttribution,
+    InsufficientDeliveredDirectWork
+}
 
 /// <summary>One muscle's accounted sets in the generated week.</summary>
 public sealed record MuscleAccountingEntryV2(
@@ -270,7 +341,10 @@ public sealed record MuscleAccountingEntryV2(
     decimal IndirectSets,
     int MeaningfulDirectDays,
     WeeklyVolumeRange TargetRange,
-    bool MeetsTargetVolume);
+    bool MeetsTargetVolume)
+{
+    public ExposureShortfallV2? ExposureShortfall { get; init; }
+}
 
 /// <summary>The week's volume per muscle, which proves the plan met its budgets.</summary>
 public sealed record MuscleAccountingSummaryV2(
@@ -284,7 +358,11 @@ public sealed record MuscleAccountingSummaryV2(
     int DynamicCoreOccasions,
     bool CoversDirectBiceps,
     bool CoversDirectTriceps,
-    bool CoversDirectHipAbduction);
+    bool CoversDirectHipAbduction)
+{
+    public int StrengthOccurrences { get; init; }
+    public int UnattributedPhysicalWorkingSets { get; init; }
+}
 
 /// <summary>The generated plan with its status and the reasons behind any reduction.</summary>
 public sealed record WorkoutGenerationResultV2(

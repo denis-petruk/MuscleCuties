@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using MuscleCuties.Core.Domain.Cycle;
 using MuscleCuties.Core.Domain.Health;
 using MuscleCuties.Core.Domain.Nutrition;
@@ -30,7 +31,7 @@ public sealed class PostgresNutritionTargetProjectionStore(PostgresDbContext db)
             {
                 await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
                 return new(ServerNutritionTargetRule.GeneralCalories, ServerNutritionTargetRule.GeneralProtein, ServerNutritionTargetRule.GeneralCarbs, ServerNutritionTargetRule.GeneralFats, "GeneralStarting", "nutrition.target_source.general_starting", null, null, null, null, null, false, false,
-                    CyclePhase.Unknown, "cycle.phase.unknown", "nutrition.targets.general_starting");
+                    CyclePhase.Unknown, "cycle.phase.unknown", "nutrition.targets.general_starting", null, string.Empty);
             }
 
             var cycles = await db.CycleLogs.AsNoTracking().Where(x => x.UserId == userId && x.StartDate <= date)
@@ -57,7 +58,7 @@ public sealed class PostgresNutritionTargetProjectionStore(PostgresDbContext db)
             {
                 await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
                 return new(ServerNutritionTargetRule.GeneralCalories, ServerNutritionTargetRule.GeneralProtein, ServerNutritionTargetRule.GeneralCarbs, ServerNutritionTargetRule.GeneralFats, "GeneralStarting", "nutrition.target_source.general_starting", null, null, null, null, null, false, false,
-                    phase, PhaseCode(phase), "nutrition.targets.general_starting");
+                    phase, PhaseCode(phase), "nutrition.targets.general_starting", ParseGoals(profile.NutritionGoalsJson), profile.DietaryTags);
             }
 
             if (!Enum.TryParse<UserGoal>(profile.Goal, true, out var goal) || !Enum.IsDefined(goal))
@@ -67,7 +68,8 @@ public sealed class PostgresNutritionTargetProjectionStore(PostgresDbContext db)
                 return new(unavailable.Calories, unavailable.Protein, unavailable.Carbs, unavailable.Fats,
                     unavailable.Provenance.Source.ToString(), "nutrition.target_source.unavailable", null, null, null, null,
                     null, false, false, phase, PhaseCode(phase),
-                    context.AllowsCyclePhaseTrainingAdjustments ? "nutrition.targets.personalized" : "nutrition.targets.phase_guidance_unavailable");
+                    context.AllowsCyclePhaseTrainingAdjustments ? "nutrition.targets.personalized" : "nutrition.targets.phase_guidance_unavailable",
+                    ParseGoals(profile.NutritionGoalsJson), profile.DietaryTags);
             }
             var pace = profile.WeightGoalPace.Equals("Aggressive", StringComparison.OrdinalIgnoreCase) ? WeightGoalPace.Aggressive : WeightGoalPace.Steady;
             var saved = ParseGoals(profile.NutritionGoalsJson);
@@ -84,14 +86,21 @@ public sealed class PostgresNutritionTargetProjectionStore(PostgresDbContext db)
             return new(result.Calories, result.Protein, result.Carbs, result.Fats, provenance.Source.ToString(), sourceCode, provenance.StartingEnergyCalories,
                 provenance.GoalAdjustmentCalories, provenance.PhaseAdjustmentCalories, provenance.CalculatedCalories,
                 provenance.SavedRequestedCalories, provenance.HasSavedMacroOverride, provenance.SavedRequestDiffersFromShownTarget,
-                phase, PhaseCode(phase), context.AllowsCyclePhaseTrainingAdjustments ? "nutrition.targets.personalized" : "nutrition.targets.phase_guidance_unavailable");
+                phase, PhaseCode(phase), context.AllowsCyclePhaseTrainingAdjustments ? "nutrition.targets.personalized" : "nutrition.targets.phase_guidance_unavailable",
+                saved, profile.DietaryTags);
         }).ConfigureAwait(false);
 
     /// <summary>Reads the stored goals, falling back through the legacy shapes so an older profile still projects a target.</summary>
     private static ProfileNutritionGoals ParseGoals(string json)
     {
+        if (string.IsNullOrWhiteSpace(json))
+            return ProfileNutritionGoals.Empty;
         try { return JsonSerializer.Deserialize<ProfileNutritionGoals>(json) ?? ProfileNutritionGoals.Empty; }
-        catch (JsonException) { return ProfileNutritionGoals.Empty; }
+        catch (JsonException)
+        {
+            Trace.WriteLine("[PostgresNutritionTargetProjectionStore] Malformed NutritionGoalsJson; falling back to empty goals.");
+            return ProfileNutritionGoals.Empty;
+        }
     }
 
     /// <summary>True when the birth date can support the age the projection needs.</summary>

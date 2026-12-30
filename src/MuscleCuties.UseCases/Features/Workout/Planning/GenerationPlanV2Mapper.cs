@@ -15,16 +15,20 @@ public static class GenerationPlanV2Mapper
         "ActivityFrequencyLimitedByAvailableWeekdays";
 
     /// <summary>Normalises a canonical plan's preview, so both the mapping and the canonical paths render the same shape.</summary>
-    public static StrengthPlanPreviewResponseV020 ForCanonicalUse(StrengthPlanPreviewResponseV020 preview)
+    public static StrengthPlanPreviewResponseV020 ForCanonicalUse(StrengthPlanPreviewResponseV020 preview,
+        ExerciseIdentityMap? identity = null)
     {
-        if (preview.Status != "Feasible") return preview;
         if (preview.GenerationV2 is not { } plan) return preview;
+        var anchor = plan.AnchorLocalDate;
         var retainedActivities = (preview.MixedActivitySchedule?.Sessions ?? [])
             .Where(session => !StrengthStyleSelectionRule.IsStrengthStyle((WorkoutActivityType)session.ActivityTypeId) &&
-                !plan.Sessions.Any(generated => generated.ActivityTypeId == session.ActivityTypeId))
+                !(plan.OwnsOptionalCardioAllocation && WorkoutPolicyV2.IsCardioActivitySupportedInV2((WorkoutActivityType)session.ActivityTypeId)) &&
+                !plan.Sessions.Any(generated => generated.ActivityTypeId == session.ActivityTypeId ||
+                    generated.AttachedFinisher?.ActivityTypeId == session.ActivityTypeId))
             .Select((session, index) => new GenerationSessionV2(
                 plan.Sessions.Select(item => item.SessionIndex).DefaultIfEmpty(-1).Max() + index + 1,
-                session.Weekday, plan.Sessions.FirstOrDefault()?.LocalDate ?? default,
+                session.Weekday,
+                anchor is { } day ? DateForWeekday(day, session.Weekday) : plan.Sessions.FirstOrDefault()?.LocalDate ?? default,
                 session.ActivityTypeId, 0, session.DurationMinutes, [])).ToArray();
         if (retainedActivities.Length > 0)
             plan = plan with
@@ -33,20 +37,21 @@ public static class GenerationPlanV2Mapper
                 SessionCount = plan.Sessions.Count + retainedActivities.Length
             };
         var beforeCapacity = plan;
-        plan = LimitWeekToCapacity(plan);
+        plan = LimitWeekToCapacity(plan, anchor);
+        var retainedWeeklyCoverage = ReferenceEquals(plan, beforeCapacity) ? preview.WeeklyCoverage : null;
         var reducedActivities = beforeCapacity.Sessions.GroupBy(session => session.ActivityTypeId)
             .Where(group => group.Count() > plan.Sessions.Count(session => session.ActivityTypeId == group.Key))
             .Select(group => group.Key).ToHashSet();
         var volumeReducedForCapacity = reducedActivities.Count > 0 ||
             !ReferenceEquals(plan, beforeCapacity) &&
             beforeCapacity.Sessions.Count > plan.Sessions.Count;
-        var strength = ToStrengthSessions(plan);
+        var strength = ToStrengthSessions(plan, identity);
         var sessions = plan.Sessions.Select(session =>
         {
             var previous = preview.MixedActivitySchedule?.Sessions.FirstOrDefault(item =>
                 item.ActivityTypeId == session.ActivityTypeId && item.Weekday == session.Weekday);
             return new MixedActivityScheduleSessionV020(session.ActivityTypeId, session.Weekday,
-                session.EstimatedTotalMinutes + (session.AttachedFinisher?.DurationMinutes ?? 0),
+                session.EstimatedTotalMinutes, // already includes a finisher
                 session.Exercises.Count > 0 || previous?.IsHardSession == true,
                 plan.Sessions.Count(other => other.Weekday == session.Weekday && other.SessionIndex <= session.SessionIndex),
                 previous?.OccurrencePrescription);
@@ -92,7 +97,8 @@ public static class GenerationPlanV2Mapper
             AdvisoryCodes = preview.AdvisoryCodes.Concat(plan.AdvisoryCodes).Concat(plan.LimitationCodes)
                 .Distinct(StringComparer.Ordinal).OrderBy(code => code, StringComparer.Ordinal).ToArray(),
             RequiresReducedVolumeAcknowledgment = preview.RequiresReducedVolumeAcknowledgment ||
-                plan.Status == "Limited" || volumeReducedForCapacity
+                plan.Status == "Limited" || volumeReducedForCapacity,
+            WeeklyCoverage = retainedWeeklyCoverage
         };
     }
 
@@ -103,7 +109,7 @@ public static class GenerationPlanV2Mapper
     /// reduction is reported, because the accept path validates this same week and would otherwise
     /// refuse the whole proposal (ProposalMixedScheduleInvalid).
     /// </summary>
-    private static GenerationPlanV2 LimitWeekToCapacity(GenerationPlanV2 plan)
+    private static GenerationPlanV2 LimitWeekToCapacity(GenerationPlanV2 plan, DateOnly? anchor)
     {
         var maxPerDay = MixedActivityWeekScheduleRule.MaximumSessionsPerDay;
         var weekdays = plan.Sessions.Select(session => session.Weekday).Distinct().OrderBy(day => day).ToArray();
@@ -123,7 +129,8 @@ public static class GenerationPlanV2Mapper
         }
 
         // A day holds at most two activities and never the same activity twice. A companion that
-        // lands on a strength day moves to a day with room rather than disappearing.
+        // lands on a strength day moves to a day with room rather than disappearing. Sunday is a
+        // real target, so "not found" must be an explicit absence rather than default(DayOfWeek).
         foreach (var day in sessions.GroupBy(session => session.Weekday)
                      .Where(group => group.Count() > maxPerDay).ToArray())
         {
@@ -131,12 +138,19 @@ public static class GenerationPlanV2Mapper
                 .ThenBy(session => session.SessionIndex).ToArray();
             foreach (var session in ordered.Skip(maxPerDay))
             {
-                var target = weekdays.FirstOrDefault(candidate => candidate != session.Weekday &&
+                DayOfWeek? target = weekdays.Cast<DayOfWeek?>().FirstOrDefault(candidate => candidate != session.Weekday &&
                     sessions.Count(other => other.Weekday == candidate) < maxPerDay &&
                     sessions.All(other => other.Weekday != candidate ||
                         other.ActivityTypeId != session.ActivityTypeId));
-                if (target == default) sessions.Remove(session);
-                else sessions[sessions.IndexOf(session)] = session with { Weekday = target };
+                if (target is null) sessions.Remove(session);
+                else
+                {
+                    // Weekday and local date move together, so no row keeps the old day's date.
+                    var movedDate = anchor is { } reference
+                        ? DateForWeekday(reference, target.Value)
+                        : session.LocalDate.AddDays(((int)target.Value - (int)session.Weekday + 7) % 7);
+                    sessions[sessions.IndexOf(session)] = session with { Weekday = target.Value, LocalDate = movedDate };
+                }
             }
         }
 
@@ -153,16 +167,26 @@ public static class GenerationPlanV2Mapper
         };
     }
 
+    /// <summary>The date a weekday lands on from the account-local anchor, matching the engine's week.</summary>
+    private static DateOnly DateForWeekday(DateOnly reference, DayOfWeek target)
+    {
+        static int Order(DayOfWeek day) => day == DayOfWeek.Sunday ? 7 : (int)day;
+        return reference.AddDays((Order(target) - Order(reference.DayOfWeek) + 7) % 7);
+    }
+
     /// <summary>Maps a generated plan onto the stored plan shape.</summary>
     public static GenerationPlanV2 ToPlan(WorkoutGenerationResultV2 generation,
-        StrengthPlanPreviewSourceV020 source)
+        StrengthPlanPreviewSourceV020 source, DateOnly? anchorLocalDate = null)
     {
+        // ToPlan is the source-backed path; ToStrengthSessions below takes the same map.
         var unilateralIds = source.Catalog.Where(entry => entry.Candidate.UnilateralDoublesTime)
             .Select(entry => entry.Candidate.ExerciseId).ToHashSet();
         return new(generation.Status.ToString(), generation.PolicyVersion, WorkoutPolicyV2.InputContractVersion,
             generation.CatalogVersion, generation.AdaptedSessions.Count, generation.NormalizedPrescriptionHash,
             generation.LimitationCodes, generation.AdvisoryCodes, generation.RuleTrace)
         {
+            // V2 made the placement decision, including when a finisher cannot fit.
+            OwnsOptionalCardioAllocation = true,
             Sessions = generation.AdaptedSessions.Select(session => new GenerationSessionV2(
                 session.SessionIndex, session.Weekday, session.LocalDate, (int)session.Activity,
                 session.GeneralWarmupMinutes, session.EstimatedTotalMinutes,
@@ -177,7 +201,14 @@ public static class GenerationPlanV2Mapper
                     Pattern = exercise.Pattern.ToString(),
                     SlotId = $"v2-{LogicalSlotKey(exercise.Pattern.ToString())}-{session.Exercises.Count(other =>
                         LogicalSlotKey(other.Pattern.ToString()) == LogicalSlotKey(exercise.Pattern.ToString()) &&
-                        other.OrderIndex < exercise.OrderIndex)}"
+                        other.OrderIndex < exercise.OrderIndex)}",
+                    PrimaryTargets = exercise.PrimaryTargets,
+                    EquipmentCodes = exercise.EquipmentCodes,
+                    ResponseBeforeWorkingSets = exercise.ResponseBeforeWorkingSets,
+                    ResponseAfterWorkingSets = exercise.ResponseAfterWorkingSets,
+                    ResponseExplanationCode = exercise.ResponseExplanationCode,
+                    ResponseTargetRir = exercise.ResponseTargetRir,
+                    ResponseMaxRir = exercise.ResponseMaxRir
                 }).ToArray(),
                 session.AttachedFinisher is { } finisher ? new GenerationFinisherV2(
                     (int)finisher.Activity, finisher.DurationMinutes, finisher.IntensityBand.ToString(),
@@ -187,12 +218,14 @@ public static class GenerationPlanV2Mapper
                     code.StartsWith("WeeklyMovementCoverage", StringComparison.Ordinal)))
                 .Distinct(StringComparer.Ordinal).OrderBy(code => code, StringComparer.Ordinal).ToArray(),
             ReadinessAdaptationApplied = generation.ReadinessAdaptationApplied,
-            CoachExplanation = generation.CoachExplanation
+            CoachExplanation = generation.CoachExplanation,
+            AnchorLocalDate = anchorLocalDate
         };
     }
 
     /// <summary>The preview sessions a stored plan produces.</summary>
-    public static IReadOnlyList<StrengthPlanPreviewSessionV020> ToStrengthSessions(GenerationPlanV2 plan) =>
+    public static IReadOnlyList<StrengthPlanPreviewSessionV020> ToStrengthSessions(GenerationPlanV2 plan,
+        ExerciseIdentityMap? identity = null) =>
         plan.Sessions.Where(session => session.Exercises.Count > 0).Select(session =>
             new StrengthPlanPreviewSessionV020("MC-V2", plan.PolicyVersion, session.SessionIndex,
                 session.EstimatedTotalMinutes, session.Exercises.Select(exercise =>
@@ -204,7 +237,15 @@ public static class GenerationPlanV2Mapper
                         (int)(exercise.IsOptional ? StrengthPrescriptionRole.Accessory : StrengthPrescriptionRole.Main), false,
                         exercise.ExerciseId, exercise.ExerciseName, exercise.SelectionReasonCode,
                         plan.PolicyVersion, exercise.WorkingSets, exercise.MinRepetitions,
-                        exercise.MaxRepetitions, exercise.TargetRir, exercise.RestSeconds, [])).ToArray(),
+                        exercise.MaxRepetitions, exercise.TargetRir, exercise.RestSeconds, [])
+                    {
+                        PublicExerciseId = identity?.PublicIdForDefinition(exercise.ExerciseId),
+                        ResponseBeforeWorkingSets = exercise.ResponseBeforeWorkingSets,
+                        ResponseAfterWorkingSets = exercise.ResponseAfterWorkingSets,
+                        ResponseExplanationCode = exercise.ResponseExplanationCode,
+                        ResponseTargetRir = exercise.ResponseTargetRir,
+                        ResponseMaxRir = exercise.ResponseMaxRir
+                    }).ToArray(),
                 [], new Dictionary<string, string>(), session.Weekday)).ToArray();
 
     /// <summary>The key a slot is matched by across plans, so a regenerated plan keeps its identity.</summary>

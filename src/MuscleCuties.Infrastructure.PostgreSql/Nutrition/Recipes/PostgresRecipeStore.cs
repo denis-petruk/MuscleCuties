@@ -30,7 +30,6 @@ public sealed class PostgresRecipeStore(PostgresDbContext db) : IRecipeStore
     public Task<MealTemplateDto> SaveMealTemplateAsync(MealTemplateDto template, CancellationToken cancellationToken = default) =>
         throw new NotSupportedException("A tenant user ID is required when saving meal templates to PostgreSQL.");
 
-    /// <summary>Her meal templates as summaries, newest first.</summary>
     /// <summary>Her meal templates as summaries, newest first, optionally narrowed to one meal type.</summary>
     public Task<IReadOnlyList<MealTemplateDto>> GetMealTemplatesAsync(int? mealType = null, CancellationToken cancellationToken = default) =>
         throw new NotSupportedException("A tenant user ID is required when reading meal templates from PostgreSQL.");

@@ -134,7 +134,7 @@ public static class WorkoutProgressionAndRecoveryV2
                     QualifiesForIncrease(prevSession.Sets, exercise.IsUnilateral, maxReps, targetRir) &&
                     QualifiesForIncrease(latestSession.Sets, exercise.IsUnilateral, maxReps, targetRir);
 
-                if (bothQualifyForIncrease)
+                if (bothQualifyForIncrease && recoveryIsAdequate)
                 {
                     if (increment > 0m)
                     {
@@ -249,13 +249,35 @@ public static class WorkoutProgressionAndRecoveryV2
             ReasonCode: "ConservativeReturnLoadApplied");
     }
 
+    /// <summary>Whole minutes actually completed in the target calendar week, not a weekly target.</summary>
+    public static long? CompletedMinutesThisWeek(WorkoutActivityType activity, DateOnly today,
+        DateOnly target, IReadOnlyList<CardioActualRecordV2>? history)
+    {
+        int start = target.DayNumber - ((int)target.DayOfWeek + 6) % 7;
+        long? seconds = null;
+        foreach (var bout in (history ?? []).Where(row => row.CompletedSessionId is { } id && id != Guid.Empty)
+                     .GroupBy(row => row.CompletedSessionId))
+        {
+            var row = bout.First();
+            if (row.Activity != activity || row.LocalDate.DayNumber < start || row.LocalDate > today ||
+                row.LocalDate.DayNumber >= start + 7 || row.ObservedDurationSeconds is not > 0 ||
+                bout.Any(other => other.Activity != row.Activity || other.LocalDate != row.LocalDate ||
+                    other.ObservedDurationSeconds != row.ObservedDurationSeconds))
+                continue;
+            seconds = (seconds ?? 0L) + row.ObservedDurationSeconds.Value;
+        }
+        return seconds / 60;
+    }
+
     /// <summary>Recommends the next cardio session's length from the recorded history.</summary>
     public static CardioProgressionRecommendationV2 EvaluateCardioProgression(
         WorkoutActivityType activity,
-        IReadOnlyList<CardioActualRecordV2>? history)
+        IReadOnlyList<CardioActualRecordV2>? history, bool allowProgression = true)
     {
+        var seen = new HashSet<Guid>();
         var matching = (history ?? [])
             .Where(h => h.Activity == activity && (h.DurationMinutes is > 0 || h.DistanceKm is > 0m))
+            .Where(h => h.CompletedSessionId is not { } id || id == Guid.Empty || seen.Add(id))
             .OrderBy(h => h.LocalDate)
             .ToArray();
 
@@ -275,7 +297,7 @@ public static class WorkoutProgressionAndRecoveryV2
             : null;
 
         // Gate 82: Adjust one primary variable gradually (e.g., +5 min duration), never a compulsory 10% rule.
-        if (matching.Length >= 2 && latest.DurationMinutes is > 0)
+        if (allowProgression && matching.Length >= 2 && latest.DurationMinutes is > 0)
         {
             var prev = matching[^2];
             if (prev.DurationMinutes == latest.DurationMinutes && (latest.Rpe is null or <= 5))

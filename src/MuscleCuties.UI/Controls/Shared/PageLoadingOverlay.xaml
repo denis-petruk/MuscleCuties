@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<ContentView
+    x:Class="MuscleCuties.UI.Controls.Shared.PageLoadingOverlay"
+    x:Name="OverlayRoot"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:loc="clr-namespace:MuscleCuties.UI.Services.Localization"
+    xmlns:shared="clr-namespace:MuscleCuties.UI.Controls.Shared"
+    VerticalOptions="End"
+    IsVisible="False">
+
+    <!-- Only a failed first load shows anything: one card at the bottom, over the page's own layout. -->
+    <Border
+        x:Name="ErrorCard"
+        x:DataType="shared:PageLoadingOverlay"
+        Style="{StaticResource CardPrimary}"
+        Margin="{StaticResource UiInsets16}"
+        MaximumWidthRequest="{StaticResource PageContentMaxWidth}">
+        <VerticalStackLayout Spacing="{StaticResource UiSpaceControl}">
+            <Label
+                Text="{Binding ErrorMessage, Source={x:Reference OverlayRoot}}"
+                Style="{StaticResource BodyLabel}"
+                LineBreakMode="WordWrap" />
+            <Button
+                Text="{loc:LocalizedText Dashboard_Shared_Retry}"
+                Command="{Binding EffectiveRetryCommand, Source={x:Reference OverlayRoot}}"
+                IsVisible="{Binding HasRetryCommand, Source={x:Reference OverlayRoot}}"
+                Style="{StaticResource ButtonPrimary}"
+                SemanticProperties.Description="{loc:LocalizedText Dashboard_Shared_RetryLoadingDataA11y}" />
+            <Button
+                Text="{loc:LocalizedText Common_Back}"
+                Command="{Binding BackCommand, Source={x:Reference OverlayRoot}}"
+                IsVisible="{Binding HasBackCommand, Source={x:Reference OverlayRoot}}"
+                Style="{StaticResource ButtonSecondary}" />
+        </VerticalStackLayout>
+    </Border>
+</ContentView>

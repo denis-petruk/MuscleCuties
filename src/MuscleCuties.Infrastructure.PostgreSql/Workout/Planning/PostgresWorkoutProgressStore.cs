@@ -93,12 +93,7 @@ public sealed class PostgresWorkoutProgressStore(PostgresDbContext context) : IW
 
     /// <summary>Credits a finished planned session to the progress figures.</summary>
     internal static async Task CreditPlannedSessionAsync(PostgresDbContext context, Guid userId,
-        WorkoutSessionLogRecord session, DateTime nowUtc, CancellationToken cancellationToken) =>
-        await CreditAsync(context, userId, null, null, session.Id, nowUtc, cancellationToken).ConfigureAwait(false);
-
-    /// <summary>Adds one day's credit to the progress rows.</summary>
-    private static async Task CreditAsync(PostgresDbContext context, Guid userId, DateOnly? recordedDate,
-        Guid? sourceWorkoutLogId, Guid? sourceSessionId, DateTime nowUtc, CancellationToken cancellationToken)
+        WorkoutSessionLogRecord session, DateTime nowUtc, CancellationToken cancellationToken)
     {
         await WorkoutSessionAccountLock.AcquireAsync(context, userId, cancellationToken).ConfigureAwait(false);
         var state = await context.WorkoutAccountPlanningStates.SingleOrDefaultAsync(row => row.UserId == userId,
@@ -107,7 +102,7 @@ public sealed class PostgresWorkoutProgressStore(PostgresDbContext context) : IW
             throw new InvalidOperationException("Refresh the account timezone before completing this workout.");
         var zone = TimeZoneInfo.FindSystemTimeZoneById(zoneId);
         var localDate = WorkoutAccountCalendarRule.LocalDate(new DateTimeOffset(nowUtc, TimeSpan.Zero), zone);
-        if ((recordedDate is not null && recordedDate != localDate) || await context.WorkoutCompletionDayCredits.AnyAsync(
+        if (await context.WorkoutCompletionDayCredits.AnyAsync(
                 row => row.UserId == userId && row.LocalDate == localDate, cancellationToken).ConfigureAwait(false))
             return;
         context.WorkoutCompletionDayCredits.Add(new WorkoutCompletionDayCreditRecord
@@ -115,8 +110,7 @@ public sealed class PostgresWorkoutProgressStore(PostgresDbContext context) : IW
             Id = Guid.NewGuid(),
             UserId = userId,
             LocalDate = localDate,
-            SourceWorkoutLogId = sourceWorkoutLogId,
-            SourceSessionId = sourceSessionId,
+            SourceSessionId = session.Id,
             AcceptedAtUtc = nowUtc,
             TimeZoneId = zoneId,
             TimeZoneVersion = state.TimeZoneVersion
@@ -137,7 +131,6 @@ public sealed class PostgresWorkoutProgressStore(PostgresDbContext context) : IW
             var profile = await context.UserProfiles.SingleAsync(row => row.UserId == userId, cancellationToken).ConfigureAwait(false);
             profile.TrainingExperienceLevel = promoted.ToString();
             await context.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
-
         }
     }
 }

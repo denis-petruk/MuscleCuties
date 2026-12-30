@@ -1,4 +1,5 @@
 using System.Data;
+using System.Diagnostics;
 using System.Text;
 
 namespace MuscleCuties.Infrastructure.PostgreSql.Persistence;
@@ -7,7 +8,8 @@ namespace MuscleCuties.Infrastructure.PostgreSql.Persistence;
 public sealed record MigrationScriptDefinition(
     int Version,
     string ScriptName,
-    string ResourceName);
+    string ResourceName,
+    bool RunsOutsideTransaction = false);
 
 /// <summary>What one script did: applied, skipped as already applied, or failed with the reason.</summary>
 public sealed record MigrationExecutionResult(
@@ -36,8 +38,10 @@ public sealed class AppliedMigrationRecord
 }
 
 /// <summary>
-/// Ordered versioned PostgreSQL migration executor with advisory lock protection,
-/// SHA-256 checksum verification, and non-destructive schema evolution.
+/// Ordered versioned PostgreSQL migration executor with SHA-256 checksum verification and
+/// non-destructive schema evolution. A pass holds a session advisory lock for its whole duration, so a deploy,
+/// a retry and a manual run on one database serialise instead of applying the same script twice. Scripts that
+/// build indexes concurrently run outside a transaction, one statement at a time.
 ///
 /// Version 0 is a frozen model baseline generated from the EF model. It runs only when
 /// the database has no application tables, so a fresh environment can be provisioned
@@ -48,6 +52,12 @@ public sealed class AppliedMigrationRecord
 public static class PostgresSchemaMigrations
 {
     public const string MigrationsTableName = "ops.schema_migrations";
+
+    /// <summary>Advisory lock key that serialises every migration pass on one database.</summary>
+    private const long MigrationAdvisoryLockKey = 70_620_261_205_180;
+
+    /// <summary>How long a second runner waits for the first before failing, so a deploy reports contention instead of hanging.</summary>
+    private static readonly TimeSpan MigrationLockTimeout = TimeSpan.FromSeconds(30);
 
     private const string MigrationsTableSql = """
         CREATE SCHEMA IF NOT EXISTS app;
@@ -131,6 +141,42 @@ public static class PostgresSchemaMigrations
     public const string MaintenanceAuditCallerResourceName =
         "MuscleCuties.Infrastructure.PostgreSql.Persistence.Schema.014_maintenance_audit_caller.sql";
 
+    public const string PhotoPublicationCleanupResourceName =
+        "MuscleCuties.Infrastructure.PostgreSql.Persistence.Schema.015_photo_publication_cleanup.sql";
+
+    public const string DashboardAndOpenSessionIndexesResourceName =
+        "MuscleCuties.Infrastructure.PostgreSql.Persistence.Schema.016_dashboard_and_open_session_indexes.sql";
+
+    public const string AbandonedUploadIntentSweepResourceName =
+        "MuscleCuties.Infrastructure.PostgreSql.Persistence.Schema.017_abandoned_photo_upload_intent_sweep.sql";
+
+    public const string PhotoPublicationReceiptResourceName =
+        "MuscleCuties.Infrastructure.PostgreSql.Persistence.Schema.018_photo_publication_receipt.sql";
+
+    public const string AccountDeletionAuditResourceName =
+        "MuscleCuties.Infrastructure.PostgreSql.Persistence.Schema.019_account_deletion_audit.sql";
+
+    public const string WorkoutWeekdaysAnsweredResourceName =
+        "MuscleCuties.Infrastructure.PostgreSql.Persistence.Schema.020_workout_weekdays_answered.sql";
+
+    public const string RollingPlanResourceName =
+        "MuscleCuties.Infrastructure.PostgreSql.Persistence.Schema.021_rolling_plan.sql";
+
+    public const string OccurrencePrescriptionResourceName =
+        "MuscleCuties.Infrastructure.PostgreSql.Persistence.Schema.022_occurrence_prescription_adjustments.sql";
+
+    public const string FoodEntryCatalogLinkResourceName =
+        "MuscleCuties.Infrastructure.PostgreSql.Persistence.Schema.024_food_entry_catalog_link.sql";
+
+    public const string CatalogSeedStampResourceName =
+        "MuscleCuties.Infrastructure.PostgreSql.Persistence.Schema.025_catalog_seed_stamp.sql";
+
+    public const string FoodProductsResourceName =
+        "MuscleCuties.Infrastructure.PostgreSql.Persistence.Schema.026_food_products.sql";
+
+    public const string SharedFoodsResourceName =
+        "MuscleCuties.Infrastructure.PostgreSql.Persistence.Schema.027_shared_foods.sql";
+
     public static readonly MigrationScriptDefinition BaselineScript =
         new(0, "000_model_baseline.sql", BaselineScriptResourceName);
 
@@ -149,7 +195,22 @@ public static class PostgresSchemaMigrations
         new(11, "011_pain_reassessment_timestamps.sql", PainReassessmentTimestampsResourceName),
         new(12, "012_drop_food_sync_logs.sql", DropFoodSyncLogsResourceName),
         new(13, "013_maintenance_audit.sql", MaintenanceAuditResourceName),
-        new(14, "014_maintenance_audit_caller.sql", MaintenanceAuditCallerResourceName)
+        new(14, "014_maintenance_audit_caller.sql", MaintenanceAuditCallerResourceName),
+        new(15, "015_photo_publication_cleanup.sql", PhotoPublicationCleanupResourceName),
+        new(16, "016_dashboard_and_open_session_indexes.sql", DashboardAndOpenSessionIndexesResourceName,
+            RunsOutsideTransaction: true),
+        new(17, "017_abandoned_photo_upload_intent_sweep.sql", AbandonedUploadIntentSweepResourceName),
+        new(18, "018_photo_publication_receipt.sql", PhotoPublicationReceiptResourceName),
+        new(19, "019_account_deletion_audit.sql", AccountDeletionAuditResourceName),
+        new(20, "020_workout_weekdays_answered.sql", WorkoutWeekdaysAnsweredResourceName),
+        new(21, "021_rolling_plan.sql", RollingPlanResourceName),
+        new(22, "022_occurrence_prescription_adjustments.sql", OccurrencePrescriptionResourceName),
+        new(23, "023_legacy_rolling_plan_provisioning.sql",
+            "MuscleCuties.Infrastructure.PostgreSql.Persistence.Schema.023_legacy_rolling_plan_provisioning.sql"),
+        new(24, "024_food_entry_catalog_link.sql", FoodEntryCatalogLinkResourceName),
+        new(25, "025_catalog_seed_stamp.sql", CatalogSeedStampResourceName),
+        new(26, "026_food_products.sql", FoodProductsResourceName),
+        new(27, "027_shared_foods.sql", SharedFoodsResourceName)
     ];
 
     /// <summary>
@@ -158,13 +219,43 @@ public static class PostgresSchemaMigrations
     /// </summary>
     public static IReadOnlyList<MigrationScriptDefinition> Scripts => OrderedScripts;
 
-    /// <summary>Applies the pending schema migrations.</summary>
+    /// <summary>
+    ///     Applies the pending schema migrations, one runner at a time: the pass holds a session advisory lock,
+    ///     so a second deploy, retry or manual run waits instead of reading the ledger before the first has
+    ///     written it.
+    /// </summary>
     public static async Task<SchemaMigrationSummary> ApplyMigrationsAsync(
         PostgresDbContext context,
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(context);
 
+        var connection = (NpgsqlConnection)context.Database.GetDbConnection();
+        var openedHere = connection.State != ConnectionState.Open;
+        if (openedHere)
+            await connection.OpenAsync(cancellationToken).ConfigureAwait(false);
+
+        var lockAcquired = false;
+        try
+        {
+            await AcquireMigrationLockAsync(connection, cancellationToken).ConfigureAwait(false);
+            lockAcquired = true;
+            return await ApplyMigrationsCoreAsync(context, cancellationToken).ConfigureAwait(false);
+        }
+        finally
+        {
+            if (lockAcquired)
+                await ReleaseMigrationLockAsync(connection).ConfigureAwait(false);
+            if (openedHere)
+                await context.Database.CloseConnectionAsync().ConfigureAwait(false);
+        }
+    }
+
+    /// <summary>The migration pass itself, run while the caller holds the advisory lock.</summary>
+    private static async Task<SchemaMigrationSummary> ApplyMigrationsCoreAsync(
+        PostgresDbContext context,
+        CancellationToken cancellationToken)
+    {
         // 1. Ensure migration tracking infrastructure, base schemas and grant roles exist.
         await ExecuteRawSqlAsync(context, MigrationsTableSql, cancellationToken).ConfigureAwait(false);
 
@@ -173,6 +264,19 @@ public static class PostgresSchemaMigrations
             .SqlQueryRaw<AppliedMigrationRecord>("SELECT version as \"Version\", script_name as \"ScriptName\", checksum_sha256 as \"ChecksumSha256\", applied_at_utc as \"AppliedAtUtc\" FROM ops.schema_migrations ORDER BY version")
             .ToListAsync(cancellationToken)
             .ConfigureAwait(false);
+
+        // Never fill a hole behind a later recorded version or reinterpret an unknown ledger entry.
+        // Legacy model-first installs may have no baseline receipt; numbered scripts still start at 1.
+        var expectedNumber = 1;
+        foreach (var entry in appliedList)
+        {
+            var expected = entry.Version == 0 ? BaselineScript
+                : entry.Version == expectedNumber && expectedNumber <= OrderedScripts.Count
+                    ? OrderedScripts[expectedNumber++ - 1] : null;
+            if (expected is null || expected.Version != entry.Version ||
+                !string.Equals(expected.ScriptName, entry.ScriptName, StringComparison.Ordinal))
+                throw new InvalidOperationException($"Unexpected migration ledger entry at version {entry.Version}.");
+        }
 
         var appliedByVersion = appliedList.ToDictionary(r => r.Version);
         var results = new List<MigrationExecutionResult>();
@@ -251,21 +355,39 @@ public static class PostgresSchemaMigrations
                 continue;
             }
 
-            // Apply new migration in serializable transaction
-            await context.Database.CreateExecutionStrategy().ExecuteAsync(async () =>
+            if (script.RunsOutsideTransaction)
             {
-                await using var transaction = await context.Database.BeginTransactionAsync(
-                    IsolationLevel.Serializable, cancellationToken).ConfigureAwait(false);
-
-                await ExecuteRawSqlAsync(context, sqlContent, cancellationToken).ConfigureAwait(false);
+                // A concurrent build cannot run inside a transaction block, and a command carrying several
+                // statements is an implicit transaction, so each statement runs on its own. The build is bounded
+                // by the table, not by the command timeout, and the ledger row is written last: an interrupted
+                // pass re-runs the script, which repairs the INVALID index a cancelled build leaves behind.
+                foreach (var statement in SplitStatements(sqlContent))
+                    await ExecuteRawSqlAsync(context, statement, cancellationToken, commandTimeoutSeconds: 0)
+                        .ConfigureAwait(false);
 
                 await context.Database.ExecuteSqlRawAsync(
                     "INSERT INTO ops.schema_migrations (version, script_name, checksum_sha256, applied_at_utc) VALUES ({0}, {1}, {2}, now())",
                     new object[] { script.Version, script.ScriptName, checksum },
                     cancellationToken).ConfigureAwait(false);
+            }
+            else
+            {
+                // Apply new migration in serializable transaction
+                await context.Database.CreateExecutionStrategy().ExecuteAsync(async () =>
+                {
+                    await using var transaction = await context.Database.BeginTransactionAsync(
+                        IsolationLevel.Serializable, cancellationToken).ConfigureAwait(false);
 
-                await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
-            }).ConfigureAwait(false);
+                    await ExecuteRawSqlAsync(context, sqlContent, cancellationToken).ConfigureAwait(false);
+
+                    await context.Database.ExecuteSqlRawAsync(
+                        "INSERT INTO ops.schema_migrations (version, script_name, checksum_sha256, applied_at_utc) VALUES ({0}, {1}, {2}, now())",
+                        new object[] { script.Version, script.ScriptName, checksum },
+                        cancellationToken).ConfigureAwait(false);
+
+                    await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
+                }).ConfigureAwait(false);
+            }
 
             currentVersion = script.Version;
             newlyAppliedCount++;
@@ -322,8 +444,125 @@ public static class PostgresSchemaMigrations
         return Convert.ToHexStringLower(SHA256.HashData(bytes));
     }
 
-    /// <summary>Runs a script's SQL as one transaction, so a failing statement leaves the schema at the previous version.</summary>
-    private static async Task ExecuteRawSqlAsync(PostgresDbContext context, string sql, CancellationToken cancellationToken)
+    /// <summary>Waits for the migration advisory lock, failing once the wait budget is spent.</summary>
+    private static async Task AcquireMigrationLockAsync(NpgsqlConnection connection, CancellationToken cancellationToken)
+    {
+        var deadline = DateTimeOffset.UtcNow + MigrationLockTimeout;
+        while (true)
+        {
+            await using var command = connection.CreateCommand();
+            command.CommandText = "SELECT pg_try_advisory_lock(@lock_key)";
+            command.Parameters.AddWithValue("lock_key", MigrationAdvisoryLockKey);
+            if (await command.ExecuteScalarAsync(cancellationToken).ConfigureAwait(false) is true)
+                return;
+
+            if (DateTimeOffset.UtcNow >= deadline)
+                throw new InvalidOperationException(
+                    "Another schema migration is still running on this database. Wait for it to finish and retry; " +
+                    "two concurrent passes can apply the same script twice.");
+
+            await Task.Delay(TimeSpan.FromMilliseconds(250), cancellationToken).ConfigureAwait(false);
+        }
+    }
+
+    /// <summary>Releases the advisory lock. A session that is already gone released it with the session.</summary>
+    private static async Task ReleaseMigrationLockAsync(NpgsqlConnection connection)
+    {
+        try
+        {
+            if (connection.State != ConnectionState.Open)
+                return;
+
+            await using var command = connection.CreateCommand();
+            command.CommandText = "SELECT pg_advisory_unlock(@lock_key)";
+            command.Parameters.AddWithValue("lock_key", MigrationAdvisoryLockKey);
+            await command.ExecuteScalarAsync().ConfigureAwait(false);
+        }
+        catch (Exception exception) when (exception is not OperationCanceledException)
+        {
+            // Releasing must not mask the migration's own failure.
+            Trace.WriteLine($"PostgresSchemaMigrations: advisory unlock skipped ({exception.GetType().Name}).");
+        }
+    }
+
+    /// <summary>
+    ///     Splits a script into single statements, which concurrent index builds require: a command holding
+    ///     several statements runs as one implicit transaction. Comments and string literals are skipped while
+    ///     looking for a boundary, because a semicolon inside either is not one — the first version split on every
+    ///     semicolon and turned a sentence in the 015 header into a statement. Scripts that run this way hold plain
+    ///     DDL: a dollar-quoted body is not supported and must not be added to one.
+    /// </summary>
+    private static IEnumerable<string> SplitStatements(string sql)
+    {
+        var statement = new StringBuilder();
+        var index = 0;
+        while (index < sql.Length)
+        {
+            var character = sql[index];
+            if (character == '-' && index + 1 < sql.Length && sql[index + 1] == '-')
+            {
+                var lineEnd = sql.IndexOf('\n', index);
+                if (lineEnd < 0)
+                    break;
+                index = lineEnd + 1;
+                continue;
+            }
+
+            if (character == '/' && index + 1 < sql.Length && sql[index + 1] == '*')
+            {
+                var commentEnd = sql.IndexOf("*/", index + 2, StringComparison.Ordinal);
+                index = commentEnd < 0 ? sql.Length : commentEnd + 2;
+                continue;
+            }
+
+            if (character == '\'')
+            {
+                statement.Append(character);
+                index++;
+                while (index < sql.Length)
+                {
+                    statement.Append(sql[index]);
+                    if (sql[index] != '\'')
+                    {
+                        index++;
+                        continue;
+                    }
+
+                    if (index + 1 < sql.Length && sql[index + 1] == '\'')
+                    {
+                        statement.Append(sql[index + 1]);
+                        index += 2;
+                        continue;
+                    }
+
+                    index++;
+                    break;
+                }
+
+                continue;
+            }
+
+            if (character != ';')
+            {
+                statement.Append(character);
+                index++;
+                continue;
+            }
+
+            var boundary = statement.ToString().Trim();
+            if (boundary.Length > 0)
+                yield return boundary;
+            statement.Clear();
+            index++;
+        }
+
+        var trailing = statement.ToString().Trim();
+        if (trailing.Length > 0)
+            yield return trailing;
+    }
+
+    private static async Task ExecuteRawSqlAsync(PostgresDbContext context, string sql, CancellationToken cancellationToken,
+        int? commandTimeoutSeconds = null)
     {
         var connection = (NpgsqlConnection)context.Database.GetDbConnection();
         if (connection.State != ConnectionState.Open)
@@ -331,6 +570,8 @@ public static class PostgresSchemaMigrations
 
         await using var command = connection.CreateCommand();
         command.CommandText = sql;
+        if (commandTimeoutSeconds is { } seconds)
+            command.CommandTimeout = seconds;
         await command.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false);
     }
 }

@@ -4,89 +4,163 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Contact MuscleCuties support / Поддержка MuscleCuties.">
+  <meta name="theme-color" content="#fffaf6" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#362a3b" media="(prefers-color-scheme: dark)">
+  <link rel="canonical" href="https://musclecuties.app/support">
+  <link rel="alternate" hreflang="en" href="https://musclecuties.app/support?lang=en">
+  <link rel="alternate" hreflang="ru" href="https://musclecuties.app/support?lang=ru">
+  <link rel="alternate" hreflang="x-default" href="https://musclecuties.app/support">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MuscleCuties">
+  <meta property="og:title" content="MuscleCuties Support">
+  <meta property="og:description" content="Contact MuscleCuties support about sign-in, account deletion or a bug.">
+  <meta property="og:url" content="https://musclecuties.app/support">
+  <meta property="og:image" content="https://musclecuties.app/assets/app-preview.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="The MuscleCuties kitten pressing a barbell beside the words Heavy weights. Soft paws.">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="ru_RU">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="MuscleCuties Support">
+  <meta name="twitter:description" content="Contact MuscleCuties support about sign-in, account deletion or a bug.">
+  <meta name="twitter:image" content="https://musclecuties.app/assets/app-preview.jpg">
   <title>MuscleCuties — Support / Поддержка</title>
   <link rel="icon" type="image/png" href="assets/app-icon.png">
-  <link rel="stylesheet" href="site.css">
+  <link rel="preload" href="assets/Nunito-Regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/Literata-SemiBold.woff2" as="font" type="font/woff2" crossorigin>
+  <script src="lang-init.js"></script>
+  <link rel="stylesheet" href="site.css?v=2e2027a641">
   <script src="site.js" defer></script>
 </head>
 <body>
   <a class="skip-link ui-en" lang="en" href="#content-en">Skip to content</a>
   <a class="skip-link ui-ru" lang="ru" href="#content-ru">Перейти к содержанию</a>
   <div class="container">
-    <header id="page-top">
-      <a class="brand" href="index.html"><img src="assets/app-icon.png" width="40" height="40" alt="">MuscleCuties</a>
-      <nav class="site-nav">
-        <a href="privacy.html"><span class="ui-en" lang="en">Privacy</span> <span class="ui-ru" lang="ru">Конфиденциальность</span></a>
-        <a href="terms.html"><span class="ui-en" lang="en">Terms</span> <span class="ui-ru" lang="ru">Условия</span></a>
-        <a href="support.html" aria-current="page"><span class="ui-en" lang="en">Support</span> <span class="ui-ru" lang="ru">Поддержка</span></a>
+    <header class="site-header">
+      <a class="brand" translate="no" href="/"><svg role="img" aria-label="MuscleCuties" width="236" height="34"><use href="assets/icons.svg#wordmark"/></svg></a>
+      <nav class="site-nav" aria-label="Main">
+        <a href="/privacy"><span class="ui-en" lang="en">Privacy</span> <span class="ui-ru" lang="ru">Конфиденциальность</span></a>
+        <a href="/terms"><span class="ui-en" lang="en">Terms</span> <span class="ui-ru" lang="ru">Условия</span></a>
+        <a href="/support" aria-current="page"><span class="ui-en" lang="en">Support</span> <span class="ui-ru" lang="ru">Поддержка</span></a>
       </nav>
-      <div class="lang-switcher">
-        <button type="button" lang="en" id="btn-en" class="lang-btn" aria-pressed="true" onclick="setLanguage('en')">English</button>
-        <button type="button" lang="ru" id="btn-ru" class="lang-btn" aria-pressed="false" onclick="setLanguage('ru')">Русский</button>
+      <div class="lang-switcher" role="group" aria-label="Language / Язык">
+        <button type="button" lang="en" id="btn-en" class="lang-btn" aria-pressed="true" data-lang="en" aria-label="English"><span class="language-name">English</span><span class="language-code">EN</span></button>
+        <button type="button" lang="ru" id="btn-ru" class="lang-btn" aria-pressed="false" data-lang="ru" aria-label="Русский"><span class="language-name">Русский</span><span class="language-code">RU</span></button>
       </div>
+      <p class="visually-hidden" id="lang-status" role="status"></p>
     </header>
-    <main tabindex="-1" lang="en" id="content-en" class="document support">
-      <div class="document-opening">
-        <h1>MuscleCuties Support</h1>
-        <img class="pose pose-wave" src="assets/pose-wave.jpg" width="245" height="326" alt="" decoding="async">
+    <main class="landing doc support">
+      <div id="content-en" lang="en" tabindex="-1">
+        <section class="doc-hero">
+          <div>
+            <h1>MuscleCuties Support</h1>
+            <p>App inquiries, sign-in or account-deletion assistance, and bug reports.</p>
+            <p class="address"><a href="mailto:deniska.petruk@icloud.com">deniska.petruk@icloud.com</a></p>
+            <p class="copy-row"><button type="button" class="copy-email" data-copy="deniska.petruk@icloud.com" hidden><span class="copy-idle">Copy address</span><span class="copy-done">Copied</span></button><span class="visually-hidden" aria-live="polite" data-copy-status></span></p>
+          </div>
+          <img class="kitten" src="assets/kitten_mail-a8252811f9.webp" alt="" width="880" height="880" decoding="async" fetchpriority="high" data-asset-slot="support-hero">
+        </section>
+        <div class="board">
+          <section class="compose">
+            <h2>Write to us</h2>
+            <p class="needs-js" id="topic-en">What is it about?</p>
+            <div class="chips needs-js" role="group" aria-labelledby="topic-en"><button type="button" data-topic aria-pressed="false">Something is broken</button><button type="button" data-topic aria-pressed="false">Sign-in</button><button type="button" data-topic aria-pressed="false">Deleting my account</button><button type="button" data-topic aria-pressed="false">Something else</button></div>
+            <p>The letter opens with a short form: app version, iOS version, what you were doing, and steps to reproduce the issue.</p>
+            <a class="primary-action" href="mailto:deniska.petruk@icloud.com?subject=MuscleCuties&amp;body=App%20version%3A%20%0D%0AiOS%20version%3A%20%0D%0AWhat%20I%20was%20doing%3A%20%0D%0ASteps%20to%20repeat%20it%3A%20%0D%0A">Email support</a>
+            <p class="note">A screenshot is optional. Please do not email passwords, verification codes, health records, or personal photos.</p>
+          </section>
+          <section class="answer">
+            <h2>When we reply</h2>
+            <p class="figure"><b>1–2</b> business days</p>
+            <ol class="week" aria-hidden="true"><li>Mo</li><li>Tu</li><li>We</li><li>Th</li><li>Fr</li><li class="off">Sa</li><li class="off">Su</li></ol>
+            <p>We read support email Monday through Friday, 9:00&nbsp;AM &ndash; 5:00&nbsp;PM EST. Account deletion and security come first.</p>
+          </section>
+          <section class="wide remove">
+            <div>
+              <h2>Delete your account</h2>
+              <p>You can permanently delete your account and all associated profile, cycle, workout, and photo records directly in the app at any time. If you cannot access the app or have questions about your stored data, email us from your registered email address.</p>
+            </div>
+            <div class="screen">
+              <p>Open the You tab and scroll to the bottom.</p>
+              <p class="press">Delete Account and Data</p>
+              <ul class="tabs" aria-hidden="true"><li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#home"/></svg>Today</li><li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#calendar"/></svg>Cycle</li><li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#dumbbell"/></svg>Train</li><li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#apple"/></svg>Nutrition</li><li class="on"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#user"/></svg>You</li></ul>
+            </div>
+          </section>
+          <section class="answer">
+            <h2>Eligibility &amp; medical notice</h2>
+            <p class="figure"><b>18+</b></p>
+            <p>MuscleCuties is intended strictly for individuals aged 18 and older. The app provides informational wellness and fitness guidance only; it does not provide medical diagnosis, treatment, or rehabilitation. Please consult a licensed healthcare professional for any medical concerns.</p>
+          </section>
+          <section>
+            <h2>Related information</h2>
+            <ul class="links"><li><a href="/privacy"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#lock"/></svg><span>Privacy Policy</span></a></li><li><a href="/terms"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#book"/></svg><span>Terms of Use</span></a></li><li><a href="/health"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#heart"/></svg><span>Health Disclaimer</span></a></li></ul>
+          </section>
+        </div>
       </div>
-      <a class="primary-action" href="mailto:support@example.org">
-        <svg aria-hidden="true" focusable="false" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <path d="M5.25 4H18.75C20.483 4 21.8992 5.35645 21.9949 7.06558L22 7.25V16.75C22 18.483 20.6435 19.8992 18.9344 19.9949L18.75 20H5.25C3.51697 20 2.10075 18.6435 2.00514 16.9344L2 16.75V7.25C2 5.51697 3.35645 4.10075 5.06558 4.00514L5.25 4H18.75H5.25ZM20.5 9.373L12.3493 13.6637C12.1619 13.7623 11.9431 13.7764 11.7468 13.706L11.6507 13.6637L3.5 9.374V16.75C3.5 17.6682 4.20711 18.4212 5.10647 18.4942L5.25 18.5H18.75C19.6682 18.5 20.4212 17.7929 20.4942 16.8935L20.5 16.75V9.373ZM18.75 5.5H5.25C4.33183 5.5 3.57881 6.20711 3.5058 7.10647L3.5 7.25V7.679L12 12.1525L20.5 7.678V7.25C20.5 6.33183 19.7929 5.57881 18.8935 5.5058L18.75 5.5Z" fill="currentColor"/>
-        </svg>
-        Email support
-      </a>
-      <p>Email <a href="mailto:support@example.org">support@example.org</a> for app inquiries, sign-in or account-deletion assistance, or bug reports.</p>
-      <p>To help us diagnose an issue quickly, please include your app version, iOS version, a brief description of what you were doing, and steps to reproduce the issue. A screenshot is optional. Please do not email passwords, verification codes, health records, or personal photos.</p>
-      
-      <div class="highlight-card">
-        <p><strong>Support hours &amp; response expectations:</strong> Support inquiries are monitored Monday through Friday, 9:00 AM &ndash; 5:00 PM EST. You can typically expect a response within 1 to 2 business days. Inquiries regarding account deletion and security are prioritized promptly.</p>
+
+      <div id="content-ru" lang="ru" tabindex="-1">
+        <section class="doc-hero">
+          <div>
+            <h1>Поддержка MuscleCuties</h1>
+            <p>Вопросы о приложении, вход, удаление аккаунта и сообщения о проблемах.</p>
+            <p class="address"><a href="mailto:deniska.petruk@icloud.com">deniska.petruk@icloud.com</a></p>
+            <p class="copy-row"><button type="button" class="copy-email" data-copy="deniska.petruk@icloud.com" hidden><span class="copy-idle">Скопировать адрес</span><span class="copy-done">Скопировано</span></button><span class="visually-hidden" aria-live="polite" data-copy-status></span></p>
+          </div>
+          <img class="kitten" src="assets/kitten_mail-a8252811f9.webp" alt="" width="880" height="880" decoding="async" fetchpriority="high" data-asset-slot="support-hero">
+        </section>
+        <div class="board">
+          <section class="compose">
+            <h2>Написать нам</h2>
+            <p class="needs-js" id="topic-ru">О чём письмо?</p>
+            <div class="chips needs-js" role="group" aria-labelledby="topic-ru"><button type="button" data-topic aria-pressed="false">Что-то сломалось</button><button type="button" data-topic aria-pressed="false">Вход</button><button type="button" data-topic aria-pressed="false">Удаление аккаунта</button><button type="button" data-topic aria-pressed="false">Другое</button></div>
+            <p>В письме уже будет короткая анкета: версия приложения, версия iOS, что вы делали и шаги, чтобы повторить проблему.</p>
+            <a class="primary-action" href="mailto:deniska.petruk@icloud.com?subject=MuscleCuties&amp;body=%D0%92%D0%B5%D1%80%D1%81%D0%B8%D1%8F%20%D0%BF%D1%80%D0%B8%D0%BB%D0%BE%D0%B6%D0%B5%D0%BD%D0%B8%D1%8F%3A%20%0D%0A%D0%92%D0%B5%D1%80%D1%81%D0%B8%D1%8F%20iOS%3A%20%0D%0A%D0%A7%D1%82%D0%BE%20%D0%BF%D1%80%D0%BE%D0%B8%D1%81%D1%85%D0%BE%D0%B4%D0%B8%D0%BB%D0%BE%3A%20%0D%0A%D0%A8%D0%B0%D0%B3%D0%B8%2C%20%D1%87%D1%82%D0%BE%D0%B1%D1%8B%20%D0%BF%D0%BE%D0%B2%D1%82%D0%BE%D1%80%D0%B8%D1%82%D1%8C%3A%20%0D%0A">Написать в поддержку</a>
+            <p class="note">Скриншот по желанию. Пожалуйста, не присылайте пароли, коды подтверждения, медицинские данные или личные фотографии.</p>
+          </section>
+          <section class="answer">
+            <h2>Когда ответим</h2>
+            <p class="figure"><b>1–2</b> рабочих дня</p>
+            <ol class="week" aria-hidden="true"><li>Пн</li><li>Вт</li><li>Ср</li><li>Чт</li><li>Пт</li><li class="off">Сб</li><li class="off">Вс</li></ol>
+            <p>Читаем почту с понедельника по пятницу с 9:00 до 17:00 EST. Удаление аккаунта и безопасность рассматриваем в первую очередь.</p>
+          </section>
+          <section class="wide remove">
+            <div>
+              <h2>Удалить аккаунт</h2>
+              <p>Вы можете в любое время безвозвратно удалить свой аккаунт и все связанные данные профиля, цикла, тренировок и фотографий прямо в приложении. Если доступа к приложению нет или есть вопросы по хранимым данным, напишите нам с вашего зарегистрированного адреса электронной почты.</p>
+            </div>
+            <div class="screen">
+              <p>Откройте вкладку «Профиль» и прокрутите вниз.</p>
+              <p class="press">Удалить аккаунт и данные</p>
+              <ul class="tabs" aria-hidden="true"><li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#home"/></svg>Сегодня</li><li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#calendar"/></svg>Цикл</li><li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#dumbbell"/></svg>Тренировки</li><li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#apple"/></svg>Питание</li><li class="on"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#user"/></svg>Профиль</li></ul>
+            </div>
+          </section>
+          <section class="answer">
+            <h2>Возраст и медицинское предупреждение</h2>
+            <p class="figure"><b>18+</b></p>
+            <p>MuscleCuties предназначено исключительно для пользователей в возрасте от 18 лет и старше. Приложение предоставляет исключительно информационные рекомендации по фитнесу и здоровому образу жизни; оно не предназначено для медицинской диагностики, лечения или реабилитации. По любым медицинским вопросам обращайтесь к квалифицированному врачу.</p>
+          </section>
+          <section>
+            <h2>Полезные страницы</h2>
+            <ul class="links"><li><a href="/privacy"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#lock"/></svg><span>Политика конфиденциальности</span></a></li><li><a href="/terms"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#book"/></svg><span>Условия использования</span></a></li><li><a href="/health"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#heart"/></svg><span>Отказ от медицинской ответственности</span></a></li></ul>
+          </section>
+        </div>
       </div>
-
-      <h2>Account management &amp; deletion</h2>
-      <p>You can permanently delete your account and all associated profile, cycle, workout, and photo records directly in the app at any time via <em>Profile &rarr; Privacy &rarr; Delete Account</em>. If you cannot access the app or have questions about your stored data, email support directly from your registered email address.</p>
-
-      <h2>Eligibility &amp; medical notice</h2>
-      <p>MuscleCuties is intended strictly for individuals aged 18 and older. The app provides informational wellness and fitness guidance only; it does not provide medical diagnosis, treatment, or rehabilitation. Please consult a licensed healthcare professional for any medical concerns.</p>
-
-      <h2>Related information</h2>
-      <ul>
-        <li><a href="privacy.html">Privacy Policy</a></li>
-        <li><a href="terms.html">Terms of Use</a></li>
-      </ul>
     </main>
-
-    <main tabindex="-1" lang="ru" id="content-ru" class="document support hidden">
-      <div class="document-opening">
-        <h1>Поддержка MuscleCuties</h1>
-        <img class="pose pose-wave" src="assets/pose-wave.jpg" width="245" height="326" alt="" decoding="async">
-      </div>
-      <a class="primary-action" href="mailto:support@example.org">
-        <svg aria-hidden="true" focusable="false" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <path d="M5.25 4H18.75C20.483 4 21.8992 5.35645 21.9949 7.06558L22 7.25V16.75C22 18.483 20.6435 19.8992 18.9344 19.9949L18.75 20H5.25C3.51697 20 2.10075 18.6435 2.00514 16.9344L2 16.75V7.25C2 5.51697 3.35645 4.10075 5.06558 4.00514L5.25 4H18.75H5.25ZM20.5 9.373L12.3493 13.6637C12.1619 13.7623 11.9431 13.7764 11.7468 13.706L11.6507 13.6637L3.5 9.374V16.75C3.5 17.6682 4.20711 18.4212 5.10647 18.4942L5.25 18.5H18.75C19.6682 18.5 20.4212 17.7929 20.4942 16.8935L20.5 16.75V9.373ZM18.75 5.5H5.25C4.33183 5.5 3.57881 6.20711 3.5058 7.10647L3.5 7.25V7.679L12 12.1525L20.5 7.678V7.25C20.5 6.33183 19.7929 5.57881 18.8935 5.5058L18.75 5.5Z" fill="currentColor"/>
-        </svg>
-        Написать в поддержку
-      </a>
-      <p>По вопросам приложения, входа, удаления аккаунта или для сообщения о проблеме пишите на <a href="mailto:support@example.org">support@example.org</a>.</p>
-      <p>Чтобы помочь нам быстрее разобраться, укажите версию приложения и iOS, кратко опишите действия и шаги для воспроизведения проблемы. Скриншот можно приложить по желанию. Пожалуйста, не отправляйте по электронной почте пароли, коды подтверждения, медицинские данные или личные фотографии.</p>
-      
-      <div class="highlight-card">
-        <p><strong>Часы работы и ожидания по ответу:</strong> Обращения обрабатываются с понедельника по пятницу с 9:00 до 17:00 EST. Стандартный срок ответа составляет от 1 до 2 рабочих дней. Запросы на удаление аккаунта и вопросы безопасности рассматриваются в приоритетном порядке.</p>
-      </div>
-
-      <h2>Управление аккаунтом и удаление</h2>
-      <p>Вы можете в любое время безвозвратно удалить свой аккаунт и все связанные данные профиля, цикла, тренировок и фотографий прямо в приложении через <em>Профиль &rarr; Приватность &rarr; Удалить аккаунт</em>. Если доступ к приложению утрачен или у вас есть вопросы по хранимым данным, напишите в поддержку с вашего зарегистрированного адреса электронной почты.</p>
-
-      <h2>Возраст и медицинское предупреждение</h2>
-      <p>MuscleCuties предназначено исключительно для пользователей в возрасте от 18 лет и старше. Приложение предоставляет исключительно информационные рекомендации по фитнесу и здоровому образу жизни; оно не предназначено для медицинской диагностики, лечения или реабилитации. По любым медицинским вопросам обращайтесь к квалифицированному врачу.</p>
-
-      <h2>Полезные страницы</h2>
-      <ul>
-        <li><a href="privacy.html">Политика конфиденциальности</a></li>
-        <li><a href="terms.html">Условия использования</a></li>
-      </ul>
-    </main>
-    <footer>&copy; 2026 MuscleCuties. <span class="ui-en" lang="en">All rights reserved.</span> <span class="ui-ru" lang="ru">Все права защищены.</span></footer>
+    <footer>
+      <nav class="footer-nav" aria-label="Footer">
+        <a href="/privacy"><span class="ui-en" lang="en">Privacy</span> <span class="ui-ru" lang="ru">Конфиденциальность</span></a>
+        <a href="/terms"><span class="ui-en" lang="en">Terms</span> <span class="ui-ru" lang="ru">Условия</span></a>
+        <a href="/health"><span class="ui-en" lang="en">Health</span> <span class="ui-ru" lang="ru">Здоровье</span></a>
+        <a href="/support"><span class="ui-en" lang="en">Support</span> <span class="ui-ru" lang="ru">Поддержка</span></a>
+      </nav>
+      <p class="footer-contact">
+        <span class="ui-en" lang="en">Contact:</span>
+        <span class="ui-ru" lang="ru">Контакты:</span>
+        <a href="mailto:deniska.petruk@icloud.com">deniska.petruk@icloud.com</a>
+      </p>
+      <p>&copy; 2026 MuscleCuties. <span class="ui-en" lang="en">All rights reserved.</span> <span class="ui-ru" lang="ru">Все права защищены.</span></p>
+    </footer>
   </div>
 </body>
 </html>

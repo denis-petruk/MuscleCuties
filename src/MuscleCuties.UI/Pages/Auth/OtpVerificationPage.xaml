@@ -1,0 +1,253 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<ContentPage
+    x:Class="MuscleCuties.UI.Pages.Auth.OtpVerificationPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:loc="clr-namespace:MuscleCuties.UI.Services.Localization"
+    xmlns:sharedControls="clr-namespace:MuscleCuties.UI.Controls.Shared"
+    xmlns:vm="clr-namespace:MuscleCuties.UI.ViewModels.Auth"
+    x:DataType="vm:OtpVerificationViewModel"
+    Shell.NavBarIsVisible="False">
+
+    <ContentPage.Resources>
+        <Style x:Key="OtpVisualSlot" TargetType="Border">
+            <Setter Property="BackgroundColor" Value="{DynamicResource AdaptiveCanvas}" />
+            <Setter Property="Stroke" Value="{DynamicResource AdaptiveInputEdge}" />
+            <Setter Property="StrokeThickness" Value="{StaticResource UiStrokeWidth1}" />
+            <Setter Property="StrokeShape" Value="{StaticResource UiRoundRectangleRadius12}" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="VerticalOptions" Value="Fill" />
+            <Setter Property="MinimumHeightRequest" Value="{StaticResource BloomTargetSize}" />
+        </Style>
+        <!-- The native field only takes input; the slots draw the digits. An explicit style, because the shared
+             Entry style paints the text again in its Focused state. -->
+        <Style x:Key="OtpHiddenEntry" TargetType="Entry">
+            <Setter Property="TextColor" Value="Transparent" />
+            <Setter Property="BackgroundColor" Value="Transparent" />
+        </Style>
+    </ContentPage.Resources>
+
+    <!-- B04 Verify code: Back link, the shared progress bar on Verify, the petal hero, the six code
+         boxes, the resend row, the hint card, the two ruled actions and the pinned Verify action. -->
+    <Grid RowDefinitions="*,Auto">
+        <ScrollView x:Name="OtpScroll" Grid.Row="0">
+            <VerticalStackLayout Padding="20,12,20,32"
+                                 Spacing="{StaticResource UiSpaceControl}"
+                                 MaximumWidthRequest="{StaticResource PageContentMaxWidth}"
+                                 HorizontalOptions="Fill">
+                <sharedControls:BackLink Text="{loc:LocalizedText Common_Back}"
+                                         Command="{Binding GoBackCommand}" />
+
+                <sharedControls:BloomSignupProgress Step="1" />
+
+                <Border BackgroundColor="{DynamicResource AdaptivePetal}"
+                        Stroke="{DynamicResource AdaptiveHairline}"
+                        StrokeThickness="{StaticResource UiStrokeWidth1}"
+                        Padding="18,10,12,0">
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="{StaticResource BloomCardRadius}" />
+                    </Border.StrokeShape>
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                        <VerticalStackLayout Spacing="4" Padding="0,6,0,16" VerticalOptions="Center">
+                            <Label
+                                Text="{loc:LocalizedText Bloom_Entry_VerifyEmailEyebrow}"
+                                Style="{StaticResource EyebrowLabel}"
+                                TextColor="{DynamicResource AdaptiveAccent}"
+                                LineBreakMode="WordWrap" />
+                            <Label
+                                Text="{loc:LocalizedText Bloom_Entry_CheckInbox}"
+                                Style="{StaticResource PageTitle}"
+                                TextColor="{DynamicResource AdaptiveInk}"
+                                LineBreakMode="WordWrap"
+                                SemanticProperties.HeadingLevel="Level1" />
+                        </VerticalStackLayout>
+                        <sharedControls:AdaptiveKittenArt
+                            Grid.Column="1"
+                            Pose="Meal"
+                            WidthRequest="104"
+                            HeightRequest="104"
+                            VerticalOptions="End"
+                            HorizontalOptions="End" />
+                    </Grid>
+                </Border>
+
+                <VerticalStackLayout Spacing="{StaticResource UiSpaceMicro}">
+                    <Label
+                        Text="{loc:LocalizedText Bloom_Entry_WeSentCodeTo}"
+                        Style="{StaticResource MutedLabel}"
+                        LineBreakMode="WordWrap" />
+                    <Label
+                        AutomationId="OtpMaskedDestination"
+                        Text="{Binding MaskedDestination}"
+                        Style="{StaticResource BodyStrong}"
+                        LineBreakMode="WordWrap" />
+                </VerticalStackLayout>
+
+                <Grid RowDefinitions="Auto,Auto" RowSpacing="{StaticResource PresentationFieldSpacing}">
+                    <Label Text="{loc:LocalizedText Auth_Otp_SixDigitVerificationCodeLabel}" Style="{StaticResource FormFieldLabel}" LineBreakMode="WordWrap" />
+                    <!-- One accessible numeric field covers the six visual read-only slots. The slots are
+                         excluded from the accessibility tree so VoiceOver reads a single code field. -->
+                    <Grid Grid.Row="1" ColumnDefinitions="*,*,*,*,*,*" ColumnSpacing="6" HeightRequest="{StaticResource UiDimension50}">
+                        <Border x:Name="OtpSlot1" Grid.Column="0" Style="{StaticResource OtpVisualSlot}" AutomationProperties.ExcludedWithChildren="True">
+                            <Label Text="{Binding OtpDigit1}" FontSize="{StaticResource UiFontSize24}" FontAttributes="Bold" TextColor="{DynamicResource AdaptiveInk}" HorizontalTextAlignment="Center" VerticalTextAlignment="Center" />
+                        </Border>
+                        <Border x:Name="OtpSlot2" Grid.Column="1" Style="{StaticResource OtpVisualSlot}" AutomationProperties.ExcludedWithChildren="True">
+                            <Label Text="{Binding OtpDigit2}" FontSize="{StaticResource UiFontSize24}" FontAttributes="Bold" TextColor="{DynamicResource AdaptiveInk}" HorizontalTextAlignment="Center" VerticalTextAlignment="Center" />
+                        </Border>
+                        <Border x:Name="OtpSlot3" Grid.Column="2" Style="{StaticResource OtpVisualSlot}" AutomationProperties.ExcludedWithChildren="True">
+                            <Label Text="{Binding OtpDigit3}" FontSize="{StaticResource UiFontSize24}" FontAttributes="Bold" TextColor="{DynamicResource AdaptiveInk}" HorizontalTextAlignment="Center" VerticalTextAlignment="Center" />
+                        </Border>
+                        <Border x:Name="OtpSlot4" Grid.Column="3" Style="{StaticResource OtpVisualSlot}" AutomationProperties.ExcludedWithChildren="True">
+                            <Label Text="{Binding OtpDigit4}" FontSize="{StaticResource UiFontSize24}" FontAttributes="Bold" TextColor="{DynamicResource AdaptiveInk}" HorizontalTextAlignment="Center" VerticalTextAlignment="Center" />
+                        </Border>
+                        <Border x:Name="OtpSlot5" Grid.Column="4" Style="{StaticResource OtpVisualSlot}" AutomationProperties.ExcludedWithChildren="True">
+                            <Label Text="{Binding OtpDigit5}" FontSize="{StaticResource UiFontSize24}" FontAttributes="Bold" TextColor="{DynamicResource AdaptiveInk}" HorizontalTextAlignment="Center" VerticalTextAlignment="Center" />
+                        </Border>
+                        <Border x:Name="OtpSlot6" Grid.Column="5" Style="{StaticResource OtpVisualSlot}" AutomationProperties.ExcludedWithChildren="True">
+                            <Label Text="{Binding OtpDigit6}" FontSize="{StaticResource UiFontSize24}" FontAttributes="Bold" TextColor="{DynamicResource AdaptiveInk}" HorizontalTextAlignment="Center" VerticalTextAlignment="Center" />
+                        </Border>
+                        <Entry
+                            x:Name="OtpEntry"
+                            AutomationId="OtpEntry"
+                            Grid.ColumnSpan="6"
+                            Text="{Binding OtpCode}"
+                            Keyboard="Numeric"
+                            IsSpellCheckEnabled="False"
+                            IsTextPredictionEnabled="False"
+                            Style="{StaticResource OtpHiddenEntry}"
+                            Focused="OnOtpFocusChanged"
+                            Unfocused="OnOtpFocusChanged"
+                            TextChanged="OnOtpTextChanged"
+                            HorizontalTextAlignment="Center"
+                            VerticalOptions="Fill"
+                            HorizontalOptions="Fill"
+                            InputTransparent="{Binding IsBusy}"
+                            ReturnType="Done"
+                            ReturnCommand="{Binding VerifyCommand}"
+                            SemanticProperties.Description="{loc:LocalizedText Auth_Otp_SixDigitVerificationCodeDescription}"
+                            SemanticProperties.Hint="{loc:LocalizedText Auth_Otp_EnterTheSixDigitVerificationCode}" />
+                    </Grid>
+                </Grid>
+
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource UiSpaceTight}">
+                    <Label
+                        VerticalOptions="Center"
+                        Text="{Binding ResendButtonText, Converter={StaticResource LocalizedStringConverter}}"
+                        IsVisible="{Binding ShowCountdownText}"
+                        Style="{StaticResource MutedLabel}"
+                        LineBreakMode="WordWrap"
+                        SemanticProperties.Description="{Binding ResendButtonText, Converter={StaticResource LocalizedStringConverter}}" />
+                    <Button Grid.Column="1"
+                        Text="{loc:LocalizedText Auth_Otp_ResendCode}"
+                        AutomationId="OtpResendButton" Command="{Binding ResendCodeCommand}"
+                        IsEnabled="{Binding CanResendNow}"
+                        Style="{StaticResource ButtonLink}"
+                        HorizontalOptions="End"
+                        SemanticProperties.Description="{loc:LocalizedText Auth_Otp_ResendVerificationCode}" />
+                </Grid>
+
+                <Label
+                    Text="{Binding InfoMessage, Converter={StaticResource LocalizedStringConverter}}"
+                    Style="{StaticResource AccentLabel}"
+                    LineBreakMode="WordWrap"
+                    IsVisible="{Binding InfoMessage, Converter={StaticResource StringToBoolConverter}}"
+                    SemanticProperties.Description="{Binding InfoMessage, Converter={StaticResource LocalizedStringConverter}}">
+                    <Label.Behaviors>
+                        <sharedControls:ScreenReaderStatusAnnouncementBehavior />
+                    </Label.Behaviors>
+                </Label>
+                <Label
+                    Text="{Binding ErrorMessage, Converter={StaticResource LocalizedStringConverter}}"
+                    Style="{StaticResource ErrorLabel}"
+                    LineBreakMode="WordWrap"
+                    IsVisible="{Binding ErrorMessage, Converter={StaticResource StringToBoolConverter}}"
+                    SemanticProperties.Description="{Binding ErrorMessage, Converter={StaticResource LocalizedStringConverter}}">
+                    <Label.Behaviors>
+                        <sharedControls:ScreenReaderStatusAnnouncementBehavior />
+                    </Label.Behaviors>
+                </Label>
+
+                <Border Style="{StaticResource CardSecondary}">
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{StaticResource UiSpaceCompact}">
+                        <Path Data="M3 6h18v12H3z M3 7l9 6 9-6"
+                              Stroke="{DynamicResource AdaptiveAccentBrush}"
+                              StrokeThickness="{StaticResource UiStrokeWidth1_8}"
+                              StrokeLineCap="Round"
+                              StrokeLineJoin="Round"
+                              Aspect="Uniform"
+                              WidthRequest="{StaticResource UiDimension18}"
+                              HeightRequest="{StaticResource UiDimension18}"
+                              VerticalOptions="Start"
+                              Margin="{StaticResource UiInsets0_2_0_0}" />
+                        <VerticalStackLayout Grid.Column="1" Spacing="{StaticResource UiSpaceMicro}">
+                            <Label Text="{loc:LocalizedText Bloom_Entry_CantFindTitle}"
+                                   Style="{StaticResource BodyStrong}"
+                                   LineBreakMode="WordWrap" />
+                            <Label Text="{loc:LocalizedText Bloom_Entry_CantFindBody}"
+                                   Style="{StaticResource CaptionLabel}"
+                                   LineBreakMode="WordWrap" />
+                        </VerticalStackLayout>
+                    </Grid>
+                </Border>
+
+                <Border Style="{StaticResource CardPrimary}" Padding="0">
+                    <Grid RowDefinitions="Auto,Auto,Auto">
+                        <Grid Grid.Row="0"
+                              ColumnDefinitions="*,Auto"
+                              ColumnSpacing="{StaticResource UiSpaceTight}"
+                              Padding="16,10"
+                              MinimumHeightRequest="{StaticResource BloomTargetSize}"
+                              sharedControls:AccessibleButton.IsButton="True"
+                              SemanticProperties.Description="{loc:LocalizedText Bloom_Entry_OpenMail}">
+                            <Grid.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnOpenMailTapped" />
+                            </Grid.GestureRecognizers>
+                            <Label Text="{loc:LocalizedText Bloom_Entry_OpenMail}"
+                                   Style="{StaticResource BodyStrong}"
+                                   VerticalOptions="Center"
+                                   LineBreakMode="WordWrap" />
+                            <Path Grid.Column="1" Style="{StaticResource RowChevron}" />
+                        </Grid>
+                        <BoxView Grid.Row="1"
+                                 HeightRequest="{StaticResource UiStrokeWidth1}"
+                                 Color="{DynamicResource AdaptiveHairline}"
+                                 Margin="16,0" />
+                        <Grid Grid.Row="2"
+                              ColumnDefinitions="*,Auto"
+                              ColumnSpacing="{StaticResource UiSpaceTight}"
+                              Padding="16,10"
+                              MinimumHeightRequest="{StaticResource BloomTargetSize}"
+                              sharedControls:AccessibleButton.IsButton="True"
+                              SemanticProperties.Description="{loc:LocalizedText Bloom_Entry_UseDifferentEmail}">
+                            <Grid.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding GoBackCommand}" />
+                            </Grid.GestureRecognizers>
+                            <Label Text="{loc:LocalizedText Bloom_Entry_UseDifferentEmail}"
+                                   Style="{StaticResource BodyStrong}"
+                                   VerticalOptions="Center"
+                                   LineBreakMode="WordWrap" />
+                            <Path Grid.Column="1" Style="{StaticResource RowChevron}" />
+                        </Grid>
+                    </Grid>
+                </Border>
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <sharedControls:ScrollEdgeFade Grid.Row="0" />
+        <VerticalStackLayout Grid.Row="1"
+                             Padding="20,8,20,24"
+                             Spacing="{StaticResource UiSpaceTight}"
+                             MaximumWidthRequest="{StaticResource PageContentMaxWidth}"
+                             HorizontalOptions="Fill">
+            <sharedControls:ProgressButton Style="{StaticResource ButtonPrimary}"
+                IdleText="{loc:LocalizedText Auth_VerifyCode}"
+                BusyText="{loc:LocalizedText Auth_Otp_Busy}"
+                BusyAnnouncement="{loc:LocalizedText Auth_Otp_VerifyingCodePleaseWait}"
+                IsBusy="{Binding IsVerifying}"
+                AutomationId="OtpVerifyButton" Command="{Binding VerifyCommand}"
+                IsEnabled="{Binding CanVerify}"
+                SemanticProperties.Description="{loc:LocalizedText Auth_Otp_VerifyConfirmationCode}" />
+        </VerticalStackLayout>
+    </Grid>
+</ContentPage>

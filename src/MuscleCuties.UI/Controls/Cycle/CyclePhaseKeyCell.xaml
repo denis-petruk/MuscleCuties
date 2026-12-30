@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<ContentView
+    x:Class="MuscleCuties.UI.Controls.Cycle.CyclePhaseKeyCell"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:cycleModels="clr-namespace:MuscleCuties.UI.Models.UI.Cycle"
+    x:DataType="cycleModels:CyclePhaseKeyItem"
+    xmlns:sharedControls="clr-namespace:MuscleCuties.UI.Controls.Shared">
+
+    <!-- One labelled phase key cell: colour is never alone, the name and day window always sit under the icon. -->
+    <Border
+        Padding="2,10,2,8"
+        MinimumHeightRequest="{StaticResource BloomTargetSize}"
+        BackgroundColor="Transparent"
+        StrokeThickness="1.5"
+        SemanticProperties.Description="{Binding AccessibilityText}">
+        <Border.StrokeShape>
+            <RoundRectangle CornerRadius="18" />
+        </Border.StrokeShape>
+        <Border.Triggers>
+            <DataTrigger TargetType="Border" Binding="{Binding IsCurrent}" Value="True">
+                <Setter Property="Stroke" Value="{DynamicResource AdaptiveAccent}" />
+            </DataTrigger>
+            <DataTrigger TargetType="Border" Binding="{Binding IsCurrent}" Value="False">
+                <Setter Property="Stroke" Value="{StaticResource Transparent}" />
+            </DataTrigger>
+        </Border.Triggers>
+        <VerticalStackLayout Spacing="4">
+            <Image
+                Source="{Binding IconSource}"
+                WidthRequest="26"
+                HeightRequest="26"
+                Aspect="AspectFit"
+                HorizontalOptions="Center"
+                AutomationProperties.IsInAccessibleTree="False" />
+            <Label
+                Text="{Binding Name}"
+                Style="{StaticResource BodyStrong}"
+                FontSize="{StaticResource BloomFontSizeCaption}"
+                HorizontalTextAlignment="Center"
+                VerticalTextAlignment="Center"
+                MinimumHeightRequest="18"
+                LineBreakMode="WordWrap"
+                sharedControls:WordFit.IsEnabled="True" />
+            <Label
+                Text="{Binding Window}"
+                Style="{StaticResource CaptionLabel}"
+                HorizontalTextAlignment="Center"
+                LineBreakMode="WordWrap" />
+        </VerticalStackLayout>
+    </Border>
+</ContentView>

@@ -1,0 +1,897 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<ContentPage
+    x:Class="MuscleCuties.UI.Pages.Workout.StrengthPlanGenerationPage"
+    x:Name="Root"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:loc="clr-namespace:MuscleCuties.UI.Services.Localization"
+    xmlns:mi="http://www.aathifmahir.com/dotnet/2022/maui/icons"
+    xmlns:sharedControls="clr-namespace:MuscleCuties.UI.Controls.Shared"
+    xmlns:vm="clr-namespace:MuscleCuties.UI.ViewModels.Workout"
+    xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+    x:DataType="vm:StrengthPlanGenerationViewModel"
+    Shell.NavBarIsVisible="False"
+    Shell.TabBarIsVisible="False"
+    SafeAreaEdges="All"
+    SizeChanged="OnPageSizeChanged">
+
+    <ContentPage.Resources>
+        <!-- Page-local spacing: the plan page and its preview share one footer inset. -->
+        <Thickness x:Key="PlanContentPadding">20,8,20,32</Thickness>
+        <Thickness x:Key="PlanActionFooterPadding">20,4,20,24</Thickness>
+    </ContentPage.Resources>
+
+    <Grid>
+    <Grid x:Name="PlanPageGrid" RowDefinitions="*,Auto,Auto">
+    <Grid Grid.RowSpan="3" RowDefinitions="*,Auto,Auto">
+    <Grid Grid.Row="0" RowDefinitions="Auto,*">
+        <!-- The same quiet Back link as the other sub-pages; the title opens the content. -->
+        <Grid Grid.Row="0" Padding="20,12,20,0" MaximumWidthRequest="{StaticResource UiDimension640}" HorizontalOptions="Fill">
+            <sharedControls:BackLink Text="{loc:LocalizedText Common_Back}" Command="{Binding BackCommand}" />
+        </Grid>
+
+        <ScrollView x:Name="PlanScroll" Grid.Row="1">
+            <VerticalStackLayout x:Name="PlanContentStack"
+                Padding="{StaticResource PlanContentPadding}"
+                Spacing="{StaticResource UiSpaceTight}"
+                HorizontalOptions="Fill"
+                MaximumWidthRequest="{StaticResource UiDimension640}">
+
+            <Border Style="{StaticResource PillBadge}"
+                    HorizontalOptions="Start"
+                    IsVisible="{Binding IsOnboardingPlanStep}">
+                <Label Text="{loc:LocalizedText Onboarding_PlanSetup_StepThreeOfThree}"
+                       Style="{StaticResource EyebrowLabel}"
+                       LineBreakMode="WordWrap"
+                       VerticalOptions="Center"
+                       SemanticProperties.Description="{loc:LocalizedText Onboarding_PlanSetup_StepThreeOfThreePlan}" />
+            </Border>
+            <Label Text="{loc:LocalizedText Workout_Generation_Title}"
+                   Style="{StaticResource PageTitle}"
+                   LineBreakMode="WordWrap"
+                   SemanticProperties.HeadingLevel="Level1" />
+
+            <!-- What the plan is built from: each row opens the one place where it is changed. -->
+            <Border Style="{StaticResource CardPrimary}" Padding="0">
+                <VerticalStackLayout Spacing="0">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource UiSpaceCompact}" Padding="16,12"
+                          MinimumHeightRequest="{StaticResource BloomTargetSize}"
+                          IsVisible="{Binding ShowsAvailability}">
+                        <VerticalStackLayout Spacing="2" VerticalOptions="Center">
+                            <Label Text="{loc:LocalizedText Workout_Generation_SavedAvailabilityLabel}"
+                                   Style="{StaticResource CaptionLabel}" LineBreakMode="WordWrap"
+                                   AutomationProperties.IsInAccessibleTree="False" />
+                            <Label Text="{Binding SavedAvailabilityDaysText}"
+                                   Style="{StaticResource BodyStrong}" LineBreakMode="WordWrap"
+                                   AutomationProperties.IsInAccessibleTree="False" />
+                        </VerticalStackLayout>
+                        <Path Grid.Column="1" Style="{StaticResource RowChevron}" IsVisible="{Binding IsBeforePreview}" />
+                        <sharedControls:CardTapTarget Grid.ColumnSpan="2" Margin="-16,-12"
+                                                      AutomationId="StrengthPlanEditAvailabilityButton"
+                                                      Command="{Binding EditDetailsCommand}"
+                                                      IsVisible="{Binding IsBeforePreview}"
+                                                      SemanticProperties.Description="{Binding SavedAvailabilitySpokenText}"
+                                                      SemanticProperties.Hint="{loc:LocalizedText Workout_Generation_EditAvailability}" />
+                    </Grid>
+
+                    <VerticalStackLayout Spacing="0" IsVisible="{Binding ShowsStrengthStyle}">
+                        <BoxView HeightRequest="{StaticResource UiStrokeWidth1}" Margin="16,0" Color="{DynamicResource AdaptiveHairline}" />
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource UiSpaceCompact}" Padding="16,12"
+                              MinimumHeightRequest="{StaticResource BloomTargetSize}">
+                            <VerticalStackLayout Spacing="2" VerticalOptions="Center">
+                                <Label Text="{loc:LocalizedText Workout_Generation_StrengthPlanType}"
+                                       Style="{StaticResource CaptionLabel}" LineBreakMode="WordWrap"
+                                       AutomationProperties.IsInAccessibleTree="False" />
+                                <Label Text="{Binding StrengthStyleText}"
+                                       Style="{StaticResource BodyStrong}" LineBreakMode="WordWrap"
+                                       AutomationProperties.IsInAccessibleTree="False" />
+                            </VerticalStackLayout>
+                            <Path Grid.Column="1" Style="{StaticResource RowChevron}" IsVisible="{Binding IsBeforePreview}" />
+                            <sharedControls:CardTapTarget Grid.ColumnSpan="2" Margin="-16,-12"
+                                                          AutomationId="StrengthPlanEditStyleButton"
+                                                          Command="{Binding EditDetailsCommand}"
+                                                          IsVisible="{Binding IsBeforePreview}"
+                                                          SemanticProperties.Description="{Binding StrengthStyleSpokenText}"
+                                                          SemanticProperties.Hint="{loc:LocalizedText Workout_Generation_EditStyleHint}" />
+                        </Grid>
+                    </VerticalStackLayout>
+
+                    <!-- C1/OD-7: a saved style restricted to established history states why and offers
+                         the General strength alternative. -->
+                    <VerticalStackLayout Spacing="{StaticResource UiSpaceTight}" Padding="16,0,16,16"
+                                         IsVisible="{Binding HasIneligibleSavedStyle}">
+                        <Label Text="{loc:LocalizedText Workout_Generation_StyleNeedsHistory}"
+                               Style="{StaticResource MutedLabel}"
+                               LineBreakMode="WordWrap" />
+                        <Button Text="{loc:LocalizedText Workout_Generation_SwitchToGeneralStrength}"
+                                Command="{Binding SwitchToGeneralStrengthCommand}"
+                                Style="{StaticResource ButtonSecondary}"
+                                AutomationId="StrengthPlanSwitchToGeneralStrengthButton" />
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- CARD 2A: HIIT Evidence (Conditional) -->
+            <Border IsVisible="{Binding ShouldShowHiitUnderlyingCardioChoice}"
+                    IsEnabled="{Binding CanEditInputs}"
+                    Style="{StaticResource CardPrimary}">
+                <VerticalStackLayout Spacing="{StaticResource UiSpaceCompact}">
+
+                    <VerticalStackLayout Spacing="{StaticResource UiSpaceMicro}">
+                        <Label Text="{loc:LocalizedText Workout_Generation_HiitEvidenceTitle}" Style="{StaticResource SectionTitle}" LineBreakMode="WordWrap" VerticalOptions="Center" />
+                        <Label Text="{loc:LocalizedText Workout_Generation_HiitEvidenceHelp}"
+                                Style="{StaticResource MutedLabel}"
+                                LineBreakMode="WordWrap" />
+                    </VerticalStackLayout>
+
+                    <!-- Underlying Activity Picker -->
+                    <VerticalStackLayout Spacing="{StaticResource UiSpaceTight}">
+                        <Label LineBreakMode="WordWrap" Text="{loc:LocalizedText Workout_Generation_HiitUnderlyingActivityTitle}"
+                               Style="{StaticResource FormFieldLabel}" />
+                        <sharedControls:ThemedPicker ItemsSource="{Binding HiitUnderlyingCardioActivities}"
+                                                     SelectedItem="{Binding SelectedHiitUnderlyingCardioActivity, Mode=TwoWay}"
+                                                     ItemLabelPath="Label"
+                                                     Placeholder="{loc:LocalizedText Workout_Generation_ChooseUnderlyingCardio}"
+                                                     FieldDescription="{loc:LocalizedText Workout_Generation_HiitUnderlyingActivityTitle}"
+                                                     IsEnabled="{Binding CanEditInputs}" />
+                        <Label Text="{loc:LocalizedText Workout_Generation_HiitUnderlyingActivityHelp}"
+                               Style="{StaticResource CaptionLabel}"
+                               LineBreakMode="WordWrap" />
+                        <Label LineBreakMode="WordWrap" Text="{loc:LocalizedText Workout_Generation_RequiredAnswer}" IsVisible="{Binding MissingHiitUnderlyingActivity}" Style="{StaticResource ErrorLabel}" />
+                    </VerticalStackLayout>
+
+                    <!-- Cardio History Fields -->
+                    <VerticalStackLayout Spacing="{StaticResource UiSpaceTight}">
+                        <Label LineBreakMode="WordWrap" Text="{loc:LocalizedText Workout_Generation_HiitCardioHistoryTitle}"
+                               Style="{StaticResource CardTitle}" />
+                        <Label Text="{Binding HiitEvidenceCapture.UnderlyingCardioExperienceHelp}"
+                               Style="{StaticResource CaptionLabel}"
+                               LineBreakMode="WordWrap" />
+
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="{StaticResource UiSpaceCompact}">
+                            <VerticalStackLayout Spacing="{StaticResource UiSpaceTight}">
+                                <Label LineBreakMode="WordWrap" Text="{loc:LocalizedText Workout_Generation_HiitCardioConsistentWeeks}"
+                                       Style="{StaticResource FormFieldLabel}" />
+                                <Border Style="{StaticResource InputContainer}">
+                                    <Entry Text="{Binding HiitEvidenceCapture.UnderlyingCardioConsistentWeeks}"
+                                           Keyboard="Numeric"
+                                           IsEnabled="{Binding CanEditInputs}"
+                                           VerticalOptions="Center"
+                                           SemanticProperties.Description="{loc:LocalizedText Workout_Generation_HiitCardioConsistentWeeks}"
+                                           SemanticProperties.Hint="{Binding HiitEvidenceCapture.UnderlyingCardioAccessibilityHint}" />
+                                </Border>
+                                <Label LineBreakMode="WordWrap" Text="{loc:LocalizedText Workout_Generation_RequiredAnswer}" IsVisible="{Binding HiitEvidenceCapture.InvalidConsistentWeeks}" Style="{StaticResource ErrorLabel}" />
+                            </VerticalStackLayout>
+                            <VerticalStackLayout Grid.Column="1" Spacing="{StaticResource UiSpaceTight}">
+                                <Label LineBreakMode="WordWrap" Text="{loc:LocalizedText Workout_Generation_HiitCardioAverageSessions}"
+                                       Style="{StaticResource FormFieldLabel}" />
+                                <Border Style="{StaticResource InputContainer}">
+                                    <Entry Text="{Binding HiitEvidenceCapture.UnderlyingCardioAverageSessionsPerWeek}"
+                                           Keyboard="Numeric"
+                                           IsEnabled="{Binding CanEditInputs}"
+                                           VerticalOptions="Center"
+                                           SemanticProperties.Description="{loc:LocalizedText Workout_Generation_HiitCardioAverageSessions}"
+                                           SemanticProperties.Hint="{Binding HiitEvidenceCapture.UnderlyingCardioAccessibilityHint}" />
+                                </Border>
+                                <Label LineBreakMode="WordWrap" Text="{loc:LocalizedText Workout_Generation_RequiredAnswer}" IsVisible="{Binding HiitEvidenceCapture.InvalidAverageSessions}" Style="{StaticResource ErrorLabel}" />
+                            </VerticalStackLayout>
+                        </Grid>
+
+                        <VerticalStackLayout Spacing="{StaticResource UiSpaceTight}">
+                            <Label LineBreakMode="WordWrap" Text="{loc:LocalizedText Workout_Generation_HiitCardioDaysSinceLastSession}"
+                                   Style="{StaticResource FormFieldLabel}" />
+                            <Border Style="{StaticResource InputContainer}">
+                                <Entry Text="{Binding HiitEvidenceCapture.UnderlyingCardioDaysSinceLastSession}"
+                                       Keyboard="Numeric"
+                                       IsEnabled="{Binding CanEditInputs}"
+                                       VerticalOptions="Center"
+                                       SemanticProperties.Description="{loc:LocalizedText Workout_Generation_HiitCardioDaysSinceLastSession}"
+                                       SemanticProperties.Hint="{Binding HiitEvidenceCapture.UnderlyingCardioAccessibilityHint}" />
+                            </Border>
+                            <Label LineBreakMode="WordWrap" Text="{loc:LocalizedText Workout_Generation_RequiredAnswer}" IsVisible="{Binding HiitEvidenceCapture.InvalidDaysSinceLastSession}" Style="{StaticResource ErrorLabel}" />
+                        </VerticalStackLayout>
+                    </VerticalStackLayout>
+
+                    <!-- Aerobic Session Thresholds -->
+                    <VerticalStackLayout Spacing="{StaticResource UiSpaceTight}">
+                        <Label Text="{Binding HiitEvidenceCapture.AerobicSessionThresholdHelp}"
+                               Style="{StaticResource CaptionLabel}"
+                               LineBreakMode="WordWrap" />
+                        <VerticalStackLayout BindableLayout.ItemsSource="{Binding HiitEvidenceCapture.PreviousFourWeeksAerobicEvidence}"
+                                             Spacing="{StaticResource UiSpaceTight}">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="vm:HiitAerobicWeekEvidenceCapture">
+                                    <Grid>
+                                        <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource UiSpaceCompact}" VerticalOptions="Center">
+                                            <Label LineBreakMode="WordWrap" Text="{Binding WeekLabel}"
+                                                   Style="{StaticResource FormFieldLabel}"
+                                                   VerticalOptions="Center" />
+                                            <Border Grid.Column="1" Style="{StaticResource InputContainer}">
+                                                <Entry Text="{Binding QualifyingManageableSessionCount}"
+                                                       Keyboard="Numeric"
+                                                       Placeholder="{loc:LocalizedText Workout_Generation_HiitSessionCountPlaceholder}"
+                                                       VerticalOptions="Center"
+                                                       SemanticProperties.Description="{Binding SessionCountAccessibilityDescription}"
+                                                       SemanticProperties.Hint="{Binding SessionCountAccessibilityHint}" />
+                                            </Border>
+                                            <Label LineBreakMode="WordWrap" Grid.Row="1" Grid.ColumnSpan="2" Text="{loc:LocalizedText Workout_Generation_RequiredAnswer}" IsVisible="{Binding InvalidSessionCount}" Style="{StaticResource ErrorLabel}" />
+                                        </Grid>
+                                    </Grid>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </VerticalStackLayout>
+                    </VerticalStackLayout>
+
+                    <!-- Clearance Confirmation -->
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{StaticResource UiSpaceTight}"
+                          MinimumHeightRequest="{StaticResource PresentationMinimumTouchSize}">
+                        <sharedControls:CheckboxCell IsChecked="{Binding HiitEvidenceCapture.ConfirmCurrentWeeks, Mode=TwoWay}" IsEnabled="{Binding CanEditInputs}"
+                                  VerticalOptions="Center"
+                                  SemanticProperties.Description="{loc:LocalizedText Workout_Generation_HiitConfirmCurrentWeeks}" />
+                        <Label Grid.Column="1" Text="{loc:LocalizedText Workout_Generation_HiitConfirmCurrentWeeks}"
+                               VerticalOptions="Center" LineBreakMode="WordWrap" />
+                    </Grid>
+                    <VerticalStackLayout Spacing="{StaticResource UiSpaceTight}">
+                        <Label Text="{loc:LocalizedText Workout_Generation_HiitClearanceConfirmation}"
+                               Style="{StaticResource FormFieldLabel}"
+                               LineBreakMode="WordWrap" />
+                        <sharedControls:ThemedPicker ItemsSource="{Binding HiitEvidenceCapture.ClearanceScreeningChoices}"
+                                                     SelectedItem="{Binding HiitEvidenceCapture.SelectedClearanceScreeningChoice, Mode=TwoWay}"
+                                                     ItemLabelPath="Label"
+                                                     Placeholder="{loc:LocalizedText Workout_Generation_ChooseEvidence}"
+                                                     FieldDescription="{loc:LocalizedText Workout_Generation_HiitClearanceConfirmation}"
+                                                     IsEnabled="{Binding CanEditInputs}" />
+                        <Label Text="{loc:LocalizedText Workout_Generation_HiitClearanceHelp}"
+                               Style="{StaticResource CaptionLabel}"
+                               LineBreakMode="WordWrap" />
+                        <Label LineBreakMode="WordWrap" Text="{loc:LocalizedText Workout_Generation_RequiredAnswer}" IsVisible="{Binding HiitEvidenceCapture.MissingClearance}" Style="{StaticResource ErrorLabel}" />
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- CARD 2B: Swimming Evidence (Conditional) -->
+            <Border IsVisible="{Binding IsSwimmingSelected}"
+                    Style="{StaticResource CardPrimary}">
+                <VerticalStackLayout Spacing="{StaticResource UiSpaceCompact}">
+
+                    <VerticalStackLayout Spacing="{StaticResource UiSpaceMicro}">
+                        <Label Text="{loc:LocalizedText Workout_Generation_SwimmingEvidenceTitle}" Style="{StaticResource SectionTitle}" LineBreakMode="WordWrap" VerticalOptions="Center" />
+                        <Label Text="{loc:LocalizedText Workout_Generation_SwimmingEvidenceHelp}"
+                               Style="{StaticResource MutedLabel}"
+                               LineBreakMode="WordWrap" />
+                    </VerticalStackLayout>
+
+                    <VerticalStackLayout Spacing="{StaticResource UiSpaceTight}">
+                        <Label LineBreakMode="WordWrap" Text="{loc:LocalizedText Workout_Generation_SwimmingFacilityAccess}"
+                               Style="{StaticResource FormFieldLabel}" />
+                        <sharedControls:ThemedPicker ItemsSource="{Binding EvidenceYesNoChoices}"
+                                                     SelectedItem="{Binding SelectedSwimmingFacilityAccessChoice, Mode=TwoWay}"
+                                                     ItemLabelPath="Label"
+                                                     Placeholder="{loc:LocalizedText Workout_Generation_ChooseEvidence}"
+                                                     FieldDescription="{loc:LocalizedText Workout_Generation_SwimmingFacilityAccess}"
+                                                     IsEnabled="{Binding CanEditInputs}" />
+                        <Label LineBreakMode="WordWrap" Text="{loc:LocalizedText Workout_Generation_RequiredAnswer}" IsVisible="{Binding MissingSwimmingFacility}" Style="{StaticResource ErrorLabel}" />
+                    </VerticalStackLayout>
+
+                    <VerticalStackLayout Spacing="{StaticResource UiSpaceTight}">
+                        <Label LineBreakMode="WordWrap" Text="{loc:LocalizedText Workout_Generation_IndependentSwimming}"
+                               Style="{StaticResource FormFieldLabel}" />
+                        <sharedControls:ThemedPicker ItemsSource="{Binding EvidenceYesNoChoices}"
+                                                     SelectedItem="{Binding SelectedIndependentSwimmingChoice, Mode=TwoWay}"
+                                                     ItemLabelPath="Label"
+                                                     Placeholder="{loc:LocalizedText Workout_Generation_ChooseEvidence}"
+                                                     FieldDescription="{loc:LocalizedText Workout_Generation_IndependentSwimming}"
+                                                     IsEnabled="{Binding CanEditInputs}" />
+                        <Label LineBreakMode="WordWrap" Text="{loc:LocalizedText Workout_Generation_RequiredAnswer}" IsVisible="{Binding MissingSwimmingAbility}" Style="{StaticResource ErrorLabel}" />
+                    </VerticalStackLayout>
+
+                    <VerticalStackLayout IsVisible="{Binding CanChooseSwimmingStyle}" Spacing="{StaticResource UiSpaceTight}">
+                        <Label LineBreakMode="WordWrap" Text="{loc:LocalizedText Workout_Generation_SwimmingStyle}"
+                               Style="{StaticResource FormFieldLabel}" />
+                        <sharedControls:ThemedPicker ItemsSource="{Binding SwimmingStyleChoices}"
+                                                     SelectedItem="{Binding SelectedSwimmingStyleChoice, Mode=TwoWay}"
+                                                     ItemLabelPath="Label"
+                                                     Placeholder="{loc:LocalizedText Workout_Generation_ChooseEvidence}"
+                                                     FieldDescription="{loc:LocalizedText Workout_Generation_SwimmingStyle}"
+                                                     IsEnabled="{Binding CanEditInputs}" />
+                        <Label LineBreakMode="WordWrap" Text="{loc:LocalizedText Workout_Generation_RequiredAnswer}" IsVisible="{Binding MissingSwimmingStyle}" Style="{StaticResource ErrorLabel}" />
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- CARD 2C: Rock Climbing Evidence (Conditional) -->
+            <Border IsVisible="{Binding IsRockClimbingSelected}"
+                    Style="{StaticResource CardPrimary}">
+                <VerticalStackLayout Spacing="{StaticResource UiSpaceCompact}">
+
+                    <VerticalStackLayout Spacing="{StaticResource UiSpaceMicro}">
+                        <Label Text="{loc:LocalizedText Workout_Generation_ClimbingEvidenceTitle}" Style="{StaticResource SectionTitle}" LineBreakMode="WordWrap" VerticalOptions="Center" />
+                        <Label Text="{loc:LocalizedText Workout_Generation_ClimbingEvidenceHelp}"
+                               Style="{StaticResource MutedLabel}"
+                               LineBreakMode="WordWrap" />
+                    </VerticalStackLayout>
+
+                    <VerticalStackLayout Spacing="{StaticResource UiSpaceTight}">
+                        <Label LineBreakMode="WordWrap" Text="{loc:LocalizedText Workout_Generation_RopeCompetence}"
+                               Style="{StaticResource FormFieldLabel}" />
+                        <sharedControls:ThemedPicker ItemsSource="{Binding EvidenceYesNoChoices}"
+                                                     SelectedItem="{Binding SelectedRopeClimbingCompetenceChoice, Mode=TwoWay}"
+                                                     ItemLabelPath="Label"
+                                                     Placeholder="{loc:LocalizedText Workout_Generation_ChooseEvidence}"
+                                                     FieldDescription="{loc:LocalizedText Workout_Generation_RopeCompetence}"
+                                                     IsEnabled="{Binding CanEditInputs}" />
+                        <Label LineBreakMode="WordWrap" Text="{loc:LocalizedText Workout_Generation_RequiredAnswer}" IsVisible="{Binding MissingClimbingCompetence}" Style="{StaticResource ErrorLabel}" />
+                    </VerticalStackLayout>
+
+                    <VerticalStackLayout IsVisible="{Binding ShouldAskClimbingInstruction}" Spacing="{StaticResource UiSpaceTight}">
+                        <Label LineBreakMode="WordWrap" Text="{loc:LocalizedText Workout_Generation_ClimbingInstructionAvailable}"
+                               Style="{StaticResource FormFieldLabel}" />
+                        <sharedControls:ThemedPicker ItemsSource="{Binding EvidenceYesNoChoices}"
+                                                     SelectedItem="{Binding SelectedClimbingInstructionChoice, Mode=TwoWay}"
+                                                     ItemLabelPath="Label"
+                                                     Placeholder="{loc:LocalizedText Workout_Generation_ChooseEvidence}"
+                                                     FieldDescription="{loc:LocalizedText Workout_Generation_ClimbingInstructionAvailable}"
+                                                     IsEnabled="{Binding CanEditInputs}" />
+                        <Label LineBreakMode="WordWrap" Text="{loc:LocalizedText Workout_Generation_RequiredAnswer}" IsVisible="{Binding MissingClimbingInstruction}" Style="{StaticResource ErrorLabel}" />
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- CARD 2D: Yoga Evidence (Conditional) -->
+            <Border IsVisible="{Binding IsYogaSelected}"
+                    Style="{StaticResource CardPrimary}">
+                <VerticalStackLayout Spacing="{StaticResource UiSpaceCompact}">
+
+                    <VerticalStackLayout Spacing="{StaticResource UiSpaceMicro}">
+                        <Label Text="{loc:LocalizedText Workout_Generation_YogaEvidenceTitle}" Style="{StaticResource SectionTitle}" LineBreakMode="WordWrap" VerticalOptions="Center" />
+                        <Label Text="{loc:LocalizedText Workout_Generation_YogaEvidenceHelp}"
+                               Style="{StaticResource MutedLabel}"
+                               LineBreakMode="WordWrap" />
+                    </VerticalStackLayout>
+
+                    <VerticalStackLayout Spacing="{StaticResource UiSpaceTight}">
+                        <Label LineBreakMode="WordWrap" Text="{loc:LocalizedText Workout_Generation_YogaContentClassification}"
+                               Style="{StaticResource FormFieldLabel}" />
+                        <sharedControls:ThemedPicker ItemsSource="{Binding YogaContentChoices}"
+                                                     SelectedItem="{Binding SelectedYogaContentChoice, Mode=TwoWay}"
+                                                     ItemLabelPath="Label"
+                                                     Placeholder="{loc:LocalizedText Workout_Generation_ChooseEvidence}"
+                                                     FieldDescription="{loc:LocalizedText Workout_Generation_YogaContentClassification}"
+                                                     IsEnabled="{Binding CanEditInputs}" />
+                        <Label LineBreakMode="WordWrap" Text="{loc:LocalizedText Workout_Generation_RequiredAnswer}" IsVisible="{Binding MissingYogaType}" Style="{StaticResource ErrorLabel}" />
+                    </VerticalStackLayout>
+
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Recent history in one line. The row opens the four weeks and the inputs the plan reads. -->
+            <Border Style="{StaticResource CardPrimary}" Padding="0">
+                <VerticalStackLayout Spacing="0">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource UiSpaceCompact}" Padding="16,12"
+                          MinimumHeightRequest="{StaticResource BloomTargetSize}">
+                        <VerticalStackLayout Spacing="2" VerticalOptions="Center">
+                            <Label Text="{Binding RecentTrainingSummary}"
+                                   Style="{StaticResource BodyStrong}" LineBreakMode="WordWrap"
+                                   AutomationProperties.IsInAccessibleTree="False" />
+                            <Label Text="{Binding TrainingDetailsToggleText}"
+                                   Style="{StaticResource AccentLabel}" LineBreakMode="WordWrap"
+                                   IsVisible="{Binding IsBeforePreview}"
+                                   AutomationProperties.IsInAccessibleTree="False" />
+                        </VerticalStackLayout>
+                        <Path Grid.Column="1" Style="{StaticResource RowChevron}" Rotation="90" IsVisible="{Binding IsBeforePreview}">
+                            <Path.Triggers>
+                                <DataTrigger TargetType="Path" Binding="{Binding IsTrainingDetailsExpanded}" Value="True">
+                                    <Setter Property="Rotation" Value="-90" />
+                                </DataTrigger>
+                            </Path.Triggers>
+                        </Path>
+                        <sharedControls:CardTapTarget Grid.ColumnSpan="2" Margin="-16,-12"
+                                                      AutomationId="StrengthPlanHistoryButton"
+                                                      Command="{Binding ToggleTrainingDetailsCommand}"
+                                                      IsVisible="{Binding IsBeforePreview}"
+                                                      IsDisclosureExpanded="{Binding IsTrainingDetailsExpanded}"
+                                                      SemanticProperties.Description="{Binding RecentTrainingSummary}"
+                                                      SemanticProperties.Hint="{Binding TrainingDetailsToggleText}" />
+                    </Grid>
+
+                    <VerticalStackLayout
+                        IsVisible="{Binding IsTrainingDetailsExpanded}"
+                        Padding="16,4,16,16"
+                        Spacing="{StaticResource UiSpaceCompact}">
+                        <VerticalStackLayout BindableLayout.ItemsSource="{Binding RecentTrainingWeeks}"
+                                             IsVisible="{Binding HasRecentTraining}"
+                                             Spacing="{StaticResource UiSpaceMicro}">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="vm:StrengthPlanRecentWeekDisplay">
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource UiSpaceCompact}">
+                                        <Label Text="{Binding Label}" Style="{StaticResource MutedLabel}" LineBreakMode="WordWrap"
+                                               SemanticProperties.Description="{Binding AccessibilityDescription}" />
+                                        <Label Grid.Column="1" Text="{Binding SessionCount}" Style="{StaticResource BodyStrong}"
+                                               AutomationProperties.IsInAccessibleTree="False" />
+                                    </Grid>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </VerticalStackLayout>
+                        <VerticalStackLayout Spacing="{StaticResource UiSpaceTight}">
+                            <Label LineBreakMode="WordWrap" Text="{loc:LocalizedText Workout_Generation_ConsistentWeeks}"
+                                   Style="{StaticResource FormFieldLabel}" />
+                            <Border Style="{StaticResource InputContainer}">
+                                <Entry Text="{Binding ConsistentWeeks}"
+                                       Placeholder="{loc:LocalizedText Workout_Generation_WeeksPlaceholder}"
+                                       Keyboard="Numeric"
+                                       IsEnabled="{Binding CanEditInputs}"
+                                       SemanticProperties.Description="{loc:LocalizedText Workout_Generation_ConsistentWeeks}" />
+                            </Border>
+                            <Label LineBreakMode="WordWrap" Text="{loc:LocalizedText Workout_Generation_ConsistentWeeksHelp}"
+                                   Style="{StaticResource CaptionLabel}" />
+                        </VerticalStackLayout>
+
+                        <VerticalStackLayout Spacing="{StaticResource UiSpaceTight}">
+                            <Label LineBreakMode="WordWrap" Text="{loc:LocalizedText Workout_Generation_AverageSessions}"
+                                   Style="{StaticResource FormFieldLabel}" />
+                            <Border Style="{StaticResource InputContainer}">
+                                <Entry Text="{Binding AverageSessionsPerWeek}"
+                                       Placeholder="{loc:LocalizedText Workout_Generation_SessionsPlaceholder}"
+                                       Keyboard="Numeric"
+                                       IsEnabled="{Binding CanEditInputs}"
+                                       SemanticProperties.Description="{loc:LocalizedText Workout_Generation_AverageSessions}" />
+                            </Border>
+                            <Label LineBreakMode="WordWrap" Text="{loc:LocalizedText Workout_Generation_AverageSessionsHelp}"
+                                   Style="{StaticResource CaptionLabel}" />
+                        </VerticalStackLayout>
+
+                        <VerticalStackLayout Spacing="{StaticResource UiSpaceTight}">
+                            <Label LineBreakMode="WordWrap" Text="{loc:LocalizedText Workout_Generation_DaysSinceLast}"
+                                   Style="{StaticResource FormFieldLabel}" />
+                            <Border Style="{StaticResource InputContainer}">
+                                <Entry Text="{Binding DaysSinceLastSession}"
+                                       Keyboard="Numeric"
+                                       IsEnabled="{Binding CanEditInputs}"
+                                       SemanticProperties.Description="{loc:LocalizedText Workout_Generation_DaysSinceLast}" />
+                            </Border>
+                            <Label LineBreakMode="WordWrap" Text="{loc:LocalizedText Workout_Generation_DaysSinceLastHelp}"
+                                   Style="{StaticResource CaptionLabel}" />
+                        </VerticalStackLayout>
+
+                        <BoxView Style="{StaticResource PlanStickyActionDivider}" />
+
+                        <VerticalStackLayout Spacing="{StaticResource UiSpaceTight}">
+                            <Label LineBreakMode="WordWrap" Text="{loc:LocalizedText Workout_Generation_TimingTitle}"
+                                   Style="{StaticResource CardTitle}" />
+                            <Label LineBreakMode="WordWrap" Text="{loc:LocalizedText Workout_Generation_TimingHelp}"
+                                   Style="{StaticResource MutedLabel}" />
+                        </VerticalStackLayout>
+
+                        <!-- Column widths must be set on the Grid itself: a Style cannot carry a
+                             ColumnDefinitionCollection, so the setter in PlanMetricRows never applied and
+                             each label sat hidden under the full-width input beneath it. -->
+                        <Grid Style="{StaticResource PlanMetricRows}" ColumnDefinitions="*,112" RowDefinitions="Auto,Auto">
+                            <Label LineBreakMode="WordWrap" Text="{loc:LocalizedText Workout_Generation_Warmup}"
+                                   Style="{StaticResource PlanMetricLabel}" />
+                            <Border Grid.Column="1" Style="{StaticResource InputContainer}">
+                                <Entry Text="{Binding WarmupMinutes}"
+                                       Keyboard="Numeric"
+                                       IsEnabled="{Binding CanEditInputs}"
+                                       SemanticProperties.Description="{loc:LocalizedText Workout_Generation_Warmup}" />
+                            </Border>
+
+                            <Label LineBreakMode="WordWrap" Grid.Row="1" Text="{loc:LocalizedText Workout_Generation_Cooldown}"
+                                   Style="{StaticResource PlanMetricLabel}" />
+                            <Border Grid.Row="1" Grid.Column="1" Style="{StaticResource InputContainer}">
+                                <Entry Text="{Binding CooldownMinutes}"
+                                       Keyboard="Numeric"
+                                       IsEnabled="{Binding CanEditInputs}"
+                                       SemanticProperties.Description="{loc:LocalizedText Workout_Generation_Cooldown}" />
+                            </Border>
+                        </Grid>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </Border>
+
+        </VerticalStackLayout>
+    </ScrollView>
+    <sharedControls:ScrollEdgeFade Grid.Row="1" />
+
+    </Grid>
+
+    <Label Grid.Row="1"
+           Text="{Binding StatusMessage, Converter={StaticResource LocalizedStringConverter}}"
+           IsVisible="{Binding HasStatusMessage}"
+           Style="{StaticResource PlanStatusMessage}"
+           LineBreakMode="WordWrap">
+        <Label.Behaviors>
+            <sharedControls:ScreenReaderStatusAnnouncementBehavior />
+        </Label.Behaviors>
+    </Label>
+
+    <Border x:Name="ActionBand" Grid.Row="2"
+            IsVisible="{Binding IsBeforePreview}"
+            Style="{StaticResource PlanStickyActionSurface}"
+            Padding="{StaticResource PlanActionFooterPadding}">
+        <VerticalStackLayout x:Name="ActionStack" Style="{StaticResource PlanStickyActionContent}">
+            <ActivityIndicator
+                        Style="{StaticResource StateBusyInline}" IsRunning="{Binding ShowsActionProgress}"
+                               IsVisible="{Binding ShowsActionProgress}"
+                               HorizontalOptions="Center" />
+            <Label LineBreakMode="WordWrap" Text="{loc:LocalizedText Workout_Generation_ActivePreviewElsewhere}" IsVisible="{Binding HasActiveOtherPreview}" Style="{StaticResource MutedLabel}" />
+            <Button Text="{loc:LocalizedText Workout_Generation_TakeOverPreview}" Command="{Binding TakeOverPreviewCommand}" IsVisible="{Binding HasActiveOtherPreview}" Style="{StaticResource ButtonSecondary}" />
+            <!-- G-01: said once, beside the action it is about: the current plan stays until Apply plan. -->
+            <Label LineBreakMode="WordWrap"
+                   Text="{Binding ReplacementDisclosureText}"
+                   IsVisible="{Binding ShowsReplacementDisclosure}"
+                   Style="{StaticResource MutedLabel}" />
+            <!-- A missing saved activity or weekday set is recoverable: route straight to the editor
+                 instead of leaving the user on a status message with no way forward. -->
+            <Button Text="{Binding PrerequisiteRecoveryActionText}"
+                    Command="{Binding EditDetailsCommand}"
+                    IsVisible="{Binding NeedsPrerequisiteRecovery}"
+                    Style="{StaticResource ButtonSecondary}" />
+            <Button Text="{loc:LocalizedText Workout_Generation_CreatePreview}"
+                    AutomationId="StrengthPlanGenerateButton"
+                    Command="{Binding CreateProposalCommand}"
+                    IsVisible="{Binding IsTrainNavigationPending, Converter={StaticResource InvertedBoolConverter}}"
+                    Style="{StaticResource ButtonPrimary}"
+                    Shadow="{x:Null}" />
+            <Button Text="{Binding ExploreOtherFeaturesButtonText}"
+                    Command="{Binding ExploreOtherFeaturesCommand}"
+                    IsVisible="{Binding CanOfferExploreOtherFeatures}"
+                    Style="{StaticResource ButtonSecondary}" />
+            <Button Text="{loc:LocalizedText Workout_Generation_OpenTrainAfterApply}"
+                    Command="{Binding OpenTrainCommand}"
+                    IsVisible="{Binding IsTrainNavigationPending}"
+                    Style="{StaticResource ButtonPrimary}"
+                    Shadow="{x:Null}" />
+        </VerticalStackLayout>
+    </Border>
+
+    </Grid>
+
+    <!-- The shared sheet isolates covered content while the preview is open. -->
+    <sharedControls:AnimatedModalView Grid.RowSpan="3"
+          IsOpen="{Binding HasPreview}"
+          ZIndex="10">
+        <Grid>
+        <BoxView Style="{StaticResource ModalBackdrop}">
+            <BoxView.GestureRecognizers>
+                <TapGestureRecognizer Command="{Binding ClosePreviewCommand}" />
+            </BoxView.GestureRecognizers>
+        </BoxView>
+        <Border x:Name="PreviewSheet"
+                Style="{StaticResource ModalSurface}" MaximumHeightRequest="{StaticResource UiDimension760}" VerticalOptions="End">
+            <Grid x:Name="PreviewSheetGrid" RowDefinitions="Auto,*,Auto">
+                <!-- The title and its X sit above the scroll region: with a long plan the Apply action is
+                     far down the sheet, and a close control that scrolls with it is unreachable while the
+                     request runs. The header is its own row, so extra-large text still cannot slice a line
+                     against the scroll edge. -->
+                <sharedControls:ModalSheetHeader
+                    Title="{loc:LocalizedText Workout_Generation_PreviewTitle}"
+                    CloseCommand="{Binding ClosePreviewCommand}"
+                    CloseDescription="{loc:LocalizedText Common_Close}" />
+                <ScrollView x:Name="PreviewScroll" Grid.Row="1">
+                    <Grid RowDefinitions="Auto">
+                    <VerticalStackLayout x:Name="PreviewContent" Spacing="{StaticResource UiSpacing0}">
+                    <VerticalStackLayout Padding="{DynamicResource PresentationModalPagePadding}" Spacing="{StaticResource UiSpaceControl}">
+                        <!-- The week's composition in one line, before any per-day detail. -->
+                        <Label IsVisible="{Binding HasWeeklySummary}"
+                               Text="{Binding WeeklySummaryText}"
+                               Style="{StaticResource MutedLabel}"
+                               LineBreakMode="WordWrap" />
+
+                        <Label IsVisible="{Binding HasPreviewSharedReserve}"
+                               Text="{Binding PreviewSharedReserve}"
+                               Style="{StaticResource BodyLabel}"
+                               LineBreakMode="WordWrap" />
+
+                        <Label IsVisible="{Binding HasPreviewStartAdvice}"
+                               Text="{Binding PreviewStartAdvice}"
+                               Style="{StaticResource BodyLabel}"
+                               LineBreakMode="WordWrap" />
+
+                        <!-- What she came to check: every training day with its exercises. -->
+                        <VerticalStackLayout IsVisible="{Binding HasStrengthPreviewSessions}" Spacing="{StaticResource UiSpaceCompact}">
+
+                            <VerticalStackLayout BindableLayout.ItemsSource="{Binding StrengthPreviewSessions}"
+                                                 Spacing="{StaticResource UiSpaceControl}">
+                                <BindableLayout.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:StrengthPlanSessionDisplay">
+                                        <Border Style="{StaticResource CardSecondary}">
+                                            <VerticalStackLayout Spacing="{StaticResource UiSpaceCompact}">
+                                                <VerticalStackLayout Spacing="2">
+                                                    <Label LineBreakMode="WordWrap" Text="{Binding Title}"
+                                                           Style="{StaticResource SectionTitle}"
+                                                           SemanticProperties.HeadingLevel="Level3" />
+                                                    <Label LineBreakMode="WordWrap" Text="{Binding Duration}"
+                                                           Style="{StaticResource MutedLabel}" />
+                                                </VerticalStackLayout>
+                                                <VerticalStackLayout BindableLayout.ItemsSource="{Binding Slots}" Spacing="{StaticResource UiSpaceCompact}">
+                                                    <BindableLayout.ItemTemplate>
+                                                        <DataTemplate x:DataType="vm:StrengthPlanSlotDisplay">
+                                                            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="0">
+                                                                <Border WidthRequest="{StaticResource UiDimension48}" HeightRequest="{StaticResource UiDimension48}"
+                                                                        Margin="0,0,12,0" VerticalOptions="Start"
+                                                                        StrokeThickness="{StaticResource UiStrokeWidth0}"
+                                                                        StrokeShape="{StaticResource UiRoundRectangleRadius13}"
+                                                                        BackgroundColor="{DynamicResource AdaptiveCanvas}"
+                                                                        IsVisible="{Binding HasPicture}"
+                                                                        AutomationProperties.IsInAccessibleTree="False">
+                                                                    <sharedControls:TileArtView Art="{Binding Picture}" WidthRequest="{StaticResource UiDimension48}" HeightRequest="{StaticResource UiDimension48}" />
+                                                                </Border>
+                                                                <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
+                                                                    <Label LineBreakMode="WordWrap" Text="{Binding Name, Converter={StaticResource LocalizedStringConverter}}"
+                                                                           Style="{StaticResource BodyStrong}" />
+                                                                    <Label LineBreakMode="WordWrap" Text="{Binding Details}"
+                                                                           Style="{StaticResource MutedLabel}" />
+                                                                    <Label LineBreakMode="WordWrap" Text="{Binding Rationale}"
+                                                                           IsVisible="{Binding HasRationale}"
+                                                                           Style="{StaticResource CaptionLabel}" />
+                                                                </VerticalStackLayout>
+                                                                <!-- Only the exception is marked, beside the exercise name. -->
+                                                                <Label LineBreakMode="WordWrap" Grid.Column="2" Margin="12,2,0,0"
+                                                                       Text="{loc:LocalizedText Workout_Bloom_Optional}"
+                                                                       IsVisible="{Binding IsRequired, Converter={StaticResource InvertedBoolConverter}}"
+                                                                       HorizontalTextAlignment="End"
+                                                                       Style="{StaticResource CaptionStrong}"
+                                                                       TextColor="{DynamicResource AdaptiveAction}"
+                                                                       VerticalOptions="Start" />
+                                                            </Grid>
+                                                        </DataTemplate>
+                                                    </BindableLayout.ItemTemplate>
+                                                </VerticalStackLayout>
+                                            </VerticalStackLayout>
+                                        </Border>
+                                    </DataTemplate>
+                                </BindableLayout.ItemTemplate>
+                            </VerticalStackLayout>
+                        </VerticalStackLayout>
+
+                        <!-- Mixed Schedule Sub-Section -->
+                        <VerticalStackLayout IsVisible="{Binding ShowsActivitySchedule}" Spacing="{StaticResource UiSpaceCompact}">
+                            <Label LineBreakMode="WordWrap" Text="{loc:LocalizedText Workout_Generation_MixedScheduleTitle}"
+                                   Style="{StaticResource SectionTitle}"
+                                   SemanticProperties.HeadingLevel="Level3" />
+                            <Label Text="{Binding ChosenStrengthSummary}"
+                                   IsVisible="{Binding HasChosenStrengthSummary}"
+                                   Style="{StaticResource MutedLabel}"
+                                   LineBreakMode="WordWrap" />
+                            <Label Text="{loc:LocalizedText Workout_Generation_ScheduleEmpty}"
+                                   IsVisible="{Binding HasNoMixedActivitySessions}"
+                                   Style="{StaticResource MutedLabel}"
+                                   LineBreakMode="WordWrap" />
+                            <Border IsVisible="{Binding HasMixedActivitySessions}"
+                                    Style="{StaticResource CardSecondary}">
+                                <VerticalStackLayout Spacing="{StaticResource UiSpaceCompact}">
+
+                                <VerticalStackLayout
+                                    BindableLayout.ItemsSource="{Binding MixedActivityDays}"
+                                    Spacing="{StaticResource UiSpaceCompact}">
+
+                                    <BindableLayout.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:MixedActivityDayDisplay">
+
+                                            <VerticalStackLayout Spacing="{StaticResource UiSpaceTight}">
+
+                                                <Label Text="{Binding Day}" Style="{StaticResource BodyStrong}" LineBreakMode="WordWrap" />
+
+                                                <VerticalStackLayout
+                                                    BindableLayout.ItemsSource="{Binding Sessions}"
+                                                    Spacing="{StaticResource UiSpaceMicro}">
+
+                                                    <BindableLayout.ItemTemplate>
+                                                        <DataTemplate x:DataType="vm:MixedActivitySessionDisplay">
+
+                                                            <Grid
+                                                                ColumnDefinitions="Auto,*"
+                                                                RowDefinitions="Auto,Auto,Auto"
+                                                                ColumnSpacing="{StaticResource UiSpaceTight}"
+                                                                RowSpacing="{StaticResource UiSpaceMicro}">
+
+                                                                <Image Source="{Binding IconGlyph, Converter={StaticResource StringToFluentIconImageSourceConverter}, ConverterParameter=Accent}"
+                                                                       WidthRequest="{StaticResource UiDimension14}"
+                                                                       HeightRequest="{StaticResource UiDimension14}"
+                                                                       Aspect="AspectFit"
+                                                                       HorizontalOptions="Center"
+                                                                       VerticalOptions="Center"
+                                                                       InputTransparent="True" />
+
+                                                                <Label
+                                                                    Grid.Column="1"
+                                                                    Text="{Binding Activity}"
+                                                                    Style="{StaticResource BodyLabel}" />
+
+                                                                <Label
+                                                                    Grid.Row="1" Grid.Column="1"
+                                                                    Text="{Binding Duration}"
+                                                                    Style="{StaticResource MutedLabel}"
+                                                                    LineBreakMode="WordWrap"
+                                                                    VerticalOptions="Start" />
+
+                                                                <Label
+                                                                    Grid.Row="2"
+                                                                    Grid.Column="1"
+                                                                    LineBreakMode="WordWrap"
+                                                                    Text="{Binding PhaseDetail}"
+                                                                    IsVisible="{Binding HasPhaseDetail}"
+                                                                    Style="{StaticResource CaptionLabel}" />
+
+                                                            </Grid>
+
+                                                        </DataTemplate>
+                                                    </BindableLayout.ItemTemplate>
+
+                                                </VerticalStackLayout>
+
+                                            </VerticalStackLayout>
+
+                                        </DataTemplate>
+                                    </BindableLayout.ItemTemplate>
+
+                                </VerticalStackLayout>
+
+                                <Label
+                                    Text="{Binding RestDaysSummary}"
+                                    IsVisible="{Binding HasRestDays}"
+                                    Style="{StaticResource MutedLabel}"
+                                    LineBreakMode="WordWrap" />
+
+                            </VerticalStackLayout>
+                            </Border>
+                        </VerticalStackLayout>
+
+                        <!-- At most three short notes, most important first; the rest waits under the plan details. -->
+                        <VerticalStackLayout IsVisible="{Binding HasPreviewNotes}" Spacing="{StaticResource UiSpaceTight}">
+                            <Label LineBreakMode="WordWrap" Text="{loc:LocalizedText Workout_Generation_SchedulingNotesTitle}"
+                                   Style="{StaticResource SectionTitle}"
+                                   SemanticProperties.HeadingLevel="Level3" />
+                            <VerticalStackLayout BindableLayout.ItemsSource="{Binding PreviewNotes}"
+                                                 Spacing="{StaticResource UiSpaceTight}">
+                                <BindableLayout.ItemTemplate>
+                                    <DataTemplate x:DataType="x:String">
+                                        <Label Text="{Binding .}" Style="{StaticResource MutedLabel}" LineBreakMode="WordWrap" />
+                                    </DataTemplate>
+                                </BindableLayout.ItemTemplate>
+                            </VerticalStackLayout>
+                        </VerticalStackLayout>
+
+                        <toolkit:Expander x:Name="PlanDetailsExpander" IsVisible="{Binding HasPlanDetails}" IsExpanded="{Binding ExpandActivityDecisions, Mode=OneWay}">
+  <toolkit:Expander.Header>
+    <Grid ColumnDefinitions="*,Auto" Style="{StaticResource DisclosureHeader}">
+      <Label LineBreakMode="WordWrap" Text="{loc:LocalizedText Workout_Generation_PlanDetailsTitle}" Style="{StaticResource BodyStrong}" />
+      <Path Grid.Column="1" Style="{StaticResource RowChevron}" Rotation="90">
+        <Path.Triggers>
+          <DataTrigger TargetType="Path" Binding="{Binding IsExpanded, Source={x:Reference PlanDetailsExpander}, x:DataType=toolkit:Expander}" Value="True">
+            <Setter Property="Rotation" Value="270" />
+          </DataTrigger>
+        </Path.Triggers>
+      </Path>
+    </Grid>
+  </toolkit:Expander.Header>
+  <toolkit:Expander.Content>
+    <!-- The remaining notes, and why each chosen activity is in or out of the week. -->
+    <VerticalStackLayout Spacing="{StaticResource UiSpaceCompact}">
+                        <VerticalStackLayout BindableLayout.ItemsSource="{Binding PreviewDetailNotes}"
+                                             IsVisible="{Binding HasPreviewDetailNotes}"
+                                             Spacing="{StaticResource UiSpaceTight}">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="x:String">
+                                    <Label Text="{Binding .}" Style="{StaticResource MutedLabel}" LineBreakMode="WordWrap" />
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </VerticalStackLayout>
+                        <VerticalStackLayout IsVisible="{Binding HasActivityDecisions}" Spacing="{StaticResource UiSpaceCompact}">
+
+                            <VerticalStackLayout BindableLayout.ItemsSource="{Binding ActivityDecisions}"
+                                                 Spacing="{StaticResource UiSpaceTight}">
+                                <BindableLayout.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:MixedActivityDecisionDisplay">
+                                        <Border Style="{StaticResource CardSecondary}">
+                                            <VerticalStackLayout Spacing="{StaticResource UiSpaceMicro}">
+                                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource UiSpaceTight}">
+                                                    <Label Text="{Binding Activity}" Style="{StaticResource BodyStrong}" LineBreakMode="WordWrap" />
+                                                    <Label LineBreakMode="WordWrap" Grid.Column="1" Text="{Binding Frequency}"
+                                                           IsVisible="{Binding HasFrequency}" Style="{StaticResource AccentLabel}" />
+                                                </Grid>
+                                                <Label Text="{Binding Status}" Style="{StaticResource MutedLabel}" LineBreakMode="WordWrap" />
+                                                <VerticalStackLayout IsVisible="{Binding HasReasons}"
+                                                                     BindableLayout.ItemsSource="{Binding Reasons}"
+                                                                     Spacing="{StaticResource UiSpaceMicro}">
+                                                    <BindableLayout.ItemTemplate>
+                                                         <DataTemplate x:DataType="x:String">
+                                                             <Label Text="{Binding .}"
+                                                                    Style="{StaticResource MutedLabel}"
+                                                                    LineBreakMode="WordWrap" />
+                                                         </DataTemplate>
+                                                    </BindableLayout.ItemTemplate>
+                                                </VerticalStackLayout>
+                                            </VerticalStackLayout>
+                                        </Border>
+                                    </DataTemplate>
+                                </BindableLayout.ItemTemplate>
+                            </VerticalStackLayout>
+                        </VerticalStackLayout>
+
+
+    </VerticalStackLayout>
+  </toolkit:Expander.Content>
+</toolkit:Expander>
+
+                        </VerticalStackLayout>
+                        <!-- Actions are pinned below the scroll at standard text; AdaptiveFooterPlacement moves them into the scroll at AX. -->
+                    </VerticalStackLayout>
+                    </Grid>
+                </ScrollView>
+                <sharedControls:ScrollEdgeFade Grid.Row="1" />
+                <sharedControls:ScrollEdgeFade Grid.Row="1" IsAtTop="True" Scroller="{x:Reference PreviewScroll}" />
+                <Border x:Name="PreviewActionSurface" Grid.Row="2" Style="{StaticResource PlanStickyActionSurface}" Padding="{StaticResource PlanActionFooterPadding}">
+                    <VerticalStackLayout x:Name="PreviewActionFooter" Style="{StaticResource PlanStickyActionContent}">
+                        <ActivityIndicator
+                            Style="{StaticResource StateBusyInline}" IsRunning="{Binding IsBusy}"
+                                           IsVisible="{Binding IsBusy}"
+                                           HorizontalOptions="Center" />
+                        <Label Text="{Binding StatusMessage, Converter={StaticResource LocalizedStringConverter}}"
+                               IsVisible="{Binding HasStatusMessage}"
+                               Style="{StaticResource MutedLabel}"
+                               LineBreakMode="WordWrap">
+                            <Label.Behaviors>
+                                <sharedControls:ScreenReaderStatusAnnouncementBehavior />
+                            </Label.Behaviors>
+                        </Label>
+                        <!-- U-04/U-05: every disabled Apply states its reason right next to it. When gaps
+                             block the plan, the notes card above carries the Edit details route out. -->
+                        <Label Text="{Binding UnavailableApplyReason}"
+                               IsVisible="{Binding HasUnavailableApplyReason}"
+                               Style="{StaticResource BodyStrong}"
+                               LineBreakMode="WordWrap"
+                               AutomationId="StrengthPlanApplyUnavailableReason" />
+                        <!-- G-01: a replacement is only activated by Apply plan. -->
+                        <Label IsVisible="{Binding ShowsReplacementApplyNotice}"
+                               Text="{Binding ReplacementApplyNoticeText}"
+                               Style="{StaticResource CaptionLabel}"
+                               HorizontalTextAlignment="Center"
+                               LineBreakMode="WordWrap" />
+                        <Button Text="{loc:LocalizedText Workout_Generation_ApplyPlan}"
+                                Command="{Binding AcceptProposalCommand}"
+                                IsVisible="{Binding CanReviewPreview}"
+                                SemanticProperties.Hint="{Binding UnavailableApplyReason}"
+                                Style="{StaticResource ButtonPrimary}"
+                                AutomationId="StrengthPlanApplyButton" />
+                        <!-- With no feasible apply, edit details is the one route out of the preview and takes
+                             the primary emphasis. Two explicit buttons because a Style setter inside
+                             Button.Triggers does not re-apply in MAUI. -->
+                        <Button Text="{Binding PreviewEditDetailsText}"
+                                Command="{Binding EditDetailsCommand}"
+                                IsVisible="{Binding ShowsEditDetailsPrimary}"
+                                Style="{StaticResource ButtonPrimary}"
+                                AutomationId="StrengthPlanEditDetailsButton" />
+                        <Button Text="{Binding PreviewEditDetailsText}"
+                                Command="{Binding EditDetailsCommand}"
+                                IsVisible="{Binding ShowsEditDetailsSecondary}"
+                                Style="{StaticResource ButtonLink}"
+                                AutomationId="StrengthPlanEditDetailsSecondaryButton" />
+                        <Button Text="{Binding ExploreOtherFeaturesButtonText}"
+                                Command="{Binding ExploreOtherFeaturesCommand}"
+                                IsVisible="{Binding CanOfferExploreOtherFeatures}"
+                                Style="{StaticResource ButtonSecondary}"
+                                AutomationId="StrengthPlanExploreButton" />
+                        <Button Text="{loc:LocalizedText Workout_Generation_OpenTrainAfterApply}"
+                                Command="{Binding OpenTrainCommand}"
+                                IsVisible="{Binding IsTrainNavigationPending}"
+                                Style="{StaticResource ButtonPrimary}"
+                                AutomationId="StrengthPlanOpenTrainButton" />
+                    </VerticalStackLayout>
+                </Border>
+            </Grid>
+        </Border>
+        </Grid>
+    </sharedControls:AnimatedModalView>
+    </Grid>
+    <!-- The preview sheet owns its own errors and busy state, so the page's loading/error cover must
+         not sit on top of it. -->
+    <sharedControls:PageLoadingOverlay BackCommand="{Binding BackCommand}"
+                                 Form="{x:Reference PlanContentStack}"
+                                 FormFooter="{x:Reference ActionBand}"
+                                 SuppressError="{Binding HasPreview}"
+                                 MessageText="{Binding LoadErrorMessage}"
+                                 RetryCommand="{Binding RetryLoadCommand}" />
+    </Grid>
+</ContentPage>

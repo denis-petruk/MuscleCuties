@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<ContentPage
+    x:Class="MuscleCuties.UI.Pages.Profile.ProfileUnitsDisplayPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:loc="clr-namespace:MuscleCuties.UI.Services.Localization"
+    xmlns:sharedControls="clr-namespace:MuscleCuties.UI.Controls.Shared"
+    xmlns:vm="clr-namespace:MuscleCuties.UI.ViewModels.Profile"
+    x:DataType="vm:ProfileUnitsDisplayViewModel"
+    Shell.NavBarIsVisible="False"
+    Shell.TabBarIsVisible="False">
+
+    <ContentPage.Resources>
+        <Style x:Key="UnitsExampleValue" TargetType="Label" BasedOn="{StaticResource SectionTitle}">
+            <Setter Property="FontSize" Value="{StaticResource UiFontSize24}" />
+            <Setter Property="LineHeight" Value="1.15" />
+        </Style>
+    </ContentPage.Resources>
+
+    <!-- The scroller runs to the screen edge; the save bar keeps clear of the home indicator itself. -->
+    <Grid SafeAreaEdges="Container,Container,Container,None" RowDefinitions="Auto,*,Auto">
+        <!-- Plain Back link, 44 points tall; the page title starts the content. -->
+        <Grid Grid.Row="0" Padding="20,12,20,0" MaximumWidthRequest="{StaticResource PageContentMaxWidth}" HorizontalOptions="Fill">
+            <sharedControls:BackLink Text="{loc:LocalizedText Common_Back}"
+                                     Command="{Binding BackCommand}" />
+        </Grid>
+        <ScrollView x:Name="PageScroll" Grid.Row="1">
+            <VerticalStackLayout x:Name="FormBody" Padding="{DynamicResource PresentationFormPagePadding}" Spacing="{StaticResource UiSpaceControl}" MaximumWidthRequest="{StaticResource PageContentMaxWidth}" HorizontalOptions="Fill">
+                <Label Text="{loc:LocalizedText Profile_Units_HeroTitle}"
+                       Style="{StaticResource PageTitle}"
+                       TextColor="{DynamicResource AdaptiveInk}"
+                       LineBreakMode="WordWrap" />
+
+                <Border Style="{StaticResource CardPrimary}">
+                    <VerticalStackLayout Spacing="{StaticResource UiSpaceCompact}">
+                        <VerticalStackLayout Spacing="{StaticResource UiSpaceTight}">
+                            <Label Text="{loc:LocalizedText Common_Weight}" Style="{StaticResource FormFieldLabel}" />
+                            <Border Style="{StaticResource WorkoutFilterTrack}">
+                                <Grid ColumnDefinitions="*,*" ColumnSpacing="2">
+                                    <sharedControls:SelectionCell Grid.Column="0" Style="{StaticResource WorkoutFilterCell}"
+                                                                  AutomationId="UnitsWeightMetric"
+                                                                  IsSelected="{Binding IsWeightMetric}"
+                                                                  SemanticProperties.Description="{loc:LocalizedText Profile_Units_Kilograms}">
+                                        <sharedControls:SelectionCell.GestureRecognizers>
+                                            <TapGestureRecognizer Command="{Binding SelectWeightUnitCommand}" CommandParameter="metric" />
+                                        </sharedControls:SelectionCell.GestureRecognizers>
+                                        <Label Text="{loc:LocalizedText Profile_Units_Kilograms}" Style="{StaticResource WorkoutFilterLabel}" />
+                                    </sharedControls:SelectionCell>
+                                    <sharedControls:SelectionCell Grid.Column="1" Style="{StaticResource WorkoutFilterCell}"
+                                                                  AutomationId="UnitsWeightImperial"
+                                                                  IsSelected="{Binding IsWeightImperial}"
+                                                                  SemanticProperties.Description="{loc:LocalizedText Profile_Units_Pounds}">
+                                        <sharedControls:SelectionCell.GestureRecognizers>
+                                            <TapGestureRecognizer Command="{Binding SelectWeightUnitCommand}" CommandParameter="imperial" />
+                                        </sharedControls:SelectionCell.GestureRecognizers>
+                                        <Label Text="{loc:LocalizedText Profile_Units_Pounds}" Style="{StaticResource WorkoutFilterLabel}" />
+                                    </sharedControls:SelectionCell>
+                                </Grid>
+                            </Border>
+                        </VerticalStackLayout>
+                        <VerticalStackLayout Spacing="{StaticResource UiSpaceTight}">
+                            <Label Text="{loc:LocalizedText Profile_Units_Distance}" Style="{StaticResource FormFieldLabel}" />
+                            <Border Style="{StaticResource WorkoutFilterTrack}">
+                                <Grid ColumnDefinitions="*,*" ColumnSpacing="2">
+                                    <sharedControls:SelectionCell Grid.Column="0" Style="{StaticResource WorkoutFilterCell}"
+                                                                  AutomationId="UnitsDistanceMetric"
+                                                                  IsSelected="{Binding IsDistanceMetric}"
+                                                                  SemanticProperties.Description="{loc:LocalizedText Profile_Units_Kilometres}">
+                                        <sharedControls:SelectionCell.GestureRecognizers>
+                                            <TapGestureRecognizer Command="{Binding SelectDistanceUnitCommand}" CommandParameter="metric" />
+                                        </sharedControls:SelectionCell.GestureRecognizers>
+                                        <Label Text="{loc:LocalizedText Profile_Units_Kilometres}" Style="{StaticResource WorkoutFilterLabel}" />
+                                    </sharedControls:SelectionCell>
+                                    <sharedControls:SelectionCell Grid.Column="1" Style="{StaticResource WorkoutFilterCell}"
+                                                                  AutomationId="UnitsDistanceImperial"
+                                                                  IsSelected="{Binding IsDistanceImperial}"
+                                                                  SemanticProperties.Description="{loc:LocalizedText Profile_Units_Miles}">
+                                        <sharedControls:SelectionCell.GestureRecognizers>
+                                            <TapGestureRecognizer Command="{Binding SelectDistanceUnitCommand}" CommandParameter="imperial" />
+                                        </sharedControls:SelectionCell.GestureRecognizers>
+                                        <Label Text="{loc:LocalizedText Profile_Units_Miles}" Style="{StaticResource WorkoutFilterLabel}" />
+                                    </sharedControls:SelectionCell>
+                                </Grid>
+                            </Border>
+                        </VerticalStackLayout>
+                        <VerticalStackLayout Spacing="{StaticResource UiSpaceTight}">
+                            <Label Text="{loc:LocalizedText Common_Height}" Style="{StaticResource FormFieldLabel}" />
+                            <Border Style="{StaticResource WorkoutFilterTrack}">
+                                <Grid ColumnDefinitions="*,*" ColumnSpacing="2">
+                                    <sharedControls:SelectionCell Grid.Column="0" Style="{StaticResource WorkoutFilterCell}"
+                                                                  AutomationId="UnitsHeightMetric"
+                                                                  IsSelected="{Binding IsHeightMetric}"
+                                                                  SemanticProperties.Description="{loc:LocalizedText Profile_Units_Centimetres}">
+                                        <sharedControls:SelectionCell.GestureRecognizers>
+                                            <TapGestureRecognizer Command="{Binding SelectHeightUnitCommand}" CommandParameter="metric" />
+                                        </sharedControls:SelectionCell.GestureRecognizers>
+                                        <Label Text="{loc:LocalizedText Profile_Units_Centimetres}" Style="{StaticResource WorkoutFilterLabel}" />
+                                    </sharedControls:SelectionCell>
+                                    <sharedControls:SelectionCell Grid.Column="1" Style="{StaticResource WorkoutFilterCell}"
+                                                                  AutomationId="UnitsHeightImperial"
+                                                                  IsSelected="{Binding IsHeightImperial}"
+                                                                  SemanticProperties.Description="{loc:LocalizedText Profile_Units_Inches}">
+                                        <sharedControls:SelectionCell.GestureRecognizers>
+                                            <TapGestureRecognizer Command="{Binding SelectHeightUnitCommand}" CommandParameter="imperial" />
+                                        </sharedControls:SelectionCell.GestureRecognizers>
+                                        <Label Text="{loc:LocalizedText Profile_Units_Inches}" Style="{StaticResource WorkoutFilterLabel}" />
+                                    </sharedControls:SelectionCell>
+                                </Grid>
+                            </Border>
+                        </VerticalStackLayout>
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Live example: the chosen units at a glance without touching stored values. -->
+                <Border Style="{StaticResource CardSecondary}">
+                    <VerticalStackLayout Spacing="{StaticResource UiSpaceMicro}"
+                                         SemanticProperties.Description="{Binding LiveExampleAccessibilityText}">
+                        <Label Text="{loc:LocalizedText Profile_Units_ExampleLabel}"
+                               Style="{StaticResource EyebrowLabel}"
+                               LineBreakMode="WordWrap" />
+                        <Label Text="{Binding LiveExampleText}"
+                               AutomationId="UnitsExample"
+                               Style="{StaticResource UnitsExampleValue}"
+                               LineBreakMode="WordWrap" />
+                        <Label Text="{loc:LocalizedText Profile_Units_ExampleBody}"
+                               Style="{StaticResource CaptionLabel}"
+                               LineBreakMode="WordWrap" />
+                    </VerticalStackLayout>
+                </Border>
+            </VerticalStackLayout>
+        </ScrollView>
+        <sharedControls:ScrollEdgeFade Grid.Row="1" IsAtTop="True" Scroller="{x:Reference PageScroll}" />
+        <!-- The save bar comes with the first changed choice and leaves with the last one. -->
+        <sharedControls:ScrollEdgeFade Grid.Row="1" sharedControls:SoftReveal.IsShown="{Binding ShowsSaveBar}" />
+        <VerticalStackLayout x:Name="PageActionFooter" Grid.Row="2" Padding="{DynamicResource PresentationActionFooterPadding}" Spacing="{StaticResource UiSpaceTight}" MaximumWidthRequest="{StaticResource PageContentMaxWidth}" HorizontalOptions="Fill"
+                             sharedControls:SoftReveal.IsShown="{Binding ShowsSaveBar}">
+            <sharedControls:StatusFooter />
+            <Button Style="{StaticResource ButtonPrimary}" AutomationId="UnitsSave" Text="{loc:LocalizedText Profile_Units_SaveUnits}" IsVisible="{Binding HasUnsavedChanges}" IsEnabled="{Binding CanSave}" Command="{Binding SaveCommand}" />
+        </VerticalStackLayout>
+
+        <sharedControls:PageLoadingOverlay Grid.RowSpan="3" BackCommand="{Binding BackCommand}"
+                                           Form="{x:Reference FormBody}" FormFooter="{x:Reference PageActionFooter}" />
+    </Grid>
+</ContentPage>

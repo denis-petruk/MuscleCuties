@@ -3,89 +3,240 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Strength training, food and recovery in one personal workout journal.">
-  <title>MuscleCuties — Strength in your stride / Тренировки в своём ритме</title>
+  <meta name="description" content="Explore MuscleCuties for iPhone. Preview a strength workout, keep a food diary, track your cycle and see your progress over time.">
+  <meta name="theme-color" content="#fffaf6" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#362a3b" media="(prefers-color-scheme: dark)">
+  <link rel="canonical" href="https://musclecuties.app/">
+  <link rel="alternate" hreflang="en" href="https://musclecuties.app/?lang=en">
+  <link rel="alternate" hreflang="ru" href="https://musclecuties.app/?lang=ru">
+  <link rel="alternate" hreflang="x-default" href="https://musclecuties.app/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="MuscleCuties">
+  <meta property="og:title" content="MuscleCuties — Strength, nutrition, cycle and progress">
+  <meta property="og:description" content="Explore MuscleCuties for iPhone. Preview a strength workout, keep a food diary, track your cycle and see your progress over time.">
+  <meta property="og:url" content="https://musclecuties.app/">
+  <meta property="og:image" content="https://musclecuties.app/assets/app-preview.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="The MuscleCuties kitten pressing a barbell beside the words Heavy weights. Soft paws.">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="ru_RU">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="MuscleCuties — Strength, nutrition, cycle and progress">
+  <meta name="twitter:description" content="Explore MuscleCuties for iPhone. Preview a strength workout, keep a food diary, track your cycle and see your progress over time.">
+  <meta name="twitter:image" content="https://musclecuties.app/assets/app-preview.jpg">
+  <title>MuscleCuties — Strength, nutrition, cycle and progress / Тренировки, питание, цикл и прогресс</title>
   <link rel="icon" type="image/png" href="assets/app-icon.png">
-  <link rel="stylesheet" href="site.css">
+  <link rel="preload" href="assets/Nunito-Regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/Literata-SemiBold.woff2" as="font" type="font/woff2" crossorigin>
+  <script src="lang-init.js"></script>
+  <link rel="stylesheet" href="site.css?v=2e2027a641">
+  <link rel="stylesheet" href="home.css">
   <script src="site.js" defer></script>
+  <script src="home.js" defer></script>
 </head>
 <body>
   <a class="skip-link ui-en" lang="en" href="#content-en">Skip to content</a>
   <a class="skip-link ui-ru" lang="ru" href="#content-ru">Перейти к содержанию</a>
   <div class="container">
-    <header id="page-top">
-      <a class="brand" href="index.html"><img src="assets/app-icon.png" width="40" height="40" alt="">MuscleCuties</a>
-      <nav class="site-nav">
-        <a href="privacy.html"><span class="ui-en" lang="en">Privacy</span> <span class="ui-ru" lang="ru">Конфиденциальность</span></a>
-        <a href="terms.html"><span class="ui-en" lang="en">Terms</span> <span class="ui-ru" lang="ru">Условия</span></a>
-        <a href="support.html"><span class="ui-en" lang="en">Support</span> <span class="ui-ru" lang="ru">Поддержка</span></a>
+    <header class="site-header">
+      <a class="brand" translate="no" href="/"><svg role="img" aria-label="MuscleCuties" width="236" height="34"><use href="assets/icons.svg#wordmark"/></svg></a>
+      <nav class="site-nav" aria-label="Main">
+        <a href="/privacy"><span class="ui-en" lang="en">Privacy</span> <span class="ui-ru" lang="ru">Конфиденциальность</span></a>
+        <a href="/terms"><span class="ui-en" lang="en">Terms</span> <span class="ui-ru" lang="ru">Условия</span></a>
+        <a href="/support"><span class="ui-en" lang="en">Support</span> <span class="ui-ru" lang="ru">Поддержка</span></a>
       </nav>
-      <div class="lang-switcher">
-        <button type="button" lang="en" id="btn-en" class="lang-btn" aria-pressed="true" onclick="setLanguage('en')">English</button>
-        <button type="button" lang="ru" id="btn-ru" class="lang-btn" aria-pressed="false" onclick="setLanguage('ru')">Русский</button>
+      <div class="lang-switcher" role="group" aria-label="Language / Язык">
+        <button type="button" lang="en" id="btn-en" class="lang-btn" aria-pressed="true" data-lang="en" aria-label="English"><span class="language-name">English</span><span class="language-code">EN</span></button>
+        <button type="button" lang="ru" id="btn-ru" class="lang-btn" aria-pressed="false" data-lang="ru" aria-label="Русский"><span class="language-name">Русский</span><span class="language-code">RU</span></button>
       </div>
+      <p class="visually-hidden" id="lang-status" role="status"></p>
     </header>
-    <main tabindex="-1" lang="en" id="content-en" class="landing">
-      <section class="studio">
-        <div class="studio-copy">
-          <h1>Strong looks good <em>on you.</em></h1>
-          <p>Meet MuscleCuties, your strength training companion. Plan your next workout, remember your last set, and give food and recovery a place in the picture.</p>
-          <a class="primary-action" href="#training-en">Explore the app <span aria-hidden="true">↓</span></a>
-        </div>
-        <img class="studio-art" src="assets/illustrated-studio.jpg" width="1200" height="800" fetchpriority="high" alt="The MuscleCuties mascot flexes in a sunny illustrated training studio.">
-      </section>
-      <section class="training-story" id="training-en">
-        <div class="story-copy">
-          <h2>Where did I leave off?</h2>
-          <p>Last Thursday it was eight reps. Today, open your workout journal and pick up where you left off. Your sets, weights and little victories are right there.</p>
-        </div>
-        <div class="movement-strip" aria-hidden="true"><img class="pose pose-squat" src="assets/pose-squat.jpg" width="273" height="294" alt="" decoding="async"><img class="pose pose-curl" src="assets/pose-curl.jpg" width="228" height="294" alt="" decoding="async"><img class="pose pose-lunge" src="assets/pose-lunge.jpg" width="277" height="294" alt="" decoding="async"></div>
-      </section>
-      <section class="recovery-story">
-        <div class="rest-art" aria-hidden="true"><img class="pose pose-drink" src="assets/pose-drink.jpg" width="280" height="314" alt="" decoding="async"><img class="pose pose-stretch" src="assets/pose-stretch.jpg" width="257" height="294" alt="" decoding="async"></div>
-        <div class="story-copy">
-          <h2>Between the reps.</h2>
-          <p>A late lunch. A great night’s sleep. A day when everything feels heavier. Keep meals, recovery and cycle notes alongside your training, so you can see the whole week in context.</p>
-        </div>
-      </section>
-      <section class="closing-story">
-        <img class="pose pose-cheer" src="assets/pose-cheer.jpg" width="225" height="314" alt="" decoding="async">
-        <div><h2>Keep the wins you’d forget.</h2>
-        <p>Flip back through your workouts. That weight you once had to think twice about? It’s in your warm-up now.</p>
-        <a href="support.html?lang=en">Questions about MuscleCuties?</a></div>
-      </section>
+    <main class="front">
+      <div id="content-en" lang="en" tabindex="-1">
+        <section class="opening band">
+          <div class="words">
+            <h1>Heavy weights. <span>Soft paws.</span></h1>
+            <p>A strength diary for iPhone. It plans your workouts, counts your food and can take your cycle into account.</p>
+            <a class="cta" href="#moves-en">See the exercises</a>
+            <p class="soon">Coming soon to the App Store</p>
+          </div>
+          <div class="lifter">
+            <video muted playsinline loop preload="none" poster="assets/hero-press.webp" src="assets/hero-press-srgb.mp4" width="540" height="700" aria-label="Animation: the kitten presses a barbell overhead"></video>
+            <button type="button" class="toggle needs-js" data-play="Play animation" data-pause="Pause animation" aria-label="Pause animation"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/><path d="M6 4h4v16H6zm8 0h4v16h-4z"/></svg></button>
+          </div>
+        </section>
+        <section class="moves band" id="moves-en">
+          <header>
+            <h2>112 exercises. One very patient trainer.</h2>
+            <p>Pick a muscle and she shows the move, with one tip to remember.</p>
+          </header>
+          <div class="body-map" data-muscle="glutes">
+            <div class="figure"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/map/map_base_front_dusk.svg"><img src="assets/map/map_base_front_day.svg" width="482" height="482" alt="The kitten from the front" decoding="async"></picture><picture><source media="(prefers-color-scheme: dark)" srcset="assets/map/map_quads_dusk.svg"><img class="muscle on-quads" src="assets/map/map_quads_day.svg" width="482" height="482" alt="" loading="lazy" decoding="async"></picture><picture><source media="(prefers-color-scheme: dark)" srcset="assets/map/map_chest_dusk.svg"><img class="muscle on-chest" src="assets/map/map_chest_day.svg" width="482" height="482" alt="" loading="lazy" decoding="async"></picture><picture><source media="(prefers-color-scheme: dark)" srcset="assets/map/map_delts_dusk.svg"><img class="muscle on-delts" src="assets/map/map_delts_day.svg" width="482" height="482" alt="" loading="lazy" decoding="async"></picture><picture><source media="(prefers-color-scheme: dark)" srcset="assets/map/map_biceps_dusk.svg"><img class="muscle on-arms" src="assets/map/map_biceps_day.svg" width="482" height="482" alt="" loading="lazy" decoding="async"></picture><picture><source media="(prefers-color-scheme: dark)" srcset="assets/map/map_core_dusk.svg"><img class="muscle on-core" src="assets/map/map_core_day.svg" width="482" height="482" alt="" loading="lazy" decoding="async"></picture></div>
+            <div class="figure"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/map/map_base_back_dusk.svg"><img src="assets/map/map_base_back_day.svg" width="482" height="482" alt="The kitten from the back" decoding="async"></picture><picture><source media="(prefers-color-scheme: dark)" srcset="assets/map/map_glutes_dusk.svg"><img class="muscle on-glutes" src="assets/map/map_glutes_day.svg" width="482" height="482" alt="" loading="lazy" decoding="async"></picture><picture><source media="(prefers-color-scheme: dark)" srcset="assets/map/map_hamstrings_dusk.svg"><img class="muscle on-hams" src="assets/map/map_hamstrings_day.svg" width="482" height="482" alt="" loading="lazy" decoding="async"></picture><picture><source media="(prefers-color-scheme: dark)" srcset="assets/map/map_lats_dusk.svg"><img class="muscle on-back" src="assets/map/map_lats_day.svg" width="482" height="482" alt="" loading="lazy" decoding="async"></picture><picture><source media="(prefers-color-scheme: dark)" srcset="assets/map/map_upper_back_dusk.svg"><img class="muscle on-back" src="assets/map/map_upper_back_day.svg" width="482" height="482" alt="" loading="lazy" decoding="async"></picture><picture><source media="(prefers-color-scheme: dark)" srcset="assets/map/map_triceps_dusk.svg"><img class="muscle on-arms" src="assets/map/map_triceps_day.svg" width="482" height="482" alt="" loading="lazy" decoding="async"></picture></div>
+          </div>
+          <div class="muscles needs-js" role="group" aria-label="Muscle"><button type="button" data-pick="glutes" aria-pressed="true">Glutes</button><button type="button" data-pick="quads" aria-pressed="false">Quads</button><button type="button" data-pick="hams" aria-pressed="false">Hamstrings</button><button type="button" data-pick="back" aria-pressed="false">Back</button><button type="button" data-pick="chest" aria-pressed="false">Chest</button><button type="button" data-pick="delts" aria-pressed="false">Shoulders</button><button type="button" data-pick="arms" aria-pressed="false">Arms</button><button type="button" data-pick="core" aria-pressed="false">Core</button></div>
+          <div class="stage-card">
+            <div class="clip"><video muted playsinline loop preload="none" width="720" height="720" aria-hidden="true"></video>
+              <button type="button" class="toggle needs-js" data-play="Play animation" data-pause="Pause animation" aria-label="Pause animation"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/><path d="M6 4h4v16H6zm8 0h4v16h-4z"/></svg></button></div>
+            <div class="told" aria-live="polite"><h3>Barbell hip thrust</h3><p>Push through your heels and lift your hips until your body is level.</p></div>
+          </div>
+
+          <div class="shelf" data-shelf="glutes"><button type="button" data-clip="barbell_hip_thrust" data-tip="Push through your heels and lift your hips until your body is level." aria-pressed="true"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/moves/barbell_hip_thrust-dusk.webp"><img src="assets/moves/barbell_hip_thrust-day.webp" width="360" height="360" alt="" loading="lazy" decoding="async"></picture><span>Barbell hip thrust</span></button><button type="button" data-clip="bulgarian_split_squat" data-tip="Lower straight down until your front thigh is close to level." aria-pressed="false"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/moves/bulgarian_split_squat-dusk.webp"><img src="assets/moves/bulgarian_split_squat-day.webp" width="360" height="360" alt="" loading="lazy" decoding="async"></picture><span>Bulgarian split squat</span></button><button type="button" data-clip="cable_glute_kickback" data-tip="Lean slightly forward and press that leg straight back." aria-pressed="false"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/moves/cable_glute_kickback-dusk.webp"><img src="assets/moves/cable_glute_kickback-day.webp" width="360" height="360" alt="" loading="lazy" decoding="async"></picture><span>Cable glute kickback</span></button></div>
+          <div class="shelf" data-shelf="quads" hidden><button type="button" data-clip="back_squat" data-tip="Breathe in, tighten your stomach, and sit down with knees over your toes." aria-pressed="true"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/moves/back_squat-dusk.webp"><img src="assets/moves/back_squat-day.webp" width="360" height="360" alt="" loading="lazy" decoding="async"></picture><span>Back squat</span></button><button type="button" data-clip="goblet_squat" data-tip="Sit down between your knees and keep your chest tall." aria-pressed="false"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/moves/goblet_squat-dusk.webp"><img src="assets/moves/goblet_squat-day.webp" width="360" height="360" alt="" loading="lazy" decoding="async"></picture><span>Goblet squat</span></button><button type="button" data-clip="leg_press" data-tip="Bend your knees toward your chest, then press the plate away." aria-pressed="false"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/moves/leg_press-dusk.webp"><img src="assets/moves/leg_press-day.webp" width="360" height="360" alt="" loading="lazy" decoding="async"></picture><span>Leg press</span></button></div>
+          <div class="shelf" data-shelf="hams" hidden><button type="button" data-clip="romanian_deadlift" data-tip="Push your hips back and slide the bar down close to your legs." aria-pressed="true"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/moves/romanian_deadlift-dusk.webp"><img src="assets/moves/romanian_deadlift-day.webp" width="360" height="360" alt="" loading="lazy" decoding="async"></picture><span>Romanian deadlift</span></button><button type="button" data-clip="seated_leg_curl" data-tip="Pull your heels down and back under the seat." aria-pressed="false"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/moves/seated_leg_curl-dusk.webp"><img src="assets/moves/seated_leg_curl-day.webp" width="360" height="360" alt="" loading="lazy" decoding="async"></picture><span>Seated leg curl</span></button><button type="button" data-clip="nordic_curl" data-tip="Keep hips and shoulders in one line and lean forward slowly." aria-pressed="false"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/moves/nordic_curl-dusk.webp"><img src="assets/moves/nordic_curl-day.webp" width="360" height="360" alt="" loading="lazy" decoding="async"></picture><span>Nordic curl</span></button></div>
+          <div class="shelf" data-shelf="back" hidden><button type="button" data-clip="pull_up" data-tip="Pull your shoulders down, then drive your elbows toward your ribs." aria-pressed="true"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/moves/pull_up-dusk.webp"><img src="assets/moves/pull_up-day.webp" width="360" height="360" alt="" loading="lazy" decoding="async"></picture><span>Pull-up</span></button><button type="button" data-clip="lat_pulldown" data-tip="Pull the bar to your upper chest, elbows pointing down." aria-pressed="false"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/moves/lat_pulldown-dusk.webp"><img src="assets/moves/lat_pulldown-day.webp" width="360" height="360" alt="" loading="lazy" decoding="async"></picture><span>Lat pulldown</span></button><button type="button" data-clip="seated_cable_row" data-tip="Pull the handle to your waist, elbows close to your sides." aria-pressed="false"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/moves/seated_cable_row-dusk.webp"><img src="assets/moves/seated_cable_row-day.webp" width="360" height="360" alt="" loading="lazy" decoding="async"></picture><span>Seated cable row</span></button></div>
+          <div class="shelf" data-shelf="chest" hidden><button type="button" data-clip="push_up" data-tip="Lower your chest to just above the floor, elbows angled back." aria-pressed="true"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/moves/push_up-dusk.webp"><img src="assets/moves/push_up-day.webp" width="360" height="360" alt="" loading="lazy" decoding="async"></picture><span>Push-up</span></button><button type="button" data-clip="incline_db_press" data-tip="Lower them to the sides of your upper chest, elbows slightly tucked." aria-pressed="false"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/moves/incline_db_press-dusk.webp"><img src="assets/moves/incline_db_press-day.webp" width="360" height="360" alt="" loading="lazy" decoding="async"></picture><span>Incline dumbbell press</span></button><button type="button" data-clip="machine_chest_press" data-tip="Push the handles forward while your shoulder blades stay on the pad." aria-pressed="false"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/moves/machine_chest_press-dusk.webp"><img src="assets/moves/machine_chest_press-day.webp" width="360" height="360" alt="" loading="lazy" decoding="async"></picture><span>Machine chest press</span></button></div>
+          <div class="shelf" data-shelf="delts" hidden><button type="button" data-clip="overhead_press" data-tip="Squeeze your glutes and press the weight straight overhead." aria-pressed="true"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/moves/overhead_press-dusk.webp"><img src="assets/moves/overhead_press-day.webp" width="360" height="360" alt="" loading="lazy" decoding="async"></picture><span>Overhead press</span></button><button type="button" data-clip="db_lateral_raise" data-tip="Lift them out to the sides until your arms are level." aria-pressed="false"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/moves/db_lateral_raise-dusk.webp"><img src="assets/moves/db_lateral_raise-day.webp" width="360" height="360" alt="" loading="lazy" decoding="async"></picture><span>Dumbbell lateral raise</span></button><button type="button" data-clip="face_pull" data-tip="Pull the rope toward your eyes and spread your hands apart." aria-pressed="false"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/moves/face_pull-dusk.webp"><img src="assets/moves/face_pull-day.webp" width="360" height="360" alt="" loading="lazy" decoding="async"></picture><span>Face pull</span></button></div>
+          <div class="shelf" data-shelf="arms" hidden><button type="button" data-clip="biceps_curl" data-tip="Bend your elbows and bring the weights to shoulder height." aria-pressed="true"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/moves/biceps_curl-dusk.webp"><img src="assets/moves/biceps_curl-day.webp" width="360" height="360" alt="" loading="lazy" decoding="async"></picture><span>Biceps curl</span></button><button type="button" data-clip="triceps_pressdown" data-tip="Press the bar down until your arms are straight." aria-pressed="false"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/moves/triceps_pressdown-dusk.webp"><img src="assets/moves/triceps_pressdown-day.webp" width="360" height="360" alt="" loading="lazy" decoding="async"></picture><span>Triceps pressdown</span></button><button type="button" data-clip="cable_curl" data-tip="Curl the bar toward your shoulders without moving your upper arms." aria-pressed="false"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/moves/cable_curl-dusk.webp"><img src="assets/moves/cable_curl-day.webp" width="360" height="360" alt="" loading="lazy" decoding="async"></picture><span>Cable curl</span></button></div>
+          <div class="shelf" data-shelf="core" hidden><button type="button" data-clip="dead_bug" data-tip="Breathe out and lower the opposite arm and leg toward the floor." aria-pressed="true"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/moves/dead_bug-dusk.webp"><img src="assets/moves/dead_bug-day.webp" width="360" height="360" alt="" loading="lazy" decoding="async"></picture><span>Dead bug</span></button><button type="button" data-clip="hanging_knee_raise" data-tip="Breathe out and bring your knees up toward your chest." aria-pressed="false"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/moves/hanging_knee_raise-dusk.webp"><img src="assets/moves/hanging_knee_raise-day.webp" width="360" height="360" alt="" loading="lazy" decoding="async"></picture><span>Hanging knee raise</span></button><button type="button" data-clip="plank" data-tip="Lift into one straight line from head to heels." aria-pressed="false"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/moves/plank-dusk.webp"><img src="assets/moves/plank-day.webp" width="360" height="360" alt="" loading="lazy" decoding="async"></picture><span>Plank</span></button></div>
+        </section>
+        <section class="month band">
+          <div class="words">
+            <h2>Your cycle is part of the plan. Only if you want it there.</h2>
+            <p class="advice" aria-live="polite">Follow the plan and match the effort to today’s energy.</p>
+            <label class="needs-js"><span>Day of cycle</span><input type="range" min="1" max="28" value="8" data-days></label>
+            <p class="small">Phases are estimates for a 28-day cycle. Skip tracking and the rest of the app works the same.</p>
+          </div>
+          <div class="ring28"><svg viewBox="0 0 400 400" aria-hidden="true"><circle class="m" data-day="1" cx="200.0" cy="24.0" r="9"/><circle class="m" data-day="2" cx="239.2" cy="28.4" r="9"/><circle class="m" data-day="3" cx="276.4" cy="41.4" r="9"/><circle class="m" data-day="4" cx="309.7" cy="62.4" r="9"/><circle class="m" data-day="5" cx="337.6" cy="90.3" r="9"/><circle class="f" data-day="6" cx="358.6" cy="123.6" r="9"/><circle class="f" data-day="7" cx="371.6" cy="160.8" r="9"/><circle class="f" data-day="8" cx="376.0" cy="200.0" r="9"/><circle class="f" data-day="9" cx="371.6" cy="239.2" r="9"/><circle class="f" data-day="10" cx="358.6" cy="276.4" r="9"/><circle class="f" data-day="11" cx="337.6" cy="309.7" r="9"/><circle class="f" data-day="12" cx="309.7" cy="337.6" r="9"/><circle class="o" data-day="13" cx="276.4" cy="358.6" r="9"/><circle class="o" data-day="14" cx="239.2" cy="371.6" r="9"/><circle class="o" data-day="15" cx="200.0" cy="376.0" r="9"/><circle class="o" data-day="16" cx="160.8" cy="371.6" r="9"/><circle class="l" data-day="17" cx="123.6" cy="358.6" r="9"/><circle class="l" data-day="18" cx="90.3" cy="337.6" r="9"/><circle class="l" data-day="19" cx="62.4" cy="309.7" r="9"/><circle class="l" data-day="20" cx="41.4" cy="276.4" r="9"/><circle class="l" data-day="21" cx="28.4" cy="239.2" r="9"/><circle class="l" data-day="22" cx="24.0" cy="200.0" r="9"/><circle class="l" data-day="23" cx="28.4" cy="160.8" r="9"/><circle class="l" data-day="24" cx="41.4" cy="123.6" r="9"/><circle class="l" data-day="25" cx="62.4" cy="90.3" r="9"/><circle class="l" data-day="26" cx="90.3" cy="62.4" r="9"/><circle class="l" data-day="27" cx="123.6" cy="41.4" r="9"/><circle class="l" data-day="28" cx="160.8" cy="28.4" r="9"/></svg>
+            <div class="today"><img src="assets/phase_menstrual.svg" width="56" height="56" alt="" data-phase="m" data-from="1" data-name="Menstrual" data-tip="Go by today’s check-in. Ease off or rest if you need to." hidden><img src="assets/phase_follicular.svg" width="56" height="56" alt="" data-phase="f" data-from="6" data-name="Follicular" data-tip="Follow the plan and match the effort to today’s energy."><img src="assets/phase_ovulatory.svg" width="56" height="56" alt="" data-phase="o" data-from="13" data-name="Ovulatory" data-tip="Do the workout you planned and keep an eye on symptoms." hidden><img src="assets/phase_luteal.svg" width="56" height="56" alt="" data-phase="l" data-from="17" data-name="Luteal" data-tip="If symptoms get in the way, change the workout to suit how you feel." hidden><p class="phase">Follicular</p><p class="day-no">Day <b>8</b></p></div>
+            <img class="kitten" src="assets/kitten_heart_calendar-167b5646f4.webp" width="600" height="600" alt="" loading="lazy" decoding="async">
+          </div>
+        </section>
+        <section class="plate band">
+          <header>
+            <h2>Type it, say it or scan it.</h2>
+            <p>Tap what you ate today.</p>
+          </header>
+          <div class="foods-row" role="group" aria-label="Foods"><button type="button" data-kcal="155" aria-pressed="true"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/food/food_eggs_whole_raw_dusk.svg"><img src="assets/food/food_eggs_whole_raw_day.svg" width="96" height="96" alt="" loading="lazy" decoding="async"></picture><b>Boiled egg</b><span><i>100&nbsp;g · </i>155&nbsp;kcal</span></button><button type="button" data-kcal="152" aria-pressed="true"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/food/food_oats_rolled_dry_dusk.svg"><img src="assets/food/food_oats_rolled_dry_day.svg" width="96" height="96" alt="" loading="lazy" decoding="async"></picture><b>Rolled oats</b><span><i>40&nbsp;g · </i>152&nbsp;kcal</span></button><button type="button" data-kcal="105" aria-pressed="true"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/food/food_banana_raw_dusk.svg"><img src="assets/food/food_banana_raw_day.svg" width="96" height="96" alt="" loading="lazy" decoding="async"></picture><b>Banana</b><span><i>118&nbsp;g · </i>105&nbsp;kcal</span></button><button type="button" data-kcal="104" aria-pressed="false"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/food/food_greek_yogurt_plain_nonfat_dusk.svg"><img src="assets/food/food_greek_yogurt_plain_nonfat_day.svg" width="96" height="96" alt="" loading="lazy" decoding="async"></picture><b>Greek yogurt</b><span><i>170&nbsp;g · </i>104&nbsp;kcal</span></button><button type="button" data-kcal="198" aria-pressed="false"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/food/food_chicken_breast_raw_dusk.svg"><img src="assets/food/food_chicken_breast_raw_day.svg" width="96" height="96" alt="" loading="lazy" decoding="async"></picture><b>Roast chicken</b><span><i>120&nbsp;g · </i>198&nbsp;kcal</span></button><button type="button" data-kcal="184" aria-pressed="false"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/food/food_brown_rice_cooked_dusk.svg"><img src="assets/food/food_brown_rice_cooked_day.svg" width="96" height="96" alt="" loading="lazy" decoding="async"></picture><b>Brown rice</b><span><i>150&nbsp;g · </i>184&nbsp;kcal</span></button><button type="button" data-kcal="247" aria-pressed="false"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/food/food_salmon_cooked_dusk.svg"><img src="assets/food/food_salmon_cooked_day.svg" width="96" height="96" alt="" loading="lazy" decoding="async"></picture><b>Salmon</b><span><i>120&nbsp;g · </i>247&nbsp;kcal</span></button></div>
+          <div class="total">
+            <div class="dial"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="54"/><circle class="value" cx="60" cy="60" r="54" pathLength="100"/></svg><p aria-live="polite"><b>412</b>of 2,080 kcal</p></div>
+            <img class="kitten" src="assets/kitten_salad_bowl-a1f54c2bc3.webp" width="480" height="480" alt="" loading="lazy" decoding="async">
+          </div>
+        </section>
+        <section class="shots band">
+          <header>
+            <h2>The same day on your iPhone</h2>
+            <p>Real screens with sample data. Tap one to enlarge it.</p>
+          </header>
+          <div class="tabs-row needs-js" role="group" aria-label="Screens"><button type="button" data-shot="0" aria-pressed="true">Today</button><button type="button" data-shot="1" aria-pressed="false">Workout</button><button type="button" data-shot="2" aria-pressed="false">Nutrition</button><button type="button" data-shot="3" aria-pressed="false">Cycle</button></div>
+          <ul><li><a class="phone" href="assets/screen-today-en.webp" aria-label="Enlarge: Today: the workout, the next meal and the week"><picture><source srcset="assets/screen-today-en-dusk.webp" media="(prefers-color-scheme: dark)"><img src="assets/screen-today-en.webp" width="720" height="1565" alt="Today: the workout, the next meal and the week" loading="lazy" decoding="async"></picture></a><span>Today</span></li><li><a class="phone" href="assets/screen-set-en.webp" aria-label="Enlarge: A set with weight and reps"><picture><source srcset="assets/screen-set-en-dusk.webp" media="(prefers-color-scheme: dark)"><img src="assets/screen-set-en.webp" width="720" height="1565" alt="A set with weight and reps" loading="lazy" decoding="async"></picture></a><span>Workout</span></li><li><a class="phone" href="assets/screen-nutrition-en.webp" aria-label="Enlarge: Calories, protein, carbs and fat for the day"><picture><source srcset="assets/screen-nutrition-en-dusk.webp" media="(prefers-color-scheme: dark)"><img src="assets/screen-nutrition-en.webp" width="720" height="1565" alt="Calories, protein, carbs and fat for the day" loading="lazy" decoding="async"></picture></a><span>Nutrition</span></li><li><a class="phone" href="assets/screen-cycle-en.webp" aria-label="Enlarge: The cycle ring and the current phase"><picture><source srcset="assets/screen-cycle-en-dusk.webp" media="(prefers-color-scheme: dark)"><img src="assets/screen-cycle-en.webp" width="720" height="1565" alt="The cycle ring and the current phase" loading="lazy" decoding="async"></picture></a><span>Cycle</span></li></ul>
+        </section>
+        <section class="pair">
+          <div class="care">
+            <div><h2>Sore knee? The rest of you can still train.</h2>
+            <p>Log an injury and only the exercises that load it leave your plan. They come back when you say so.</p></div>
+            <img class="kitten" src="assets/kitten_heart-bc689a770a.webp" width="600" height="600" alt="" loading="lazy" decoding="async">
+          </div>
+          <div class="safe">
+            <div><h2>Your data stays yours</h2>
+            <ul><li>No ad trackers</li><li>We never sell your data</li><li>Delete your account in the app</li></ul>
+            <a href="/privacy">Read the full policy</a></div>
+            <img class="kitten" src="assets/kitten_lock-481c4a685d.webp" width="480" height="480" alt="" loading="lazy" decoding="async">
+          </div>
+        </section>
+      </div>
+      <div id="content-ru" lang="ru" tabindex="-1">
+        <section class="opening band">
+          <div class="words">
+            <h1>У меня лапки. <span>Сильные.</span></h1>
+            <p>Дневник силовых тренировок для iPhone. Составит план, посчитает еду и, если захочешь, учтёт твой цикл.</p>
+            <a class="cta" href="#moves-ru">Посмотреть упражнения</a>
+            <p class="soon">Скоро в App Store</p>
+          </div>
+          <div class="lifter">
+            <video muted playsinline loop preload="none" poster="assets/hero-press.webp" src="assets/hero-press-srgb.mp4" width="540" height="700" aria-label="Анимация: кошечка жмёт штангу над головой"></video>
+            <button type="button" class="toggle needs-js" data-play="Включить анимацию" data-pause="Остановить анимацию" aria-label="Остановить анимацию"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/><path d="M6 4h4v16H6zm8 0h4v16h-4z"/></svg></button>
+          </div>
+        </section>
+        <section class="moves band" id="moves-ru">
+          <header>
+            <h2>112 упражнений. Один очень терпеливый тренер.</h2>
+            <p>Выбери мышцу, и она покажет движение и даст одну подсказку.</p>
+          </header>
+          <div class="body-map" data-muscle="glutes">
+            <div class="figure"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/map/map_base_front_dusk.svg"><img src="assets/map/map_base_front_day.svg" width="482" height="482" alt="Кошечка спереди" decoding="async"></picture><picture><source media="(prefers-color-scheme: dark)" srcset="assets/map/map_quads_dusk.svg"><img class="muscle on-quads" src="assets/map/map_quads_day.svg" width="482" height="482" alt="" loading="lazy" decoding="async"></picture><picture><source media="(prefers-color-scheme: dark)" srcset="assets/map/map_chest_dusk.svg"><img class="muscle on-chest" src="assets/map/map_chest_day.svg" width="482" height="482" alt="" loading="lazy" decoding="async"></picture><picture><source media="(prefers-color-scheme: dark)" srcset="assets/map/map_delts_dusk.svg"><img class="muscle on-delts" src="assets/map/map_delts_day.svg" width="482" height="482" alt="" loading="lazy" decoding="async"></picture><picture><source media="(prefers-color-scheme: dark)" srcset="assets/map/map_biceps_dusk.svg"><img class="muscle on-arms" src="assets/map/map_biceps_day.svg" width="482" height="482" alt="" loading="lazy" decoding="async"></picture><picture><source media="(prefers-color-scheme: dark)" srcset="assets/map/map_core_dusk.svg"><img class="muscle on-core" src="assets/map/map_core_day.svg" width="482" height="482" alt="" loading="lazy" decoding="async"></picture></div>
+            <div class="figure"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/map/map_base_back_dusk.svg"><img src="assets/map/map_base_back_day.svg" width="482" height="482" alt="Кошечка сзади" decoding="async"></picture><picture><source media="(prefers-color-scheme: dark)" srcset="assets/map/map_glutes_dusk.svg"><img class="muscle on-glutes" src="assets/map/map_glutes_day.svg" width="482" height="482" alt="" loading="lazy" decoding="async"></picture><picture><source media="(prefers-color-scheme: dark)" srcset="assets/map/map_hamstrings_dusk.svg"><img class="muscle on-hams" src="assets/map/map_hamstrings_day.svg" width="482" height="482" alt="" loading="lazy" decoding="async"></picture><picture><source media="(prefers-color-scheme: dark)" srcset="assets/map/map_lats_dusk.svg"><img class="muscle on-back" src="assets/map/map_lats_day.svg" width="482" height="482" alt="" loading="lazy" decoding="async"></picture><picture><source media="(prefers-color-scheme: dark)" srcset="assets/map/map_upper_back_dusk.svg"><img class="muscle on-back" src="assets/map/map_upper_back_day.svg" width="482" height="482" alt="" loading="lazy" decoding="async"></picture><picture><source media="(prefers-color-scheme: dark)" srcset="assets/map/map_triceps_dusk.svg"><img class="muscle on-arms" src="assets/map/map_triceps_day.svg" width="482" height="482" alt="" loading="lazy" decoding="async"></picture></div>
+          </div>
+          <div class="muscles needs-js" role="group" aria-label="Мышца"><button type="button" data-pick="glutes" aria-pressed="true">Ягодицы</button><button type="button" data-pick="quads" aria-pressed="false">Квадрицепсы</button><button type="button" data-pick="hams" aria-pressed="false">Бицепс бедра</button><button type="button" data-pick="back" aria-pressed="false">Спина</button><button type="button" data-pick="chest" aria-pressed="false">Грудь</button><button type="button" data-pick="delts" aria-pressed="false">Плечи</button><button type="button" data-pick="arms" aria-pressed="false">Руки</button><button type="button" data-pick="core" aria-pressed="false">Пресс</button></div>
+          <div class="stage-card">
+            <div class="clip"><video muted playsinline loop preload="none" width="720" height="720" aria-hidden="true"></video>
+              <button type="button" class="toggle needs-js" data-play="Включить анимацию" data-pause="Остановить анимацию" aria-label="Остановить анимацию"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/><path d="M6 4h4v16H6zm8 0h4v16h-4z"/></svg></button></div>
+            <div class="told" aria-live="polite"><h3>Ягодичный мост со штангой</h3><p>Отталкивайся пятками и поднимай таз, пока корпус не станет ровным.</p></div>
+          </div>
+
+          <div class="shelf" data-shelf="glutes"><button type="button" data-clip="barbell_hip_thrust" data-tip="Отталкивайся пятками и поднимай таз, пока корпус не станет ровным." aria-pressed="true"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/moves/barbell_hip_thrust-dusk.webp"><img src="assets/moves/barbell_hip_thrust-day.webp" width="360" height="360" alt="" loading="lazy" decoding="async"></picture><span>Ягодичный мост со штангой</span></button><button type="button" data-clip="bulgarian_split_squat" data-tip="Опускайся вертикально, пока переднее бедро не станет почти горизонтальным." aria-pressed="false"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/moves/bulgarian_split_squat-dusk.webp"><img src="assets/moves/bulgarian_split_squat-day.webp" width="360" height="360" alt="" loading="lazy" decoding="async"></picture><span>Болгарские сплит-приседания</span></button><button type="button" data-clip="cable_glute_kickback" data-tip="Слегка наклонись и отводи прямую ногу назад." aria-pressed="false"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/moves/cable_glute_kickback-dusk.webp"><img src="assets/moves/cable_glute_kickback-day.webp" width="360" height="360" alt="" loading="lazy" decoding="async"></picture><span>Отведение ноги на блоке</span></button></div>
+          <div class="shelf" data-shelf="quads" hidden><button type="button" data-clip="back_squat" data-tip="Вдохни, напряги живот и опускайся, колени идут по линии носков." aria-pressed="true"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/moves/back_squat-dusk.webp"><img src="assets/moves/back_squat-day.webp" width="360" height="360" alt="" loading="lazy" decoding="async"></picture><span>Приседания со штангой на спине</span></button><button type="button" data-clip="goblet_squat" data-tip="Садись между коленями, грудь остаётся поднятой." aria-pressed="false"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/moves/goblet_squat-dusk.webp"><img src="assets/moves/goblet_squat-day.webp" width="360" height="360" alt="" loading="lazy" decoding="async"></picture><span>Приседания с гантелью у груди</span></button><button type="button" data-clip="leg_press" data-tip="Сгибай колени к груди и выжимай платформу от себя." aria-pressed="false"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/moves/leg_press-dusk.webp"><img src="assets/moves/leg_press-day.webp" width="360" height="360" alt="" loading="lazy" decoding="async"></picture><span>Жим ногами</span></button></div>
+          <div class="shelf" data-shelf="hams" hidden><button type="button" data-clip="romanian_deadlift" data-tip="Отводи таз назад и веди гриф вниз вплотную к ногам." aria-pressed="true"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/moves/romanian_deadlift-dusk.webp"><img src="assets/moves/romanian_deadlift-day.webp" width="360" height="360" alt="" loading="lazy" decoding="async"></picture><span>Румынская тяга</span></button><button type="button" data-clip="seated_leg_curl" data-tip="Тяни пятки вниз и назад, под сиденье." aria-pressed="false"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/moves/seated_leg_curl-dusk.webp"><img src="assets/moves/seated_leg_curl-day.webp" width="360" height="360" alt="" loading="lazy" decoding="async"></picture><span>Сгибание ног сидя</span></button><button type="button" data-clip="nordic_curl" data-tip="Держи корпус и бёдра в одной линии и медленно наклоняйся вперёд." aria-pressed="false"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/moves/nordic_curl-dusk.webp"><img src="assets/moves/nordic_curl-day.webp" width="360" height="360" alt="" loading="lazy" decoding="async"></picture><span>Северное сгибание ног</span></button></div>
+          <div class="shelf" data-shelf="back" hidden><button type="button" data-clip="pull_up" data-tip="Опусти плечи и тяни локти вниз, к рёбрам." aria-pressed="true"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/moves/pull_up-dusk.webp"><img src="assets/moves/pull_up-day.webp" width="360" height="360" alt="" loading="lazy" decoding="async"></picture><span>Подтягивания</span></button><button type="button" data-clip="lat_pulldown" data-tip="Тяни рукоять к верху груди, локти направлены вниз." aria-pressed="false"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/moves/lat_pulldown-dusk.webp"><img src="assets/moves/lat_pulldown-day.webp" width="360" height="360" alt="" loading="lazy" decoding="async"></picture><span>Тяга верхнего блока</span></button><button type="button" data-clip="seated_cable_row" data-tip="Тяни рукоять к поясу, локти идут вдоль корпуса." aria-pressed="false"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/moves/seated_cable_row-dusk.webp"><img src="assets/moves/seated_cable_row-day.webp" width="360" height="360" alt="" loading="lazy" decoding="async"></picture><span>Горизонтальная тяга блока сидя</span></button></div>
+          <div class="shelf" data-shelf="chest" hidden><button type="button" data-clip="push_up" data-tip="Опускай грудь почти до пола, локти направлены назад под углом." aria-pressed="true"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/moves/push_up-dusk.webp"><img src="assets/moves/push_up-day.webp" width="360" height="360" alt="" loading="lazy" decoding="async"></picture><span>Отжимания</span></button><button type="button" data-clip="incline_db_press" data-tip="Опускай к верху груди, локти немного прижаты к корпусу." aria-pressed="false"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/moves/incline_db_press-dusk.webp"><img src="assets/moves/incline_db_press-day.webp" width="360" height="360" alt="" loading="lazy" decoding="async"></picture><span>Жим гантелей на наклонной скамье</span></button><button type="button" data-clip="machine_chest_press" data-tip="Выжимай вперёд, лопатки прижаты к спинке." aria-pressed="false"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/moves/machine_chest_press-dusk.webp"><img src="assets/moves/machine_chest_press-day.webp" width="360" height="360" alt="" loading="lazy" decoding="async"></picture><span>Жим от груди в тренажёре</span></button></div>
+          <div class="shelf" data-shelf="delts" hidden><button type="button" data-clip="overhead_press" data-tip="Напряги ягодицы и выжимай вес прямо над головой." aria-pressed="true"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/moves/overhead_press-dusk.webp"><img src="assets/moves/overhead_press-day.webp" width="360" height="360" alt="" loading="lazy" decoding="async"></picture><span>Жим над головой</span></button><button type="button" data-clip="db_lateral_raise" data-tip="Поднимай руки в стороны до параллели с полом." aria-pressed="false"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/moves/db_lateral_raise-dusk.webp"><img src="assets/moves/db_lateral_raise-day.webp" width="360" height="360" alt="" loading="lazy" decoding="async"></picture><span>Подъём гантелей в стороны</span></button><button type="button" data-clip="face_pull" data-tip="Тяни канат к глазам и разводи кисти в стороны." aria-pressed="false"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/moves/face_pull-dusk.webp"><img src="assets/moves/face_pull-day.webp" width="360" height="360" alt="" loading="lazy" decoding="async"></picture><span>Тяга каната к лицу</span></button></div>
+          <div class="shelf" data-shelf="arms" hidden><button type="button" data-clip="biceps_curl" data-tip="Сгибай локти и поднимай вес до уровня плеч." aria-pressed="true"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/moves/biceps_curl-dusk.webp"><img src="assets/moves/biceps_curl-day.webp" width="360" height="360" alt="" loading="lazy" decoding="async"></picture><span>Сгибание на бицепс</span></button><button type="button" data-clip="triceps_pressdown" data-tip="Жми рукоять вниз до прямых рук." aria-pressed="false"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/moves/triceps_pressdown-dusk.webp"><img src="assets/moves/triceps_pressdown-day.webp" width="360" height="360" alt="" loading="lazy" decoding="async"></picture><span>Разгибание на трицепс на блоке</span></button><button type="button" data-clip="cable_curl" data-tip="Поднимай рукоять к плечам, двигаются только предплечья." aria-pressed="false"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/moves/cable_curl-dusk.webp"><img src="assets/moves/cable_curl-day.webp" width="360" height="360" alt="" loading="lazy" decoding="async"></picture><span>Сгибание рук на блоке</span></button></div>
+          <div class="shelf" data-shelf="core" hidden><button type="button" data-clip="dead_bug" data-tip="На выдохе опускай к полу противоположные руку и ногу." aria-pressed="true"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/moves/dead_bug-dusk.webp"><img src="assets/moves/dead_bug-day.webp" width="360" height="360" alt="" loading="lazy" decoding="async"></picture><span>Мёртвый жук</span></button><button type="button" data-clip="hanging_knee_raise" data-tip="На выдохе подтягивай колени к груди." aria-pressed="false"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/moves/hanging_knee_raise-dusk.webp"><img src="assets/moves/hanging_knee_raise-day.webp" width="360" height="360" alt="" loading="lazy" decoding="async"></picture><span>Подъём коленей в висе</span></button><button type="button" data-clip="plank" data-tip="Вытянись в одну линию от головы до пяток." aria-pressed="false"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/moves/plank-dusk.webp"><img src="assets/moves/plank-day.webp" width="360" height="360" alt="" loading="lazy" decoding="async"></picture><span>Планка</span></button></div>
+        </section>
+        <section class="month band">
+          <div class="words">
+            <h2>Цикл входит в план. Только если ты этого хочешь.</h2>
+            <p class="advice" aria-live="polite">Иди по плану и подстраивай нагрузку под энергию сегодня.</p>
+            <label class="needs-js"><span>День цикла</span><input type="range" min="1" max="28" value="8" data-days></label>
+            <p class="small">Фазы рассчитаны примерно, для цикла в 28 дней. Без отметок цикла остальное приложение работает так же.</p>
+          </div>
+          <div class="ring28"><svg viewBox="0 0 400 400" aria-hidden="true"><circle class="m" data-day="1" cx="200.0" cy="24.0" r="9"/><circle class="m" data-day="2" cx="239.2" cy="28.4" r="9"/><circle class="m" data-day="3" cx="276.4" cy="41.4" r="9"/><circle class="m" data-day="4" cx="309.7" cy="62.4" r="9"/><circle class="m" data-day="5" cx="337.6" cy="90.3" r="9"/><circle class="f" data-day="6" cx="358.6" cy="123.6" r="9"/><circle class="f" data-day="7" cx="371.6" cy="160.8" r="9"/><circle class="f" data-day="8" cx="376.0" cy="200.0" r="9"/><circle class="f" data-day="9" cx="371.6" cy="239.2" r="9"/><circle class="f" data-day="10" cx="358.6" cy="276.4" r="9"/><circle class="f" data-day="11" cx="337.6" cy="309.7" r="9"/><circle class="f" data-day="12" cx="309.7" cy="337.6" r="9"/><circle class="o" data-day="13" cx="276.4" cy="358.6" r="9"/><circle class="o" data-day="14" cx="239.2" cy="371.6" r="9"/><circle class="o" data-day="15" cx="200.0" cy="376.0" r="9"/><circle class="o" data-day="16" cx="160.8" cy="371.6" r="9"/><circle class="l" data-day="17" cx="123.6" cy="358.6" r="9"/><circle class="l" data-day="18" cx="90.3" cy="337.6" r="9"/><circle class="l" data-day="19" cx="62.4" cy="309.7" r="9"/><circle class="l" data-day="20" cx="41.4" cy="276.4" r="9"/><circle class="l" data-day="21" cx="28.4" cy="239.2" r="9"/><circle class="l" data-day="22" cx="24.0" cy="200.0" r="9"/><circle class="l" data-day="23" cx="28.4" cy="160.8" r="9"/><circle class="l" data-day="24" cx="41.4" cy="123.6" r="9"/><circle class="l" data-day="25" cx="62.4" cy="90.3" r="9"/><circle class="l" data-day="26" cx="90.3" cy="62.4" r="9"/><circle class="l" data-day="27" cx="123.6" cy="41.4" r="9"/><circle class="l" data-day="28" cx="160.8" cy="28.4" r="9"/></svg>
+            <div class="today"><img src="assets/phase_menstrual.svg" width="56" height="56" alt="" data-phase="m" data-from="1" data-name="Менструальная" data-tip="Смотри на отметку за сегодня. Сбавь нагрузку или отдохни, если нужно." hidden><img src="assets/phase_follicular.svg" width="56" height="56" alt="" data-phase="f" data-from="6" data-name="Фолликулярная" data-tip="Иди по плану и подстраивай нагрузку под энергию сегодня."><img src="assets/phase_ovulatory.svg" width="56" height="56" alt="" data-phase="o" data-from="13" data-name="Овуляторная" data-tip="Делай тренировку по плану и поглядывай на симптомы." hidden><img src="assets/phase_luteal.svg" width="56" height="56" alt="" data-phase="l" data-from="17" data-name="Лютеиновая" data-tip="Если симптомы мешают, меняй тренировку под своё самочувствие." hidden><p class="phase">Фолликулярная</p><p class="day-no">День <b>8</b></p></div>
+            <img class="kitten" src="assets/kitten_heart_calendar-167b5646f4.webp" width="600" height="600" alt="" loading="lazy" decoding="async">
+          </div>
+        </section>
+        <section class="plate band">
+          <header>
+            <h2>Напиши, скажи или отсканируй.</h2>
+            <p>Нажми на то, что сегодня было в тарелке.</p>
+          </header>
+          <div class="foods-row" role="group" aria-label="Продукты"><button type="button" data-kcal="155" aria-pressed="true"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/food/food_eggs_whole_raw_dusk.svg"><img src="assets/food/food_eggs_whole_raw_day.svg" width="96" height="96" alt="" loading="lazy" decoding="async"></picture><b>Варёное яйцо</b><span><i>100&nbsp;г · </i>155&nbsp;ккал</span></button><button type="button" data-kcal="152" aria-pressed="true"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/food/food_oats_rolled_dry_dusk.svg"><img src="assets/food/food_oats_rolled_dry_day.svg" width="96" height="96" alt="" loading="lazy" decoding="async"></picture><b>Овсяные хлопья</b><span><i>40&nbsp;г · </i>152&nbsp;ккал</span></button><button type="button" data-kcal="105" aria-pressed="true"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/food/food_banana_raw_dusk.svg"><img src="assets/food/food_banana_raw_day.svg" width="96" height="96" alt="" loading="lazy" decoding="async"></picture><b>Банан</b><span><i>118&nbsp;г · </i>105&nbsp;ккал</span></button><button type="button" data-kcal="104" aria-pressed="false"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/food/food_greek_yogurt_plain_nonfat_dusk.svg"><img src="assets/food/food_greek_yogurt_plain_nonfat_day.svg" width="96" height="96" alt="" loading="lazy" decoding="async"></picture><b>Греческий йогурт</b><span><i>170&nbsp;г · </i>104&nbsp;ккал</span></button><button type="button" data-kcal="198" aria-pressed="false"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/food/food_chicken_breast_raw_dusk.svg"><img src="assets/food/food_chicken_breast_raw_day.svg" width="96" height="96" alt="" loading="lazy" decoding="async"></picture><b>Запечённая курица</b><span><i>120&nbsp;г · </i>198&nbsp;ккал</span></button><button type="button" data-kcal="184" aria-pressed="false"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/food/food_brown_rice_cooked_dusk.svg"><img src="assets/food/food_brown_rice_cooked_day.svg" width="96" height="96" alt="" loading="lazy" decoding="async"></picture><b>Бурый рис</b><span><i>150&nbsp;г · </i>184&nbsp;ккал</span></button><button type="button" data-kcal="247" aria-pressed="false"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/food/food_salmon_cooked_dusk.svg"><img src="assets/food/food_salmon_cooked_day.svg" width="96" height="96" alt="" loading="lazy" decoding="async"></picture><b>Лосось</b><span><i>120&nbsp;г · </i>247&nbsp;ккал</span></button></div>
+          <div class="total">
+            <div class="dial"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="54"/><circle class="value" cx="60" cy="60" r="54" pathLength="100"/></svg><p aria-live="polite"><b>412</b>из 2080 ккал</p></div>
+            <img class="kitten" src="assets/kitten_salad_bowl-a1f54c2bc3.webp" width="480" height="480" alt="" loading="lazy" decoding="async">
+          </div>
+        </section>
+        <section class="shots band">
+          <header>
+            <h2>Тот же день на твоём iPhone</h2>
+            <p>Настоящие экраны с примерами записей. Нажми, чтобы увеличить.</p>
+          </header>
+          <div class="tabs-row needs-js" role="group" aria-label="Экраны"><button type="button" data-shot="0" aria-pressed="true">Сегодня</button><button type="button" data-shot="1" aria-pressed="false">Тренировка</button><button type="button" data-shot="2" aria-pressed="false">Питание</button><button type="button" data-shot="3" aria-pressed="false">Цикл</button></div>
+          <ul><li><a class="phone" href="assets/screen-today-ru.webp" aria-label="Увеличить: Сегодня: тренировка, следующий приём пищи и неделя"><picture><source srcset="assets/screen-today-ru-dusk.webp" media="(prefers-color-scheme: dark)"><img src="assets/screen-today-ru.webp" width="720" height="1565" alt="Сегодня: тренировка, следующий приём пищи и неделя" loading="lazy" decoding="async"></picture></a><span>Сегодня</span></li><li><a class="phone" href="assets/screen-set-ru.webp" aria-label="Увеличить: Подход с весом и повторами"><picture><source srcset="assets/screen-set-ru-dusk.webp" media="(prefers-color-scheme: dark)"><img src="assets/screen-set-ru.webp" width="720" height="1565" alt="Подход с весом и повторами" loading="lazy" decoding="async"></picture></a><span>Тренировка</span></li><li><a class="phone" href="assets/screen-nutrition-ru.webp" aria-label="Увеличить: Калории, белки, жиры и углеводы за день"><picture><source srcset="assets/screen-nutrition-ru-dusk.webp" media="(prefers-color-scheme: dark)"><img src="assets/screen-nutrition-ru.webp" width="720" height="1565" alt="Калории, белки, жиры и углеводы за день" loading="lazy" decoding="async"></picture></a><span>Питание</span></li><li><a class="phone" href="assets/screen-cycle-ru.webp" aria-label="Увеличить: Кольцо цикла и текущая фаза"><picture><source srcset="assets/screen-cycle-ru-dusk.webp" media="(prefers-color-scheme: dark)"><img src="assets/screen-cycle-ru.webp" width="720" height="1565" alt="Кольцо цикла и текущая фаза" loading="lazy" decoding="async"></picture></a><span>Цикл</span></li></ul>
+        </section>
+        <section class="pair">
+          <div class="care">
+            <div><h2>Болит колено? Остальное тело может тренироваться.</h2>
+            <p>Отметь травму, и из плана уйдут только упражнения, которые её нагружают. Они вернутся, когда ты скажешь.</p></div>
+            <img class="kitten" src="assets/kitten_heart-bc689a770a.webp" width="600" height="600" alt="" loading="lazy" decoding="async">
+          </div>
+          <div class="safe">
+            <div><h2>Твои данные остаются твоими</h2>
+            <ul><li>Никаких рекламных трекеров</li><li>Мы никогда не продаём данные</li><li>Аккаунт удаляется в приложении</li></ul>
+            <a href="/privacy">Читать политику полностью</a></div>
+            <img class="kitten" src="assets/kitten_lock-481c4a685d.webp" width="480" height="480" alt="" loading="lazy" decoding="async">
+          </div>
+        </section>
+      </div>
+      <dialog class="enlarged">
+        <form method="dialog"><button><span class="ui-en">Close</span><span class="ui-ru">Закрыть</span></button></form>
+      </dialog>
     </main>
-    <main tabindex="-1" lang="ru" id="content-ru" class="landing hidden">
-      <section class="studio">
-        <div class="studio-copy">
-          <h1>Сила тебе <em>к лицу.</em></h1>
-          <p>MuscleCuties — твой спутник в силовых тренировках. Здесь можно составить план, вспомнить вес в прошлом подходе и заметить, как питание и отдых влияют на самочувствие.</p>
-          <a class="primary-action" href="#training-ru">Посмотреть, что внутри <span aria-hidden="true">↓</span></a>
-        </div>
-        <img class="studio-art" src="assets/illustrated-studio.jpg" width="1200" height="800" fetchpriority="high" alt="Талисман MuscleCuties показывает бицепс в залитом солнцем рисованном зале.">
-      </section>
-      <section class="training-story" id="training-ru">
-        <div class="story-copy">
-          <h2>На чём я остановилась?</h2>
-          <p>В прошлый четверг было восемь повторений. Открой дневник перед тренировкой — в нём уже записаны твои подходы, веса и маленькие победы.</p>
-        </div>
-        <div class="movement-strip" aria-hidden="true"><img class="pose pose-squat" src="assets/pose-squat.jpg" width="273" height="294" alt="" decoding="async"><img class="pose pose-curl" src="assets/pose-curl.jpg" width="228" height="294" alt="" decoding="async"><img class="pose pose-lunge" src="assets/pose-lunge.jpg" width="277" height="294" alt="" decoding="async"></div>
-      </section>
-      <section class="recovery-story">
-        <div class="rest-art" aria-hidden="true"><img class="pose pose-drink" src="assets/pose-drink.jpg" width="280" height="314" alt="" decoding="async"><img class="pose pose-stretch" src="assets/pose-stretch.jpg" width="257" height="294" alt="" decoding="async"></div>
-        <div class="story-copy">
-          <h2>Между подходами.</h2>
-          <p>Поздний обед, крепкий сон или день, когда даже привычный вес кажется тяжёлым. Записывай питание, отдых и дни цикла рядом с тренировками — так проще увидеть, какой была неделя.</p>
-        </div>
-      </section>
-      <section class="closing-story">
-        <img class="pose pose-cheer" src="assets/pose-cheer.jpg" width="225" height="314" alt="" decoding="async">
-        <div><h2>Запомни, что уже получается.</h2>
-        <p>Полистай дневник тренировок. Помнишь гантели, к которым долго присматривалась? Может быть, теперь ты берёшь их на разминку.</p>
-        <a href="support.html?lang=ru">Есть вопросы о MuscleCuties?</a></div>
-      </section>
-    </main>
-    <footer>&copy; 2026 MuscleCuties. <span class="ui-en" lang="en">All rights reserved.</span> <span class="ui-ru" lang="ru">Все права защищены.</span></footer>
+    <footer>
+      <nav class="footer-nav" aria-label="Footer">
+        <a href="/privacy"><span class="ui-en" lang="en">Privacy</span> <span class="ui-ru" lang="ru">Конфиденциальность</span></a>
+        <a href="/terms"><span class="ui-en" lang="en">Terms</span> <span class="ui-ru" lang="ru">Условия</span></a>
+        <a href="/health"><span class="ui-en" lang="en">Health</span> <span class="ui-ru" lang="ru">Здоровье</span></a>
+        <a href="/support"><span class="ui-en" lang="en">Support</span> <span class="ui-ru" lang="ru">Поддержка</span></a>
+      </nav>
+      <p class="footer-contact">
+        <span class="ui-en" lang="en">Contact:</span>
+        <span class="ui-ru" lang="ru">Контакты:</span>
+        <a href="mailto:deniska.petruk@icloud.com">deniska.petruk@icloud.com</a>
+      </p>
+      <p>&copy; 2026 MuscleCuties. <span class="ui-en" lang="en">All rights reserved.</span> <span class="ui-ru" lang="ru">Все права защищены.</span></p>
+    </footer>
   </div>
 </body>
 </html>

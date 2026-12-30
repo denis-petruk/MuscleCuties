@@ -81,7 +81,7 @@ public sealed class PostgresEmailChallengeUseCase : IEmailChallengeUseCase
         {
             delivered = await delivery.SendAsync(normalizedEmail, code, request.Purpose, cancellationToken).ConfigureAwait(false);
         }
-        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        catch
         {
             await MarkSupersededAsync(newChallengeId, CancellationToken.None).ConfigureAwait(false);
             throw;
@@ -137,12 +137,6 @@ public sealed class PostgresEmailChallengeUseCase : IEmailChallengeUseCase
             }
 
             (newChallengeId, code) = CreateChallenge();
-            var previousConsent = purpose == RegistrationPurpose
-                ? await dbContext.EmailChallengeSessions.AsNoTracking()
-                    .Where(item => item.Id == challengeId && item.Purpose == RegistrationPurpose)
-                    .Select(item => new { item.PrivacyNoticeVersion, item.PrivacyNoticeAcceptedAtUtc })
-                    .SingleOrDefaultAsync(cancellationToken).ConfigureAwait(false)
-                : null;
             dbContext.EmailChallengeSessions.Add(new EmailChallengeSessionRecord
             {
                 Id = newChallengeId,
@@ -151,10 +145,10 @@ public sealed class PostgresEmailChallengeUseCase : IEmailChallengeUseCase
                 HmacKeyId = activeHmacKeyId,
                 CodeMac = ComputeCodeMac(activeHmacKeyId, normalizedEmail, purpose, newChallengeId, code),
                 CreatedAtUtc = now,
-                ExpiresAtUtc = timeProvider.GetUtcNow().AddMinutes(CodeLifetimeMinutes).UtcDateTime,
-                ResendAvailableAtUtc = timeProvider.GetUtcNow().AddSeconds(ResendCooldownSeconds).UtcDateTime,
-                PrivacyNoticeVersion = previousConsent?.PrivacyNoticeVersion,
-                PrivacyNoticeAcceptedAtUtc = previousConsent?.PrivacyNoticeAcceptedAtUtc
+                ExpiresAtUtc = now.AddMinutes(CodeLifetimeMinutes),
+                ResendAvailableAtUtc = now.AddSeconds(ResendCooldownSeconds),
+                PrivacyNoticeVersion = purpose == RegistrationPurpose ? previous.PrivacyNoticeVersion : null,
+                PrivacyNoticeAcceptedAtUtc = purpose == RegistrationPurpose ? previous.PrivacyNoticeAcceptedAtUtc : null
             });
             await dbContext.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
             await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
@@ -256,8 +250,8 @@ public sealed class PostgresEmailChallengeUseCase : IEmailChallengeUseCase
                 HmacKeyId = activeHmacKeyId,
                 CodeMac = ComputeCodeMac(activeHmacKeyId, normalizedEmail, purpose, created.ChallengeId, created.Code),
                 CreatedAtUtc = now,
-                ExpiresAtUtc = timeProvider.GetUtcNow().AddMinutes(CodeLifetimeMinutes).UtcDateTime,
-                ResendAvailableAtUtc = timeProvider.GetUtcNow().AddSeconds(ResendCooldownSeconds).UtcDateTime,
+                ExpiresAtUtc = now.AddMinutes(CodeLifetimeMinutes),
+                ResendAvailableAtUtc = now.AddSeconds(ResendCooldownSeconds),
                 PrivacyNoticeVersion = privacyConsent?.NoticeVersion,
                 PrivacyNoticeAcceptedAtUtc = privacyConsent is null ? null : now
             });
@@ -276,7 +270,7 @@ public sealed class PostgresEmailChallengeUseCase : IEmailChallengeUseCase
         {
             delivered = await delivery.SendAsync(normalizedEmail, code, purpose, cancellationToken).ConfigureAwait(false);
         }
-        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        catch
         {
             await MarkSupersededAsync(challengeId, CancellationToken.None).ConfigureAwait(false);
             throw;
@@ -293,7 +287,8 @@ public sealed class PostgresEmailChallengeUseCase : IEmailChallengeUseCase
     private bool IsValidPrivacyConsent(
         MuscleCuties.Contracts.Account.RegistrationPrivacyConsent? consent) =>
         consent is not null && consent.Accepted &&
-        consent.NoticeVersion == MuscleCuties.Contracts.Account.PrivacyNotice.CurrentVersion;
+        consent.NoticeVersion == MuscleCuties.Contracts.Account.PrivacyNotice.CurrentVersion &&
+        consent.AcceptedAtUtc != default;
 
     /// <summary>Reports whether the email or address is over its rate limit.</summary>
     private async Task<EmailChallengeStatus> CheckRateLimitsAsync(

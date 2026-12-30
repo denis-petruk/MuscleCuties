@@ -57,6 +57,14 @@ public sealed class PostgresDbContext(DbContextOptions<PostgresDbContext> option
     public DbSet<WorkoutInjuryOmittedSlotRecord> WorkoutInjuryOmittedSlots => Set<WorkoutInjuryOmittedSlotRecord>();
     /// <summary>The plan in force; replacing it is the one write path that changes what she trains.</summary>
     public DbSet<WorkoutPlanRecord> WorkoutPlans => Set<WorkoutPlanRecord>();
+    /// <summary>Idempotent rolling-plan resolve commands, one row per account and caller key.</summary>
+    public DbSet<WorkoutPlanResolveCommandRecord> WorkoutPlanResolveCommands => Set<WorkoutPlanResolveCommandRecord>();
+    /// <summary>Append-only rolling-plan decision snapshots with plan and revision identity.</summary>
+    public DbSet<WorkoutPlanSnapshotRecord> WorkoutPlanSnapshots => Set<WorkoutPlanSnapshotRecord>();
+    /// <summary>One-off move, rest and undo overrides kept separate from recurring preferences.</summary>
+    public DbSet<WorkoutPlanOccurrenceOverrideRecord> WorkoutPlanOccurrenceOverrides => Set<WorkoutPlanOccurrenceOverrideRecord>();
+    /// <summary>Durable one-occurrence prescription edits, including versioned tombstones.</summary>
+    public DbSet<OccurrencePrescriptionAdjustmentRecord> OccurrencePrescriptionAdjustments => Set<OccurrencePrescriptionAdjustmentRecord>();
     /// <summary>Per-account planning state: the lease and the proposal the account is currently on.</summary>
     public DbSet<WorkoutAccountPlanningStateRecord> WorkoutAccountPlanningStates => Set<WorkoutAccountPlanningStateRecord>();
     /// <summary>Readiness occurrences attributed to a cycle, so the same day is not counted twice.</summary>

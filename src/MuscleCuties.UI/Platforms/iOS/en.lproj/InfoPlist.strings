@@ -1,0 +1,8 @@
+"NSPhotoLibraryUsageDescription" = "MuscleCuties opens your photo library when you choose a profile or progress photo.";
+"NSCameraUsageDescription" = "MuscleCuties uses the camera to read barcodes on food packages. The picture stays on your device; only the number is looked up.";
+"NSHealthShareUsageDescription" = "MuscleCuties reads your steps, active energy, sleep, and heart metrics from Apple Health to pre-populate your daily check-in and customize your daily nutrition targets.";
+"NSHealthUpdateUsageDescription" = "MuscleCuties does not write anything to Apple Health. It only reads what you allow.";
+
+"NSMicrophoneUsageDescription" = "MuscleCuties listens when you tap voice input for food search.";
+"NSSpeechRecognitionUsageDescription" = "MuscleCuties turns what you say into food search text on this device. If your language needs Apple's online recognition, we ask you first.";
+"NSFaceIDUsageDescription" = "MuscleCuties uses Face ID to unlock your private progress photos.";

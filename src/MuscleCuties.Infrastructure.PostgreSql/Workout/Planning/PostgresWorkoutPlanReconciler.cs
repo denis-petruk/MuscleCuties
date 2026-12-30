@@ -1,3 +1,6 @@
+using System.Diagnostics;
+using System.Text.Json;
+using MuscleCuties.Core.Domain.Workout.Planning;
 using MuscleCuties.Infrastructure.PostgreSql.Workout.ActiveSession;
 using MuscleCuties.UseCases.Features.Profile.WorkoutPreferences;
 using MuscleCuties.UseCases.Features.Workout.Contracts;
@@ -11,6 +14,7 @@ public sealed class PostgresWorkoutPlanReconciler(PostgresDbContext context) : I
     private const string FeasibleStatus = "Feasible";
     private const string AcceptedStatus = "Accepted";
     private static readonly JsonSerializerOptions JsonOptions = WorkoutPlanningJson.Create();
+    private static readonly JsonSerializerOptions RollingJson = new(JsonSerializerDefaults.Web);
 
     /// <summary>Brings the plan back in step with the rules and the catalogs, reporting what it changed.</summary>
     public async Task<WorkoutReconciliationOutcome> ReconcileAsync(Guid userId, CancellationToken cancellationToken = default)
@@ -42,14 +46,16 @@ public sealed class PostgresWorkoutPlanReconciler(PostgresDbContext context) : I
             return WorkoutReconciliationOutcome.Deferred;
         TimeZoneInfo zone;
         try { zone = TimeZoneInfo.FindSystemTimeZoneById(state.TimeZoneId); }
-        catch (TimeZoneNotFoundException) { return WorkoutReconciliationOutcome.NeedsReview; }
-        catch (InvalidTimeZoneException) { return WorkoutReconciliationOutcome.NeedsReview; }
+        catch (Exception ex) when (ex is TimeZoneNotFoundException or InvalidTimeZoneException) { return WorkoutReconciliationOutcome.NeedsReview; }
         var today = WorkoutAccountCalendarRule.LocalDate(now, zone);
         var injuries = await context.WorkoutInjuryLogs.AsNoTracking().Where(row => row.UserId == userId)
             .ToListAsync(cancellationToken).ConfigureAwait(false);
+        // Episodes whose report was deleted stay only as history; they no longer restrict the plan,
+        // so a deleted report must not leave the safety regeneration waiting for review.
         var hasInjuryHistory = state.SafetyRegenerationPending &&
             (injuries.Count > 0 || await context.WorkoutInjuryEpisodes.AsNoTracking()
-                .AnyAsync(episode => episode.UserId == userId, cancellationToken).ConfigureAwait(false));
+                .AnyAsync(episode => episode.UserId == userId && !episode.SourceDeleted,
+                    cancellationToken).ConfigureAwait(false));
         if (injuries.Any(injury => (string.Equals(injury.Status, "Cleared", StringComparison.OrdinalIgnoreCase) &&
                 (injury.ClearedDate is null || injury.ClearedDate > today)) ||
             (!string.Equals(injury.Status, "Cleared", StringComparison.OrdinalIgnoreCase) &&
@@ -60,6 +66,56 @@ public sealed class PostgresWorkoutPlanReconciler(PostgresDbContext context) : I
             .Where(row => row.UserId == userId && row.IsActive).OrderByDescending(row => row.CreatedAt)
             .Select(row => (Guid?)row.Id).FirstOrDefaultAsync(cancellationToken).ConfigureAwait(false);
         if (activePlanId is null) return WorkoutReconciliationOutcome.NeedsReview;
+        var rollingLatest = await context.WorkoutPlanSnapshots.AsNoTracking()
+            .Where(row => row.UserId == userId && row.PlanId == activePlanId.Value &&
+                row.DecisionJson != null && row.DecisionJson != "")
+            .OrderByDescending(row => row.CreatedAtUtc).ThenByDescending(row => row.Version).ThenByDescending(row => row.Id)
+            .FirstOrDefaultAsync(cancellationToken).ConfigureAwait(false);
+        if (rollingLatest is not null)
+        {
+            var rollingSnapshot = await new PostgresRollingPlanSource(context)
+                .LoadInCurrentTransactionAsync(userId, cancellationToken).ConfigureAwait(false);
+            if (rollingSnapshot is not null)
+            {
+                var rollingInput = RollingPlanInputFactory.FromSnapshot(userId, rollingSnapshot.TimeZoneId,
+                    rollingSnapshot);
+                var rollingDecision = WorkoutRollingPlanRule.Evaluate(rollingInput);
+                if (rollingDecision.Outcome == RollingPlanOutcome.Adapted &&
+                    rollingDecision.ReasonCodes.Contains(RollingPlanReason.MissedPriorityCarried))
+                {
+                    var days = await context.WorkoutDays
+                        .Where(row => row.UserId == userId && row.WorkoutPlanId == activePlanId.Value)
+                        .OrderBy(row => row.Date).ThenBy(row => row.DayOrder).ThenBy(row => row.Id)
+                        .ToListAsync(cancellationToken).ConfigureAwait(false);
+                    var byId = days.ToDictionary(row => row.Id);
+                    foreach (var occurrence in rollingDecision.Occurrences.Where(item =>
+                                 item.OccurrenceId is not null &&
+                                 item.Action is RollingOccurrenceAction.Move or RollingOccurrenceAction.CarryPriority or
+                                     RollingOccurrenceAction.Reschedule))
+                    {
+                        if (!byId.TryGetValue(occurrence.OccurrenceId!.Value, out var day)) continue;
+                        day.Date = occurrence.LocalDate;
+                        day.DayOfWeek = (int)occurrence.LocalDate.DayOfWeek;
+                        day.WeekIndex = Math.Max(0, day.WeekIndex);
+                    }
+                    context.WorkoutPlanSnapshots.Add(new WorkoutPlanSnapshotRecord
+                    {
+                        Id = Guid.NewGuid(),
+                        UserId = userId,
+                        PlanId = activePlanId.Value,
+                        RevisionId = Guid.NewGuid(),
+                        Version = checked(rollingLatest.Version + 1),
+                        Fingerprint = rollingDecision.Fingerprint,
+                        DecisionJson = JsonSerializer.Serialize(rollingDecision, RollingJson),
+                        CreatedAtUtc = now.UtcDateTime
+                    });
+                    state.PromotionPending = false;
+                    if (!rollingDecision.RequiresSafetyReview) state.SafetyRegenerationPending = false;
+                    await context.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+                    return WorkoutReconciliationOutcome.Completed;
+                }
+            }
+        }
         var acceptance = new PostgresAcceptStrengthPlanProposalStoreV020(context);
         var activeSessions = await acceptance.InspectPromotionActiveSessionsAsync(userId, activePlanId.Value, cancellationToken).ConfigureAwait(false);
         if (!activeSessions.Proven || (activeSessions.Any && (state.SafetyRegenerationPending || !state.PromotionPending)))
@@ -76,9 +132,14 @@ public sealed class PostgresWorkoutPlanReconciler(PostgresDbContext context) : I
             .Where(row => row.UserId == userId && row.PlanId == activePlanId)
             .OrderByDescending(row => row.RevisionNumber).FirstOrDefaultAsync(cancellationToken).ConfigureAwait(false);
         if (revision is null) return WorkoutReconciliationOutcome.NeedsReview;
+        if (string.IsNullOrWhiteSpace(revision.InputSnapshotJson)) return WorkoutReconciliationOutcome.NeedsReview;
         AppliedInput? input;
         try { input = JsonSerializer.Deserialize<AppliedInput>(revision.InputSnapshotJson, JsonOptions); }
-        catch (JsonException) { return WorkoutReconciliationOutcome.NeedsReview; }
+        catch (JsonException ex)
+        {
+            Trace.WriteLine($"PostgresWorkoutPlanReconciler: failed to deserialize AppliedInput ({ex.GetType().Name}).");
+            return WorkoutReconciliationOutcome.NeedsReview;
+        }
         var previous = input?.Request;
         var draft = previous?.DraftPreferences;
         if (draft is null || previous!.WarmupMinutes is null || previous.CooldownMinutes is null ||
@@ -111,9 +172,14 @@ public sealed class PostgresWorkoutPlanReconciler(PostgresDbContext context) : I
             .SingleOrDefaultAsync(row => row.UserId == userId && row.Id == revision.SourceProposalId &&
                 row.PlanId == activePlanId && row.Status == "Accepted", cancellationToken).ConfigureAwait(false);
         if (acceptedProposal is null) return WorkoutReconciliationOutcome.NeedsReview;
+        if (string.IsNullOrWhiteSpace(acceptedProposal.ProposalJson)) return WorkoutReconciliationOutcome.NeedsReview;
         AppliedCatalogEvidence? acceptedEvidence;
         try { acceptedEvidence = JsonSerializer.Deserialize<AppliedCatalogEvidence>(acceptedProposal.ProposalJson, JsonOptions); }
-        catch (JsonException) { return WorkoutReconciliationOutcome.NeedsReview; }
+        catch (JsonException ex)
+        {
+            Trace.WriteLine($"PostgresWorkoutPlanReconciler: failed to deserialize AppliedCatalogEvidence ({ex.GetType().Name}).");
+            return WorkoutReconciliationOutcome.NeedsReview;
+        }
         if (string.IsNullOrWhiteSpace(acceptedEvidence?.SourceCatalogFingerprint) ||
             acceptedEvidence.SourceCatalogFingerprint != source.CatalogFingerprint)
             return WorkoutReconciliationOutcome.NeedsReview;
@@ -130,7 +196,8 @@ public sealed class PostgresWorkoutPlanReconciler(PostgresDbContext context) : I
             ExplicitStrengthStyleChoice = styleDto
         };
         var preview = GenerationPlanV2Mapper.ForCanonicalUse(
-            PreviewStrengthPlanV020UseCase.EvaluateAutomaticLoadedSource(userId, request, source, styleDto));
+            PreviewStrengthPlanV020UseCase.EvaluateAutomaticLoadedSource(userId, request, source, styleDto),
+            source.ExerciseIdentity);
         var hasStrengthContent = preview.Sessions.Count > 0 && preview.Sessions.All(session =>
             session.Slots.Any(slot => slot.ExerciseId.HasValue));
         if (preview.Status != FeasibleStatus || !hasStrengthContent ||
@@ -217,7 +284,8 @@ public sealed class PostgresWorkoutPlanReconciler(PostgresDbContext context) : I
                 var selectedStyle = WorkoutActivityContractMapper.ToDto((WorkoutActivityType)selectedStyleId);
                 var candidate = GenerationPlanV2Mapper.ForCanonicalUse(
                     PreviewStrengthPlanV020UseCase.EvaluateAutomaticLoadedSource(userId,
-                        request with { Activity = selectedStyle, ExplicitStrengthStyleChoice = selectedStyle }, source, selectedStyle));
+                        request with { Activity = selectedStyle, ExplicitStrengthStyleChoice = selectedStyle }, source, selectedStyle),
+                    source.ExerciseIdentity);
                 if (candidate.Status == FeasibleStatus && candidate.EffectiveActivityTypeId == selectedStyleId &&
                     !candidate.RequiresReducedVolumeAcknowledgment &&
                     candidate.Sessions.Any(session => session.Slots.Any(slot => slot.ExerciseId.HasValue)))
@@ -397,7 +465,6 @@ public sealed class PostgresWorkoutPlanReconciler(PostgresDbContext context) : I
                     (knownCandidate[0].Candidate.Contraindications!.Value & (InjuryFlag)episode.SiteFlag) != InjuryFlag.None)) return null;
                 continue;
             }
-            if (!expectedEpisodeIds.SequenceEqual(dayLinks.Select(link => link.InjuryEpisodeId).Order())) return null;
             if (exercise.PlanningTemplateId is null || exercise.PlanningTemplateVersion is null ||
                 exercise.PlanningSlotId is null || exercise.PlanningSessionIndex is null || dayLinks.Length == 0 ||
                 dayLinks.Select(link => link.InjuryEpisodeId).Distinct().Count() != dayLinks.Length ||

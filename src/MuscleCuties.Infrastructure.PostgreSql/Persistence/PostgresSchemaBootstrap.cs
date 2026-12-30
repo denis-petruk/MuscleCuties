@@ -1,4 +1,4 @@
-using System.Data;
+using System.Diagnostics;
 using System.Text;
 
 namespace MuscleCuties.Infrastructure.PostgreSql.Persistence;
@@ -39,8 +39,9 @@ public static class PostgresSchemaBootstrap
             return host is "127.0.0.1" or "localhost" or "::1" ||
                    string.Equals(Environment.GetEnvironmentVariable("MC_ALLOW_ENSURE_CREATED"), "true", StringComparison.OrdinalIgnoreCase);
         }
-        catch
+        catch (Exception ex) when (ex is ArgumentException or FormatException)
         {
+            Trace.WriteLine($"PostgresSchemaBootstrap: failed to parse connection string ({ex.GetType().Name}).");
             return false;
         }
     }

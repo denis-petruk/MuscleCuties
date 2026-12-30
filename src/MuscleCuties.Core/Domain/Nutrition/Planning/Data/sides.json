@@ -1,0 +1,676 @@
+[
+  {
+    "id": "side-milk-whole",
+    "food": "milk_whole_3_25_milkfat_with_added_vitamin_d",
+    "name": "Whole milk",
+    "nameRu": "Цельное молоко",
+    "slots": [
+      "Breakfast",
+      "Snack"
+    ],
+    "min": 150,
+    "max": 250,
+    "step": 50,
+    "unitHint": "1 glass, about 250 ml",
+    "unitHintRu": "1 стакан, около 250 мл",
+    "group": "Drink"
+  },
+  {
+    "id": "side-milk-1pct",
+    "food": "milk_reduced_fat_1_milkfat_with_added_vitamin_a_and_vitamin_d",
+    "name": "Milk 1%",
+    "nameRu": "Молоко 1%",
+    "slots": [
+      "Breakfast",
+      "Snack"
+    ],
+    "min": 150,
+    "max": 300,
+    "step": 50,
+    "unitHint": "1 glass, about 250 ml",
+    "unitHintRu": "1 стакан, около 250 мл",
+    "group": "Drink"
+  },
+  {
+    "id": "side-milk-lactose-free",
+    "food": "milk_lactose_free_reduced_fat_2",
+    "name": "Lactose-free milk 2%",
+    "nameRu": "Безлактозное молоко 2%",
+    "slots": [
+      "Breakfast",
+      "Snack"
+    ],
+    "min": 150,
+    "max": 300,
+    "step": 50,
+    "unitHint": "1 glass, about 250 ml",
+    "unitHintRu": "1 стакан, около 250 мл",
+    "group": "Drink"
+  },
+  {
+    "id": "side-soy-milk",
+    "food": "fortified_soy_milk_unsweetened",
+    "name": "Fortified soy milk, unsweetened",
+    "nameRu": "Соевое молоко обогащённое, без сахара",
+    "slots": [
+      "Breakfast",
+      "Snack"
+    ],
+    "min": 150,
+    "max": 300,
+    "step": 50,
+    "unitHint": "1 glass, about 250 ml",
+    "unitHintRu": "1 стакан, около 250 мл",
+    "group": "Drink"
+  },
+  {
+    "id": "side-kefir",
+    "food": "kefir_low_fat_plain",
+    "name": "Kefir",
+    "nameRu": "Кефир",
+    "slots": [
+      "Breakfast",
+      "Snack"
+    ],
+    "min": 150,
+    "max": 250,
+    "step": 50,
+    "unitHint": "1 glass, about 200 ml",
+    "unitHintRu": "1 стакан, около 200 мл",
+    "group": "Drink"
+  },
+  {
+    "id": "side-skyr",
+    "food": "yogurt_plain_nonfat_closest_usda_match_for_skyr",
+    "name": "Skyr",
+    "nameRu": "Скир",
+    "slots": [
+      "Breakfast",
+      "Lunch",
+      "Snack"
+    ],
+    "min": 100,
+    "max": 200,
+    "step": 50,
+    "unitHint": "1 small pot, about 150 g",
+    "unitHintRu": "1 маленький стаканчик, около 150 г",
+    "group": "Dairy"
+  },
+  {
+    "id": "side-cottage-cheese",
+    "food": "cottage_cheese_low_fat",
+    "name": "Cottage cheese",
+    "nameRu": "Творог",
+    "slots": [
+      "Breakfast",
+      "Lunch",
+      "Snack"
+    ],
+    "min": 100,
+    "max": 200,
+    "step": 50,
+    "unitHint": "1 small pot, about 150 g",
+    "unitHintRu": "1 маленький стаканчик, около 150 г",
+    "group": "Dairy"
+  },
+  {
+    "id": "side-feta-salad",
+    "food": "cheese_feta",
+    "name": "Feta on the salad",
+    "nameRu": "Фета в салат",
+    "slots": [
+      "Lunch",
+      "Dinner"
+    ],
+    "min": 20,
+    "max": 40,
+    "step": 5,
+    "unitHint": "2 to 3 tbsp, crumbled",
+    "unitHintRu": "2-3 ст. ложки, крошкой",
+    "group": "Dairy",
+    "pairs": "Savoury"
+  },
+  {
+    "id": "side-boiled-egg",
+    "food": "egg_whole_cooked_hard_boiled",
+    "name": "Boiled egg",
+    "nameRu": "Яйцо вкрутую",
+    "slots": [
+      "Breakfast",
+      "Lunch",
+      "Snack"
+    ],
+    "min": 50,
+    "max": 100,
+    "step": 50,
+    "unitHint": "1 or 2 whole eggs",
+    "unitHintRu": "1-2 целых яйца",
+    "group": "Protein",
+    "pairs": "Savoury"
+  },
+  {
+    "id": "side-sardines-toast",
+    "food": "sardines_atlantic_canned_in_oil_drained",
+    "name": "Sardines on the side",
+    "nameRu": "Сардины к блюду",
+    "slots": [
+      "Lunch",
+      "Dinner"
+    ],
+    "min": 60,
+    "max": 100,
+    "step": 10,
+    "unitHint": "half to one small tin, drained",
+    "unitHintRu": "от половины до целой банки, без масла",
+    "group": "Protein",
+    "pairs": "Savoury"
+  },
+  {
+    "id": "side-edamame",
+    "food": "edamame_frozen_prepared",
+    "name": "Edamame with salt",
+    "nameRu": "Эдамаме с солью",
+    "slots": [
+      "Lunch",
+      "Dinner",
+      "Snack"
+    ],
+    "min": 80,
+    "max": 150,
+    "step": 10,
+    "unitHint": "1 small cup, lightly salted",
+    "unitHintRu": "1 маленькая чашка, слегка посолить",
+    "group": "Protein",
+    "pairs": "Savoury"
+  },
+  {
+    "id": "side-tempeh",
+    "food": "tempeh",
+    "name": "Tempeh, seared",
+    "nameRu": "Темпе, обжаренное",
+    "slots": [
+      "Lunch",
+      "Dinner"
+    ],
+    "min": 60,
+    "max": 100,
+    "step": 10,
+    "unitHint": "a thin slice or two pieces",
+    "unitHintRu": "тонкий ломтик или два кусочка",
+    "group": "Protein",
+    "pairs": "Savoury"
+  },
+  {
+    "id": "side-tofu-calcium",
+    "food": "firm_tofu_calcium_set",
+    "name": "Firm tofu",
+    "nameRu": "Плотный тофу",
+    "slots": [
+      "Lunch",
+      "Dinner"
+    ],
+    "min": 80,
+    "max": 150,
+    "step": 10,
+    "unitHint": "a block slice, about 100 g",
+    "unitHintRu": "ломтик примерно 100 г",
+    "group": "Protein",
+    "pairs": "Savoury"
+  },
+  {
+    "id": "side-hummus",
+    "food": "hummus",
+    "name": "Hummus with vegetables",
+    "nameRu": "Хумус с овощами",
+    "slots": [
+      "Lunch",
+      "Dinner",
+      "Snack"
+    ],
+    "min": 40,
+    "max": 80,
+    "step": 10,
+    "unitHint": "2 to 4 tbsp",
+    "unitHintRu": "2-4 ст. ложки",
+    "group": "Protein",
+    "pairs": "Savoury"
+  },
+  {
+    "id": "side-nutritional-yeast",
+    "food": "nutritional_yeast_fortified",
+    "name": "Nutritional yeast",
+    "nameRu": "Пищевые дрожжи",
+    "slots": [
+      "Lunch",
+      "Dinner"
+    ],
+    "min": 5,
+    "max": 15,
+    "step": 5,
+    "unitHint": "1 to 3 tbsp, sprinkled",
+    "unitHintRu": "1-3 ст. ложки, посыпать",
+    "group": "Protein",
+    "pairs": "Savoury"
+  },
+  {
+    "id": "side-uv-mushrooms",
+    "food": "mushrooms_uv_exposed_vitamin_d",
+    "name": "Garlic mushrooms, UV-exposed (vitamin D)",
+    "nameRu": "Шампиньоны с чесноком, обработанные УФ (витамин D)",
+    "slots": [
+      "Lunch",
+      "Dinner"
+    ],
+    "min": 40,
+    "max": 120,
+    "step": 20,
+    "unitHint": "a small handful, fried; the label must say UV-exposed or vitamin D",
+    "unitHintRu": "небольшая горсть, обжарить; на упаковке должно быть «УФ» или «витамин D»",
+    "group": "Vegetable",
+    "pairs": "Savoury"
+  },
+  {
+    "id": "side-tomato",
+    "food": "tomato_raw",
+    "name": "Tomato",
+    "nameRu": "Помидор",
+    "slots": [
+      "Lunch",
+      "Dinner",
+      "Breakfast"
+    ],
+    "min": 60,
+    "max": 120,
+    "step": 20,
+    "unitHint": "1 small tomato",
+    "unitHintRu": "1 небольшой помидор",
+    "group": "Vegetable",
+    "pairs": "Savoury"
+  },
+  {
+    "id": "side-cucumber",
+    "food": "cucumber_with_peel_raw",
+    "name": "Cucumber",
+    "nameRu": "Огурец",
+    "slots": [
+      "Lunch",
+      "Dinner",
+      "Breakfast"
+    ],
+    "min": 60,
+    "max": 120,
+    "step": 20,
+    "unitHint": "half a cucumber",
+    "unitHintRu": "половина огурца",
+    "group": "Vegetable",
+    "pairs": "Savoury"
+  },
+  {
+    "id": "side-carrot",
+    "food": "carrot_raw",
+    "name": "Carrot sticks",
+    "nameRu": "Морковные палочки",
+    "slots": [
+      "Lunch",
+      "Dinner",
+      "Snack"
+    ],
+    "min": 60,
+    "max": 120,
+    "step": 20,
+    "unitHint": "1 medium carrot",
+    "unitHintRu": "1 средняя морковь",
+    "group": "Vegetable",
+    "pairs": "Savoury"
+  },
+  {
+    "id": "side-orange",
+    "food": "oranges_raw_navel",
+    "name": "Orange",
+    "nameRu": "Апельсин",
+    "slots": [
+      "Breakfast",
+      "Snack",
+      "Lunch"
+    ],
+    "min": 100,
+    "max": 200,
+    "step": 50,
+    "unitHint": "1 orange, about 150 g",
+    "unitHintRu": "1 апельсин, около 150 г",
+    "group": "Fruit"
+  },
+  {
+    "id": "side-kiwi",
+    "food": "kiwifruit_green_raw",
+    "name": "Kiwi",
+    "nameRu": "Киви",
+    "slots": [
+      "Breakfast",
+      "Snack"
+    ],
+    "min": 80,
+    "max": 160,
+    "step": 20,
+    "unitHint": "1 to 2 kiwis",
+    "unitHintRu": "1-2 киви",
+    "group": "Fruit"
+  },
+  {
+    "id": "side-blueberries",
+    "food": "blueberries_raw",
+    "name": "Blueberries",
+    "nameRu": "Черника",
+    "slots": [
+      "Breakfast",
+      "Snack"
+    ],
+    "min": 60,
+    "max": 120,
+    "step": 20,
+    "unitHint": "a small cup",
+    "unitHintRu": "маленькая чашка",
+    "group": "Fruit"
+  },
+  {
+    "id": "side-strawberries",
+    "food": "strawberries_raw",
+    "name": "Strawberries",
+    "nameRu": "Клубника",
+    "slots": [
+      "Breakfast",
+      "Snack"
+    ],
+    "min": 80,
+    "max": 150,
+    "step": 10,
+    "unitHint": "a small cup",
+    "unitHintRu": "маленькая чашка",
+    "group": "Fruit"
+  },
+  {
+    "id": "side-raspberries",
+    "food": "raspberries_raw",
+    "name": "Raspberries",
+    "nameRu": "Малина",
+    "slots": [
+      "Breakfast",
+      "Snack"
+    ],
+    "min": 60,
+    "max": 120,
+    "step": 20,
+    "unitHint": "a small cup",
+    "unitHintRu": "маленькая чашка",
+    "group": "Fruit"
+  },
+  {
+    "id": "side-apple",
+    "food": "apples_raw_without_skin",
+    "name": "Apple",
+    "nameRu": "Яблоко",
+    "slots": [
+      "Snack",
+      "Lunch"
+    ],
+    "min": 120,
+    "max": 200,
+    "step": 20,
+    "unitHint": "1 medium apple",
+    "unitHintRu": "1 среднее яблоко",
+    "group": "Fruit"
+  },
+  {
+    "id": "side-pear",
+    "food": "pears_raw",
+    "name": "Pear",
+    "nameRu": "Груша",
+    "slots": [
+      "Snack",
+      "Breakfast"
+    ],
+    "min": 120,
+    "max": 180,
+    "step": 20,
+    "unitHint": "1 small pear",
+    "unitHintRu": "1 небольшая груша",
+    "group": "Fruit"
+  },
+  {
+    "id": "side-banana",
+    "food": "banana_raw",
+    "name": "Banana",
+    "nameRu": "Банан",
+    "slots": [
+      "Breakfast",
+      "Snack"
+    ],
+    "min": 100,
+    "max": 150,
+    "step": 50,
+    "unitHint": "1 banana",
+    "unitHintRu": "1 банан",
+    "group": "Fruit"
+  },
+  {
+    "id": "side-avocado",
+    "food": "avocado_raw",
+    "name": "Avocado",
+    "nameRu": "Авокадо",
+    "slots": [
+      "Breakfast",
+      "Lunch",
+      "Dinner"
+    ],
+    "min": 40,
+    "max": 80,
+    "step": 20,
+    "unitHint": "half to 2 slices",
+    "unitHintRu": "половина или пара долек",
+    "group": "Fruit",
+    "pairs": "Savoury"
+  },
+  {
+    "id": "side-almonds",
+    "food": "nuts_almonds",
+    "name": "Almonds",
+    "nameRu": "Миндаль",
+    "slots": [
+      "Breakfast",
+      "Snack"
+    ],
+    "min": 15,
+    "max": 30,
+    "step": 5,
+    "unitHint": "a small handful, about 20 g",
+    "unitHintRu": "горсть, около 20 г",
+    "group": "Nuts"
+  },
+  {
+    "id": "side-pistachios",
+    "food": "nuts_pistachio_nuts_raw",
+    "name": "Pistachios",
+    "nameRu": "Фисташки",
+    "slots": [
+      "Breakfast",
+      "Snack"
+    ],
+    "min": 15,
+    "max": 30,
+    "step": 5,
+    "unitHint": "a small handful, about 20 g",
+    "unitHintRu": "горсть, около 20 г",
+    "group": "Nuts"
+  },
+  {
+    "id": "side-pumpkin-seeds",
+    "food": "pumpkin_seeds",
+    "name": "Pumpkin seeds",
+    "nameRu": "Тыквенные семечки",
+    "slots": [
+      "Snack",
+      "Lunch",
+      "Dinner"
+    ],
+    "min": 10,
+    "max": 20,
+    "step": 5,
+    "unitHint": "1 to 2 tbsp",
+    "unitHintRu": "1-2 ст. ложки",
+    "group": "Nuts"
+  },
+  {
+    "id": "side-peanut-butter",
+    "food": "peanut_butter_natural",
+    "name": "Natural peanut butter",
+    "nameRu": "Натуральная арахисовая паста",
+    "slots": [
+      "Breakfast",
+      "Snack"
+    ],
+    "min": 10,
+    "max": 20,
+    "step": 5,
+    "unitHint": "1 to 2 tsp",
+    "unitHintRu": "1-2 чайные ложки",
+    "group": "Nuts",
+    "pairs": "Sweet"
+  },
+  {
+    "id": "side-hemp-seeds",
+    "food": "seeds_hemp_seed_hulled",
+    "name": "Hemp seeds",
+    "nameRu": "Семена конопли",
+    "slots": [
+      "Breakfast",
+      "Lunch",
+      "Dinner",
+      "Snack"
+    ],
+    "min": 10,
+    "max": 20,
+    "step": 5,
+    "unitHint": "1 to 2 tbsp",
+    "unitHintRu": "1-2 ст. ложки",
+    "group": "Nuts"
+  },
+  {
+    "id": "side-wholewheat-toast",
+    "food": "whole_wheat_bread",
+    "name": "Whole wheat toast",
+    "nameRu": "Тост из цельнозернового хлеба",
+    "slots": [
+      "Breakfast",
+      "Lunch"
+    ],
+    "min": 30,
+    "max": 60,
+    "step": 30,
+    "unitHint": "1 or 2 slices",
+    "unitHintRu": "1-2 ломтика",
+    "group": "Bread"
+  },
+  {
+    "id": "side-gf-toast",
+    "food": "bread_gluten_free_white",
+    "name": "Gluten-free toast",
+    "nameRu": "Тост из хлеба без глютена",
+    "slots": [
+      "Breakfast",
+      "Lunch"
+    ],
+    "min": 30,
+    "max": 60,
+    "step": 30,
+    "unitHint": "1 or 2 slices",
+    "unitHintRu": "1-2 ломтика",
+    "group": "Bread"
+  },
+  {
+    "id": "side-soy-protein-shake",
+    "food": "soy_protein_isolate_unflavoured",
+    "name": "Soy protein shake",
+    "nameRu": "Соевый протеиновый коктейль",
+    "slots": [
+      "Breakfast",
+      "Snack"
+    ],
+    "min": 20,
+    "max": 35,
+    "step": 5,
+    "unitHint": "scoop",
+    "unitHintRu": "мерная ложка",
+    "group": "Protein",
+    "pairs": "Sweet"
+  },
+  {
+    "id": "side-whey-protein-shake",
+    "food": "whey_protein_powder",
+    "name": "Whey protein shake",
+    "nameRu": "Сывороточный протеиновый коктейль",
+    "slots": [
+      "Breakfast",
+      "Snack"
+    ],
+    "min": 20,
+    "max": 35,
+    "step": 5,
+    "unitHint": "scoop",
+    "unitHintRu": "мерная ложка",
+    "group": "Protein",
+    "pairs": "Sweet"
+  },
+  {
+    "id": "side-smoked-salmon",
+    "food": "smoked_salmon",
+    "name": "Smoked salmon",
+    "nameRu": "Копчёный лосось",
+    "slots": [
+      "Breakfast",
+      "Lunch",
+      "Dinner",
+      "Snack"
+    ],
+    "min": 40,
+    "max": 80,
+    "step": 10,
+    "unitHint": "2 to 4 slices",
+    "unitHintRu": "2-4 ломтика",
+    "group": "Protein",
+    "pairs": "Savoury"
+  },
+  {
+    "id": "side-baked-trout",
+    "food": "trout_rainbow_cooked_dry_heat",
+    "name": "Baked trout with lemon",
+    "nameRu": "Запечённая форель с лимоном",
+    "slots": [
+      "Lunch",
+      "Dinner"
+    ],
+    "min": 60,
+    "max": 100,
+    "step": 10,
+    "unitHint": "a small fillet, cooked weight",
+    "unitHintRu": "небольшое филе, вес готовой рыбы",
+    "group": "Protein",
+    "pairs": "Savoury"
+  },
+  {
+    "id": "side-orange-juice-fortified",
+    "food": "orange_juice_fortified_with_calcium_and_vitamin_d",
+    "name": "Orange juice with added calcium and vitamin D",
+    "nameRu": "Апельсиновый сок с кальцием и витамином D",
+    "slots": [
+      "Breakfast",
+      "Snack"
+    ],
+    "min": 150,
+    "max": 250,
+    "step": 50,
+    "unitHint": "1 glass; the label must list vitamin D",
+    "unitHintRu": "1 стакан; на упаковке должен быть витамин D",
+    "group": "Drink",
+    "pairs": "Any"
+  }
+]

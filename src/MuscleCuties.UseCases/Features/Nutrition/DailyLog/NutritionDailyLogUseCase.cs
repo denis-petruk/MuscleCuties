@@ -33,7 +33,10 @@ public interface INutritionDailyLogUseCase
     Task UpdateWaterIntakeAsync(DateOnly date, int waterIntakeMl, CancellationToken cancellationToken = default);
     Task UpdateNotesAsync(DateOnly date, string? notes, CancellationToken cancellationToken = default);
 
-    Task<IReadOnlyList<QuickFoodItemSnapshot>> GetRecentIngredientsAsync(DateOnly date, MealType mealType,
+    /// <summary>Everything logged on the latest diary days, newest first: one read for every shelf and the search.</summary>
+    Task<IReadOnlyList<LoggedFoodItemDto>> GetRecentFoodsAsync(DateOnly date, CancellationToken cancellationToken = default);
+
+    Task<IReadOnlyList<QuickFoodItemSnapshot>> GetRecentIngredientsAsync(DateOnly date, MealType? mealType,
         CancellationToken cancellationToken = default);
 
     Task<IReadOnlyList<QuickFoodItemSnapshot>> GetRecentAcceptedSuggestionsAsync(DateOnly date, MealType mealType,
@@ -141,8 +144,12 @@ public sealed class NutritionDailyLogUseCase(INutritionDailyLogStore store) : IN
         return store.UpdateNotesAsync(date, notes, cancellationToken);
     }
 
+    /// <summary>Everything logged on the latest diary days, newest first.</summary>
+    public Task<IReadOnlyList<LoggedFoodItemDto>> GetRecentFoodsAsync(DateOnly date, CancellationToken cancellationToken = default) =>
+        store.GetRecentFoodsAsync(date, cancellationToken);
+
     /// <summary>The ingredients recently logged for the meal.</summary>
-    public Task<IReadOnlyList<QuickFoodItemSnapshot>> GetRecentIngredientsAsync(DateOnly date, MealType mealType,
+    public Task<IReadOnlyList<QuickFoodItemSnapshot>> GetRecentIngredientsAsync(DateOnly date, MealType? mealType,
         CancellationToken cancellationToken = default)
     {
         return store.GetRecentIngredientsAsync(date, mealType, cancellationToken);

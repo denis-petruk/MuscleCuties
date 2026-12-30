@@ -26,6 +26,7 @@ public static class TemplateVolumeFloorRule
     public const string VolumeBelowTemplateFloor = "VolumeBelowTemplateFloor";
     public const string ReviewedStatus = "Configured";
     public const string UnreviewedStatus = "Unreviewed";
+    public const string NoClaimStatus = "NoClaim";
 
     // Slot Identifiers
     public const string KneeDominantSlotId = "knee-dominant";
@@ -50,6 +51,16 @@ public static class TemplateVolumeFloorRule
     private const int ZeroThreshold = 0;
     private const int OptionalSlotMinimumSets = 0;
     private const int RequiredSlotMinimumSets = 1;
+    /// <summary>Sets a required movement keeps when the reviewed floor does not fit the time available.</summary>
+    internal const int ShortTimeSlotMinimumSets = 1;
+
+    /// <summary>The floor lowered to one set per required movement for a short session. Every required movement stays.</summary>
+    internal static TemplateVolumeFloor ForShortTime(TemplateVolumeFloor floor)
+    {
+        var slots = floor.MinimumSetsBySlotId.ToDictionary(pair => pair.Key,
+            pair => Math.Min(pair.Value, ShortTimeSlotMinimumSets), StringComparer.Ordinal);
+        return floor with { MinimumSetsBySlotId = slots, MinimumWorkingSets = Math.Min(floor.MinimumWorkingSets, slots.Values.Sum()) };
+    }
     private const int MinimumRemainingExercises = 1;
 
     /// <summary>Builds the product minimum from safe, available slots; unavailable movements are explained separately.</summary>
@@ -87,6 +98,29 @@ public static class TemplateVolumeFloorRule
         return null;
     }
 
+    /// <summary>
+    /// A template with no reviewed floor claims no signed volume. Its only minimum is the template's own structure:
+    /// one set in each required slot, the same shape <see cref="ForAvailableSlots"/> builds, labelled as no claim.
+    /// This keeps an empty session from ever being the witnessed minimum, and invents no clinical or production value.
+    /// </summary>
+    public static TemplateVolumeFloor NoClaimFloor(string templateId, IReadOnlyList<(string SlotId, bool IsRequired)> slots)
+    {
+        var requiredCount = slots.Count(slot => slot.IsRequired);
+        var minimum = Math.Max(requiredCount, MinimumRemainingExercises);
+        return new(templateId, minimum, minimum,
+            slots.ToDictionary(slot => slot.SlotId,
+                slot => slot.IsRequired ? RequiredSlotMinimumSets : OptionalSlotMinimumSets, StringComparer.Ordinal),
+            NoClaimStatus);
+    }
+
+    /// <summary>True for the explicit no-claim floor of a template.</summary>
+    public static bool IsNoClaim(TemplateVolumeFloor? floor) => floor?.ReviewStatus == NoClaimStatus;
+
+    /// <summary>The reviewed floor when one exists, otherwise the explicit no-claim floor.</summary>
+    public static TemplateVolumeFloor FloorOrNoClaim(string templateId, IReadOnlyList<(string SlotId, bool IsRequired)> slots,
+        IReadOnlyDictionary<string, TemplateVolumeFloor>? customFloors = null) =>
+        GetReviewedFloor(templateId, customFloors) ?? NoClaimFloor(templateId, slots);
+
     /// <summary>True when the template version has a reviewed volume floor.</summary>
     public static bool HasReviewedFloor(
         string? templateId,
@@ -101,7 +135,12 @@ public static class TemplateVolumeFloorRule
     {
         var floor = GetReviewedFloor(templateId, customFloors);
         if (floor is null)
+        {
+            // A no-claim template has no minimum to check, so its planned volume is accepted as it is.
+            if (customFloors is not null && customFloors.TryGetValue(templateId, out var claimless) && IsNoClaim(claimless))
+                return new TemplateVolumeFloorEvaluationResult(true, null, null, null, null);
             return Evaluate(templateId, ZeroThreshold, customFloors: customFloors);
+        }
 
         if (selections is null || selections.Any(slot => slot is null ||
                 string.IsNullOrWhiteSpace(slot.SlotId) || slot.Sets.GetValueOrDefault() < ZeroThreshold) ||

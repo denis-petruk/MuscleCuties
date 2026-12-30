@@ -4,6 +4,7 @@ using System.Security.Claims;
 using System.Text;
 using System.Text.Json;
 using Amazon;
+using Amazon.Lambda;
 using Amazon.SimpleEmailV2;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Diagnostics;
@@ -31,6 +32,7 @@ using MuscleCuties.Infrastructure.PostgreSql.Nutrition.CatalogSearch;
 using MuscleCuties.Infrastructure.PostgreSql.Nutrition.Diary;
 using MuscleCuties.Infrastructure.PostgreSql.Nutrition.Overview;
 using MuscleCuties.Infrastructure.PostgreSql.Nutrition.Recipes;
+using MuscleCuties.Infrastructure.PostgreSql.Nutrition.SharedFoods;
 using MuscleCuties.Infrastructure.PostgreSql.Nutrition.Targets;
 using MuscleCuties.Infrastructure.PostgreSql.Persistence;
 using MuscleCuties.Infrastructure.PostgreSql.Profile.PhotoVault;
@@ -74,8 +76,10 @@ using MuscleCuties.UseCases.Features.Nutrition.CustomFoods;
 using MuscleCuties.UseCases.Features.Nutrition.Diary;
 using MuscleCuties.UseCases.Features.Nutrition.Overview;
 using MuscleCuties.UseCases.Features.Nutrition.Recipes;
+using MuscleCuties.UseCases.Features.Nutrition.SharedFoods;
 using MuscleCuties.UseCases.Features.Nutrition.Targets;
 using MuscleCuties.UseCases.Features.Profile.PhotoVault;
+using MuscleCuties.UseCases.Features.Profile.PhotoVault.Contracts;
 using MuscleCuties.UseCases.Features.Profile.ServerProfile;
 using MuscleCuties.UseCases.Features.Profile.UnitsDisplay;
 using MuscleCuties.UseCases.Features.Profile.UnitsDisplay.Contracts;
@@ -84,6 +88,7 @@ using MuscleCuties.UseCases.Features.Workout.ActiveSession;
 using MuscleCuties.UseCases.Features.Workout.Archive;
 using MuscleCuties.UseCases.Features.Workout.Injury;
 using MuscleCuties.UseCases.Features.Workout.Planning;
+using MuscleCuties.UseCases.Features.Workout.Planning.Contracts;
 
 namespace MuscleCuties.Server;
 
@@ -206,6 +211,7 @@ public static class ApiApplication
         builder.Services.AddScoped<CycleHistoryUseCase>();
         builder.Services.AddScoped<ICyclePhaseLogStore, PostgresCyclePhaseLogStore>();
         builder.Services.AddScoped<ISaveCyclePhaseLogUseCase, SaveCyclePhaseLogUseCase>();
+        builder.Services.AddScoped<RemoveCycleStartUseCase>();
         builder.Services.AddScoped<IServerNutritionTargetProjectionStore, PostgresNutritionTargetProjectionStore>();
         builder.Services.AddScoped<ServerNutritionTargetProjectionUseCase>();
         builder.Services.AddScoped<IServerCyclePhaseLogProjectionStore, PostgresCyclePhaseLogProjectionStore>();
@@ -213,30 +219,15 @@ public static class ApiApplication
         builder.Services.AddScoped<ICheckInAndInjuryStore, PostgresCheckInAndInjuryStore>();
         builder.Services.AddScoped<CheckInAndInjuryUseCase>();
         builder.Services.AddScoped<PostgresFoodCatalogStore>();
-        // Optional USDA FoodData Central fallback for sparse catalog searches. Enabled only when
-        // FDC_API_KEY (or Fdc:ApiKey) is configured; see docs/FDC_API_SETUP.md.
-        var fdcApiKey = builder.Configuration["FDC_API_KEY"] ?? builder.Configuration["Fdc:ApiKey"];
-        const int fdcSearchTimeoutSeconds = 8;
-        builder.Services.AddHttpClient(nameof(FdcExternalFoodSource), client =>
-        {
-            client.BaseAddress = FdcExternalFoodSource.BaseUri;
-            client.Timeout = TimeSpan.FromSeconds(fdcSearchTimeoutSeconds);
-        });
-        builder.Services.AddScoped<IExternalFoodSource>(serviceProvider => new FdcExternalFoodSource(
-            serviceProvider.GetRequiredService<IHttpClientFactory>().CreateClient(nameof(FdcExternalFoodSource)),
-            fdcApiKey,
-            serviceProvider.GetService<ILogger<FdcExternalFoodSource>>()));
-        builder.Services.AddScoped<IExternalFoodImportStore, PostgresExternalFoodImportStore>();
-        builder.Services.AddScoped<IFoodCatalogSearchStore>(serviceProvider => new ExternalFoodFallbackSearchStore(
-            serviceProvider.GetRequiredService<PostgresFoodCatalogStore>(),
-            serviceProvider.GetRequiredService<IExternalFoodSource>(),
-            serviceProvider.GetRequiredService<IExternalFoodImportStore>()));
+        builder.Services.AddScoped<IFoodCatalogSearchStore>(serviceProvider =>
+            serviceProvider.GetRequiredService<PostgresFoodCatalogStore>());
         builder.Services.AddScoped<IBarcodeFoodLookupStore>(serviceProvider =>
             serviceProvider.GetRequiredService<PostgresFoodCatalogStore>());
         builder.Services.AddScoped<IFoodCatalogSearchUseCase, FoodCatalogSearchUseCase>();
         builder.Services.AddScoped<ILookupBarcodeUseCase, LookupBarcodeUseCase>();
         builder.Services.AddScoped<ICreateCustomFoodStore, PostgresCreateCustomFoodStore>();
         builder.Services.AddScoped<ICreateCustomFoodUseCase, CreateCustomFoodUseCase>();
+        builder.Services.AddScoped<ISharedFoodStore, PostgresSharedFoodStore>();
         builder.Services.AddSingleton<PostgresIdempotencyExecutor>();
         builder.Services.AddScoped<PostgresNutritionDiaryStore>();
         builder.Services.AddScoped<INutritionDiaryStore>(serviceProvider =>
@@ -253,7 +244,7 @@ public static class ApiApplication
         builder.Services.AddScoped<ICreateRecipeUseCase, CreateRecipeUseCase>();
         builder.Services.AddScoped<IGetRecipesAndTemplatesUseCase, GetRecipesAndTemplatesUseCase>();
         builder.Services.AddScoped<ISaveMealTemplateUseCase, SaveMealTemplateUseCase>();
-        builder.Services.AddSingleton<OpenSourceIngredientCache>();
+        builder.Services.AddSingleton<PlanFoodIdCache>();
         builder.Services.AddScoped<PostgresNutritionOverviewStore>();
         builder.Services.AddScoped<IServerNutritionOverviewStore>(sp => sp.GetRequiredService<PostgresNutritionOverviewStore>());
         builder.Services.AddScoped<INutritionOverviewStore>(sp => sp.GetRequiredService<PostgresNutritionOverviewStore>());
@@ -267,6 +258,14 @@ public static class ApiApplication
         builder.Services.AddScoped<IReviewedExerciseExclusionCatalogV020Store,
             PostgresReviewedExerciseExclusionCatalogV020Store>();
         builder.Services.AddScoped<GetReviewedExerciseExclusionCatalogV020UseCase>();
+        builder.Services.AddScoped<PreviewReadyWorkoutUseCase>();
+        builder.Services.AddScoped<ResolveRollingPlanUseCase>();
+        builder.Services.AddScoped<PostgresRollingPlanSource>();
+        builder.Services.AddScoped<IOccurrencePrescriptionReader, OccurrencePrescriptionReader>();
+        builder.Services.AddScoped<PreviewOccurrencePrescriptionUseCase>();
+        builder.Services.AddSingleton(new OccurrenceAdjustmentWriteMode(
+            builder.Configuration.GetValue<bool>("WorkoutPlanning:OccurrenceAdjustmentWritesEnabled")));
+        builder.Services.AddScoped<IRollingPlanStore, PostgresRollingPlanStore>();
         builder.Services.AddScoped<PreviewStrengthPlanV020UseCase>();
         builder.Services.AddScoped<IStrengthPlanProposalStoreV020, PostgresStrengthPlanProposalStoreV020>();
         builder.Services.AddScoped<IHiitEvidenceCaptureStore, PostgresHiitEvidenceCaptureStore>();
@@ -323,10 +322,18 @@ public static class ApiApplication
         builder.Services.AddSingleton<IPhotoByteSanitizer, SkiaPhotoByteSanitizer>();
         builder.Services.AddScoped<IServerPhotoVaultStore, PostgresPhotoVaultStore>();
         builder.Services.AddScoped<ServerPhotoVaultUseCase>();
-        builder.Services.AddSingleton<IAccountDeletionAuditStore, DefaultAccountDeletionAuditStore>();
+        builder.Services.AddScoped<IAccountDeletionAuditStore, PostgresAccountDeletionAuditStore>();
         builder.Services.AddScoped<IServerAccountPurgeStore, PostgresAccountPurgeStore>();
+        // One try only: Apple accepts an authorization code once, so a repeated invoke would fail anyway.
+        builder.Services.AddSingleton<IAmazonLambda>(_ =>
+            new AmazonLambdaClient(new AmazonLambdaConfig
+            {
+                RegionEndpoint = RegionEndpoint.GetBySystemName(builder.Configuration["AWS_REGION"] ?? "us-east-2"),
+                UseDualstackEndpoint = true,
+                MaxErrorRetry = 0
+            }));
         builder.Services.AddHttpClient("AppleAccountTokenRevoker", client => client.Timeout = TimeSpan.FromSeconds(15))
-            .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
+            .ConfigurePrimaryHttpMessageHandler(services => CreateAppleHandler(services, builder.Configuration));
         builder.Services.AddScoped<IAppleAccountTokenRevoker>(serviceProvider =>
             new AppleAccountTokenRevoker(
                 serviceProvider.GetRequiredService<PostgresDbContext>(),
@@ -335,12 +342,25 @@ public static class ApiApplication
                 builder.Configuration["AppleSignIn:Audience"] ?? string.Empty,
                 builder.Configuration["AppleSignIn:TeamId"],
                 builder.Configuration["AppleSignIn:KeyId"],
-                builder.Configuration["AppleSignIn:PrivateKeyPem"]));
+                builder.Configuration["AppleSignIn:PrivateKeyPem"],
+                new AppleIdentityTokenValidator(
+                    builder.Configuration["AppleSignIn:Audience"] ?? string.Empty,
+                    serviceProvider.GetRequiredService<IApplePublicKeySource>(),
+                    serviceProvider.GetRequiredService<TimeProvider>())));
         builder.Services.AddScoped<ServerAccountDeletionUseCase>();
         builder.Services.AddScoped<IDeletionReplayService, PostgresDeletionReplayService>();
         var appleKeys = builder.Configuration.GetSection("AppleSignIn:PublicKeys").GetChildren()
             .Where(section => !string.IsNullOrWhiteSpace(section.Value))
             .ToDictionary(section => section.Key, section => section.Value!, StringComparer.Ordinal);
+        // Apple rotates its signing keys; the JWKS is cached and the configured keys stay as an offline fallback.
+        builder.Services.AddHttpClient("AppleJwks", client => client.Timeout = TimeSpan.FromSeconds(10))
+            .ConfigurePrimaryHttpMessageHandler(services => CreateAppleHandler(services, builder.Configuration));
+        builder.Services.AddSingleton<IApplePublicKeySource>(serviceProvider =>
+            new AppleJwksPublicKeySource(
+                serviceProvider.GetRequiredService<IHttpClientFactory>().CreateClient("AppleJwks"),
+                new Uri(builder.Configuration["AppleSignIn:JwksUrl"] ?? "https://appleid.apple.com/auth/keys"),
+                appleKeys,
+                serviceProvider.GetRequiredService<TimeProvider>()));
         builder.Services.AddScoped<IAccountAuthenticationUseCase>(serviceProvider =>
             new PostgresAccountAuthenticationUseCase(
                 serviceProvider.GetRequiredService<PostgresDbContext>(),
@@ -348,17 +368,22 @@ public static class ApiApplication
                 serviceProvider.GetRequiredService<TimeProvider>(),
                 signingKey!, issuer!, audience!,
                 builder.Configuration["AppleSignIn:Audience"] ?? string.Empty,
-                appleKeys,
+                serviceProvider.GetRequiredService<IApplePublicKeySource>(),
                 serviceProvider.GetService<IAppleAccountTokenRevoker>(),
                 serviceProvider.GetService<Microsoft.Extensions.Logging.ILogger<PostgresAccountAuthenticationUseCase>>()));
         builder.Services.AddHttpClient("FirstPartyEmailChallengeRelay", client => client.Timeout = TimeSpan.FromSeconds(15))
             .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
         // AWS SES v2 is authorized by the Lambda execution role; no provider API key is stored.
+        // The function's subnets leave only over IPv6, and only the dual-stack SES host has an IPv6 address.
         builder.Services.AddSingleton<IAmazonSimpleEmailServiceV2>(_ =>
-            new AmazonSimpleEmailServiceV2Client(RegionEndpoint.GetBySystemName(
-                builder.Configuration["Ses:Region"]
-                ?? builder.Configuration["AWS_REGION"]
-                ?? "us-east-2")));
+            new AmazonSimpleEmailServiceV2Client(new AmazonSimpleEmailServiceV2Config
+            {
+                RegionEndpoint = RegionEndpoint.GetBySystemName(
+                    builder.Configuration["Ses:Region"]
+                    ?? builder.Configuration["AWS_REGION"]
+                    ?? "us-east-2"),
+                UseDualstackEndpoint = true
+            }));
         builder.Services.AddSingleton<ISesEmailTransport>(serviceProvider =>
             new AmazonSesEmailTransport(serviceProvider.GetRequiredService<IAmazonSimpleEmailServiceV2>()));
         builder.Services.AddScoped<IEmailChallengeDelivery>(serviceProvider =>
@@ -459,6 +484,17 @@ public static class ApiApplication
             if (exceptionFeature is null)
                 return;
 
+            // A signed token still needs its database-backed revocation check. An unavailable
+            // check never grants access, nor should it masquerade as invalid workout input.
+            if (string.Equals(exceptionFeature.Path.TrimEnd('/'), WorkoutPlanningEndpointMappings.ReadyPreviewRoute,
+                    StringComparison.OrdinalIgnoreCase) &&
+                (exceptionFeature.Error is System.Data.Common.DbException ||
+                 exceptionFeature.Error.GetBaseException() is System.Net.Sockets.SocketException or TimeoutException))
+            {
+                context.Response.StatusCode = StatusCodes.Status503ServiceUnavailable;
+                await context.Response.WriteAsJsonAsync(PreviewReadyWorkoutUseCase.Unavailable());
+                return;
+            }
             context.Response.StatusCode = StatusCodes.Status500InternalServerError;
             context.Response.Headers[RequestIdHeader] = context.TraceIdentifier;
             await context.Response.WriteAsJsonAsync(new ProblemDetails
@@ -575,6 +611,36 @@ public static class ApiApplication
                 request.ReproductiveContextJson, request.ProfileImagePath), cancellationToken).ConfigureAwait(false);
             return MapProfileWrite(result);
         }).RequireAuthorization();
+        app.MapPut("/api/v1/profile/photo", async (
+            SetProfilePhotoRequest request, HttpContext context, ServerProfileUseCase profile,
+            ServerPhotoVaultUseCase photoVault, CancellationToken cancellationToken) =>
+        {
+            if (!TryGetAuthenticatedUserId(context, out var userId)) return Results.Unauthorized();
+            var current = await profile.LoadAsync(userId, cancellationToken).ConfigureAwait(false);
+            if (current is null) return Results.NotFound();
+            var photoId = request.PhotoId is { } requested && requested != Guid.Empty ? requested : (Guid?)null;
+            PhotoDownloadUrlResponse? download = null;
+            if (photoId is { } selected)
+            {
+                // Only a committed photo owned by this account may become its avatar.
+                download = await photoVault.GetPhotoDownloadUrlAsync(userId, selected, cancellationToken)
+                    .ConfigureAwait(false);
+                if (download is null)
+                    return Results.BadRequest(new AccountRegistrationError("profilePhotoUnavailable"));
+            }
+
+            var result = await profile.UpdateProfileAsync(new UpdateServerProfileRequest(userId,
+                current.Version, null, null, false, null, null, null, null, null, null, null, null, null,
+                photoId?.ToString("D") ?? string.Empty), cancellationToken).ConfigureAwait(false);
+            return result.Status switch
+            {
+                ServerProfileWriteStatus.Saved => Results.Ok(new ProfilePhotoResponse(photoId,
+                    download?.PresignedDownloadUrl ?? string.Empty, download?.ExpiresAtUtc)),
+                ServerProfileWriteStatus.ProfileMissing => Results.NotFound(),
+                ServerProfileWriteStatus.VersionConflict => Results.Conflict(),
+                _ => Results.BadRequest(new AccountRegistrationError("invalidProfilePhotoRequest"))
+            };
+        }).RequireAuthorization();
         app.MapPut("/api/v1/profile/nutrition-preferences", async (
             UpdateServerNutritionPreferencesBody request, HttpContext context, ServerProfileUseCase profile, CancellationToken cancellationToken) =>
         {
@@ -604,7 +670,7 @@ public static class ApiApplication
             if (!TryGetAuthenticatedUserId(context, out var userId)) return Results.Unauthorized();
             var stringTargets = request.Targets?.ToDictionary(pair => pair.Key, pair => pair.Value.GetRawText()) ?? new Dictionary<string, string>();
             return MapProfileWrite(await profile.UpdateNutritionTargetsAsync(new UpdateServerNutritionTargetsRequest(
-                userId, request.ExpectedVersion, stringTargets), cancellationToken).ConfigureAwait(false));
+                userId, request.ExpectedVersion, stringTargets, request.ClearTargets ?? false), cancellationToken).ConfigureAwait(false));
         }).RequireAuthorization();
         // Development-only: lets an automated simulator journey read the code the local delivery just
         // generated. Registered only in Development; it is absent from every other environment.
@@ -708,7 +774,17 @@ public static class ApiApplication
                 AppleLoginRequest request,
                 IAccountAuthenticationUseCase authentication,
                 CancellationToken cancellationToken) =>
-            SessionOperationHttpResults.OkOrUnauthorized(await authentication.LoginWithAppleAsync(request, cancellationToken).ConfigureAwait(false)))
+            {
+                var result = await authentication.LoginWithAppleAsync(request, cancellationToken).ConfigureAwait(false);
+                return result.Status switch
+                {
+                    SessionOperationStatus.Succeeded when result.Tokens is not null => Results.Ok(result.Tokens),
+                    // A refused Apple credential carries a stable code so the app can name the cause.
+                    _ => Results.Json(
+                        new AccountRegistrationError(result.FailureCode ?? "appleInvalidToken"),
+                        statusCode: StatusCodes.Status401Unauthorized)
+                };
+            })
             .AllowAnonymous();
         app.MapPost($"{AuthenticationRoute}/refresh", async (
                 RefreshSessionRequest request,
@@ -800,7 +876,7 @@ public static class ApiApplication
             {
                 if (!TryGetAuthenticatedUserId(context, out var userId))
                     return Results.Forbid();
-                var result = await accountDeletion.DeleteAccountAsync(userId, cancellationToken, request.AuthorizationCode)
+                var result = await accountDeletion.DeleteAccountAsync(userId, cancellationToken, request)
                     .ConfigureAwait(false);
                 return Results.Ok(result);
             })
@@ -811,8 +887,7 @@ public static class ApiApplication
                 IAccountAuthenticationUseCase authentication,
                 CancellationToken cancellationToken) =>
             {
-                var sub = context.User.FindFirst("sub")?.Value;
-                if (!Guid.TryParse(sub, out var userId))
+                if (!TryGetAuthenticatedUserId(context, out var userId))
                     return Results.Forbid();
                 var tokenId = context.User.FindFirst("jti")?.Value;
                 var expirationClaim = context.User.FindFirst("exp")?.Value;
@@ -846,10 +921,12 @@ public static class ApiApplication
             .AllowAnonymous();
 
         app.MapFoodCatalogEndpoints();
+        app.MapFoodMatchEndpoints();
         app.MapNutritionDiaryEndpoints();
         app.MapNutritionBatchAndCopyEndpoints();
         app.MapRecipeEndpoints();
         app.MapWorkoutPlanningEndpoints();
+        app.MapRollingPlanEndpoints();
         app.MapWorkoutProgressEndpoints();
         app.MapWorkoutActiveSessionEndpoints();
         app.MapWorkoutArchiveEndpoints();
@@ -888,8 +965,7 @@ public static class ApiApplication
     private sealed record ChangePasswordBody(string CurrentPassword, string NewPassword);
     /// <summary>The created account's id and whether it still has to finish onboarding.</summary>
     private sealed record AccountRegistrationResponse(Guid UserId, bool OnboardingComplete);
-    /// <summary>A refused registration as a stable code the client translates, rather than prose the client would have to</summary>
-    /// parse.</summary>
+    /// <summary>A refused registration as a stable code the client translates.</summary>
     private sealed record AccountRegistrationError(string Code);
     /// <summary>The challenge and its nonce, so an Apple sign-in can be completed without a nonce being reused.</summary>
     private sealed record AppleNonceResponse(string ChallengeId, string Nonce);
@@ -922,8 +998,15 @@ public static class ApiApplication
         HashSet<int>? ExcludedExerciseIds = null,
         bool? GluteFocus = null,
         MuscleCuties.Core.Domain.Workout.Planning.EquipmentCapabilities? EquipmentCapabilities = null);
-    /// <summary>The nutrition targets keyed by name, kept as raw JSON so a target the server does not know survives a save.</summary>
-    private sealed record UpdateServerNutritionTargetsBody(int ExpectedVersion, IReadOnlyDictionary<string, JsonElement> Targets);
+    /// <summary>The complete nutrition target overrides keyed by name, kept as raw JSON so the use case validates each value as a number.</summary>
+    private sealed record UpdateServerNutritionTargetsBody(int ExpectedVersion, IReadOnlyDictionary<string, JsonElement> Targets, bool? ClearTargets = null);
+
+    /// <summary>In Lambda, Apple is reached through the relay function; anywhere else, directly.</summary>
+    private static HttpMessageHandler CreateAppleHandler(IServiceProvider services, IConfiguration configuration) =>
+        !string.IsNullOrWhiteSpace(configuration["AWS_LAMBDA_FUNCTION_NAME"]) &&
+        configuration["AppleSignIn:RelayFunctionName"] is { Length: > 0 } relayFunctionName
+            ? new AppleRelayHandler(services.GetRequiredService<IAmazonLambda>(), relayFunctionName)
+            : new HttpClientHandler { AllowAutoRedirect = false };
 
     private static readonly JsonSerializerOptions ChallengeJsonOptions = new() { PropertyNamingPolicy = null };
 
@@ -1007,7 +1090,7 @@ internal sealed class PostgreSqlReadinessCheck(PostgresDbContext dbContext) : Mi
                 ? Microsoft.Extensions.Diagnostics.HealthChecks.HealthCheckResult.Healthy()
                 : Microsoft.Extensions.Diagnostics.HealthChecks.HealthCheckResult.Unhealthy();
         }
-        catch
+        catch (Exception exception) when (exception is not OperationCanceledException)
         {
             return Microsoft.Extensions.Diagnostics.HealthChecks.HealthCheckResult.Unhealthy();
         }

@@ -1,5 +1,7 @@
 using System.Text;
 using Microsoft.Extensions.Logging;
+using MuscleCuties.Core.Domain.Auth;
+using MuscleCuties.Core.Domain.Onboarding;
 using MuscleCuties.Infrastructure.PostgreSql.Account.Deletion;
 using MuscleCuties.Infrastructure.PostgreSql.Profile.ServerProfile;
 using MuscleCuties.UseCases.Features.Account.Authentication;
@@ -39,7 +41,7 @@ public sealed class PostgresAccountAuthenticationUseCase : IAccountAuthenticatio
         string issuer,
         string audience,
         string appleAudience,
-        IReadOnlyDictionary<string, string> applePublicKeysById,
+        IApplePublicKeySource applePublicKeySource,
         IAppleAccountTokenRevoker? appleTokenRevoker = null,
         ILogger<PostgresAccountAuthenticationUseCase>? logger = null)
     {
@@ -51,15 +53,16 @@ public sealed class PostgresAccountAuthenticationUseCase : IAccountAuthenticatio
         this.issuer = issuer;
         this.audience = audience;
         appleIdentityValidator = new AppleIdentityTokenValidator(
-            appleAudience, applePublicKeysById, timeProvider);
+            appleAudience, applePublicKeySource, timeProvider);
         this.appleTokenRevoker = appleTokenRevoker;
         this.logger = logger;
     }
 
-    /// <summary>Issues a verification challenge, returns the id the client echoes back and delivers the code through the configured sender, never in the response.</summary>
+    /// <summary>Issues a single-use Apple Sign-In nonce challenge and returns its id and raw nonce.</summary>
     public async Task<(string ChallengeId, string Nonce)> CreateAppleNonceAsync(CancellationToken cancellationToken)
     {
-        await dbContext.AppleSignInNonces.Where(item => item.ExpiresAtUtc <= timeProvider.GetUtcNow().UtcDateTime)
+        var now = timeProvider.GetUtcNow();
+        await dbContext.AppleSignInNonces.Where(item => item.ExpiresAtUtc <= now.UtcDateTime)
             .ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false);
         var nonce = Encode(RandomNumberGenerator.GetBytes(32));
         var nonceHash = Hash(nonce);
@@ -67,7 +70,7 @@ public sealed class PostgresAccountAuthenticationUseCase : IAccountAuthenticatio
         {
             Id = Guid.CreateVersion7(),
             NonceHash = nonceHash,
-            ExpiresAtUtc = timeProvider.GetUtcNow().AddMinutes(AppleNonceLifetimeMinutes).UtcDateTime
+            ExpiresAtUtc = now.AddMinutes(AppleNonceLifetimeMinutes).UtcDateTime
         };
         dbContext.AppleSignInNonces.Add(record);
         await dbContext.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
@@ -100,8 +103,10 @@ public sealed class PostgresAccountAuthenticationUseCase : IAccountAuthenticatio
         if (user is null || !passwordVerified)
             return new SessionOperationResult(SessionOperationStatus.InvalidCredentials);
 
+        var isOnboardingComplete = await ResolveOnboardingCompletionAsync(
+            user.Id, user.IsOnboardingComplete, timeProvider.GetUtcNow().UtcDateTime, cancellationToken).ConfigureAwait(false);
         var familyId = Guid.CreateVersion7();
-        var result = await CreateSessionAsync(user.Id, familyId, user.IsOnboardingComplete, cancellationToken).ConfigureAwait(false);
+        var result = await CreateSessionAsync(user.Id, familyId, isOnboardingComplete, cancellationToken).ConfigureAwait(false);
         await passwordLoginLimiter.ClearAccountAfterSuccessAsync(user, normalizedIdentifier, cancellationToken).ConfigureAwait(false);
         return result;
     }
@@ -114,12 +119,18 @@ public sealed class PostgresAccountAuthenticationUseCase : IAccountAuthenticatio
         if (request is null)
             return new SessionOperationResult(SessionOperationStatus.InvalidAppleIdentity);
 
-        var validation = appleIdentityValidator.Validate(request.IdentityToken, request.Nonce, out var identity);
-        if (validation != AppleIdentityValidationOutcome.Valid || identity is null)
+        var validation = await appleIdentityValidator
+            .ValidateAsync(request.IdentityToken, request.Nonce, cancellationToken)
+            .ConfigureAwait(false);
+        if (!validation.IsValid || validation.Identity is null)
         {
-            logger?.LogInformation("Apple sign-in rejected before session lookup: {Outcome}", validation);
-            return new SessionOperationResult(SessionOperationStatus.InvalidAppleIdentity);
+            logger?.LogInformation("Apple sign-in rejected before session lookup: {Outcome}", validation.Outcome);
+            return new SessionOperationResult(
+                SessionOperationStatus.InvalidAppleIdentity,
+                FailureCode: AppleIdentityTokenValidator.FailureCode(validation.Outcome));
         }
+
+        var identity = validation.Identity;
 
         var now = timeProvider.GetUtcNow().UtcDateTime;
         var nonceId = Guid.TryParse(request.NonceChallengeId, out var parsedId) ? parsedId : Guid.Empty;
@@ -128,7 +139,9 @@ public sealed class PostgresAccountAuthenticationUseCase : IAccountAuthenticatio
         if (nonce is null || nonce.ExpiresAtUtc <= now || nonce.RedeemedAtUtc is not null)
         {
             logger?.LogInformation("Apple sign-in rejected at the nonce challenge");
-            return new SessionOperationResult(SessionOperationStatus.InvalidAppleIdentity);
+            return new SessionOperationResult(
+                SessionOperationStatus.InvalidAppleIdentity,
+                FailureCode: "appleNonceExpired");
         }
 
         string? appleRefreshToken = null;
@@ -139,20 +152,21 @@ public sealed class PostgresAccountAuthenticationUseCase : IAccountAuthenticatio
             try
             {
                 appleRefreshToken = await appleTokenRevoker
-                    .ExchangeAuthorizationCodeForRefreshTokenAsync(request.AuthorizationCode, exchangeCts.Token)
+                    .ExchangeAuthorizationCodeForRefreshTokenAsync(request.AuthorizationCode, identity.AppleUserId, request.Nonce, exchangeCts.Token)
                     .ConfigureAwait(false);
             }
             catch (Exception ex) when (!cancellationToken.IsCancellationRequested)
             {
                 logger?.LogWarning(
-                    "Apple authorization code exchange skipped during sign-in ({ExceptionType}); falling back to stored authorization code.",
+                    "Apple token exchange skipped during sign-in ({ExceptionType}); no new refresh token stored.",
                     ex.GetType().Name);
             }
         }
 
         return await dbContext.Database.CreateExecutionStrategy()
             .ExecuteAsync(() => LoginWithAppleTransactionalAsync(
-                nonceId, identity, request.AuthorizationCode, appleRefreshToken, now, cancellationToken))
+                nonceId, identity, appleRefreshToken,
+                request.FirstName, request.LastName, now, cancellationToken))
             .ConfigureAwait(false);
     }
 
@@ -160,8 +174,9 @@ public sealed class PostgresAccountAuthenticationUseCase : IAccountAuthenticatio
     private async Task<SessionOperationResult> LoginWithAppleTransactionalAsync(
         Guid nonceId,
         AppleVerifiedIdentity identity,
-        string? authorizationCode,
         string? appleRefreshToken,
+        string? firstName,
+        string? lastName,
         DateTime now,
         CancellationToken cancellationToken)
     {
@@ -174,7 +189,9 @@ public sealed class PostgresAccountAuthenticationUseCase : IAccountAuthenticatio
         if (redeemed != 1)
         {
             await transaction.RollbackAsync(cancellationToken).ConfigureAwait(false);
-            return new SessionOperationResult(SessionOperationStatus.InvalidAppleIdentity);
+            return new SessionOperationResult(
+                SessionOperationStatus.InvalidAppleIdentity,
+                FailureCode: "appleNonceExpired");
         }
 
         var user = await dbContext.Users.SingleOrDefaultAsync(
@@ -197,17 +214,28 @@ public sealed class PostgresAccountAuthenticationUseCase : IAccountAuthenticatio
         if (user is null)
         {
             var requestedEmail = identity.Email?.Trim().ToLowerInvariant();
-            if (!string.IsNullOrWhiteSpace(requestedEmail) &&
-                await dbContext.Users.AsNoTracking().AnyAsync(
+            if (string.IsNullOrWhiteSpace(requestedEmail))
+            {
+                logger?.LogWarning("Apple sign-in released no email for a new account");
+                await transaction.RollbackAsync(cancellationToken).ConfigureAwait(false);
+                return new SessionOperationResult(
+                    SessionOperationStatus.InvalidAppleIdentity,
+                    FailureCode: "appleMissingEmail");
+            }
+
+            if (await dbContext.Users.AsNoTracking().AnyAsync(
                     candidate => candidate.NormalizedEmail == requestedEmail, cancellationToken)
                     .ConfigureAwait(false))
             {
                 logger?.LogWarning("Apple sign-in email is already linked to another Apple identity");
                 await transaction.RollbackAsync(cancellationToken).ConfigureAwait(false);
-                return new SessionOperationResult(SessionOperationStatus.InvalidAppleIdentity);
+                return new SessionOperationResult(
+                    SessionOperationStatus.InvalidAppleIdentity,
+                    FailureCode: "appleEmailAlreadyLinked");
             }
 
-            user = CreateAppleAccount(identity, now);
+            user = await CreateAppleAccountAsync(identity, firstName, lastName, now, cancellationToken)
+                .ConfigureAwait(false);
             await dbContext.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         }
 
@@ -223,20 +251,12 @@ public sealed class PostgresAccountAuthenticationUseCase : IAccountAuthenticatio
             existingProfile = initialProfile;
         }
 
-        // Legacy Apple accounts created before onboarding enforcement had IsOnboardingComplete = true
-        // with an empty profile and zero quiz responses. Route them through onboarding until completed.
-        if (user.IsOnboardingComplete &&
-            string.Equals(user.CredentialType, "Apple", StringComparison.OrdinalIgnoreCase) &&
-            IsUnfilledInitialProfile(existingProfile))
+        // A stored completion only counts while the profile carries an eligible date of birth: Apple accounts
+        // created before onboarding enforcement, and rows whose date was never set, route back through it.
+        if (user.IsOnboardingComplete && !HasEligibleBirthDate(existingProfile.DateOfBirth, now))
         {
-            var hasQuizResponses = await dbContext.UserQuizResponses.AsNoTracking()
-                .AnyAsync(response => response.UserId == user.Id, cancellationToken)
-                .ConfigureAwait(false);
-            if (!hasQuizResponses)
-            {
-                user.IsOnboardingComplete = false;
-                user.UpdatedAt = now;
-            }
+            user.IsOnboardingComplete = false;
+            user.UpdatedAt = now;
         }
 
         var canStoreAppleToken = string.Equals(user.CredentialType, "Apple", StringComparison.OrdinalIgnoreCase) ||
@@ -250,11 +270,10 @@ public sealed class PostgresAccountAuthenticationUseCase : IAccountAuthenticatio
                 user.PasswordHash = $"{AppleAccountTokenRevoker.StoredRefreshTokenPrefix}{appleRefreshToken.Trim()}";
                 user.UpdatedAt = now;
             }
-            else if (!string.IsNullOrWhiteSpace(authorizationCode) &&
-                     (string.IsNullOrWhiteSpace(user.PasswordHash) ||
-                      !user.PasswordHash.StartsWith(AppleAccountTokenRevoker.StoredRefreshTokenPrefix, StringComparison.Ordinal)))
+            else if (user.PasswordHash?.StartsWith(AppleAccountTokenRevoker.StoredAuthCodePrefix, StringComparison.Ordinal) == true)
             {
-                user.PasswordHash = $"{AppleAccountTokenRevoker.StoredAuthCodePrefix}{authorizationCode.Trim()}";
+                // Codes are single-use and expire within five minutes; remove obsolete legacy fallback.
+                user.PasswordHash = string.Empty;
                 user.UpdatedAt = now;
             }
         }
@@ -265,30 +284,83 @@ public sealed class PostgresAccountAuthenticationUseCase : IAccountAuthenticatio
         return result;
     }
 
-    /// <summary>True when the account's profile is still the placeholder created at sign-up.</summary>
-    private static bool IsUnfilledInitialProfile(UserProfileRecord profile) =>
-        profile.DateOfBirth is null &&
-        profile.Height <= 0m &&
-        profile.Weight <= 0m &&
-        string.IsNullOrWhiteSpace(profile.Goal);
+    /// <summary>True when the date of birth is present and inside the eligible age range.</summary>
+    private static bool HasEligibleBirthDate(DateOnly? dateOfBirth, DateTime now) =>
+        dateOfBirth is { } date &&
+        BirthDateEligibilityRule.Assess(date.ToDateTime(TimeOnly.MinValue), now) == BirthDateEligibility.Eligible;
 
-    /// <summary>Creates an account from a verified Apple identity, taking the email only when Apple released it and marking onboarding incomplete so the quiz still runs.</summary>
-    private UserRecord CreateAppleAccount(AppleVerifiedIdentity identity, DateTime now)
+    /// <summary>
+    ///     The onboarding flag the app must see: a stored completion counts only while the profile carries an
+    ///     eligible date of birth, so a legacy row cannot stay complete without one.
+    /// </summary>
+    private async Task<bool> ResolveOnboardingCompletionAsync(
+        Guid userId,
+        bool storedCompletion,
+        DateTime now,
+        CancellationToken cancellationToken)
+    {
+        if (!storedCompletion)
+            return false;
+
+        if (dbContext.Database.CurrentTransaction is not null)
+            return await ApplyOnboardingCompletionAsync(userId, now, cancellationToken).ConfigureAwait(false);
+
+        return await dbContext.Database.CreateExecutionStrategy().ExecuteAsync(async () =>
+        {
+            await using var transaction = await dbContext.Database
+                .BeginTransactionAsync(cancellationToken).ConfigureAwait(false);
+            var resolved = await ApplyOnboardingCompletionAsync(userId, now, cancellationToken).ConfigureAwait(false);
+            await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
+            return resolved;
+        }).ConfigureAwait(false);
+    }
+
+    /// <summary>Withdraws a completion whose profile has no eligible date of birth and reports the effective flag.</summary>
+    private async Task<bool> ApplyOnboardingCompletionAsync(Guid userId, DateTime now, CancellationToken cancellationToken)
+    {
+        await PostgresTenantContext.SetForCurrentTransactionAsync(dbContext, userId, cancellationToken)
+            .ConfigureAwait(false);
+        var dateOfBirth = await dbContext.UserProfiles.AsNoTracking()
+            .Where(profile => profile.UserId == userId)
+            .Select(profile => (DateOnly?)profile.DateOfBirth)
+            .SingleOrDefaultAsync(cancellationToken)
+            .ConfigureAwait(false);
+        if (HasEligibleBirthDate(dateOfBirth, now))
+            return true;
+
+        var user = await dbContext.Users.SingleOrDefaultAsync(candidate => candidate.Id == userId, cancellationToken)
+            .ConfigureAwait(false);
+        if (user is null)
+            return false;
+
+        user.IsOnboardingComplete = false;
+        user.UpdatedAt = now;
+        await dbContext.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        return false;
+    }
+
+    /// <summary>
+    ///     Creates an account from a verified Apple identity, taking the email only when Apple released it and
+    ///     marking onboarding incomplete so the quiz, and with it the birth date, still has to run. The username is
+    ///     <c>first_last</c> from the name Apple released; Apple sends that name only on the first authorization, so
+    ///     the email-derived fallback exists for later first-time sign-ins.
+    /// </summary>
+    private async Task<UserRecord> CreateAppleAccountAsync(
+        AppleVerifiedIdentity identity,
+        string? firstName,
+        string? lastName,
+        DateTime now,
+        CancellationToken cancellationToken)
     {
         var subjectHash = Hash(identity.AppleUserId)[..GeneratedUsernameSuffixCharacters];
         var email = identity.Email?.Trim().ToLowerInvariant();
         if (string.IsNullOrWhiteSpace(email))
             email = $"apple-{subjectHash}@appleid.invalid";
 
-        var usernameBase = email.Split('@')[0];
-        var username = new string(usernameBase
-            .Where(character => char.IsLetterOrDigit(character) || character is '.' or '_' or '-')
-            .ToArray());
-        if (string.IsNullOrWhiteSpace(username))
-            username = "apple";
-        if (username.Length > MaximumGeneratedUsernameCharacters - GeneratedUsernameSuffixCharacters - 1)
-            username = username[..(MaximumGeneratedUsernameCharacters - GeneratedUsernameSuffixCharacters - 1)];
-        username = $"{username}_{subjectHash}";
+        var preferredUsername = AuthInputValidator.ComposeFirstLastNameUsername(firstName, lastName);
+        var username = await ReserveUsernameAsync(
+            preferredUsername.Length > 0 ? preferredUsername : FallbackUsernameBase(email),
+            cancellationToken).ConfigureAwait(false);
 
         var user = new UserRecord
         {
@@ -306,6 +378,47 @@ public sealed class PostgresAccountAuthenticationUseCase : IAccountAuthenticatio
         dbContext.Users.Add(user);
         logger?.LogInformation("Created an Apple account for a first-time sign-in");
         return user;
+    }
+
+    /// <summary>The email local part reduced to username characters, used when Apple released no name.</summary>
+    private static string FallbackUsernameBase(string email)
+    {
+        var username = new string(email.Split('@')[0]
+            .Where(character => char.IsLetterOrDigit(character) || character is '.' or '_' or '-')
+            .ToArray());
+        if (string.IsNullOrWhiteSpace(username))
+            username = "apple";
+        var maximum = MaximumGeneratedUsernameCharacters - GeneratedUsernameSuffixCharacters - 1;
+        return username.Length > maximum ? username[..maximum] : username;
+    }
+
+    /// <summary>
+    ///     Keeps the preferred username intact and numbers a collision, so two people with one name both get an
+    ///     account instead of the second sign-in failing on the unique username index.
+    /// </summary>
+    private async Task<string> ReserveUsernameAsync(string baseUsername, CancellationToken cancellationToken)
+    {
+        var candidate = baseUsername;
+        for (var attempt = 2; attempt <= 20; attempt++)
+        {
+            var normalized = candidate.ToLowerInvariant();
+            var taken = await dbContext.Users.AsNoTracking()
+                .AnyAsync(user => user.Username != null && user.Username.ToLower() == normalized, cancellationToken)
+                .ConfigureAwait(false);
+            if (!taken)
+                return candidate;
+
+            var suffix = $"_{attempt}";
+            var available = MaximumGeneratedUsernameCharacters - suffix.Length;
+            var stem = baseUsername.Length > available ? baseUsername[..available].TrimEnd('_', '-', '.') : baseUsername;
+            candidate = $"{stem}{suffix}";
+        }
+
+        var fallbackSuffix = $"_{Guid.CreateVersion7():N}"[..(GeneratedUsernameSuffixCharacters + 1)];
+        var fallbackStem = baseUsername.Length > MaximumGeneratedUsernameCharacters - fallbackSuffix.Length
+            ? baseUsername[..(MaximumGeneratedUsernameCharacters - fallbackSuffix.Length)].TrimEnd('_', '-', '.')
+            : baseUsername;
+        return $"{fallbackStem}{fallbackSuffix}";
     }
 
     /// <summary>Exchanges a refresh token for a new pair inside one transaction, marking the old token replaced so a replay is refused.</summary>
@@ -329,7 +442,8 @@ public sealed class PostgresAccountAuthenticationUseCase : IAccountAuthenticatio
         var session = await dbContext.RefreshSessions
             .FromSqlInterpolated($"SELECT * FROM app.refresh_sessions WHERE token_hash = {tokenHash} FOR UPDATE")
             .SingleOrDefaultAsync(cancellationToken).ConfigureAwait(false);
-        var now = timeProvider.GetUtcNow().UtcDateTime;
+        var nowOffset = timeProvider.GetUtcNow();
+        var now = nowOffset.UtcDateTime;
         if (session is null || session.ExpiresAtUtc <= now || session.RevokedAtUtc is not null)
         {
             await transaction.RollbackAsync(cancellationToken).ConfigureAwait(false);
@@ -354,17 +468,19 @@ public sealed class PostgresAccountAuthenticationUseCase : IAccountAuthenticatio
             FamilyId = session.FamilyId,
             TokenHash = Hash(nextToken),
             CreatedAtUtc = now,
-            ExpiresAtUtc = timeProvider.GetUtcNow().AddDays(RefreshLifetimeDays).UtcDateTime
+            ExpiresAtUtc = nowOffset.AddDays(RefreshLifetimeDays).UtcDateTime
         });
-        var isOnboardingComplete = await dbContext.Users.AsNoTracking()
+        var storedOnboardingComplete = await dbContext.Users.AsNoTracking()
             .Where(candidate => candidate.Id == session.UserId)
             .Select(candidate => (bool?)candidate.IsOnboardingComplete)
             .SingleOrDefaultAsync(cancellationToken)
-            .ConfigureAwait(false) ?? true;
+            .ConfigureAwait(false) ?? false;
+        var isOnboardingComplete = await ResolveOnboardingCompletionAsync(
+            session.UserId, storedOnboardingComplete, now, cancellationToken).ConfigureAwait(false);
         await dbContext.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
         return new SessionOperationResult(SessionOperationStatus.Succeeded,
-            CreateTokens(session.UserId, session.FamilyId, nextToken, timeProvider.GetUtcNow(), isOnboardingComplete));
+            CreateTokens(session.UserId, session.FamilyId, nextToken, nowOffset, isOnboardingComplete));
     }
 
     /// <summary>Revokes a session family and records the access token as revoked, so both halves of the pair stop working.</summary>
@@ -423,13 +539,18 @@ public sealed class PostgresAccountAuthenticationUseCase : IAccountAuthenticatio
         if (!Guid.TryParse(sessionId, out var familyId))
             return true;
         var now = timeProvider.GetUtcNow().UtcDateTime;
-        if (await dbContext.RevokedAccessTokens.AsNoTracking()
-                .AnyAsync(token => token.TokenId == tokenId && token.ExpiresAtUtc > now, cancellationToken)
-                .ConfigureAwait(false))
-            return true;
-        return !await dbContext.RefreshSessions.AsNoTracking()
-            .AnyAsync(session => session.FamilyId == familyId && session.ExpiresAtUtc > now && session.RevokedAtUtc == null,
-                cancellationToken).ConfigureAwait(false);
+        // One round trip for both checks (this runs on every authenticated request): the token is revoked when it is
+        // on the revoked list, or when its session family has no live, unrevoked refresh row. Same conditions as before.
+        return await dbContext.Database.SqlQuery<bool>(
+                $"""
+                SELECT (EXISTS (SELECT 1 FROM app.revoked_access_tokens AS r
+                                WHERE r.token_id = {tokenId} AND r.expires_at_utc > {now}))
+                    OR NOT (EXISTS (SELECT 1 FROM app.refresh_sessions AS s
+                                    WHERE s.family_id = {familyId} AND s.expires_at_utc > {now} AND s.revoked_at_utc IS NULL))
+                    AS "Value"
+                """)
+            .SingleAsync(cancellationToken)
+            .ConfigureAwait(false);
     }
 
     /// <summary>Changes the password, refusing when the current one does not match.</summary>
@@ -442,7 +563,7 @@ public sealed class PostgresAccountAuthenticationUseCase : IAccountAuthenticatio
         if (userId == Guid.Empty ||
             string.IsNullOrWhiteSpace(currentPassword) ||
             string.IsNullOrWhiteSpace(newPassword) ||
-            !MuscleCuties.Core.Domain.Auth.AuthInputValidator.IsStrongPassword(newPassword) ||
+            !AuthInputValidator.IsStrongPassword(newPassword) ||
             string.Equals(currentPassword, newPassword, StringComparison.Ordinal))
             return PasswordChangeStatus.InvalidRequest;
 

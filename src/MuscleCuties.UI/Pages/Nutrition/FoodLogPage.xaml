@@ -1,0 +1,298 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<ContentPage
+    x:Class="MuscleCuties.UI.Pages.Nutrition.FoodLogPage"
+    x:Name="FoodLogRoot"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:loc="clr-namespace:MuscleCuties.UI.Services.Localization"
+    xmlns:sharedControls="clr-namespace:MuscleCuties.UI.Controls.Shared"
+    xmlns:nutritionControls="clr-namespace:MuscleCuties.UI.Controls.Nutrition"
+    xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+    xmlns:dashboard="clr-namespace:MuscleCuties.UI.Controls.Dashboard"
+    xmlns:uiModels="clr-namespace:MuscleCuties.UI.Models.UI.Nutrition"
+    xmlns:vm="clr-namespace:MuscleCuties.UI.ViewModels.Nutrition"
+    x:DataType="vm:FoodLogViewModel"
+    Shell.NavBarIsVisible="False">
+
+    <ContentPage.Resources>
+        <!-- One cell template for both date-strip layouts: the reading-size row grows each
+             cell to an equal share of the card, and the accessibility-size scroll keeps a
+             natural cell width so the labels can grow sideways. -->
+        <DataTemplate x:Key="FoodLogDateStripCellTemplate" x:DataType="uiModels:DateStripDayItem">
+            <sharedControls:SelectionCell Style="{StaticResource DayStripCell}"
+                    IsSelected="{Binding IsSelected}"
+                    SemanticProperties.Description="{Binding AccessibilityDescription}"
+                    MinimumWidthRequest="{StaticResource PresentationMinimumTouchSize}"
+                    FlexLayout.Grow="1"
+                    FlexLayout.Basis="0"
+                    HorizontalOptions="Fill"
+                    Margin="1,0">
+
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer
+                        Command="{Binding SelectDateCommand, Source={RelativeSource AncestorType={x:Type vm:FoodLogViewModel}}, x:DataType=vm:FoodLogViewModel}"
+                        CommandParameter="{Binding .}" />
+                </Border.GestureRecognizers>
+                <Grid RowDefinitions="Auto,Auto,Auto" RowSpacing="{StaticResource UiSpacing2}" VerticalOptions="Center"
+                      HorizontalOptions="Center">
+                    <Label
+                        Grid.Row="0"
+                        Text="{Binding DayName, Converter={StaticResource LocalizedStringConverter}}"
+                        Style="{StaticResource DayStripDayName}" />
+                    <Label
+                        Grid.Row="1"
+                        Text="{Binding DayNumber, Converter={StaticResource LocalizedStringConverter}}"
+                        Style="{StaticResource DayStripDayNumber}" />
+                    <BoxView
+                        Grid.Row="2"
+                        WidthRequest="{StaticResource UiDimension4}"
+                        HeightRequest="{StaticResource UiDimension4}"
+                        CornerRadius="{StaticResource UiCornerRadius2}"
+                        HorizontalOptions="Center"
+                        Style="{StaticResource DayStripTodayDot}"
+                        IsVisible="{Binding ShowTodayDot}" />
+                </Grid>
+            </sharedControls:SelectionCell>
+        </DataTemplate>
+    </ContentPage.Resources>
+
+    <Grid RowDefinitions="Auto,*,Auto" ColumnDefinitions="*">
+
+        <!-- B16 top row: a quiet Back link, the calendar and the one Add meal action; the title starts the list, as on every sub-page. -->
+        <Grid Grid.Row="0" Padding="20,12,20,8" ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="8"
+              MaximumWidthRequest="{StaticResource UiDimension640}" HorizontalOptions="Fill">
+            <sharedControls:BackLink Text="{loc:LocalizedText Common_Back}"
+                                     Command="{Binding NavigateBackCommand}" />
+            <Border Grid.Column="2" Style="{StaticResource HeaderIconButton}"
+                    VerticalOptions="Center"
+                    SemanticProperties.Description="{loc:LocalizedText Nutrition_FoodLog_OpenDatePicker}">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding ToggleDatePickerCommand}" />
+                </Border.GestureRecognizers>
+                <Path Data="M19 4H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2V6a2 2 0 00-2-2zM16 2v4M8 2v4M3 10h18"
+                      Stroke="{DynamicResource AdaptiveAccentBrush}"
+                      StrokeThickness="{StaticResource UiStrokeWidth1_8}"
+                      StrokeLineCap="Round"
+                      StrokeLineJoin="Round"
+                      Aspect="Uniform"
+                      WidthRequest="{StaticResource UiDimension16}"
+                      HeightRequest="{StaticResource UiDimension16}"
+                      HorizontalOptions="Center"
+                      VerticalOptions="Center" />
+            </Border>
+            <Button Grid.Column="3"
+                    Style="{StaticResource HeaderAddButton}"
+                    Command="{Binding OpenAddFoodCommand}"
+                    CommandParameter="{Binding SuggestedAddMealType}"
+                    SemanticProperties.Description="{loc:LocalizedText Nutrition_AddFood}" />
+        </Grid>
+
+        <!-- Main Virtualized Scroll Container (CollectionView, zero nested ScrollViews) -->
+        <CollectionView
+            x:Name="DiaryList"
+            Grid.Row="1"
+            Margin="{DynamicResource PresentationCollectionHorizontalInset}"
+            ItemsSource="{Binding MealRows}"
+            ItemSizingStrategy="MeasureAllItems"
+            MaximumWidthRequest="{StaticResource UiDimension640}"
+            SelectionMode="None">
+            <CollectionView.ItemsLayout>
+                <LinearItemsLayout Orientation="Vertical" ItemSpacing="0" />
+            </CollectionView.ItemsLayout>
+
+            <CollectionView.Header>
+                <VerticalStackLayout Spacing="{StaticResource UiSpaceControl}" Padding="0,8,0,12">
+                    <Label Text="{loc:LocalizedText Nutrition_Bloom_FoodDiary}"
+                           Style="{StaticResource PageTitle}"
+                           TextColor="{DynamicResource AdaptiveInk}" />
+
+
+                    <Border Style="{StaticResource CardPrimary}" IsVisible="{Binding IsLoadError}">
+                        <VerticalStackLayout Spacing="{StaticResource UiSpaceTight}">
+                            <Label Text="{loc:LocalizedText Nutrition_FoodLog_LoadError}"
+                                   Style="{StaticResource ErrorLabel}"
+                                   LineBreakMode="WordWrap">
+                                <Label.Behaviors>
+                                    <sharedControls:ScreenReaderStatusAnnouncementBehavior />
+                                </Label.Behaviors>
+                            </Label>
+                            <Button Style="{StaticResource ButtonSecondary}"
+                                    Text="{loc:LocalizedText Nutrition_FoodLog_RetryLoadingThisDay}"
+                                    Command="{Binding RetryLoadCommand}" />
+                        </VerticalStackLayout>
+                    </Border>
+                    <!-- The week around the chosen day. A swipe moves by a week; the calendar button does the same for
+                         a screen reader. Only the row the text size needs gets its cells (see FillVisibleStrip). -->
+                    <Grid>
+                        <Grid.GestureRecognizers>
+                            <SwipeGestureRecognizer Direction="Left" Command="{Binding NextWeekCommand}" />
+                            <SwipeGestureRecognizer Direction="Right" Command="{Binding PreviousWeekCommand}" />
+                        </Grid.GestureRecognizers>
+                        <FlexLayout x:Name="WeekRow" Direction="Row" AlignItems="Stretch"
+                                    sharedControls:AccessibilityDecoration.HideAtAccessibilitySize="True"
+                                    BindableLayout.ItemTemplate="{StaticResource FoodLogDateStripCellTemplate}" />
+                        <ScrollView x:Name="WideWeekRow" Orientation="Horizontal"
+                                    sharedControls:AccessibilityDecoration.ShowAtAccessibilitySize="True">
+                            <HorizontalStackLayout x:Name="WideWeekCells"
+                                                   BindableLayout.ItemTemplate="{StaticResource FoodLogDateStripCellTemplate}" />
+                        </ScrollView>
+                    </Grid>
+
+                    <!-- Native Date Picker Trigger (Hidden unless toggled) -->
+                    <Border
+                        IsVisible="{Binding IsDatePickerOpen}"
+                        Style="{StaticResource CardPrimary}">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource UiSpaceCompact}">
+                            <sharedControls:ThemedDatePicker
+                                Date="{Binding PickerDate, Mode=TwoWay}"
+                                VerticalOptions="Start"
+                                Description="{loc:LocalizedText Nutrition_FoodLog_Date}" />
+                            <Button Style="{StaticResource ButtonSecondary}"
+                                Grid.Column="1"
+                                VerticalOptions="Start"
+                                Text="{loc:LocalizedText Nutrition_FoodLog_Go}"
+                                Command="{Binding DatePickerSelectedCommand}"
+                                CommandParameter="{Binding PickerDate}" />
+                        </Grid>
+                    </Border>
+
+                    <!-- One compact card for the day: its date, calories, macros and the way to the full breakdown. -->
+                    <Border Style="{StaticResource CardPrimary}">
+                        <VerticalStackLayout Spacing="{StaticResource UiSpaceTight}">
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource UiSpaceCompact}">
+                                <VerticalStackLayout Spacing="{StaticResource UiSpacing2}" VerticalOptions="Center">
+                                    <Label Text="{Binding FormattedSelectedDate}"
+                                           Style="{StaticResource MutedLabel}"
+                                           LineBreakMode="WordWrap" />
+                                    <Label x:Name="CaloriesFigure" Text="{Binding CaloriesSummaryText}"
+                                           Style="{StaticResource SectionTitle}"
+                                           TextColor="{DynamicResource AdaptiveInk}"
+                                           LineBreakMode="WordWrap" />
+                                </VerticalStackLayout>
+                                <Button Grid.Column="1" Style="{StaticResource ButtonLink}"
+                                        Text="{loc:LocalizedText Common_Today}"
+                                        Command="{Binding JumpToTodayCommand}"
+                                        VerticalOptions="Center"
+                                        IsVisible="{Binding IsSelectedDateToday, Converter={StaticResource InvertedBoolConverter}}" />
+                            </Grid>
+                            <Grid ColumnDefinitions="*,*,*" ColumnSpacing="12"
+                                  SemanticProperties.Description="{Binding DiaryMacrosAccessibilityText}">
+                                <VerticalStackLayout Spacing="4">
+                                    <Label Text="{loc:LocalizedText Nutrition_Bloom_Protein}" Style="{StaticResource MutedLabel}" LineBreakMode="WordWrap" />
+                                    <Label x:Name="ProteinFigure" Text="{Binding ProteinSummaryText}" Style="{StaticResource BodyStrong}" TextColor="{DynamicResource AdaptiveInk}" LineBreakMode="WordWrap" />
+                                    <ProgressBar Progress="{Binding ProteinProgressRatio}"
+                                                 ProgressColor="{AppThemeBinding Light={StaticResource ProteinLight}, Dark={StaticResource ProteinDark}}"
+                                                 HeightRequest="6" />
+                                </VerticalStackLayout>
+                                <VerticalStackLayout Grid.Column="1" Spacing="4">
+                                    <Label Text="{loc:LocalizedText Nutrition_Bloom_Carbs}" Style="{StaticResource MutedLabel}" LineBreakMode="WordWrap" />
+                                    <Label x:Name="CarbsFigure" Text="{Binding CarbsSummaryText}" Style="{StaticResource BodyStrong}" TextColor="{DynamicResource AdaptiveInk}" LineBreakMode="WordWrap" />
+                                    <ProgressBar Progress="{Binding CarbsProgressRatio}"
+                                                 ProgressColor="{AppThemeBinding Light={StaticResource CarbsLight}, Dark={StaticResource CarbsDark}}"
+                                                 HeightRequest="6" />
+                                </VerticalStackLayout>
+                                <VerticalStackLayout Grid.Column="2" Spacing="4">
+                                    <Label Text="{loc:LocalizedText Nutrition_Bloom_Fat}" Style="{StaticResource MutedLabel}" LineBreakMode="WordWrap" />
+                                    <Label x:Name="FatFigure" Text="{Binding FatSummaryText}" Style="{StaticResource BodyStrong}" TextColor="{DynamicResource AdaptiveInk}" LineBreakMode="WordWrap" />
+                                    <ProgressBar Progress="{Binding FatProgressRatio}"
+                                                 ProgressColor="{AppThemeBinding Light={StaticResource FatsLight}, Dark={StaticResource FatsDark}}"
+                                                 HeightRequest="6" />
+                                </VerticalStackLayout>
+                            </Grid>
+                            <!-- Full card width, so the rule lines up with the text above it. -->
+                            <BoxView Style="{StaticResource ModalDivider}" Margin="0" />
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource UiSpaceTight}"
+                                  MinimumHeightRequest="{StaticResource BloomTargetSize}">
+                                <Label Text="{loc:LocalizedText Nutrition_FoodLog_OpenBreakdown}"
+                                       Style="{StaticResource AccentLabel}"
+                                       LineBreakMode="WordWrap"
+                                       VerticalOptions="Center"
+                                       AutomationProperties.IsInAccessibleTree="False" />
+                                <Path Grid.Column="1" AutomationProperties.IsInAccessibleTree="False" Style="{StaticResource RowChevron}" />
+                                <sharedControls:CardTapTarget Grid.ColumnSpan="2"
+                                                               Command="{Binding OpenBreakdownCommand}"
+                                                               SemanticProperties.Description="{loc:LocalizedText Nutrition_FoodLog_OpenBreakdown}" />
+                            </Grid>
+                        </VerticalStackLayout>
+                    </Border>
+                    <Label Text="{loc:LocalizedText Nutrition_FoodLog_NothingLoggedYet}"
+                           IsVisible="{Binding HasNoMeals}"
+                           Style="{StaticResource MutedLabel}"
+                           LineBreakMode="WordWrap" />
+                </VerticalStackLayout>
+            </CollectionView.Header>
+
+            <!-- What was logged, one row for each dish or food. A row opens its edit sheet. -->
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="uiModels:DiaryMealRow">
+                    <nutritionControls:MealCardView
+                        Heading="{Binding Heading}"
+                        MealName="{Binding Title}"
+                        DetailText="{Binding DetailText}"
+                        MealTypeIconData="{Binding MealTypeIconData}"
+                        Picture="{Binding Picture}"
+                        SemanticDescription="{Binding AccessibilityText}"
+                        OpenCommand="{Binding OpenMealRowCommand, Source={RelativeSource AncestorType={x:Type vm:FoodLogViewModel}}, x:DataType=vm:FoodLogViewModel}"
+                        OpenCommandParameter="{Binding .}" />
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+
+            <CollectionView.Footer>
+                <!-- Water, copy yesterday and notes follow the meals; they are built after the first frame. -->
+                <toolkit:LazyView x:Name="DayExtras" x:TypeArguments="nutritionControls:FoodLogDayExtrasView" />
+            </CollectionView.Footer>
+        </CollectionView>
+
+        <sharedControls:ScrollEdgeFade Grid.Row="1" IsAtTop="True" Scroller="{x:Reference DiaryList}" />
+
+        <!-- A short confirmation takes its own room under the list; without one there is nothing here. -->
+        <VerticalStackLayout Grid.Row="2" Padding="20,8,20,8"
+                             MaximumWidthRequest="{StaticResource UiDimension640}" HorizontalOptions="Fill"
+                             IsVisible="{Binding IsStatusVisible}">
+            <Border Style="{StaticResource StatusToastSurface}">
+                <Grid ColumnDefinitions="Auto,*,Auto">
+                    <sharedControls:LogMark Note="{Binding SavedStatusNote}" IsVisible="{Binding SavedStatusNote, Converter={StaticResource StringToBoolConverter}}"
+                                            Margin="0,0,8,0" VerticalOptions="Center"
+                                            WidthRequest="{StaticResource UiDimension18}" HeightRequest="{StaticResource UiDimension18}" />
+                    <Label Grid.Column="1" Text="{Binding StatusMessage, Converter={StaticResource LocalizedStringConverter}}"
+                           Style="{StaticResource BodyStrong}"
+                           VerticalOptions="Center"
+                           LineBreakMode="WordWrap">
+                        <Label.Behaviors>
+                            <sharedControls:ScreenReaderStatusAnnouncementBehavior />
+                        </Label.Behaviors>
+                    </Label>
+                    <Button Grid.Column="2" Text="{loc:LocalizedText Nutrition_DayMenu_UndoLogged}"
+                            Style="{StaticResource ButtonLink}" Margin="12,0,0,0"
+                            AutomationId="UndoLoggedFood"
+                            IsVisible="{Binding CanUndoLoggedFood}"
+                            Command="{Binding UndoLoggedFoodCommand}" />
+                </Grid>
+            </Border>
+        </VerticalStackLayout>
+
+        <!-- The entry sheet is built on first use, or after the day is on screen: with the page it delayed the first frame. -->
+        <toolkit:LazyView
+            x:Name="EntrySheet"
+            x:TypeArguments="nutritionControls:FoodLogEntrySheet"
+            Grid.RowSpan="3"
+            InputTransparent="{Binding IsEditModalVisible, Converter={StaticResource InvertedBoolConverter}}" />
+
+        <!-- Water for the day, opened from the diary's water row. Built on first use, like the other sheets. -->
+        <toolkit:LazyView
+            x:Name="HydrationSheet"
+            x:TypeArguments="nutritionControls:HydrationSheetModal"
+            Grid.RowSpan="3"
+            InputTransparent="{Binding IsHydrationExpanded, Converter={StaticResource InvertedBoolConverter}}" />
+
+        <!-- RM05: the shared breakdown sheet, mounted on this page's own day rather than today. -->
+        <toolkit:LazyView
+            x:Name="BreakdownSheet"
+            x:TypeArguments="nutritionControls:NutritionBreakdownModal"
+            Grid.RowSpan="3"
+            IsVisible="{Binding Breakdown.IsVisible}"
+            InputTransparent="{Binding Breakdown.IsVisible, Converter={StaticResource InvertedBoolConverter}}" />
+
+    </Grid>
+</ContentPage>

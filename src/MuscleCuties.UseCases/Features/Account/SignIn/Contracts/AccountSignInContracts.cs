@@ -12,7 +12,9 @@ public sealed record PlatformSignInRequest(
     string? IdentityToken = null,
     string? Nonce = null,
     string? NonceChallengeId = null,
-    string? AuthorizationCode = null);
+    string? AuthorizationCode = null,
+    string? FirstName = null,
+    string? LastName = null);
 
 /// <summary>Who signed in and whether onboarding still has to run.</summary>
 public sealed record AccountSignInResult(

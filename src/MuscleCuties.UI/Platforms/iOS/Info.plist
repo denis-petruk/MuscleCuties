@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+    <dict>
+        <key>CFBundleDevelopmentRegion</key>
+        <string>en</string>
+        <key>CFBundleLocalizations</key>
+        <array>
+            <string>en</string>
+            <string>ru</string>
+        </array>
+        <key>LSRequiresIPhoneOS</key>
+        <true/>
+        <key>UIDesignRequiresCompatibility</key>
+        <true/>
+        <key>UIDeviceFamily</key>
+        <array>
+            <integer>1</integer>
+        </array>
+        <key>UIRequiredDeviceCapabilities</key>
+        <array>
+            <string>arm64</string>
+        </array>
+        <key>UISupportedInterfaceOrientations</key>
+        <array>
+            <string>UIInterfaceOrientationPortrait</string>
+        </array>
+        <key>ITSAppUsesNonExemptEncryption</key>
+        <false/>
+        <key>UILaunchScreen</key>
+        <dict>
+            <key>UIColorName</key>
+            <string>LaunchCanvas</string>
+            <key>UIImageName</key>
+            <string>LaunchLogo</string>
+            <key>UIImageRespectsSafeAreaInsets</key>
+            <false/>
+        </dict>
+        <key>UIApplicationSceneManifest</key>
+        <dict>
+            <key>UIApplicationSupportsMultipleScenes</key>
+            <false/>
+            <key>UISceneConfigurations</key>
+            <dict>
+                <key>UIWindowSceneSessionRoleApplication</key>
+                <array>
+                    <dict>
+                        <key>UISceneConfigurationName</key>
+                        <string>__MAUI_DEFAULT_SCENE_CONFIGURATION__</string>
+                        <key>UISceneDelegateClassName</key>
+                        <string>SceneDelegate</string>
+                    </dict>
+                </array>
+            </dict>
+        </dict>
+        <key>NSFaceIDUsageDescription</key>
+        <string>MuscleCuties uses Face ID to unlock your private progress photos.</string>
+        <key>NSPhotoLibraryUsageDescription</key>
+        <string>MuscleCuties opens your photo library when you choose a profile or progress photo.</string>
+        <key>NSCameraUsageDescription</key>
+        <string>MuscleCuties uses the camera to read barcodes on food packages. The picture stays on your device; only the number is looked up.</string>
+        <key>NSMicrophoneUsageDescription</key>
+        <string>MuscleCuties listens when you tap voice input for food search.</string>
+        <key>NSSpeechRecognitionUsageDescription</key>
+        <string>MuscleCuties turns what you say into food search text on this device. If your language needs Apple's online recognition, we ask you first.</string>
+        <key>NSHealthUpdateUsageDescription</key>
+        <string>MuscleCuties does not write anything to Apple Health. It only reads what you allow.</string>
+        <key>NSHealthShareUsageDescription</key>
+        <string>MuscleCuties reads your steps, active energy, sleep, and heart metrics from Apple Health to pre-populate your daily check-in and customize your daily nutrition targets.</string>
+        <key>CFBundleURLTypes</key>
+        <array>
+            <dict>
+                <key>CFBundleURLName</key>
+                <string>MuscleCuties Whoop callback</string>
+                <key>CFBundleTypeRole</key>
+                <string>Editor</string>
+                <key>CFBundleURLSchemes</key>
+                <array>
+                    <string>musclecuties</string>
+                </array>
+            </dict>
+        </array>
+        <key>XSAppIconAssets</key>
+        <string>Assets.xcassets/appicon.appiconset</string>
+    </dict>
+</plist>

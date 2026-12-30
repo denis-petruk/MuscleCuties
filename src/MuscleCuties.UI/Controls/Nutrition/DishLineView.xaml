@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<ContentView
+    x:Class="MuscleCuties.UI.Controls.Nutrition.DishLineView"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:nutritionModels="clr-namespace:MuscleCuties.UI.Models.UI.Nutrition"
+    xmlns:sharedControls="clr-namespace:MuscleCuties.UI.Controls.Shared"
+    x:DataType="nutritionModels:DishLine">
+
+    <VerticalStackLayout Spacing="0" SemanticProperties.Description="{Binding AccessibilityText}">
+        <sharedControls:AdaptiveRow Columns="2" IsFirstWide="True" ColumnSpacing="{StaticResource UiSpaceControl}" RowSpacing="0">
+            <Label Text="{Binding Name}" Style="{StaticResource BodyLabel}" TextColor="{DynamicResource AdaptiveInk}"
+                   LineBreakMode="WordWrap" AutomationProperties.IsInAccessibleTree="False" />
+            <Label Text="{Binding AmountText}" Style="{StaticResource MutedLabel}" VerticalOptions="Center"
+                   LineBreakMode="WordWrap" AutomationProperties.IsInAccessibleTree="False" />
+        </sharedControls:AdaptiveRow>
+        <Label Text="{Binding NoteText}" IsVisible="{Binding HasNote}" Style="{StaticResource MutedLabel}"
+               LineBreakMode="WordWrap" AutomationProperties.IsInAccessibleTree="False" />
+    </VerticalStackLayout>
+</ContentView>

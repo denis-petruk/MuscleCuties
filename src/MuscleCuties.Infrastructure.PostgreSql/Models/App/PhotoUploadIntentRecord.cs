@@ -24,6 +24,12 @@ public sealed class PhotoUploadIntentRecord : ITenantRecord
     public DateTime ExpiresAtUtc { get; set; }
     /// <summary>Lifecycle state; only <c>Pending</c> intents are still claimable by an upload.</summary>
     public string State { get; set; } = "Pending";
+    /// <summary>The immutable published object key, recorded with its version and checksum once the upload is promoted.</summary>
+    public string? PublishedS3Key { get; set; }
+    /// <summary>The S3 version of the published object, which a presigned download pins.</summary>
+    public string? PublishedVersionId { get; set; }
+    /// <summary>The SHA-256 of the published bytes, so a later read can prove the served object.</summary>
+    public string? PublishedSha256Checksum { get; set; }
 }
 
 /// <summary>A queued deletion of a stored object. The row outlives the photo it refers to, which is why it carries the key

@@ -41,11 +41,15 @@ public sealed class CompleteAccountRegistrationUseCase(
             return new CompleteAccountRegistrationResult(CompleteAccountRegistrationStatus.InvalidEmailVerification);
 
         var normalizedEmail = AuthInputValidator.NormalizeEmail(email);
+        // This is what ties one notice to one registration: the submitted acceptance must name the notice the
+        // server recorded for this very challenge, receipt and address. A consent from another registration
+        // cannot name this challenge's row, so the association does not depend on comparing timestamps.
         var pendingConsent = await store.GetPendingPrivacyConsentAsync(
             verifiedReceipt.Id, request.EmailChallengeId, normalizedEmail, cancellationToken).ConfigureAwait(false);
         if (!IsValidPrivacyConsent(request.PrivacyConsent) || pendingConsent is null ||
             request.PrivacyConsent!.NoticeVersion != pendingConsent.NoticeVersion)
-            return new CompleteAccountRegistrationResult(CompleteAccountRegistrationStatus.PrivacyConsentRequired);
+            return new CompleteAccountRegistrationResult(CompleteAccountRegistrationStatus.PrivacyConsentRequired,
+                ErrorMessage: PrivacyNotice.ConsentRequiredMessage);
 
         var profile = request.Profile;
         if (profile is null || profile.SelectedActivityTypes is null ||
@@ -101,7 +105,6 @@ public sealed class CompleteAccountRegistrationUseCase(
             passwordHash,
             verifiedReceipt.Id,
             verifiedReceipt.ExpiresAt,
-            pendingConsent,
             cancellationToken).ConfigureAwait(false);
     }
 

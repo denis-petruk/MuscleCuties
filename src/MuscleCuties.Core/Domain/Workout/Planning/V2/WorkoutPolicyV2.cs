@@ -56,7 +56,7 @@ public sealed record StrengthStylePrescriptionSpec(
 public static class WorkoutPolicyV2
 {
     public const string PolicyId = "MC-WORKOUT-POLICY";
-    public const string Version = "2.0.0";
+    public const string Version = "2.1.0";
     public const string RulesetVersion = "MC-PLANNING-2.0";
     public const string InputContractVersion = "MC-PLANNING-INPUT-2.0";
 
@@ -76,6 +76,55 @@ public static class WorkoutPolicyV2
     public const decimal ConservativeReturnLoadMultiplier = 0.875m; // midpoint of 10-15% reduction
     public const int ConservativeReturnSessionCount = 2;
     public const int GlutePlateauObservationWeeks = 3;
+
+    // Timing defaults, overhead and uncertainty bounds, in minutes unless the name says seconds.
+    public const int HomeEquipmentDefaultMinutes = 28;
+    public const int GymEquipmentDefaultMinutes = 36;
+    public const int BodyweightEquipmentDefaultMinutes = 28;
+    public const int UnknownEquipmentDefaultMinutes = 30;
+    public const int ObservedCompletionMinimumMinutes = 10;
+    public const int ObservedCompletionMaximumMinutes = 180;
+    public const decimal ObservedSetupMaxIncreaseMinutes = 1.5m;
+    public const decimal ObservedSetupMaxDecreaseMinutes = 0.75m;
+    public const decimal BaseTransitionMinutes = 0.5m;
+    public const decimal StationChangeExtraMinutes = 0.5m;
+    public const decimal WeightChangeExtraMinutes = 0.5m;
+    public const decimal TimingUncertaintyFactor = 0.05m;
+    public const decimal WarmupSetSecondsCompound = 60m;
+    public const decimal WarmupSetSecondsHighIntensityCompound = 90m;
+    public const decimal WarmupSetSecondsIsolation = 45m;
+    public const decimal WarmupSkillExtraSeconds = 15m;
+
+    // Trial dose bounds by movement kind; a short session may use one useful set.
+    public const int HeavyMinimumSets = 2;
+    public const int HeavyMaximumSets = 4;
+    public const int HeavyMinimumRestSeconds = 120;
+    public const int HeavyMaximumRestSeconds = 240;
+    public const int CompoundMinimumSets = 2;
+    public const int CompoundMaximumSets = 3;
+    public const int CompoundMinimumRestSeconds = 90;
+    public const int CompoundMaximumRestSeconds = 180;
+    public const int MachineMinimumSets = 1;
+    public const int MachineMaximumSets = 3;
+    public const int MachineMinimumRestSeconds = 75;
+    public const int MachineMaximumRestSeconds = 150;
+    public const int IsolationMinimumSets = 1;
+    public const int IsolationMaximumSets = 3;
+    public const int IsolationMinimumRestSeconds = 45;
+    public const int IsolationMaximumRestSeconds = 120;
+    public const int BodyweightMinimumSets = 1;
+    public const int BodyweightMaximumSets = 3;
+
+    /// <summary>Guide range for comparison, never a quota: 10/15/20/30/45/60 -> 1-3/2-4/3-4/4-5/5-7/6-8.</summary>
+    public static (int Minimum, int Maximum) StartingExerciseBand(int minutes) => minutes switch
+    {
+        <= 10 => (1, 3),
+        <= 15 => (2, 4),
+        <= 20 => (3, 4),
+        <= 30 => (4, 5),
+        <= 45 => (5, 7),
+        _ => (6, 8)
+    };
 
     /// <summary>The prescription spec for a strength style.</summary>
     public static StrengthStylePrescriptionSpec GetStyleSpec(StrengthStyleV2 style) => style switch

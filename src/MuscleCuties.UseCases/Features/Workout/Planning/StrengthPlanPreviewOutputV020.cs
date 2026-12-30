@@ -29,8 +29,23 @@ public sealed record StrengthPlanSlotOutputV020(
     int? RestSeconds,
     IReadOnlyList<string> LimitationCodes)
 {
+    /// <summary>
+    ///     The catalog id of the exercise, the only id the client draws pictures and cues with. <c>ExerciseId</c> is the
+    ///     planner definition id and must not be used for pictures. Null when the slot is empty or unlinked.
+    /// </summary>
+    public int? PublicExerciseId { get; init; }
     /// <summary>Repetitions the movement starts at.</summary>
     public int? InitialRepetitionTarget => MinimumRepetitions;
+    /// <summary>Working sets before the response policy set change, for display.</summary>
+    public int? ResponseBeforeWorkingSets { get; init; }
+    /// <summary>Working sets after the response policy set change, for display.</summary>
+    public int? ResponseAfterWorkingSets { get; init; }
+    /// <summary>Full explanation key produced by the response policy.</summary>
+    public string? ResponseExplanationCode { get; init; }
+    /// <summary>Policy effort target in reps left in reserve.</summary>
+    public int? ResponseTargetRir { get; init; }
+    /// <summary>Policy upper effort bound in reps left in reserve.</summary>
+    public int? ResponseMaxRir { get; init; }
 }
 
 /// <summary>One day of a generated preview, before it is accepted as a plan.</summary>
@@ -50,7 +65,11 @@ public sealed record StrengthExerciseReviewConditionV020(
     int ExerciseId,
     string ExerciseName,
     string? ExperienceConditions,
-    string? GeneralConditions);
+    string? GeneralConditions)
+{
+    /// <summary>The catalog id of the same exercise, for pictures and cues. Null when no catalog exercise is linked.</summary>
+    public int? PublicExerciseId { get; init; }
+}
 
 /// <summary>A complete preview plus the input fingerprints it was generated from.</summary>
 public sealed record StrengthPlanPreviewResponseV020(
@@ -95,7 +114,7 @@ public sealed record StrengthPlanPreviewResponseV020(
     public long? SourceReadinessRevision { get; init; }
     /// <summary>The muscle groupings it assumed, so a catalog change is detectable.</summary>
     public IReadOnlyDictionary<int, string[]>? SourceMuscleGroupsByExerciseId { get; init; }
-    /// <summary>The styles that fit these inputs; more than one means she must choose.</summary>
+    /// <summary>Alternative fitting styles supplied by previews that request a choice.</summary>
     public IReadOnlyList<int> FittingStrengthStyleIds { get; init; } = [];
     /// <summary>Whether the preview cannot be accepted until she picks a style.</summary>
     public bool StrengthStyleChoiceRequired { get; init; }
@@ -105,7 +124,28 @@ public sealed record StrengthPlanPreviewResponseV020(
     /// <summary>Workout Engine V2 result computed for this same request. Absent when the preview is
     /// refused before planning, so a consumer never reads a V2 plan the preview did not approve.</summary>
     public GenerationPlanV2? GenerationV2 { get; init; }
+
+    /// <summary>Delivered muscle accounting of the final returned week. Absent on legacy responses or
+    /// when no reviewed evidence exists, so an absent summary is never mistaken for zero work.</summary>
+    public WeeklyCoverageV020? WeeklyCoverage { get; init; }
 }
+
+/// <summary>Delivered weekly muscle summary counted once per physical working set.</summary>
+public sealed record WeeklyCoverageV020(
+    int StrengthOccurrences,
+    int PhysicalWorkingSets,
+    IReadOnlyList<RegionCoverageV020> Regions,
+    int UnattributedPhysicalWorkingSets,
+    string PolicyVersion,
+    string CatalogVersion);
+
+/// <summary>One muscle region's delivered direct and secondary credit, separate from physical sets.</summary>
+public sealed record RegionCoverageV020(
+    string Region,
+    decimal DirectSets,
+    decimal IndirectSets,
+    int MeaningfulOccurrences,
+    string? GapReason);
 
 /// <summary>Read-only projection of <c>WorkoutGenerationResultV2</c> for preview consumers.</summary>
 public sealed record GenerationPlanV2(
@@ -119,6 +159,8 @@ public sealed record GenerationPlanV2(
     IReadOnlyList<string> AdvisoryCodes,
     IReadOnlyList<string> RuleTrace)
 {
+    /// <summary>Whether the canonical plan already decided optional aerobic work, including no additional work.</summary>
+    public bool OwnsOptionalCardioAllocation { get; init; }
     /// <summary>The generated sessions in order.</summary>
     public IReadOnlyList<GenerationSessionV2> Sessions { get; init; } = [];
     /// <summary>What the inputs could not satisfy, surfaced to her rather than silently relaxed.</summary>
@@ -127,6 +169,8 @@ public sealed record GenerationPlanV2(
     public bool ReadinessAdaptationApplied { get; init; }
     /// <summary>The explanation shown beside the plan, in the planner's own words.</summary>
     public string? CoachExplanation { get; init; }
+    /// <summary>Account-local date the week was anchored to, so a moved row keeps weekday and date together.</summary>
+    public DateOnly? AnchorLocalDate { get; init; }
 }
 
 /// <summary>One exercise the version-2 planner generated for a session.</summary>
@@ -142,6 +186,69 @@ public sealed record GenerationExerciseV2(
     public string Pattern { get; init; } = string.Empty;
     /// <summary>The slot it was chosen for, so a restore can put it back in the same place.</summary>
     public string SlotId { get; init; } = string.Empty;
+    /// <summary>Ordered reviewed targets: direct before indirect, higher credit first, ties by muscle enum.</summary>
+    public IReadOnlyList<string> PrimaryTargets { get; init; } = [];
+    /// <summary>Reviewed equipment names in ordinal order.</summary>
+    public IReadOnlyList<string> EquipmentCodes { get; init; } = [];
+    /// <summary>Working sets before the response policy set change, for display.</summary>
+    public int? ResponseBeforeWorkingSets { get; init; }
+    /// <summary>Working sets after the response policy set change, for display.</summary>
+    public int? ResponseAfterWorkingSets { get; init; }
+    /// <summary>Full explanation key produced by the response policy.</summary>
+    public string? ResponseExplanationCode { get; init; }
+    /// <summary>Policy effort target in reps left in reserve.</summary>
+    public int? ResponseTargetRir { get; init; }
+    /// <summary>Policy upper effort bound in reps left in reserve.</summary>
+    public int? ResponseMaxRir { get; init; }
+
+    /// <summary>Value equality over the ordered identity lists, so plans compare by content.</summary>
+    public bool Equals(GenerationExerciseV2? other) =>
+        other is not null &&
+        OrderIndex == other.OrderIndex &&
+        ExerciseId == other.ExerciseId &&
+        string.Equals(ExerciseName, other.ExerciseName, StringComparison.Ordinal) &&
+        WarmUpSets == other.WarmUpSets &&
+        WorkingSets == other.WorkingSets &&
+        MinRepetitions == other.MinRepetitions &&
+        MaxRepetitions == other.MaxRepetitions &&
+        TargetRir == other.TargetRir &&
+        RestSeconds == other.RestSeconds &&
+        string.Equals(LoadStatus, other.LoadStatus, StringComparison.Ordinal) &&
+        PrescribedLoadKg == other.PrescribedLoadKg &&
+        SupersetGroupId == other.SupersetGroupId &&
+        IsUnilateral == other.IsUnilateral &&
+        string.Equals(SelectionReasonCode, other.SelectionReasonCode, StringComparison.Ordinal) &&
+        IsOptional == other.IsOptional &&
+        string.Equals(Pattern, other.Pattern, StringComparison.Ordinal) &&
+        string.Equals(SlotId, other.SlotId, StringComparison.Ordinal) &&
+        PrimaryTargets.SequenceEqual(other.PrimaryTargets) &&
+        EquipmentCodes.SequenceEqual(other.EquipmentCodes);
+
+    /// <summary>Hash code consistent with the ordered identity list value equality.</summary>
+    public override int GetHashCode()
+    {
+        var hash = new HashCode();
+        hash.Add(OrderIndex);
+        hash.Add(ExerciseId);
+        hash.Add(ExerciseName, StringComparer.Ordinal);
+        hash.Add(WarmUpSets);
+        hash.Add(WorkingSets);
+        hash.Add(MinRepetitions);
+        hash.Add(MaxRepetitions);
+        hash.Add(TargetRir);
+        hash.Add(RestSeconds);
+        hash.Add(LoadStatus, StringComparer.Ordinal);
+        hash.Add(PrescribedLoadKg);
+        hash.Add(SupersetGroupId);
+        hash.Add(IsUnilateral);
+        hash.Add(SelectionReasonCode, StringComparer.Ordinal);
+        hash.Add(IsOptional);
+        hash.Add(Pattern, StringComparer.Ordinal);
+        hash.Add(SlotId, StringComparer.Ordinal);
+        foreach (var target in PrimaryTargets) hash.Add(target, StringComparer.Ordinal);
+        foreach (var equipment in EquipmentCodes) hash.Add(equipment, StringComparer.Ordinal);
+        return hash.ToHashCode();
+    }
 }
 
 /// <summary>The finisher the planner attached to a session, with its own prescription.</summary>

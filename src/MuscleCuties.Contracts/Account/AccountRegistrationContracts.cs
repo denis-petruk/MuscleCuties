@@ -4,11 +4,19 @@ namespace MuscleCuties.Contracts.Account;
 public static class PrivacyNotice
 {
     public const string CurrentVersion = "privacy-notice-2026-10-17";
+
+    /// <summary>
+    ///     The one actionable message both registration steps give when the consent is missing, stale or
+    ///     replayed, so the completion step does not answer a generic failure the user cannot act on.
+    /// </summary>
+    public const string ConsentRequiredMessage =
+        "Review and accept the privacy notice before creating an account.";
 }
 
 /// <summary>
 ///     The privacy consent captured with a registration: which notice version, whether it was accepted,
-///     and when. The timestamp is the evidence the account was created under that version.
+///     and when. The client supplies its acceptance time; the server records its receipt time when
+///     the challenge starts and links that record to the account after verification.
 /// </summary>
 public sealed record RegistrationPrivacyConsent(
     string NoticeVersion,

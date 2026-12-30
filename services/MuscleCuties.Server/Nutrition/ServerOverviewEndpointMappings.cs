@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using MuscleCuties.UseCases.Features.Cycle.Overview;
 using MuscleCuties.UseCases.Features.Nutrition.Overview;
 using MuscleCuties.UseCases.Features.Nutrition.Overview.Contracts;
+using MuscleCuties.UseCases.Features.Nutrition.SharedFoods;
 using MuscleCuties.UseCases.Features.Nutrition.Targets;
 
 namespace MuscleCuties.Server.Nutrition;
@@ -35,23 +36,33 @@ public static class ServerOverviewEndpointMappings
             [FromServices] ServerNutritionOverviewUseCase useCase, CancellationToken cancellationToken) =>
         {
             if (!ApiApplication.TryGetUserId(principal, out var userId)) return Results.Unauthorized();
-            try { return Results.Ok(await useCase.GetDayMealPlanAsync(userId, date, breakfastPreference ?? "Savoury", cancellationToken).ConfigureAwait(false)); }
+            try { return Results.Ok(await useCase.GetDayMealPlanAsync(userId, date, breakfastPreference ?? "Savoury", null, cancellationToken).ConfigureAwait(false)); }
             catch (ArgumentOutOfRangeException) { return Results.BadRequest(); }
         });
 
-        nutrition.MapPost("/meal-plan/refresh", async ([FromBody] DayMealPlanItemDto item, string? breakfastPreference, ClaimsPrincipal principal,
+        // The same plan for a client that says what it shows, so the open meals are fitted around the diary and her choices stay.
+        nutrition.MapPost("/meal-plan", async ([FromBody] DayPlanScreenDto screen, DateOnly date, string? breakfastPreference, ClaimsPrincipal principal,
             [FromServices] ServerNutritionOverviewUseCase useCase, CancellationToken cancellationToken) =>
         {
             if (!ApiApplication.TryGetUserId(principal, out var userId)) return Results.Unauthorized();
-            try { return Results.Ok(await useCase.RefreshDayMealAsync(userId, item, breakfastPreference ?? "Savoury", cancellationToken).ConfigureAwait(false)); }
+            try { return Results.Ok(await useCase.GetDayMealPlanAsync(userId, date, breakfastPreference ?? "Savoury", screen, cancellationToken).ConfigureAwait(false)); }
             catch (ArgumentOutOfRangeException) { return Results.BadRequest(); }
         });
 
-        nutrition.MapGet("/suggestions", async (string mealType, string? breakfastPreference, ClaimsPrincipal principal,
+        nutrition.MapPost("/meal-plan/refresh", async ([FromBody] DayMealPlanItemDto item, string? breakfastPreference, DateOnly? date, ClaimsPrincipal principal,
             [FromServices] ServerNutritionOverviewUseCase useCase, CancellationToken cancellationToken) =>
         {
             if (!ApiApplication.TryGetUserId(principal, out var userId)) return Results.Unauthorized();
-            try { return Results.Ok(await useCase.GetMealSuggestionsAsync(userId, mealType, breakfastPreference ?? "Savoury", null, cancellationToken).ConfigureAwait(false)); }
+            var planDate = date ?? DateOnly.FromDateTime(DateTime.UtcNow);
+            try { return Results.Ok(await useCase.RefreshDayMealAsync(userId, item, planDate, breakfastPreference ?? "Savoury", cancellationToken).ConfigureAwait(false)); }
+            catch (ArgumentOutOfRangeException) { return Results.BadRequest(); }
+        });
+
+        nutrition.MapGet("/suggestions", async (string mealType, string? breakfastPreference, string[]? exclude, DateOnly? date, ClaimsPrincipal principal,
+            [FromServices] ServerNutritionOverviewUseCase useCase, CancellationToken cancellationToken) =>
+        {
+            if (!ApiApplication.TryGetUserId(principal, out var userId)) return Results.Unauthorized();
+            try { return Results.Ok(await useCase.GetMealSuggestionsAsync(userId, mealType, breakfastPreference ?? "Savoury", exclude?.ToHashSet(StringComparer.Ordinal), date, cancellationToken).ConfigureAwait(false)); }
             catch (ArgumentOutOfRangeException) { return Results.BadRequest(); }
         });
 
@@ -68,6 +79,18 @@ public static class ServerOverviewEndpointMappings
             {
                 return Results.BadRequest(new { error = ex.Message });
             }
+        });
+
+        nutrition.MapDelete("/meals/{requestId:guid}", async (Guid requestId, ClaimsPrincipal principal,
+            [FromServices] ServerNutritionOverviewUseCase useCase, CancellationToken cancellationToken) =>
+        {
+            if (!ApiApplication.TryGetUserId(principal, out var userId)) return Results.Unauthorized();
+            try
+            {
+                await useCase.DeleteMealAsync(userId, requestId, cancellationToken).ConfigureAwait(false);
+                return Results.NoContent();
+            }
+            catch (ArgumentOutOfRangeException) { return Results.BadRequest(); }
         });
 
         nutrition.MapPut("/meals/{mealId:int}", async (int mealId, [FromBody] UpdateMealRequest request, ClaimsPrincipal principal,
@@ -118,6 +141,21 @@ public static class ServerOverviewEndpointMappings
             {
                 return Results.BadRequest(new { error = ex.Message });
             }
+        });
+
+        nutrition.MapGet("/custom-foods/shared", async (ClaimsPrincipal principal,
+            [FromServices] ISharedFoodStore store, CancellationToken cancellationToken) =>
+            ApiApplication.TryGetUserId(principal, out var userId)
+                ? Results.Ok(await store.GetSharedFoodKeysAsync(userId, cancellationToken).ConfigureAwait(false))
+                : Results.Unauthorized());
+
+        // Answers the same whether or not the food was shared, so a repeated request is harmless.
+        nutrition.MapDelete("/custom-foods/{userFoodItemId:guid}/shared", async (Guid userFoodItemId, ClaimsPrincipal principal,
+            [FromServices] ISharedFoodStore store, CancellationToken cancellationToken) =>
+        {
+            if (!ApiApplication.TryGetUserId(principal, out var userId)) return Results.Unauthorized();
+            await store.UnshareAsync(userId, userFoodItemId, cancellationToken).ConfigureAwait(false);
+            return Results.NoContent();
         });
 
         var cycle = endpoints.MapGroup("/api/v1/cycle").RequireAuthorization();

@@ -27,6 +27,7 @@ internal static class DefaultUserProfileFactory
         TrainingExperienceLevel = string.Empty,
         CurrentCyclePhase = null,
         WorkoutDaysPerWeek = 0,
+        WorkoutWeekdaysAnswered = false,
         AvailableWorkoutWeekdaysJson = EmptyJsonArray,
         CycleLength = 0,
         DietaryTags = string.Empty,

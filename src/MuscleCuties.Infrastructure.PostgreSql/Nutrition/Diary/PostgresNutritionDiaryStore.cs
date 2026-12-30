@@ -33,18 +33,8 @@ public sealed class PostgresNutritionDiaryStore(PostgresDbContext db, TimeProvid
                 .OrderBy(x => x.LoggedAtTimestamp).ThenBy(x => x.Id).ToListAsync(cancellationToken).ConfigureAwait(false);
             var meals = await db.LoggedMeals.AsNoTracking().Where(x => x.UserId == userId && x.Date == date)
                 .OrderBy(x => x.LoggedAt).ThenBy(x => x.Id).ToListAsync(cancellationToken).ConfigureAwait(false);
-            var mealIds = meals.Select(x => x.Id).ToArray();
-            var mealEntries = await (from entry in db.LoggedMealEntries.AsNoTracking()
-                                     join food in db.CatalogFoodItems.AsNoTracking() on entry.CatalogFoodItemId equals food.Id
-                                     where entry.UserId == userId && mealIds.Contains(entry.LoggedMealId)
-                                     select new { entry.LoggedMealId, Amount = new FoodAmount(entry.Grams, food.Name, food.Calories, food.Protein, food.Carbs, food.Fats) })
-                .ToListAsync(cancellationToken).ConfigureAwait(false);
-            var customMealEntries = await (from entry in db.LoggedMealEntries.AsNoTracking()
-                                           join food in db.UserFoodItems.AsNoTracking() on new { entry.UserId, entry.UserFoodItemId } equals new { food.UserId, UserFoodItemId = (Guid?)food.Id }
-                                           where entry.UserId == userId && mealIds.Contains(entry.LoggedMealId)
-                                           select new { entry.LoggedMealId, Amount = new FoodAmount(entry.Grams, food.Name, food.Calories, food.Protein, food.Carbs, food.Fats) })
-                .ToListAsync(cancellationToken).ConfigureAwait(false);
-            var allMealEntries = mealEntries.Concat(customMealEntries).ToArray();
+            var allMealEntries = await LoadMealEntriesAsync(db, userId, meals.Select(x => x.Id).ToArray(), cancellationToken)
+                .ConfigureAwait(false);
             var entries = snapshots.Select(ToSnapshotEntry).Concat(meals.Select(meal => ToMealEntry(meal,
                 allMealEntries.Where(e => e.LoggedMealId == meal.Id).Select(e => e.Amount).ToArray())))
                 .OrderBy(x => x.LoggedAtUtc).ThenBy(x => x.Identity, StringComparer.Ordinal).ToArray();
@@ -84,18 +74,8 @@ public sealed class PostgresNutritionDiaryStore(PostgresDbContext db, TimeProvid
                 .Select(x => new { x.LocalDate, x.Calories, x.Protein, x.Carbs, x.Fat }).ToListAsync(cancellationToken).ConfigureAwait(false);
             var meals = await db.LoggedMeals.AsNoTracking().Where(x => x.UserId == userId && x.Date < beforeDate)
                 .Select(x => new { x.Id, x.Date }).ToListAsync(cancellationToken).ConfigureAwait(false);
-            var ids = meals.Select(x => x.Id).ToArray();
-            var mealEntries = await (from entry in db.LoggedMealEntries.AsNoTracking()
-                                     join food in db.CatalogFoodItems.AsNoTracking() on entry.CatalogFoodItemId equals food.Id
-                                     where entry.UserId == userId && ids.Contains(entry.LoggedMealId)
-                                     select new { entry.LoggedMealId, Amount = new FoodAmount(entry.Grams, food.Name, food.Calories, food.Protein, food.Carbs, food.Fats) })
-                .ToListAsync(cancellationToken).ConfigureAwait(false);
-            var customMealEntries = await (from entry in db.LoggedMealEntries.AsNoTracking()
-                                           join food in db.UserFoodItems.AsNoTracking() on new { entry.UserId, entry.UserFoodItemId } equals new { food.UserId, UserFoodItemId = (Guid?)food.Id }
-                                           where entry.UserId == userId && ids.Contains(entry.LoggedMealId)
-                                           select new { entry.LoggedMealId, Amount = new FoodAmount(entry.Grams, food.Name, food.Calories, food.Protein, food.Carbs, food.Fats) })
-                .ToListAsync(cancellationToken).ConfigureAwait(false);
-            var allMealEntries = mealEntries.Concat(customMealEntries).ToArray();
+            var allMealEntries = await LoadMealEntriesAsync(db, userId, meals.Select(x => x.Id).ToArray(), cancellationToken)
+                .ConfigureAwait(false);
             var dates = logs.Select(x => x.LocalDate).Concat(snapshots.Select(x => x.LocalDate)).Concat(meals.Select(x => x.Date))
                 .Distinct().OrderByDescending(x => x).Take(pageSize).ToArray();
             var days = dates.Select(date =>
@@ -119,6 +99,7 @@ public sealed class PostgresNutritionDiaryStore(PostgresDbContext db, TimeProvid
         await WithTenant(userId, cancellationToken, async () =>
         {
             await NutritionDiaryDayLock.AcquireAsync(db, userId, item.Date, cancellationToken).ConfigureAwait(false);
+            var nowUtc = timeProvider.GetUtcNow().UtcDateTime;
             var log = await db.DailyNutritionLogs.SingleOrDefaultAsync(x => x.UserId == userId && x.LocalDate == item.Date && !x.IsDeleted, cancellationToken).ConfigureAwait(false);
             if (log is null)
             {
@@ -127,8 +108,8 @@ public sealed class PostgresNutritionDiaryStore(PostgresDbContext db, TimeProvid
                     Id = Guid.NewGuid(),
                     UserId = userId,
                     LocalDate = item.Date,
-                    CreatedAt = timeProvider.GetUtcNow().UtcDateTime,
-                    UpdatedAt = timeProvider.GetUtcNow().UtcDateTime
+                    CreatedAt = nowUtc,
+                    UpdatedAt = nowUtc
                 };
                 db.DailyNutritionLogs.Add(log);
             }
@@ -142,10 +123,10 @@ public sealed class PostgresNutritionDiaryStore(PostgresDbContext db, TimeProvid
                 if (row is not null)
                 {
                     row.IsDeleted = true;
-                    row.DeletedAt = timeProvider.GetUtcNow().UtcDateTime;
-                    row.UpdatedAt = timeProvider.GetUtcNow().UtcDateTime;
+                    row.DeletedAt = nowUtc;
+                    row.UpdatedAt = nowUtc;
                 }
-                log.UpdatedAt = timeProvider.GetUtcNow().UtcDateTime;
+                log.UpdatedAt = nowUtc;
                 await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
                 return true;
             }
@@ -155,15 +136,18 @@ public sealed class PostgresNutritionDiaryStore(PostgresDbContext db, TimeProvid
                 Id = id,
                 UserId = userId,
                 DailyLogId = log.Id,
-                CreatedAt = timeProvider.GetUtcNow().UtcDateTime
+                CreatedAt = nowUtc
             };
+            var knownCodes = await CatalogFoodLinkResolver.KnownSeedCodesAsync(db, [item.CatalogFoodSeedCode], cancellationToken).ConfigureAwait(false);
+            row.CatalogFoodSeedCode = CatalogFoodLinkResolver.ResolveOnSave(item.CatalogFoodSeedCode, row.CatalogFoodSeedCode,
+                row.Name, item.Name, knownCodes);
             row.LocalDate = item.Date; row.MealType = item.MealType.ToString(); row.Name = item.Name;
             row.ServingSize = item.ServingSize; row.ServingUnit = item.ServingUnit; row.ServingsCount = item.ServingsCount;
             row.Calories = item.Calories; row.Protein = item.Protein; row.Carbs = item.Carbs; row.Fat = item.Fat;
             row.LoggedAtTimestamp = DateTime.SpecifyKind(item.LoggedAtUtc, DateTimeKind.Utc);
-            row.UpdatedAt = timeProvider.GetUtcNow().UtcDateTime;
+            row.UpdatedAt = nowUtc;
             if (db.Entry(row).State == EntityState.Detached) db.FoodItemEntries.Add(row);
-            log.UpdatedAt = timeProvider.GetUtcNow().UtcDateTime;
+            log.UpdatedAt = nowUtc;
             await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
             return true;
         }).ConfigureAwait(false);
@@ -176,6 +160,7 @@ public sealed class PostgresNutritionDiaryStore(PostgresDbContext db, TimeProvid
         await WithTenant(userId, cancellationToken, async () =>
         {
             await NutritionDiaryDayLock.AcquireAsync(db, userId, metadata.Date, cancellationToken).ConfigureAwait(false);
+            var nowUtc = timeProvider.GetUtcNow().UtcDateTime;
             var log = await db.DailyNutritionLogs.SingleOrDefaultAsync(x => x.UserId == userId && x.LocalDate == metadata.Date && !x.IsDeleted, cancellationToken).ConfigureAwait(false);
             if (log is null)
             {
@@ -184,11 +169,11 @@ public sealed class PostgresNutritionDiaryStore(PostgresDbContext db, TimeProvid
                     Id = Guid.NewGuid(),
                     UserId = userId,
                     LocalDate = metadata.Date,
-                    CreatedAt = timeProvider.GetUtcNow().UtcDateTime
+                    CreatedAt = nowUtc
                 };
                 db.DailyNutritionLogs.Add(log);
             }
-            log.WaterIntakeMl = metadata.WaterIntakeMl; log.Notes = metadata.Notes; log.UpdatedAt = timeProvider.GetUtcNow().UtcDateTime;
+            log.WaterIntakeMl = metadata.WaterIntakeMl; log.Notes = metadata.Notes; log.UpdatedAt = nowUtc;
             await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
             return true;
         }).ConfigureAwait(false);
@@ -204,6 +189,7 @@ public sealed class PostgresNutritionDiaryStore(PostgresDbContext db, TimeProvid
         var execution = await _idempotencyExecutor.ExecuteAsync(db, userId, commandKey, requestHash, async (context, ct) =>
         {
             await NutritionDiaryDayLock.AcquireAsync(context, userId, command.Date, ct).ConfigureAwait(false);
+            var nowUtc = timeProvider.GetUtcNow().UtcDateTime;
             var log = await context.DailyNutritionLogs.SingleOrDefaultAsync(
                 x => x.UserId == userId && x.LocalDate == command.Date && !x.IsDeleted, ct).ConfigureAwait(false);
             if (log is null)
@@ -213,12 +199,14 @@ public sealed class PostgresNutritionDiaryStore(PostgresDbContext db, TimeProvid
                     Id = Guid.NewGuid(),
                     UserId = userId,
                     LocalDate = command.Date,
-                    CreatedAt = timeProvider.GetUtcNow().UtcDateTime,
-                    UpdatedAt = timeProvider.GetUtcNow().UtcDateTime
+                    CreatedAt = nowUtc,
+                    UpdatedAt = nowUtc
                 };
                 context.DailyNutritionLogs.Add(log);
             }
 
+            var knownCodes = await CatalogFoodLinkResolver.KnownSeedCodesAsync(
+                context, command.Entries.Select(entry => entry.CatalogFoodSeedCode), ct).ConfigureAwait(false);
             var identities = new List<string>(command.Entries.Count);
             foreach (var item in command.Entries)
             {
@@ -234,16 +222,18 @@ public sealed class PostgresNutritionDiaryStore(PostgresDbContext db, TimeProvid
                     if (row is not null)
                     {
                         row.IsDeleted = true;
-                        row.DeletedAt = timeProvider.GetUtcNow().UtcDateTime;
-                        row.UpdatedAt = timeProvider.GetUtcNow().UtcDateTime;
+                        row.DeletedAt = nowUtc;
+                        row.UpdatedAt = nowUtc;
                     }
                     identities.Add(SnapshotPrefix + id.ToString("N"));
                     continue;
                 }
 
-                row ??= new FoodItemEntryRecord { Id = id, UserId = userId, DailyLogId = log.Id };
+                row ??= new FoodItemEntryRecord { Id = id, UserId = userId, DailyLogId = log.Id, CreatedAt = nowUtc };
                 row.LocalDate = command.Date;
                 row.MealType = item.MealType.ToString();
+                row.CatalogFoodSeedCode = CatalogFoodLinkResolver.ResolveOnSave(item.CatalogFoodSeedCode, row.CatalogFoodSeedCode,
+                    row.Name, item.Name, knownCodes);
                 row.Name = item.Name;
                 row.ServingSize = item.ServingSize;
                 row.ServingUnit = item.ServingUnit;
@@ -253,7 +243,7 @@ public sealed class PostgresNutritionDiaryStore(PostgresDbContext db, TimeProvid
                 row.Carbs = item.Carbs;
                 row.Fat = item.Fat;
                 row.LoggedAtTimestamp = DateTime.SpecifyKind(item.LoggedAtUtc, DateTimeKind.Utc);
-                row.UpdatedAt = timeProvider.GetUtcNow().UtcDateTime;
+                row.UpdatedAt = nowUtc;
 
                 if (context.Entry(row).State == EntityState.Detached)
                     context.FoodItemEntries.Add(row);
@@ -261,7 +251,7 @@ public sealed class PostgresNutritionDiaryStore(PostgresDbContext db, TimeProvid
                 identities.Add(SnapshotPrefix + id.ToString("N"));
             }
 
-            log.UpdatedAt = timeProvider.GetUtcNow().UtcDateTime;
+            log.UpdatedAt = nowUtc;
             await context.SaveChangesAsync(ct).ConfigureAwait(false);
             await PostgresNutritionDiaryEventWriter.AppendAsync(context, userId, command.Date, commandKey, ct).ConfigureAwait(false);
             return new BatchSaveNutritionDiaryResponse(identities);
@@ -296,20 +286,8 @@ public sealed class PostgresNutritionDiaryStore(PostgresDbContext db, TimeProvid
                 .OrderBy(x => x.LoggedAt).ThenBy(x => x.Id)
                 .ToListAsync(ct).ConfigureAwait(false);
 
-            var mealIds = meals.Select(x => x.Id).ToArray();
-            var mealEntries = await (from entry in context.LoggedMealEntries.AsNoTracking()
-                                     join food in context.CatalogFoodItems.AsNoTracking() on entry.CatalogFoodItemId equals food.Id
-                                     where entry.UserId == userId && mealIds.Contains(entry.LoggedMealId)
-                                     select new { entry.LoggedMealId, Amount = new FoodAmount(entry.Grams, food.Name, food.Calories, food.Protein, food.Carbs, food.Fats) })
-                .ToListAsync(ct).ConfigureAwait(false);
-
-            var customMealEntries = await (from entry in context.LoggedMealEntries.AsNoTracking()
-                                           join food in context.UserFoodItems.AsNoTracking() on new { entry.UserId, entry.UserFoodItemId } equals new { food.UserId, UserFoodItemId = (Guid?)food.Id }
-                                           where entry.UserId == userId && mealIds.Contains(entry.LoggedMealId)
-                                           select new { entry.LoggedMealId, Amount = new FoodAmount(entry.Grams, food.Name, food.Calories, food.Protein, food.Carbs, food.Fats) })
-                .ToListAsync(ct).ConfigureAwait(false);
-
-            var allMealEntries = mealEntries.Concat(customMealEntries).ToArray();
+            var allMealEntries = await LoadMealEntriesAsync(context, userId, meals.Select(x => x.Id).ToArray(), ct)
+                .ConfigureAwait(false);
             var sourceItems = snapshots.Select(ToSnapshotEntry).Concat(meals.Select(meal => ToMealEntry(meal,
                 allMealEntries.Where(e => e.LoggedMealId == meal.Id).Select(e => e.Amount).ToArray())))
                 .Where(x => !command.MealType.HasValue || x.MealType == command.MealType.Value)
@@ -322,6 +300,7 @@ public sealed class PostgresNutritionDiaryStore(PostgresDbContext db, TimeProvid
             }
 
             await NutritionDiaryDayLock.AcquireAsync(context, userId, command.TargetDate, ct).ConfigureAwait(false);
+            var nowUtc = timeProvider.GetUtcNow().UtcDateTime;
             var targetLog = await context.DailyNutritionLogs.SingleOrDefaultAsync(
                 x => x.UserId == userId && x.LocalDate == command.TargetDate && !x.IsDeleted, ct).ConfigureAwait(false);
             if (targetLog is null)
@@ -331,8 +310,8 @@ public sealed class PostgresNutritionDiaryStore(PostgresDbContext db, TimeProvid
                     Id = Guid.NewGuid(),
                     UserId = userId,
                     LocalDate = command.TargetDate,
-                    CreatedAt = timeProvider.GetUtcNow().UtcDateTime,
-                    UpdatedAt = timeProvider.GetUtcNow().UtcDateTime
+                    CreatedAt = nowUtc,
+                    UpdatedAt = nowUtc
                 };
                 context.DailyNutritionLogs.Add(targetLog);
             }
@@ -369,15 +348,16 @@ public sealed class PostgresNutritionDiaryStore(PostgresDbContext db, TimeProvid
                     Protein = Math.Max(0m, source.Protein),
                     Carbs = Math.Max(0m, source.Carbs),
                     Fat = Math.Max(0m, source.Fat),
+                    CatalogFoodSeedCode = source.CatalogFoodSeedCode,
                     LoggedAtTimestamp = DateTime.SpecifyKind(copiedTime, DateTimeKind.Utc),
-                    CreatedAt = timeProvider.GetUtcNow().UtcDateTime,
-                    UpdatedAt = timeProvider.GetUtcNow().UtcDateTime
+                    CreatedAt = nowUtc,
+                    UpdatedAt = nowUtc
                 };
                 context.FoodItemEntries.Add(copyRow);
                 newIdentities.Add(SnapshotPrefix + newId.ToString("N"));
             }
 
-            targetLog.UpdatedAt = timeProvider.GetUtcNow().UtcDateTime;
+            targetLog.UpdatedAt = nowUtc;
             await context.SaveChangesAsync(ct).ConfigureAwait(false);
             await PostgresNutritionDiaryEventWriter.AppendAsync(context, userId, command.TargetDate, commandKey, ct).ConfigureAwait(false);
             return new CopyNutritionDiaryResponse(newIdentities.Count, newIdentities);
@@ -396,6 +376,7 @@ public sealed class PostgresNutritionDiaryStore(PostgresDbContext db, TimeProvid
         var execution = await _idempotencyExecutor.ExecuteAsync(db, userId, commandKey, requestHash, async (context, ct) =>
         {
             await NutritionDiaryDayLock.AcquireAsync(context, userId, command.Date, ct).ConfigureAwait(false);
+            var nowUtc = timeProvider.GetUtcNow().UtcDateTime;
             var log = await context.DailyNutritionLogs.SingleOrDefaultAsync(
                 x => x.UserId == userId && x.LocalDate == command.Date && !x.IsDeleted, ct).ConfigureAwait(false);
             if (log is null)
@@ -405,8 +386,8 @@ public sealed class PostgresNutritionDiaryStore(PostgresDbContext db, TimeProvid
                     Id = Guid.NewGuid(),
                     UserId = userId,
                     LocalDate = command.Date,
-                    CreatedAt = timeProvider.GetUtcNow().UtcDateTime,
-                    UpdatedAt = timeProvider.GetUtcNow().UtcDateTime
+                    CreatedAt = nowUtc,
+                    UpdatedAt = nowUtc
                 };
                 context.DailyNutritionLogs.Add(log);
             }
@@ -419,7 +400,7 @@ public sealed class PostgresNutritionDiaryStore(PostgresDbContext db, TimeProvid
             var carbs = command.Carbs ?? NutritionDiaryDefaults.DefaultQuickAddMacroGrams;
             var fat = command.Fat ?? NutritionDiaryDefaults.DefaultQuickAddMacroGrams;
             var name = string.IsNullOrWhiteSpace(command.Name) ? NutritionDiaryDefaults.DefaultQuickAddTitle : command.Name.Trim();
-            var nowTime = TimeOnly.FromDateTime(timeProvider.GetUtcNow().UtcDateTime);
+            var nowTime = TimeOnly.FromDateTime(nowUtc);
             var timestamp = DateTime.SpecifyKind(command.Date.ToDateTime(nowTime), DateTimeKind.Utc);
 
             var row = new FoodItemEntryRecord
@@ -438,12 +419,14 @@ public sealed class PostgresNutritionDiaryStore(PostgresDbContext db, TimeProvid
                 Carbs = carbs,
                 Fat = fat,
                 LoggedAtTimestamp = timestamp,
-                CreatedAt = timeProvider.GetUtcNow().UtcDateTime,
-                UpdatedAt = timeProvider.GetUtcNow().UtcDateTime
+                CreatedAt = nowUtc,
+                UpdatedAt = nowUtc
             };
 
+            var knownQuickAddCodes = await CatalogFoodLinkResolver.KnownSeedCodesAsync(context, [command.CatalogFoodSeedCode], ct).ConfigureAwait(false);
+            row.CatalogFoodSeedCode = CatalogFoodLinkResolver.Keep(command.CatalogFoodSeedCode, knownQuickAddCodes);
             context.FoodItemEntries.Add(row);
-            log.UpdatedAt = timeProvider.GetUtcNow().UtcDateTime;
+            log.UpdatedAt = nowUtc;
             await context.SaveChangesAsync(ct).ConfigureAwait(false);
             await PostgresNutritionDiaryEventWriter.AppendAsync(context, userId, command.Date, commandKey, ct).ConfigureAwait(false);
             return new QuickAddNutritionDiaryResponse(SnapshotPrefix + id.ToString("N"));
@@ -466,9 +449,9 @@ public sealed class PostgresNutritionDiaryStore(PostgresDbContext db, TimeProvid
 
     /// <summary>Maps a stored entry onto the diary entry shape.</summary>
     private static NutritionDiaryEntry ToSnapshotEntry(FoodItemEntryRecord row) => new(
-        SnapshotPrefix + row.Id.ToString("N"), row.LocalDate, Enum.Parse<MuscleCuties.UseCases.Features.Nutrition.Diary.Contracts.MealType>(row.MealType), row.Name,
+        SnapshotPrefix + row.Id.ToString("N"), row.LocalDate, Enum.Parse<MuscleCuties.UseCases.Features.Nutrition.Diary.Contracts.MealType>(row.MealType, ignoreCase: true), row.Name,
         row.ServingSize, row.ServingUnit, row.ServingsCount, row.Calories, row.Protein, row.Carbs, row.Fat,
-        DateTime.SpecifyKind(row.LoggedAtTimestamp, DateTimeKind.Utc), true);
+        DateTime.SpecifyKind(row.LoggedAtTimestamp, DateTimeKind.Utc), true, CatalogFoodSeedCode: row.CatalogFoodSeedCode);
 
     /// <summary>A logged meal as a diary entry, summing its foods so the day totals are still one number per entry.</summary>
     private static NutritionDiaryEntry ToMealEntry(LoggedMealRecord meal, IReadOnlyList<FoodAmount> foods)
@@ -480,16 +463,40 @@ public sealed class PostgresNutritionDiaryStore(PostgresDbContext db, TimeProvid
         var carbs = foods.Sum(x => Scale(x.Carbs, x.Grams));
         var fat = foods.Sum(x => Scale(x.Fat, x.Grams));
         return new NutritionDiaryEntry(MealPrefix + meal.Id.ToString("N"), meal.Date,
-            Enum.Parse<MuscleCuties.UseCases.Features.Nutrition.Diary.Contracts.MealType>(meal.MealType), meal.AcceptedSuggestionName ?? string.Join(", ", foods.Select(x => x.Name)),
+            Enum.Parse<MuscleCuties.UseCases.Features.Nutrition.Diary.Contracts.MealType>(meal.MealType, ignoreCase: true), meal.AcceptedSuggestionName ?? string.Join(", ", foods.Select(x => x.Name)),
             total, "g", 1, calories, protein, carbs, fat, DateTime.SpecifyKind(meal.LoggedAt, DateTimeKind.Utc), false,
             meal.AcceptedSuggestionName, meal.AcceptedSuggestionPhase,
-            LoggedMealId: global::MuscleCuties.Infrastructure.PostgreSql.Nutrition.Overview.PostgresNutritionOverviewStore.ToStableLoggedMealIntId(meal.Id));
+            LoggedMealId: global::MuscleCuties.Infrastructure.PostgreSql.Nutrition.Overview.PostgresNutritionOverviewStore.ToStableLoggedMealIntId(meal.Id),
+            CatalogFoodSeedCode: meal.AcceptedSuggestionName is null && foods.Count == 1 ? foods[0].SeedCode : null);
+    }
+
+    /// <summary>Loads catalog and custom food rows for the specified logged meals, skipping queries when none exist.</summary>
+    private static async Task<MealFoodEntryRow[]> LoadMealEntriesAsync(
+        PostgresDbContext context, Guid userId, Guid[] mealIds, CancellationToken cancellationToken)
+    {
+        if (mealIds.Length == 0)
+            return [];
+
+        var mealEntries = await (from entry in context.LoggedMealEntries.AsNoTracking()
+                                 join food in context.CatalogFoodItems.AsNoTracking() on entry.CatalogFoodItemId equals food.Id
+                                 where entry.UserId == userId && mealIds.Contains(entry.LoggedMealId)
+                                 select new MealFoodEntryRow(entry.LoggedMealId, new FoodAmount(entry.Grams, food.Name, food.Calories, food.Protein, food.Carbs, food.Fats, food.SeedCode)))
+            .ToListAsync(cancellationToken).ConfigureAwait(false);
+        var customMealEntries = await (from entry in context.LoggedMealEntries.AsNoTracking()
+                                       join food in context.UserFoodItems.AsNoTracking() on new { entry.UserId, entry.UserFoodItemId } equals new { food.UserId, UserFoodItemId = (Guid?)food.Id }
+                                       where entry.UserId == userId && mealIds.Contains(entry.LoggedMealId)
+                                       select new MealFoodEntryRow(entry.LoggedMealId, new FoodAmount(entry.Grams, food.Name, food.Calories, food.Protein, food.Carbs, food.Fats, null)))
+            .ToListAsync(cancellationToken).ConfigureAwait(false);
+        return [.. mealEntries, .. customMealEntries];
     }
 
     /// <summary>Scales a per-100-gram value to the grams logged.</summary>
     private static decimal Scale(decimal? per100, decimal grams) => per100.GetValueOrDefault() * grams / 100m;
-    /// <summary>A food reference with its weight, resolved to a catalog or custom food before the day is written.</summary>
-    private sealed record FoodAmount(decimal Grams, string Name, decimal? Calories, decimal? Protein, decimal? Carbs, decimal? Fat);
+    /// <summary>A food reference with its weight, resolved to a catalog or custom food before the day is written. Only a
+    /// catalog food has a seed code.</summary>
+    private sealed record FoodAmount(decimal Grams, string Name, decimal? Calories, decimal? Protein, decimal? Carbs, decimal? Fat, string? SeedCode);
+    /// <summary>A logged meal entry paired with its resolved food amount.</summary>
+    private sealed record MealFoodEntryRow(Guid LoggedMealId, FoodAmount Amount);
     /// <summary>Reads the stored timestamp and identity of a generated entry, or nothing when it was not generated.</summary>
     private static (DateTime LoggedAtUtc, string Identity)? ParsePageToken(string? token)
     {
@@ -514,6 +521,6 @@ public sealed class PostgresNutritionDiaryStore(PostgresDbContext db, TimeProvid
         Encoding.UTF8.GetBytes($"{entry.LoggedAtUtc:O}\n{entry.Identity}"));
     /// <summary>The stored identity of a snapshot entry.</summary>
     private static Guid ParseSnapshotIdentity(string identity) =>
-        identity.StartsWith(SnapshotPrefix, StringComparison.Ordinal) && Guid.TryParseExact(identity[SnapshotPrefix.Length..], "N", out var id)
+        !string.IsNullOrWhiteSpace(identity) && identity.StartsWith(SnapshotPrefix, StringComparison.Ordinal) && Guid.TryParseExact(identity[SnapshotPrefix.Length..], "N", out var id)
             ? id : throw new ArgumentException("Only snapshot identities can be manually corrected.", nameof(identity));
 }

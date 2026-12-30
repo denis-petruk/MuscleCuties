@@ -64,7 +64,8 @@ internal static class StrengthPlanPreviewMapperV020
     };
 
     /// <summary>Maps a preview result onto its response.</summary>
-    public static StrengthPlanPreviewResponseV020 ToResponse(StrengthPlanPreviewResult result) => new(
+    public static StrengthPlanPreviewResponseV020 ToResponse(StrengthPlanPreviewResult result,
+        ExerciseIdentityMap? identity = null) => new(
         StrengthPlanPreviewRule.PolicyId,
         StrengthPlanPreviewRule.Version,
         StrengthPlanPreviewRule.RulesetVersion,
@@ -90,7 +91,10 @@ internal static class StrengthPlanPreviewMapperV020
                 slot.MaximumRepetitions,
                 slot.RepetitionsInReserve,
                 slot.RestSeconds,
-                slot.LimitationCodes)).ToArray(),
+                slot.LimitationCodes)
+            {
+                PublicExerciseId = slot.ExerciseId is { } definitionId ? identity?.PublicIdForDefinition(definitionId) : null
+            }).ToArray(),
             session.LimitationCodes,
             session.SlotReviewConditions,
             session.PlannedWeekday)).ToArray(),
@@ -99,7 +103,10 @@ internal static class StrengthPlanPreviewMapperV020
             condition.ExerciseId,
             condition.ExerciseName,
             condition.ExperienceConditions,
-            condition.ReviewConditions)).ToArray(),
+            condition.ReviewConditions)
+        {
+            PublicExerciseId = identity?.PublicIdForDefinition(condition.ExerciseId)
+        }).ToArray(),
         result.AdvisoryCodes,
         EffectiveActivityTypeId: result.EffectiveActivity.HasValue ? (int)result.EffectiveActivity.Value : null,
         FallbackSource: result.FallbackSource,

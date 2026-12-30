@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One session of the week on Train: picture, day and name, state and length. The whole row is one button for touch and VoiceOver;
+     the chevron stands only where a tap opens something, and its place is kept so the row never shifts. -->
+<ContentView
+    x:Class="MuscleCuties.UI.Controls.Workout.WeekSessionRow"
+    x:Name="Root"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:loc="clr-namespace:MuscleCuties.UI.Services.Localization"
+    xmlns:sharedControls="clr-namespace:MuscleCuties.UI.Controls.Shared"
+    xmlns:workoutControls="clr-namespace:MuscleCuties.UI.Controls.Workout"
+    xmlns:workoutModels="clr-namespace:MuscleCuties.UI.Models.UI.Workout"
+    x:DataType="workoutModels:WorkoutItem">
+    <Grid RowDefinitions="Auto,Auto">
+        <BoxView HeightRequest="{StaticResource UiStrokeWidth1}"
+                 Color="{DynamicResource AdaptiveHairline}"
+                 IsVisible="{Binding ShowTrainDivider}" />
+        <Grid Grid.Row="1"
+              ColumnDefinitions="Auto,*,Auto"
+              ColumnSpacing="0"
+              Padding="16,10"
+              MinimumHeightRequest="{StaticResource BloomTargetSize}">
+            <Grid sharedControls:AccessibilityDecoration.HideAtAccessibilitySize="True">
+                <Border WidthRequest="56" HeightRequest="56" VerticalOptions="Center" Margin="0,0,12,0"
+                        StrokeThickness="{StaticResource UiStrokeWidth0}"
+                        StrokeShape="{StaticResource UiRoundRectangleRadius13}"
+                        BackgroundColor="{DynamicResource AdaptivePetal}"
+                        IsVisible="{Binding HasPicture}"
+                        AutomationProperties.IsInAccessibleTree="False">
+                    <sharedControls:TileArtView Art="{Binding Picture}" WidthRequest="56" HeightRequest="56" />
+                </Border>
+            </Grid>
+            <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
+                <Label Text="{Binding TrainDay}"
+                       Style="{StaticResource EyebrowLabel}"
+                       IsVisible="{Binding TrainDay, Converter={StaticResource StringToBoolConverter}}"
+                       AutomationProperties.IsInAccessibleTree="False" />
+                <Label Text="{Binding TrainTitle}"
+                       Style="{StaticResource BodyStrong}"
+                       LineBreakMode="WordWrap"
+                       AutomationProperties.IsInAccessibleTree="False" />
+                <Label Text="{Binding TrainSubtitle}"
+                       Style="{StaticResource MutedLabel}"
+                       LineBreakMode="WordWrap"
+                       IsVisible="{Binding TrainSubtitle, Converter={StaticResource StringToBoolConverter}}"
+                       AutomationProperties.IsInAccessibleTree="False">
+                    <!-- The session in progress, or today's, is the one accented line of the week. -->
+                    <Label.Triggers>
+                        <DataTrigger TargetType="Label" Binding="{Binding IsCurrent}" Value="True">
+                            <Setter Property="FontFamily" Value="{StaticResource AppFontSemibold}" />
+                            <Setter Property="TextColor" Value="{DynamicResource AdaptiveAccent}" />
+                        </DataTrigger>
+                    </Label.Triggers>
+                </Label>
+                <Label Text="{Binding WeekRowNote}"
+                       Style="{StaticResource MutedLabel}"
+                       TextColor="{DynamicResource AdaptiveInk}"
+                       LineBreakMode="WordWrap"
+                       IsVisible="{Binding WeekRowNote, Converter={StaticResource StringToBoolConverter}}"
+                       AutomationProperties.IsInAccessibleTree="False" />
+            </VerticalStackLayout>
+            <Path Grid.Column="2" Style="{StaticResource RowChevron}" Margin="12,0,0,0">
+                <Path.Triggers>
+                    <DataTrigger TargetType="Path" Binding="{Binding OpensFromWeek}" Value="False">
+                        <Setter Property="Opacity" Value="{StaticResource UiOpacityHidden}" />
+                    </DataTrigger>
+                </Path.Triggers>
+            </Path>
+        </Grid>
+        <sharedControls:CardTapTarget Grid.Row="1"
+                                      AutomationId="TrainWeekRow"
+                                      Command="{Binding Command, Source={x:Reference Root}, x:DataType=workoutControls:WeekSessionRow}"
+                                      CommandParameter="{Binding .}"
+                                      SemanticProperties.Description="{Binding WeekRowSpokenText}"
+                                      SemanticProperties.Hint="{loc:LocalizedText Workout_Train_RowOpenHint}">
+            <sharedControls:CardTapTarget.Triggers>
+                <DataTrigger TargetType="sharedControls:CardTapTarget" Binding="{Binding IsCompleted}" Value="True">
+                    <Setter Property="SemanticProperties.Hint" Value="{loc:LocalizedText Workout_Train_RowRecordHint}" />
+                </DataTrigger>
+                <DataTrigger TargetType="sharedControls:CardTapTarget" Binding="{Binding OpensFromWeek}" Value="False">
+                    <Setter Property="SemanticProperties.Hint" Value="{loc:LocalizedText Workout_Train_RowReasonHint}" />
+                </DataTrigger>
+            </sharedControls:CardTapTarget.Triggers>
+        </sharedControls:CardTapTarget>
+    </Grid>
+</ContentView>

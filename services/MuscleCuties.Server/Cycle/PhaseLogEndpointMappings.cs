@@ -9,6 +9,7 @@ namespace MuscleCuties.Server.Cycle;
 public static class PhaseLogEndpointMappings
 {
     private const string Route = "/api/v1/cycle/history/phases";
+    private const string StartRoute = "/api/v1/cycle/history/starts/{localDate}";
 
     /// <summary>Registers the phase-log endpoints.</summary>
     public static IEndpointRouteBuilder MapCyclePhaseLogEndpoints(this IEndpointRouteBuilder endpoints)
@@ -23,7 +24,9 @@ public static class PhaseLogEndpointMappings
             if (!ApiApplication.TryGetUserId(principal, out var userId))
                 return Results.Unauthorized();
 
-            if (!TryParsePhase(body.Phase, out var phase))
+            // No phase means a flow she logged with no cycle to estimate one from.
+            var phase = CyclePhaseDto.Unknown;
+            if (body.Phase is not null && (!TryParsePhase(body.Phase, out phase) || phase == CyclePhaseDto.Unknown))
                 return Results.BadRequest();
 
             var effectiveDate = body.LocalDate ?? body.Date;
@@ -39,7 +42,8 @@ public static class PhaseLogEndpointMappings
             }
 
             var result = await useCase.ExecuteAsync(
-                new SaveCyclePhaseLogInput(userId.ToString("D"), effectiveDate.Value, phase, flow, body.Note),
+                new SaveCyclePhaseLogInput(userId.ToString("D"), effectiveDate.Value, phase, flow, body.Note,
+                    body.IsPeriodStart),
                 cancellationToken).ConfigureAwait(false);
 
             return result.Outcome switch
@@ -53,14 +57,33 @@ public static class PhaseLogEndpointMappings
             };
         }
 
+        /// <summary>Removes the period start on one day for the authenticated caller; repeating it changes nothing.</summary>
+        async Task<IResult> HandleRemoveStart(
+            DateOnly localDate,
+            ClaimsPrincipal principal,
+            [FromServices] RemoveCycleStartUseCase useCase,
+            CancellationToken cancellationToken)
+        {
+            if (!ApiApplication.TryGetUserId(principal, out var userId))
+                return Results.Unauthorized();
+
+            var result = await useCase.ExecuteAsync(userId, localDate, cancellationToken).ConfigureAwait(false);
+            return result.Outcome switch
+            {
+                SaveCyclePhaseLogOutcomeKind.Saved => Results.NoContent(),
+                SaveCyclePhaseLogOutcomeKind.InvalidInput => Results.BadRequest(),
+                _ => Results.Conflict()
+            };
+        }
+
         endpoints.MapPut(Route, HandleSavePhaseLog).RequireAuthorization();
+        endpoints.MapDelete(StartRoute, HandleRemoveStart).RequireAuthorization();
 
         return endpoints;
     }
 
 
-    /// <summary>Reads the phase name the client sent, reporting failure instead of guessing a default, so a typo cannot be</summary>
-    /// saved as a real phase.</summary>
+    /// <summary>Reads the phase name the client sent, reporting failure instead of guessing a default, so a typo cannot be saved as a real phase.</summary>
     private static bool TryParsePhase(string? value, out CyclePhaseDto phase)
     {
         phase = default;
@@ -76,8 +99,11 @@ public static class PhaseLogEndpointMappings
             Enum.TryParse(value, ignoreCase: true, out flow);
     }
 
-    /// <summary>A day's phase log; the date is optional so the server's own day can be used, and the note is free text.</summary>
-    public sealed record SavePhaseLogBody(DateOnly? LocalDate, string? Phase, string? FlowIntensity, string? Note, DateOnly? Date = null);
+    /// <summary>A day's phase log; the date is optional so the server's own day can be used, and the note is free text.
+    /// IsPeriodStart is optional: older clients omit it, and their menstrual logs are then not explicit starts.
+    /// Phase is left out only for a flow without a start: it is stored with no phase and no cycle.</summary>
+    public sealed record SavePhaseLogBody(DateOnly? LocalDate, string? Phase, string? FlowIntensity, string? Note,
+        DateOnly? Date = null, bool? IsPeriodStart = null);
     /// <summary>The result of a phase write, as the code the client acts on.</summary>
     public sealed record PhaseLogResponse(string Outcome);
     /// <summary>A refused log that would break the phase order, carrying the phase that would have been accepted.</summary>

@@ -103,6 +103,9 @@ public static class OnboardingValidationRule
             selectedActivityTypes.Any(value => !Enum.IsDefined((WorkoutActivityType)value)))
             return OnboardingValidationResult.Failure("Select at least one valid workout activity.");
 
+        if (!WorkoutPreferencesRule.HasAtLeastOneStrengthStyle(selectedActivityTypes))
+            return OnboardingValidationResult.Failure("Select at least one strength activity.");
+
         return OnboardingValidationResult.Success();
     }
 

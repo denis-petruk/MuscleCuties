@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<ContentView
+    x:Class="MuscleCuties.UI.Controls.Shared.ThemedPicker"
+    x:Name="Root"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:loc="clr-namespace:MuscleCuties.UI.Services.Localization"
+    xmlns:sharedControls="clr-namespace:MuscleCuties.UI.Controls.Shared"
+    x:DataType="sharedControls:ThemedPicker">
+
+    <!-- The native iOS wheel ignores the app's surface. This control keeps the same input frame and
+         opens the choices as a warm card under it, with the app's rose check on the chosen row. -->
+    <VerticalStackLayout Spacing="0">
+        <Border x:Name="TriggerBorder" Style="{StaticResource PickerContainer}">
+            <Border.Triggers>
+                <!-- A plain field has no frame to light up, so the two looks never apply together. -->
+                <MultiTrigger TargetType="Border">
+                    <MultiTrigger.Conditions>
+                        <BindingCondition Binding="{Binding IsOpen, Source={x:Reference Root}}" Value="True" />
+                        <BindingCondition Binding="{Binding IsPlain, Source={x:Reference Root}}" Value="False" />
+                    </MultiTrigger.Conditions>
+                    <Setter Property="Stroke"
+                            Value="{AppThemeBinding Light={StaticResource ChoiceSelectedStrokeLight}, Dark={StaticResource ChoiceSelectedStrokeDark}}" />
+                    <Setter Property="StrokeThickness" Value="{StaticResource UiStrokeWidth1_5}" />
+                </MultiTrigger>
+                <DataTrigger TargetType="Border" Binding="{Binding IsPlain, Source={x:Reference Root}}" Value="True">
+                    <Setter Property="BackgroundColor" Value="{StaticResource Transparent}" />
+                    <Setter Property="StrokeThickness" Value="{StaticResource UiStrokeWidth0}" />
+                    <Setter Property="Padding" Value="0" />
+                    <Setter Property="MinimumHeightRequest" Value="{StaticResource PresentationMinimumTouchSize}" />
+                </DataTrigger>
+            </Border.Triggers>
+            <Grid ColumnDefinitions="*,Auto"
+                  ColumnSpacing="{StaticResource UiSpaceTight}"
+                  MinimumHeightRequest="{StaticResource PresentationInputMinimumHeight}">
+                <Label Text="{Binding SelectedLabel, Source={x:Reference Root}, Converter={StaticResource LocalizedStringConverter}}"
+                       Style="{StaticResource BodyLabel}"
+                       sharedControls:CappedTextSize.IsCompactLabel="True"
+                       VerticalOptions="Center"
+                       LineBreakMode="WordWrap"
+                       MaxLines="2"
+                       AutomationProperties.IsInAccessibleTree="False"
+                       InputTransparent="True">
+                    <Label.Triggers>
+                        <DataTrigger TargetType="Label" Binding="{Binding HasSelection, Source={x:Reference Root}}" Value="False">
+                            <Setter Property="TextColor"
+                                    Value="{AppThemeBinding Light={StaticResource TextSecondary}, Dark={StaticResource TextSecondaryDark}}" />
+                        </DataTrigger>
+                    </Label.Triggers>
+                </Label>
+                <Path Grid.Column="1"
+                      Data="M6 9L12 15L18 9"
+                      Stroke="{AppThemeBinding Light={StaticResource TextSecondary}, Dark={StaticResource TextSecondaryDark}}"
+                      StrokeThickness="{StaticResource UiStrokeWidth2}"
+                      StrokeLineCap="Round"
+                      StrokeLineJoin="Round"
+                      WidthRequest="{StaticResource UiDimension16}"
+                      HeightRequest="{StaticResource UiDimension16}"
+                      Aspect="Uniform"
+                      HorizontalOptions="Center"
+                      VerticalOptions="Center"
+                      InputTransparent="True">
+                    <Path.Triggers>
+                        <DataTrigger TargetType="Path" Binding="{Binding IsOpen, Source={x:Reference Root}}" Value="True">
+                            <Setter Property="Rotation" Value="180" />
+                        </DataTrigger>
+                    </Path.Triggers>
+                </Path>
+                <sharedControls:CardTapTarget Grid.ColumnSpan="2"
+                                              AutomationId="{Binding FieldAutomationId, Source={x:Reference Root}}"
+                                              Command="{Binding ToggleCommand, Source={x:Reference Root}}"
+                                              IsEnabled="{Binding IsEnabled, Source={x:Reference Root}}"
+                                              SemanticProperties.Description="{Binding FieldAccessibilityDescription, Source={x:Reference Root}}" />
+            </Grid>
+        </Border>
+
+        <Border IsVisible="{Binding IsOpen, Source={x:Reference Root}}"
+                Style="{StaticResource CardSecondary}"
+                Padding="0"
+                Margin="0,4,0,0">
+            <!-- The list scrolls inside the card; PickerScroll fits it to the room above the pinned footer. -->
+            <Grid>
+                <ScrollView x:Name="OptionsScroll"
+                            IsVisible="{Binding HasOptionItems, Source={x:Reference Root}}">
+                <VerticalStackLayout Spacing="0"
+                                     BindableLayout.ItemsSource="{Binding OptionItems, Source={x:Reference Root}}">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="sharedControls:ThemedPickerItem">
+                            <Grid ColumnDefinitions="*,Auto"
+                                  ColumnSpacing="{StaticResource UiSpaceTight}"
+                                  Padding="{StaticResource UiInsets14_0}"
+                                  MinimumHeightRequest="{StaticResource PresentationMinimumTouchSize}">
+                                <Label Text="{Binding Label, Converter={StaticResource LocalizedStringConverter}}"
+                                       Style="{StaticResource BodyLabel}"
+                                       sharedControls:CappedTextSize.IsCompactChoiceLabel="True"
+                                       VerticalOptions="Center"
+                                       LineBreakMode="WordWrap"
+                                       AutomationProperties.IsInAccessibleTree="False"
+                                       InputTransparent="True" />
+                                <Border Grid.Column="1"
+                                        WidthRequest="{StaticResource UiDimension28}"
+                                        HeightRequest="{StaticResource UiDimension28}"
+                                        StrokeThickness="{StaticResource UiStrokeWidth0}"
+                                        StrokeShape="{StaticResource UiRoundRectangleRadius8}"
+                                        BackgroundColor="{DynamicResource AdaptiveAction}"
+                                        IsVisible="{Binding IsSelected}"
+                                        InputTransparent="True"
+                                        VerticalOptions="Center">
+                                    <Path Data="M5 12L10 17L19 7"
+                                          Stroke="{DynamicResource AdaptiveOnActionBrush}"
+                                          StrokeThickness="{StaticResource UiStrokeWidth2_5}"
+                                          StrokeLineCap="Round"
+                                          StrokeLineJoin="Round"
+                                          WidthRequest="{StaticResource UiDimension16}"
+                                          HeightRequest="{StaticResource UiDimension16}"
+                                          Aspect="Uniform"
+                                          HorizontalOptions="Center"
+                                          VerticalOptions="Center" />
+                                </Border>
+                                <sharedControls:CardTapTarget Grid.ColumnSpan="2"
+                                                              MinimumHeightRequest="{StaticResource PresentationMinimumTouchSize}"
+                                                              Command="{Binding SelectCommand, Source={x:Reference Root}}"
+                                                              CommandParameter="{Binding .}"
+                                                              SemanticProperties.Description="{Binding Label, Converter={StaticResource LocalizedStringConverter}}">
+                                    <sharedControls:CardTapTarget.Triggers>
+                                        <DataTrigger TargetType="Button" Binding="{Binding IsSelected}" Value="True">
+                                            <Setter Property="SemanticProperties.Hint" Value="{loc:LocalizedText Common_Selected}" />
+                                        </DataTrigger>
+                                        <DataTrigger TargetType="Button" Binding="{Binding IsSelected}" Value="False">
+                                            <Setter Property="SemanticProperties.Hint" Value="{loc:LocalizedText Common_NotSelected}" />
+                                        </DataTrigger>
+                                    </sharedControls:CardTapTarget.Triggers>
+                                </sharedControls:CardTapTarget>
+                            </Grid>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+                </ScrollView>
+                <Label Text="{Binding EmptyText, Source={x:Reference Root}, Converter={StaticResource LocalizedStringConverter}}"
+                       IsVisible="{Binding HasNoOptionItems, Source={x:Reference Root}}"
+                       Style="{StaticResource MutedLabel}"
+                       Padding="14,12"
+                       LineBreakMode="WordWrap" />
+            </Grid>
+        </Border>
+    </VerticalStackLayout>
+</ContentView>
