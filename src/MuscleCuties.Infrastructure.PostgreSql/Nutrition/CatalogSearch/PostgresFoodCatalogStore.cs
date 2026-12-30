@@ -6,7 +6,7 @@ using MuscleCuties.UseCases.Features.Nutrition.CatalogSearch;
 namespace MuscleCuties.Infrastructure.PostgreSql.Nutrition.CatalogSearch;
 
 /// <summary>Read-only adapters for the globally shared canonical nutrition catalog.</summary>
-public sealed class PostgresFoodCatalogStore(PostgresDbContext dbContext)
+public sealed partial class PostgresFoodCatalogStore(PostgresDbContext dbContext)
     : IFoodCatalogSearchStore, IBarcodeFoodLookupStore
 {
     private const int MinimumSearchTokenLength = 2;
@@ -36,8 +36,11 @@ public sealed class PostgresFoodCatalogStore(PostgresDbContext dbContext)
         IQueryable<Models.Catalog.FoodItem> foods = dbContext.CatalogFoodItems.AsNoTracking();
         foreach (var token in tokens)
         {
-            var pattern = $"%{EscapeLike(FoodCatalogRankingRule.SearchPrefilterStem(token))}%";
+            var pattern = LikePattern(token);
+            // The catalog row holds the English name only; the shipped foods file adds the Russian one by seed code.
+            var russianMatches = CatalogFoodSearch.SeedCodesWithRussianName(token);
             foods = foods.Where(food =>
+                (food.SeedCode != null && russianMatches.Contains(food.SeedCode)) ||
                 EF.Functions.ILike(food.Name, pattern, "\\") ||
                 (food.BrandName != null && EF.Functions.ILike(food.BrandName, pattern, "\\")) ||
                 (food.BrandOwner != null && EF.Functions.ILike(food.BrandOwner, pattern, "\\")) ||
@@ -65,7 +68,7 @@ public sealed class PostgresFoodCatalogStore(PostgresDbContext dbContext)
                     .Where(food => food.UserId == ownerUserId.Value && food.DataType != GeneratedMealSnapshotMetadata.DataType);
                 foreach (var token in tokens)
                 {
-                    var pattern = $"%{EscapeLike(FoodCatalogRankingRule.SearchPrefilterStem(token))}%";
+                    var pattern = LikePattern(token);
                     customFoods = customFoods.Where(food =>
                         EF.Functions.ILike(food.Name, pattern, "\\") ||
                         (food.BrandName != null && EF.Functions.ILike(food.BrandName, pattern, "\\")) ||
@@ -139,7 +142,9 @@ public sealed class PostgresFoodCatalogStore(PostgresDbContext dbContext)
             if (preferredCustom is not null)
                 return ToCandidate(preferredCustom);
         }
-        return canonicalMatch is null ? null : ToCandidate(canonicalMatch);
+        return canonicalMatch is null
+            ? await FindSharedFoodByBarcodeAsync(values[0], cancellationToken).ConfigureAwait(false)
+            : ToCandidate(canonicalMatch);
     }
 
     /// <summary>Maps a catalog row onto a search candidate.</summary>
@@ -159,7 +164,9 @@ public sealed class PostgresFoodCatalogStore(PostgresDbContext dbContext)
         food.Ingredients,
         food.ServingSize is null ? null : (float)food.ServingSize.Value,
         food.ServingSizeUnit,
-        food.ServingOptionsJson);
+        food.ServingOptionsJson,
+        SeedCode: food.SeedCode,
+        NameRu: CatalogFoodSearch.RussianName(food.SeedCode));
 
     /// <summary>Maps a user food row onto a search candidate.</summary>
     internal static FoodCatalogCandidate ToCandidate(Models.App.UserFoodItemRecord food) => new(
@@ -187,6 +194,10 @@ public sealed class PostgresFoodCatalogStore(PostgresDbContext dbContext)
         var bytes = id.ToByteArray();
         return BitConverter.ToInt32(bytes, 0) ^ BitConverter.ToInt32(bytes, sizeof(int));
     }
+
+    /// <summary>The substring pattern for one token. The search folds ё to е, so е also matches a stored ё.</summary>
+    private static string LikePattern(string token) =>
+        $"%{EscapeLike(FoodCatalogRankingRule.SearchPrefilterStem(token)).Replace('е', '_')}%";
 
     /// <summary>Escapes the wildcards a LIKE search would otherwise treat as syntax.</summary>
     private static string EscapeLike(string value) => value

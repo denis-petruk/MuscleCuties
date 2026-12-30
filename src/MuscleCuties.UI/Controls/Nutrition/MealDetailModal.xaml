@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<sharedControls:AnimatedModalView
+    x:Class="MuscleCuties.UI.Controls.Nutrition.MealDetailModal"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:loc="clr-namespace:MuscleCuties.UI.Services.Localization"
+    xmlns:nutritionControls="clr-namespace:MuscleCuties.UI.Controls.Nutrition"
+    xmlns:nutritionModels="clr-namespace:MuscleCuties.UI.Models.UI.Nutrition"
+    xmlns:sharedControls="clr-namespace:MuscleCuties.UI.Controls.Shared"
+    xmlns:vm="clr-namespace:MuscleCuties.UI.ViewModels.Nutrition"
+    x:DataType="vm:NutritionViewModel"
+    IsOpen="{Binding IsMealDetailVisible}">
+
+    <Grid>
+        <BoxView Style="{StaticResource ModalBackdrop}">
+            <BoxView.GestureRecognizers>
+                <TapGestureRecognizer Command="{Binding CloseMealDetailCommand}" />
+            </BoxView.GestureRecognizers>
+        </BoxView>
+
+        <Border x:Name="SheetSurface" Style="{StaticResource ModalSurface}" MaximumHeightRequest="{StaticResource ModalSheetMaximumHeight}" VerticalOptions="End">
+            <Grid RowDefinitions="Auto,Auto,*,Auto" RowSpacing="{StaticResource UiSpacing0}">
+
+                <!-- Header: flattened from Grid+VerticalStackLayout into single Grid -->
+                <Grid
+                    Padding="{DynamicResource PresentationModalHeaderPadding}"
+                    RowDefinitions="Auto,Auto"
+                    ColumnDefinitions="Auto,*,Auto"
+                    ColumnSpacing="{StaticResource UiSpaceCompact}"
+                    RowSpacing="{StaticResource UiSpacing2}">
+                    <Border
+                        Grid.RowSpan="2"
+                        WidthRequest="{StaticResource UiDimension42}"
+                        HeightRequest="{StaticResource UiDimension42}"
+                        StrokeShape="{StaticResource UiRoundRectangleRadius12}"
+                        BackgroundColor="{DynamicResource AdaptiveCanvas}"
+                        StrokeThickness="{StaticResource UiStrokeWidth0}"
+                        VerticalOptions="Center">
+                        <Path
+                            Data="{Binding SelectedMealDetail.IconPathData, Converter={StaticResource StringToGeometryConverter}}"
+                            Stroke="{DynamicResource AdaptiveActionBrush}"
+                            StrokeThickness="{StaticResource UiStrokeWidth1_5}"
+                            StrokeLineCap="Round"
+                            StrokeLineJoin="Round"
+                            Aspect="Uniform"
+                            WidthRequest="{StaticResource UiDimension20}"
+                            HeightRequest="{StaticResource UiDimension20}"
+                            HorizontalOptions="Center"
+                            VerticalOptions="Center" />
+                    </Border>
+
+                    <Label
+                        Grid.Column="1"
+                        Text="{Binding SelectedMealDetail.Title}"
+                        Style="{StaticResource ModalTitle}" FontSize="{StaticResource UiFontSize20}"
+                        LineBreakMode="WordWrap" />
+                    <Border
+                        Grid.Column="2"
+                        Grid.RowSpan="2"
+                        Style="{StaticResource ModalIconButton}"
+                        VerticalOptions="Start"
+                        SemanticProperties.Description="{loc:LocalizedText Nutrition_MealDetail_CloseMealDetail}">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding CloseMealDetailCommand}" />
+                        </Border.GestureRecognizers>
+                        <Path Style="{StaticResource ModalCloseIcon}" />
+                    </Border>
+                </Grid>
+
+                <BoxView Grid.Row="1" Style="{StaticResource ModalDivider}" />
+
+                <!-- Scrollable content -->
+                <ScrollView x:Name="MealScroll" Grid.Row="2" Style="{StaticResource ModalSheetBody}">
+                    <VerticalStackLayout Spacing="{StaticResource UiSpaceControl}" Padding="{DynamicResource PresentationModalPagePadding}">
+
+                        <Label
+                            Text="{Binding SelectedMealDetail.ConceptDescription, Converter={StaticResource LocalizedStringConverter}}"
+                            Style="{StaticResource ModalSubtitle}"
+                            LineBreakMode="WordWrap" />
+
+                        <VerticalStackLayout Spacing="{StaticResource UiSpaceMicro}">
+                            <Label Text="{Binding DetailCaloriesText}" Style="{StaticResource SectionTitle}"
+                                   TextColor="{DynamicResource AdaptiveInk}" />
+                            <Label Text="{Binding DetailMacrosText}" Style="{StaticResource MutedLabel}" LineBreakMode="WordWrap" />
+                            <!-- What the dish does to the day: its share of the goal, then what is eaten already. -->
+                            <Label Text="{Binding MealFillPercentText}" Style="{StaticResource MutedLabel}" LineBreakMode="WordWrap" />
+                            <Label Text="{Binding DailyProgressText}" Style="{StaticResource MutedLabel}" LineBreakMode="WordWrap" />
+                        </VerticalStackLayout>
+
+                        <VerticalStackLayout Spacing="{StaticResource UiSpaceTight}">
+                            <Label Text="{loc:LocalizedText Nutrition_MealDetail_Ingredients}" Style="{StaticResource SectionTitle}"
+                                   SemanticProperties.HeadingLevel="Level3" />
+                            <VerticalStackLayout BindableLayout.ItemsSource="{Binding SelectedMealDetail.Ingredients}" Spacing="{StaticResource UiSpaceTight}">
+                                <BindableLayout.ItemTemplate>
+                                    <DataTemplate x:DataType="nutritionModels:DishLine">
+                                        <nutritionControls:DishLineView />
+                                    </DataTemplate>
+                                </BindableLayout.ItemTemplate>
+                            </VerticalStackLayout>
+                        </VerticalStackLayout>
+
+                        <VerticalStackLayout Spacing="{StaticResource UiSpaceTight}" IsVisible="{Binding SelectedMealDetail.HasSides, FallbackValue=False}">
+                            <Label Text="{loc:LocalizedText Nutrition_DishDetail_Sides}" Style="{StaticResource SectionTitle}"
+                                   SemanticProperties.HeadingLevel="Level3" />
+                            <VerticalStackLayout BindableLayout.ItemsSource="{Binding SelectedMealDetail.SideLines}" Spacing="{StaticResource UiSpaceTight}">
+                                <BindableLayout.ItemTemplate>
+                                    <DataTemplate x:DataType="nutritionModels:DishLine">
+                                        <nutritionControls:DishLineView />
+                                    </DataTemplate>
+                                </BindableLayout.ItemTemplate>
+                            </VerticalStackLayout>
+                        </VerticalStackLayout>
+
+                        <VerticalStackLayout Spacing="{StaticResource UiSpaceTight}" IsVisible="{Binding DetailHasSpiceBlends}">
+                            <Label Text="{loc:LocalizedText Nutrition_MealDetail_Seasoning}" Style="{StaticResource SectionTitle}"
+                                   SemanticProperties.HeadingLevel="Level3" />
+                            <Label Text="{Binding SelectedMealDetail.SpicesText}" Style="{StaticResource BodyLabel}" LineBreakMode="WordWrap" />
+                        </VerticalStackLayout>
+
+                        <!-- Directions -->
+                        <Grid RowDefinitions="Auto,Auto" RowSpacing="{StaticResource UiSpacing6}">
+                            <Label
+                                Grid.Row="0"
+                                Text="{loc:LocalizedText Nutrition_MealDetail_HowToPrepare}"
+                                Style="{StaticResource SectionTitle}"
+                                />
+                            <Label
+                                Grid.Row="1"
+                                Text="{Binding DetailDirectionsText, Converter={StaticResource LocalizedStringConverter}}"
+                                Style="{StaticResource BodyLabel}"
+                                LineHeight="{StaticResource UiLineHeightLongForm}"
+                                LineBreakMode="WordWrap" />
+                        </Grid>
+
+                    </VerticalStackLayout>
+                </ScrollView>
+                <sharedControls:ScrollEdgeFade Grid.Row="2" IsAtTop="True" Scroller="{x:Reference MealScroll}" />
+                <sharedControls:ScrollEdgeFade Grid.Row="2" Scroller="{x:Reference MealScroll}" />
+
+                <Grid Grid.Row="3" Padding="{DynamicResource PresentationActionFooterPadding}">
+                    <Button
+                        Style="{StaticResource ButtonPrimary}"
+                        Shadow="{x:Null}"
+                        Text="{loc:LocalizedText Nutrition_MealDetail_UseThisMeal}"
+                        Command="{Binding AcceptSuggestionCommand}"
+                        CommandParameter="{Binding SelectedMealDetail}" />
+                </Grid>
+
+            </Grid>
+        </Border>
+    </Grid>
+</sharedControls:AnimatedModalView>

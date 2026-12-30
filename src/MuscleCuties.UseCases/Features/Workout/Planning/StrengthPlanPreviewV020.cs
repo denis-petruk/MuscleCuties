@@ -101,6 +101,11 @@ public sealed record StrengthPlanPreviewSourceV020(
     IReadOnlyDictionary<string, IReadOnlySet<int>> ReviewedAllowedExerciseIdsByTemplateSlot,
     IReadOnlyDictionary<string, string> TemplateSlotReviewConditions)
 {
+    /// <summary>Ready-preview evidence from this same transaction, never supplied by the client.</summary>
+    public ReadyWorkoutEvidence? ReadyEvidence { get; init; }
+    /// <summary>Links planner definition ids to the public catalog ids that responses carry. Empty when nothing is linked.</summary>
+    public ExerciseIdentityMap ExerciseIdentity { get; init; } = ExerciseIdentityMap.Empty;
+    public IReadOnlySet<DateOnly> ReadyRestDates { get; init; } = new HashSet<DateOnly>();
     /// <summary>Used for age in the safety and calorie rules.</summary>
     public DateOnly? BirthDate { get; init; }
     /// <summary>Restricts which movements and intensities are allowed.</summary>
@@ -113,6 +118,14 @@ public sealed record StrengthPlanPreviewSourceV020(
     public bool IsReturningAfterDetraining { get; init; }
     /// <summary>The sets the device observed, the only evidence progression may use.</summary>
     public IReadOnlyList<ObservedSetRecordV2> PriorObservedSets { get; init; } = [];
+    /// <summary>Working sets of the active accepted plan, used to restore gradually after absence.</summary>
+    public IReadOnlyDictionary<int, int> BaselineWorkingSetsByExerciseId { get; init; } =
+        new Dictionary<int, int>();
+    /// <summary>Working sets the active accepted plan currently prescribes, so a reduced plan restores gradually.</summary>
+    public IReadOnlyDictionary<int, int> CurrentWorkingSetsByExerciseId { get; init; } =
+        new Dictionary<int, int>();
+    /// <summary>Completed strength timings from the same read, used only for duration estimates.</summary>
+    public IReadOnlyList<ObservedExerciseTimingV2> PriorExerciseTimings { get; init; } = [];
     /// <summary>What she actually did for cardio, which the activity rules read.</summary>
     public IReadOnlyList<CardioActualRecordV2> PriorCardioActuals { get; init; } = [];
     /// <summary>Pain that is still active, which withholds the movements it conflicts with.</summary>
@@ -147,6 +160,9 @@ public sealed record StrengthPlanPreviewSourceV020(
     public Guid? ActivePlanId { get; init; }
     /// <summary>That plan's revision.</summary>
     public Guid? ActiveRevisionId { get; init; }
+    /// <summary>Accepted non-rest occurrences of that plan, keyed by account-local date.</summary>
+    public IReadOnlyDictionary<DateOnly, IReadOnlyList<AcceptedOccurrenceV020>> AcceptedOccurrencesByDate { get; init; } =
+        new Dictionary<DateOnly, IReadOnlyList<AcceptedOccurrenceV020>>();
     /// <summary>The training-history state read.</summary>
     public string? HistoryFingerprint { get; init; }
     /// <summary>The catalog version read.</summary>
@@ -161,6 +177,8 @@ public sealed record StrengthPlanPreviewSourceV020(
     public long AnswerVersion { get; init; }
     /// <summary>The observed-history state read.</summary>
     public string? ObservedHistoryFingerprint { get; init; }
+    /// <summary>The saved rolling decision input, present only for plans stored as rolling snapshots.</summary>
+    public RollingPlanInput? RollingPlanInput { get; init; }
     /// <summary>The readiness revision read, null when readiness played no part.</summary>
     public long? ReadinessRevision { get; init; }
     /// <summary>The stored activity answers, folded into the schedule.</summary>
@@ -189,6 +207,9 @@ public sealed record StrengthPlanPreviewSourceV020(
     public EquipmentCapabilities? DraftEquipmentCapabilities { get; init; }
 }
 
+/// <summary>One accepted non-rest workout day of the active plan, from the same snapshot.</summary>
+public sealed record AcceptedOccurrenceV020(Guid Id, string WorkoutType, int? ActivityTypeId);
+
 /// <summary>A reviewed minimum volume for a template, which the planner may not go below.</summary>
 public sealed record ReviewedTemplateFloorDto(string TemplateId, int MinimumWorkingSets, int MinimumExercises,
     IReadOnlyDictionary<string, int> MinimumSetsBySlotId);
@@ -197,4 +218,6 @@ public sealed record ReviewedTemplateFloorDto(string TemplateId, int MinimumWork
 public interface IStrengthPlanPreviewSourceV020
 {
     Task<StrengthPlanPreviewSourceV020?> LoadAsync(Guid userId, CancellationToken cancellationToken);
+    Task<StrengthPlanPreviewSourceV020?> LoadReadyAsync(Guid userId, CancellationToken cancellationToken) =>
+        LoadAsync(userId, cancellationToken);
 }

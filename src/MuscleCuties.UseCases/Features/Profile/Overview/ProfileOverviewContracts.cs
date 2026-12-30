@@ -25,7 +25,11 @@ public sealed record ProfileOverviewDto(
     bool? IsHealthConnected,
     int ActiveInjuryCount,
     int VaultPhotoCount,
-    string LatestVaultPhotoPath);
+    string LatestVaultPhotoPath,
+    string DistanceUnit = "",
+    IReadOnlyList<int>? AvailableWeekdays = null,
+    int? SessionMinutes = null,
+    float? TargetCalories = null);
 
 /// <summary>The rows the summary is built from.</summary>
 public sealed record ProfileOverviewSource(
@@ -33,8 +37,11 @@ public sealed record ProfileOverviewSource(
     CyclePhase PredictedPhase,
     CyclePhase? StoredPhase);
 
+/// <summary>The exact account and session revision the person confirmed deleting.</summary>
+public sealed record ConfirmedAccountDeletion(Guid AccountId, long SessionVersion);
+
 /// <summary>What a purge removed.</summary>
-public sealed record ProfilePurgeResult(bool Succeeded, bool AccountFound, string? FailureMessage = null);
+public sealed record ProfilePurgeResult(bool Succeeded, bool AccountFound, string? FailureMessage = null, bool ManualAppleRevocationRequired = false);
 
 /// <summary>The profile overview.</summary>
 public interface IProfileOverviewUseCase
@@ -42,5 +49,5 @@ public interface IProfileOverviewUseCase
     Task<ProfileOverviewDto> LoadAsync(CancellationToken cancellationToken = default);
     Task LogoutAsync(CancellationToken cancellationToken = default);
     Task<string?> UpdateProfileImageAsync(string? imagePath, CancellationToken cancellationToken = default);
-    Task<ProfilePurgeResult> PurgeCurrentAccountAsync(CancellationToken cancellationToken = default);
+    Task<ProfilePurgeResult> PurgeCurrentAccountAsync(ConfirmedAccountDeletion confirmation, CancellationToken cancellationToken = default);
 }

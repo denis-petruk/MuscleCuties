@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using MuscleCuties.UseCases.Features.Nutrition.Diary.Contracts;
 
 namespace MuscleCuties.UseCases.Features.Nutrition.BatchAndCopy;
@@ -9,7 +10,7 @@ public enum DiaryCopyModeDto
     Overwrite
 }
 
-/// <summary>One food the copy would write, with its amount.</summary>
+/// <summary>One food the copy would write, with its amount. The catalog link is carried over unchanged.</summary>
 public sealed record DiaryCopyFoodDto(
     string Identity,
     string Name,
@@ -18,7 +19,8 @@ public sealed record DiaryCopyFoodDto(
     decimal Protein,
     decimal Carbs,
     decimal Fat,
-    string? GroupIdentity = null);
+    string? GroupIdentity = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? CatalogFoodSeedCode = null);
 
 /// <summary>The source day frozen for a preview, so committing writes what was previewed.</summary>
 public sealed record DiaryCopySnapshotDto(

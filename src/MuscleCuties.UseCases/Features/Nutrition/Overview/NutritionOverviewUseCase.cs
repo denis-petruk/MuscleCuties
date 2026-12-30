@@ -18,6 +18,11 @@ public interface INutritionOverviewUseCase
         LogMealRequest request,
         CancellationToken cancellationToken = default);
 
+    /// <summary>Removes the meal logged with this request id. A meal that is already gone is not an error.</summary>
+    Task DeleteMealAsync(
+        Guid requestId,
+        CancellationToken cancellationToken = default);
+
     Task UpdateMealAsync(
         UpdateMealRequest request,
         CancellationToken cancellationToken = default);
@@ -39,6 +44,10 @@ public interface INutritionOverviewUseCase
     Task<IReadOnlyList<DayMealPlanItemDto>> GetDayMealPlanAsync(
         string breakfastPreference,
         CancellationToken cancellationToken = default);
+
+    /// <summary>The day's plan fitted around the diary, with the choices already on screen.</summary>
+    Task<IReadOnlyList<DayMealPlanItemDto>> GetDayMealPlanAsync(DayPlanScreenDto screen, string breakfastPreference,
+        CancellationToken cancellationToken = default) => GetDayMealPlanAsync(breakfastPreference, cancellationToken);
 
     Task<DayMealPlanItemDto> RefreshDayMealAsync(
         DayMealPlanItemDto item,
@@ -86,6 +95,14 @@ public sealed class NutritionOverviewUseCase(INutritionOverviewStore store) : IN
         return store.LogMealAsync(request, cancellationToken);
     }
 
+    /// <summary>Removes a whole meal logged with a request id.</summary>
+    public Task DeleteMealAsync(Guid requestId, CancellationToken cancellationToken = default)
+    {
+        if (requestId == Guid.Empty)
+            throw new ArgumentException("A request ID is required.", nameof(requestId));
+        return store.DeleteMealAsync(requestId, cancellationToken);
+    }
+
     /// <summary>Updates a meal logged from the overview screen.</summary>
     public Task UpdateMealAsync(
         UpdateMealRequest request,
@@ -116,18 +133,7 @@ public sealed class NutritionOverviewUseCase(INutritionOverviewStore store) : IN
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(request);
-        if (!CustomFoodCreationRule.IsValidRequest(
-                request.Name,
-                request.ServingAmount,
-                request.ServingUnit,
-                request.Calories,
-                request.Protein,
-                request.Carbs,
-                request.Fats,
-                request.IronMilligrams,
-                request.VitaminB12Micrograms,
-                request.VitaminDMicrograms,
-                request.CalciumMilligrams))
+        if (!CustomFoodRequestRule.IsValid(request))
             throw new ArgumentException("Custom food values are invalid.", nameof(request));
 
         return store.CreateCustomFoodAsync(request, cancellationToken);
@@ -153,6 +159,14 @@ public sealed class NutritionOverviewUseCase(INutritionOverviewStore store) : IN
         CancellationToken cancellationToken = default)
     {
         return store.GetDayMealPlanAsync(breakfastPreference ?? "Savoury", cancellationToken);
+    }
+
+    /// <summary>The day's plan fitted around the diary, with the choices already on screen.</summary>
+    public Task<IReadOnlyList<DayMealPlanItemDto>> GetDayMealPlanAsync(DayPlanScreenDto screen, string breakfastPreference,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(screen);
+        return store.GetDayMealPlanAsync(screen, breakfastPreference ?? "Savoury", cancellationToken);
     }
 
     /// <summary>Regenerates one planned meal.</summary>

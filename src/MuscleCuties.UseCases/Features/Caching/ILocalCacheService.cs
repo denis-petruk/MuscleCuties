@@ -1,3 +1,5 @@
+using MuscleCuties.UseCases.Features.Workout.Planning.Contracts;
+
 namespace MuscleCuties.UseCases.Features.Caching;
 
 /// <summary>One set of the session in progress, cached so the app opens on it offline.</summary>
@@ -41,6 +43,18 @@ public sealed record DailyNutritionTargetsSnapshot(
     decimal TargetCarbsGrams,
     decimal TargetFatGrams,
     string CalculationProvenance,
+    int ConcurrencyVersion);
+
+/// <summary>A saved rolling-plan resolution with the evidence and restriction versions it was safe under.</summary>
+public sealed record RollingPlanCacheSnapshot(
+    Guid AccountId,
+    DateOnly LocalDate,
+    string TimeZoneId,
+    string CatalogVersion,
+    string EvidenceFingerprint,
+    int? ActivePlanVersion,
+    bool RestrictionsValid,
+    RollingPlanResolutionResponse Resolution,
     int ConcurrencyVersion);
 
 /// <summary>A cached value with the version it was written at, so a stale copy can be detected.</summary>
@@ -97,7 +111,56 @@ public interface ILocalCacheService
         Guid accountId,
         CancellationToken cancellationToken = default);
 
+    Task SaveRollingPlanSnapshotAsync(
+        Guid accountId,
+        RollingPlanCacheSnapshot snapshot,
+        DateTimeOffset capturedAtUtc,
+        CancellationToken cancellationToken = default);
+
+    Task<CachedSnapshotEnvelope<RollingPlanCacheSnapshot>?> LoadRollingPlanSnapshotAsync(
+        Guid accountId,
+        CancellationToken cancellationToken = default);
+
     Task ClearAsync(CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Counts wipes. A write carries the value read before its fetch started and is refused if a wipe happened since,
+    /// so no snapshot lands after sign-out or revocation.
+    /// </summary>
+    long SnapshotGeneration => 0;
+
+    /// <summary>
+    /// Reads a generic screen payload. Returns null when the entry is absent, belongs to another day, fails the
+    /// privacy gate, or cannot be decrypted, parsed or matched to the key. Undecryptable, foreign and older-version
+    /// entries are deleted. This never throws.
+    /// </summary>
+    Task<CachedSnapshotEnvelope<T>?> LoadScreenSnapshotAsync<T>(
+        Guid accountId,
+        ScreenSnapshotKey key,
+        CancellationToken cancellationToken = default) where T : class => Task.FromResult<CachedSnapshotEnvelope<T>?>(null);
+
+    /// <summary>
+    /// Writes a generic screen payload. Returns false, and writes nothing, when the account is not the active one,
+    /// when a wipe happened after <paramref name="expectedGeneration"/> was read, when the key is invalid or the payload
+    /// is too large. This never throws.
+    /// </summary>
+    Task<bool> SaveScreenSnapshotAsync<T>(
+        Guid accountId,
+        ScreenSnapshotKey key,
+        T payload,
+        DateTimeOffset capturedAtUtc,
+        long expectedGeneration,
+        CancellationToken cancellationToken = default) where T : class => Task.FromResult(false);
+
+    /// <summary>
+    /// Deletes the stored copy of one screen for the active account. Returns false when nothing was removed. Used when
+    /// a local change means the stored copy is no longer what the account has, so it cannot come back on the next start.
+    /// This never throws.
+    /// </summary>
+    Task<bool> RemoveScreenSnapshotAsync(
+        Guid accountId,
+        ScreenSnapshotKey key,
+        CancellationToken cancellationToken = default) => Task.FromResult(false);
 }
 
 /// <summary>Which authority the app is currently writing under: the cloud, the device, or neither.</summary>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Matches the phase set: outline, flat fill, one shade, one highlight. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+    <g transform="translate(-1.4 2.6)">
+    <path d="M22 7.2Q23.4 7.2 24.2 8.8L28 16.6 36.6 17.9Q40 18.5 37.6 21L31.4 27.1 32.9 35.7Q33.3 39 30.3 37.6L22 33.4 13.7 37.6Q10.7 39 11.1 35.7L12.6 27.1 6.4 21Q4 18.5 7.4 17.9L16 16.6 19.8 8.8Q20.6 7.2 22 7.2z" fill="#FBD98A"/>
+    <path d="M36.6 17.9Q40 18.5 37.6 21L31.4 27.1 32.9 35.7Q33.3 39 30.3 37.6L22 33.4 13.7 37.6Q11.4 38.6 11.1 36.6C22 33 30 27 33.4 17.4z" fill="#F2BC55"/>
+    <path d="M22 7.2Q23.4 7.2 24.2 8.8L28 16.6 36.6 17.9Q40 18.5 37.6 21L31.4 27.1 32.9 35.7Q33.3 39 30.3 37.6L22 33.4 13.7 37.6Q10.7 39 11.1 35.7L12.6 27.1 6.4 21Q4 18.5 7.4 17.9L16 16.6 19.8 8.8Q20.6 7.2 22 7.2z" fill="none" stroke="#D08A28" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M13.4 21.2L18 20.4 19.8 16.8" fill="none" stroke="#FFF6DD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+    <path d="M39.5 4.5C40.1 8.2 41.3 9.4 45 10 41.3 10.6 40.1 11.8 39.5 15.5 38.9 11.8 37.7 10.6 34 10 37.7 9.4 38.9 8.2 39.5 4.5z" fill="#F3AFC8" stroke="#C85A87" stroke-width="2" stroke-linejoin="round"/>
+</svg>

@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<ContentView
+    x:Class="MuscleCuties.UI.Controls.Nutrition.DayMenuRowView"
+    x:Name="Row"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:loc="clr-namespace:MuscleCuties.UI.Services.Localization"
+    xmlns:nutritionControls="clr-namespace:MuscleCuties.UI.Controls.Nutrition"
+    xmlns:nutritionModels="clr-namespace:MuscleCuties.UI.Models.UI.Nutrition"
+    xmlns:sharedControls="clr-namespace:MuscleCuties.UI.Controls.Shared"
+    x:DataType="nutritionModels:DayMenuRowItem">
+
+    <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto,Auto" Padding="14,0,8,0" ColumnSpacing="{StaticResource UiSpaceMicro}">
+        <!-- The next meal stands on the petal fill, as it does on Today; its text keeps the size of the other rows. -->
+        <Grid.Triggers>
+            <DataTrigger TargetType="Grid" Binding="{Binding IsNext}" Value="True">
+                <Setter Property="BackgroundColor" Value="{DynamicResource AdaptivePetal}" />
+            </DataTrigger>
+        </Grid.Triggers>
+
+        <!-- The row opens the recipe; the check beside it is its own target. -->
+        <Grid
+            ColumnDefinitions="Auto,*"
+            ColumnSpacing="{StaticResource UiSpaceCompact}"
+            Padding="0,10"
+            MinimumHeightRequest="{StaticResource UiDimension72}"
+            SemanticProperties.Description="{Binding AccessibilityText}"
+            SemanticProperties.Hint="{loc:LocalizedText Nutrition_DayMenu_RowHint}">
+            <Grid.GestureRecognizers>
+                <TapGestureRecognizer
+                    Command="{Binding OpenCommand, Source={x:Reference Row}, x:DataType=nutritionControls:DayMenuRowView}"
+                    CommandParameter="{Binding .}" />
+            </Grid.GestureRecognizers>
+
+            <Border
+                sharedControls:AccessibilityDecoration.HideAtAccessibilitySize="True"
+                WidthRequest="{StaticResource UiDimension56}"
+                HeightRequest="{StaticResource UiDimension56}"
+                BackgroundColor="{DynamicResource AdaptivePetal}"
+                StrokeThickness="{StaticResource UiStrokeWidth0}"
+                StrokeShape="{StaticResource UiRoundRectangleRadius999}"
+                VerticalOptions="Start"
+                AutomationProperties.IsInAccessibleTree="False">
+                <Grid>
+                    <sharedControls:TileArtView
+                        Art="{Binding Picture}"
+                        WidthRequest="{StaticResource UiDimension56}"
+                        HeightRequest="{StaticResource UiDimension56}"
+                        HorizontalOptions="Center"
+                        VerticalOptions="Center" />
+                </Grid>
+            </Border>
+
+            <VerticalStackLayout Grid.Column="1" Spacing="{StaticResource UiSpacing2}" VerticalOptions="Center">
+                <!-- An eaten meal is one line: its meal and dish together. -->
+                <Label
+                    Text="{Binding CollapsedText}"
+                    IsVisible="{Binding IsDone}"
+                    Style="{StaticResource BodyLabel}"
+                    LineBreakMode="WordWrap" />
+                <Label
+                    Text="{Binding MealTypeLabel}"
+                    IsVisible="{Binding ShowsFullLine}"
+                    Style="{StaticResource AccentLabel}"
+                    LineBreakMode="WordWrap" />
+                <Label
+                    Text="{Binding ShortTitle}"
+                    IsVisible="{Binding ShowsFullLine}"
+                    Style="{StaticResource BodyStrong}"
+                    TextColor="{DynamicResource AdaptiveInk}"
+                    LineBreakMode="WordWrap" />
+                <Label
+                    Text="{Binding DetailText}"
+                    IsVisible="{Binding ShowsDetail}"
+                    Style="{StaticResource MutedLabel}"
+                    LineBreakMode="WordWrap" />
+                <Label
+                    Text="{Binding SideText}"
+                    IsVisible="{Binding ShowsSide}"
+                    Style="{StaticResource MutedLabel}"
+                    LineBreakMode="WordWrap" />
+            </VerticalStackLayout>
+        </Grid>
+
+        <Grid
+            Grid.Column="1"
+            WidthRequest="{StaticResource BloomTargetSize}"
+            HeightRequest="{StaticResource BloomTargetSize}"
+            VerticalOptions="Center"
+            IsVisible="{Binding HasCheck}"
+            SemanticProperties.Description="{Binding CheckAccessibilityText}">
+            <Grid.GestureRecognizers>
+                <TapGestureRecognizer
+                    Command="{Binding CheckCommand, Source={x:Reference Row}, x:DataType=nutritionControls:DayMenuRowView}"
+                    CommandParameter="{Binding .}" />
+            </Grid.GestureRecognizers>
+            <!-- A plus while the meal can be logged. The tap folds it, and the check comes only with the save. -->
+            <sharedControls:LogMark
+                HasDisc="True"
+                RowKey="{Binding MarkKey}"
+                IsWaiting="{Binding IsSettling}"
+                IsOn="{Binding IsEaten}"
+                WidthRequest="{StaticResource UiDimension32}"
+                HeightRequest="{StaticResource UiDimension32}"
+                HorizontalOptions="Center"
+                VerticalOptions="Center" />
+        </Grid>
+
+        <!-- What the last tap on this row came to, under the dish it is about. A dish that was not saved is saved again
+             from here; nothing floats over the menu. -->
+        <Grid
+            Grid.Row="1"
+            Grid.ColumnSpan="2"
+            ColumnDefinitions="*,Auto"
+            ColumnSpacing="{StaticResource UiSpaceTight}"
+            Margin="68,0,0,8"
+            IsVisible="{Binding HasNote}">
+            <Label
+                Text="{Binding NoteText}"
+                Style="{StaticResource ErrorLabel}"
+                VerticalOptions="Center"
+                LineBreakMode="WordWrap">
+                <Label.Behaviors>
+                    <sharedControls:ScreenReaderStatusAnnouncementBehavior />
+                </Label.Behaviors>
+            </Label>
+            <Button
+                Grid.Column="1"
+                AutomationId="RetryPlannedMeal"
+                Text="{loc:LocalizedText Common_TryAgain}"
+                Style="{StaticResource ButtonLink}"
+                Padding="8,0"
+                IsVisible="{Binding CanRetry}"
+                Command="{Binding CheckCommand, Source={x:Reference Row}, x:DataType=nutritionControls:DayMenuRowView}"
+                CommandParameter="{Binding .}"
+                SemanticProperties.Description="{Binding RetryAccessibilityText}" />
+        </Grid>
+
+        <BoxView
+            Grid.Row="3"
+            Grid.ColumnSpan="2"
+            HeightRequest="{StaticResource UiDimension1}"
+            Color="{DynamicResource AdaptiveHairline}"
+            BackgroundColor="{DynamicResource AdaptiveHairline}" />
+    </Grid>
+</ContentView>

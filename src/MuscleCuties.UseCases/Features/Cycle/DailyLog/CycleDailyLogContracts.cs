@@ -6,7 +6,6 @@ namespace MuscleCuties.UseCases.Features.Cycle.DailyLog;
 public sealed record CycleDailyLogRequest(
     DateTime Date,
     bool? IsPeriodStart,
-    bool? IsPeriodEnd,
     FlowIntensityDto? FlowIntensity,
     IReadOnlyList<SymptomTypeDto> Symptoms,
     CyclePhaseDto? PhaseOverride = null,
@@ -16,7 +15,6 @@ public sealed record CycleDailyLogRequest(
 public sealed record CycleDailyLogSnapshot(
     DateTime Date,
     bool IsPeriodStarted,
-    bool IsPeriodEnded,
     FlowIntensityDto? FlowIntensity,
     IReadOnlyList<SymptomTypeDto> Symptoms);
 

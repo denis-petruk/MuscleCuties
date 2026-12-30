@@ -27,5 +27,7 @@ public interface IAccountSignInStore
         string? nonce,
         string? nonceChallengeId,
         CancellationToken cancellationToken = default,
-        string? authorizationCode = null);
+        string? authorizationCode = null,
+        string? firstName = null,
+        string? lastName = null);
 }

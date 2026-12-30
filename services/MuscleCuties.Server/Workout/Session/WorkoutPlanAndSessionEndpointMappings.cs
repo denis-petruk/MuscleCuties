@@ -97,6 +97,16 @@ public static class WorkoutPlanAndSessionEndpointMappings
             { return Results.BadRequest(new { error = ex.Message }); }
         });
 
+        group.MapGet("/day-sessions/{workoutDayId:int}/inspection/{planId:guid}/{revisionId:guid}", async (
+            int workoutDayId, Guid planId, Guid revisionId, ClaimsPrincipal principal,
+            [FromServices] PostgresWorkoutPlanAndSessionStore store, CancellationToken ct) =>
+        {
+            if (!ApiApplication.TryGetUserId(principal, out var userId)) return Results.Unauthorized();
+            if (workoutDayId <= 0 || planId == Guid.Empty || revisionId == Guid.Empty) return Results.BadRequest();
+            try { return Results.Ok(await store.GetDetailAsync(userId, workoutDayId, ct, (planId, revisionId)).ConfigureAwait(false)); }
+            catch (KeyNotFoundException) { return Results.NotFound(); }
+        });
+
         group.MapGet("/day-sessions/{workoutDayId:int}", async (
             int workoutDayId,
             ClaimsPrincipal principal,

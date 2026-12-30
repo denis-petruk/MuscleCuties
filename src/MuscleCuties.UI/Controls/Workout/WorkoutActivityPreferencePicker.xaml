@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<ContentView
+    x:Class="MuscleCuties.UI.Controls.Workout.WorkoutActivityPreferencePicker"
+    x:Name="PreferencePickerRoot"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:loc="clr-namespace:MuscleCuties.UI.Services.Localization"
+    xmlns:controls="clr-namespace:MuscleCuties.UI.Controls.Workout"
+    xmlns:shared="clr-namespace:MuscleCuties.UI.Controls.Shared"
+    xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+    xmlns:workoutModels="clr-namespace:MuscleCuties.UI.Models.UI.Workout"
+    x:DataType="controls:WorkoutActivityPreferencePicker">
+
+    <!-- Each category is a compact dropdown card: one 44 pt header row, and activity rows with
+         a one-line hint inside. No icons: the set had repeats and no picture for climbing. The old list stacked a tall
+         card per activity, so the categories filled several screens. -->
+    <VerticalStackLayout
+        Spacing="{StaticResource UiSpaceTight}"
+        BindableLayout.ItemsSource="{Binding ActivityGroups, Source={x:Reference PreferencePickerRoot}}">
+        <BindableLayout.ItemTemplate>
+            <DataTemplate x:DataType="workoutModels:WorkoutActivityGroupSection">
+                <Border Style="{StaticResource CardSecondary}" Padding="16,4">
+                    <toolkit:Expander IsExpanded="{Binding IsExpanded, Mode=TwoWay}">
+                        <toolkit:Expander.Header>
+                            <Grid ColumnDefinitions="*,Auto,Auto"
+                                  ColumnSpacing="{StaticResource UiSpaceTight}"
+                                  MinimumHeightRequest="{StaticResource PresentationMinimumTouchSize}"
+                                  SemanticProperties.Description="{Binding GroupTitle, Converter={StaticResource LocalizedStringConverter}}"
+                                  SemanticProperties.Hint="{loc:LocalizedText Workout_ActivityGroup_ExpandHint}">
+                                <Grid.Triggers>
+                                    <DataTrigger TargetType="Grid"
+                                                 Binding="{Binding IsExpanded, Source={RelativeSource AncestorType={x:Type toolkit:Expander}}, x:DataType=toolkit:Expander}"
+                                                 Value="True">
+                                        <Setter Property="SemanticProperties.Hint" Value="{loc:LocalizedText Workout_ActivityGroup_CollapseHint}" />
+                                    </DataTrigger>
+                                </Grid.Triggers>
+                                <Label Text="{Binding GroupTitle, Converter={StaticResource LocalizedStringConverter}}"
+                                       Style="{StaticResource CardTitle}"
+                                       shared:CappedTextSize.IsCompactLabel="True"
+                                       LineBreakMode="WordWrap"
+                                       VerticalOptions="Center" />
+                                <Label Grid.Column="1"
+                                       Text="{Binding SelectedCount, Converter={StaticResource LocalizedFormatConverter}, ConverterParameter=Workout_ActivityGroup_ChosenFormat}"
+                                       IsVisible="{Binding HasSelection}"
+                                       Style="{StaticResource MutedLabel}"
+                                       shared:CappedTextSize.IsCompactChoiceLabel="True"
+                                       LineBreakMode="NoWrap"
+                                       VerticalOptions="Center" />
+                                <Path Grid.Column="2"
+                                      Data="M2 4 L8 10 L14 4"
+                                      Stroke="{AppThemeBinding Light={StaticResource TextSecondary}, Dark={StaticResource TextSecondaryDark}}"
+                                      StrokeThickness="{StaticResource UiStrokeWidth2}"
+                                      WidthRequest="{StaticResource UiDimension16}"
+                                      HeightRequest="{StaticResource UiDimension16}"
+                                      VerticalOptions="Center"
+                                      AutomationProperties.IsInAccessibleTree="False">
+                                    <Path.Triggers>
+                                        <DataTrigger TargetType="Path"
+                                                     Binding="{Binding IsExpanded, Source={RelativeSource AncestorType={x:Type toolkit:Expander}}, x:DataType=toolkit:Expander}"
+                                                     Value="True">
+                                            <Setter Property="Rotation" Value="180" />
+                                        </DataTrigger>
+                                    </Path.Triggers>
+                                </Path>
+                            </Grid>
+                        </toolkit:Expander.Header>
+
+                        <VerticalStackLayout Spacing="0" Padding="0,0,0,6"
+                                             BindableLayout.ItemsSource="{Binding Items}">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="workoutModels:WorkoutActivityOptionItem">
+                                    <Grid ColumnDefinitions="*,Auto"
+                                          ColumnSpacing="{StaticResource UiSpaceCompact}"
+                                          Padding="0,8"
+                                          MinimumHeightRequest="{StaticResource PresentationMinimumTouchSize}"
+                                          IsEnabled="{Binding CanToggle}"
+                                          SemanticProperties.Description="{Binding AccessibilityText}">
+                                        <Grid.Triggers>
+                                            <DataTrigger TargetType="Grid" Binding="{Binding CanToggle}" Value="False">
+                                                <Setter Property="Opacity" Value="{StaticResource UiOpacitySubtle}" />
+                                            </DataTrigger>
+                                            <DataTrigger TargetType="Grid" Binding="{Binding IsSelected}" Value="True">
+                                                <Setter Property="SemanticProperties.Hint"
+                                                        Value="{loc:LocalizedText Workout_ActivityPreference_SelectedHint}" />
+                                            </DataTrigger>
+                                            <DataTrigger TargetType="Grid" Binding="{Binding IsSelected}" Value="False">
+                                                <Setter Property="SemanticProperties.Hint"
+                                                        Value="{loc:LocalizedText Workout_ActivityPreference_UnselectedHint}" />
+                                            </DataTrigger>
+                                        </Grid.Triggers>
+                                        <Grid.GestureRecognizers>
+                                            <TapGestureRecognizer
+                                                Command="{Binding Source={x:Reference PreferencePickerRoot}, Path=ToggleActivityCommand, x:DataType=controls:WorkoutActivityPreferencePicker}"
+                                                CommandParameter="{Binding .}" />
+                                        </Grid.GestureRecognizers>
+
+                                        <VerticalStackLayout Spacing="{StaticResource UiSpacing2}" VerticalOptions="Center">
+                                            <Label Text="{Binding Title, Converter={StaticResource LocalizedStringConverter}}"
+                                                   Style="{StaticResource BodyStrong}"
+                                                   shared:CappedTextSize.IsCompactLabel="True"
+                                                   LineBreakMode="WordWrap" />
+                                            <Label Text="{Binding Subtitle}"
+                                                   IsVisible="{Binding IsOffered}"
+                                                   Style="{StaticResource MutedLabel}"
+                                                   shared:CappedTextSize.IsCompactChoiceLabel="True"
+                                                   LineBreakMode="WordWrap"
+                                                   AutomationProperties.IsInAccessibleTree="False" />
+                                            <Label Text="{Binding UnavailableReason}"
+                                                   IsVisible="{Binding HasUnavailableReason}"
+                                                   Style="{StaticResource MutedLabel}"
+                                                   shared:CappedTextSize.IsCompactChoiceLabel="True"
+                                                   LineBreakMode="WordWrap" />
+                                        </VerticalStackLayout>
+
+                                        <Border Grid.Column="1" Style="{StaticResource SelectionRadioRing}" VerticalOptions="Center">
+                                            <Path Data="M5 12L10 17L19 7"
+                                                  Stroke="{StaticResource ContrastInk}"
+                                                  StrokeThickness="{StaticResource UiStrokeWidth2_5}"
+                                                  StrokeLineCap="Round"
+                                                  StrokeLineJoin="Round"
+                                                  WidthRequest="{StaticResource UiDimension16}"
+                                                  HeightRequest="{StaticResource UiDimension16}"
+                                                  Aspect="Uniform"
+                                                  HorizontalOptions="Center"
+                                                  VerticalOptions="Center"
+                                                  IsVisible="{Binding IsSelected}" />
+                                        </Border>
+                                    </Grid>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </VerticalStackLayout>
+                    </toolkit:Expander>
+                </Border>
+            </DataTemplate>
+        </BindableLayout.ItemTemplate>
+    </VerticalStackLayout>
+</ContentView>

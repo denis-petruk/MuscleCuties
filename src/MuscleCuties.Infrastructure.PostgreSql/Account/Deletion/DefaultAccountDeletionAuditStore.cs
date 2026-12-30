@@ -6,6 +6,7 @@ namespace MuscleCuties.Infrastructure.PostgreSql.Account.Deletion;
 /// <summary>Records what a deletion did, without the account's data: only the outcome and reasons, never personal content.</summary>
 public sealed class DefaultAccountDeletionAuditStore : IAccountDeletionAuditStore
 {
+    private static readonly JsonSerializerOptions IndentedJsonOptions = new() { WriteIndented = true };
     private readonly ConcurrentBag<AccountDeletionAuditEntry> _entries = [];
     private readonly string? _logFilePath;
     private readonly object _fileLock = new();
@@ -28,9 +29,11 @@ public sealed class DefaultAccountDeletionAuditStore : IAccountDeletionAuditStor
                     }
                 }
             }
-            catch
+            catch (Exception exception)
             {
-                // Fall back to clean bag if file is corrupt or unreadable
+                throw new InvalidDataException(
+                    $"Account deletion audit file '{_logFilePath}' is corrupt or unreadable.",
+                    exception);
             }
         }
     }
@@ -55,8 +58,10 @@ public sealed class DefaultAccountDeletionAuditStore : IAccountDeletionAuditStor
                 }
 
                 var list = _entries.ToList();
-                var json = JsonSerializer.Serialize(list, new JsonSerializerOptions { WriteIndented = true });
-                File.WriteAllText(_logFilePath, json);
+                var json = JsonSerializer.Serialize(list, IndentedJsonOptions);
+                var tempPath = $"{_logFilePath}.{Guid.NewGuid():N}.tmp";
+                File.WriteAllText(tempPath, json);
+                File.Move(tempPath, _logFilePath, overwrite: true);
             }
         }
 

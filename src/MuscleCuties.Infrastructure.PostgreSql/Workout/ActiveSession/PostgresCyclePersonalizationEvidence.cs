@@ -64,7 +64,7 @@ internal static class PostgresCyclePersonalizationEvidence
                     x.CreatedAt <= session.StartedAt)) continue;
             var recordedUtc = new DateTimeOffset(DateTime.SpecifyKind(recorded, DateTimeKind.Utc));
             var observation = new TodayCheckInObservation(check.Date, timeZoneId, recordedUtc, check.PlanningRevision,
-                check.PlanningSleepQuality, check.Energy, check.PlanningSoreness, check.PlanningStress);
+                check.PlanningSleepQuality, check.Energy, check.PlanningStress);
             var score = TodayCheckInScoreRule.Evaluate(observation, recordedUtc, timeZoneId);
             if (score.Status != CheckInScoreStatus.Available || score.Band is not
                 (CheckInScoreBand.ConsiderLighterSession or CheckInScoreBand.ConsiderEasierDay)) continue;

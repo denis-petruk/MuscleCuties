@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<!-- One logged meal as a row, laid out like the menu's: tile, meal, dish, calories and protein, chevron. The whole row
+     opens the meal; everything else that can be done with it is on the sheet it opens. -->
+<ContentView
+    x:Class="MuscleCuties.UI.Controls.Nutrition.MealCardView"
+    x:Name="Root"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:sharedControls="clr-namespace:MuscleCuties.UI.Controls.Shared"
+    xmlns:controls="clr-namespace:MuscleCuties.UI.Controls.Nutrition"
+    x:DataType="controls:MealCardView">
+
+    <Grid RowDefinitions="Auto,Auto">
+        <Grid
+            ColumnDefinitions="Auto,*,Auto"
+            ColumnSpacing="{StaticResource UiSpaceCompact}"
+            Padding="0,12"
+            MinimumHeightRequest="{StaticResource UiDimension72}"
+            SemanticProperties.Description="{Binding SemanticDescription, Source={x:Reference Root}}">
+            <Grid.GestureRecognizers>
+                <TapGestureRecognizer
+                    Command="{Binding OpenCommand, Source={x:Reference Root}}"
+                    CommandParameter="{Binding OpenCommandParameter, Source={x:Reference Root}}" />
+            </Grid.GestureRecognizers>
+
+            <Border
+                WidthRequest="{StaticResource UiDimension56}"
+                HeightRequest="{StaticResource UiDimension56}"
+                BackgroundColor="{DynamicResource AdaptivePetal}"
+                StrokeThickness="{StaticResource UiStrokeWidth0}"
+                StrokeShape="{StaticResource UiRoundRectangleRadius999}"
+                VerticalOptions="Center"
+                InputTransparent="True"
+                AutomationProperties.IsInAccessibleTree="False">
+                <Grid>
+                    <Path
+                        Data="{Binding MealTypeIconData, Source={x:Reference Root}, Converter={StaticResource StringToGeometryConverter}}"
+                        Style="{StaticResource NutritionLineIcon}"
+                        Stroke="{DynamicResource AdaptiveAccentBrush}"
+                        StrokeThickness="{StaticResource UiStrokeWidth1_8}"
+                        WidthRequest="{StaticResource UiDimension20}"
+                        HeightRequest="{StaticResource UiDimension20}"
+                        HorizontalOptions="Center"
+                        VerticalOptions="Center"
+                        IsVisible="{Binding ShowsMealTypeIcon, Source={x:Reference Root}}" />
+                    <sharedControls:TileArtView
+                        Art="{Binding Picture, Source={x:Reference Root}}"
+                        WidthRequest="{StaticResource UiDimension56}"
+                        HeightRequest="{StaticResource UiDimension56}"
+                        HorizontalOptions="Center"
+                        VerticalOptions="Center" />
+                </Grid>
+            </Border>
+
+            <VerticalStackLayout Grid.Column="1" Spacing="{StaticResource UiSpacing2}" VerticalOptions="Center">
+                <Label
+                    Text="{Binding Heading, Source={x:Reference Root}}"
+                    IsVisible="{Binding HasHeading, Source={x:Reference Root}}"
+                    Style="{StaticResource AccentLabel}"
+                    LineBreakMode="WordWrap" />
+                <Label
+                    Text="{Binding MealName, Source={x:Reference Root}}"
+                    Style="{StaticResource BodyStrong}"
+                    TextColor="{DynamicResource AdaptiveInk}"
+                    LineBreakMode="WordWrap" />
+                <Label
+                    Text="{Binding DetailText, Source={x:Reference Root}}"
+                    Style="{StaticResource MutedLabel}"
+                    LineBreakMode="WordWrap" />
+            </VerticalStackLayout>
+
+            <Path Grid.Column="2" InputTransparent="True" Style="{StaticResource RowChevron}" />
+        </Grid>
+
+        <BoxView
+            Grid.Row="1"
+            HeightRequest="{StaticResource UiDimension1}"
+            Color="{DynamicResource AdaptiveHairline}"
+            BackgroundColor="{DynamicResource AdaptiveHairline}" />
+    </Grid>
+</ContentView>

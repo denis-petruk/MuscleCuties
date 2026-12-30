@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Text.Json.Nodes;
 using MuscleCuties.Core.Domain.Health;
 using MuscleCuties.Core.Models.Workout.Planning;
@@ -154,6 +155,7 @@ public sealed class PostgresProfileDataStore(
             var now = timeProvider.GetUtcNow().UtcDateTime;
             AddSnapshot(request.UserId, WorkoutPreferencesReason, profile, now);
             profile.PreferredWorkoutActivityTypes = serializedActivities;
+            profile.WorkoutWeekdaysAnswered = true;
             profile.AvailableWorkoutWeekdaysJson = serializedWeekdays;
             profile.ActivitySessionDurationsJson = serializedDurations;
             profile.RequestedActivitySessionsPerWeekJson = serializedFrequencies;
@@ -194,14 +196,16 @@ public sealed class PostgresProfileDataStore(
         }).ConfigureAwait(false);
     }
 
-    /// <summary>Saves the nutrition targets.</summary>
+    /// <summary>Saves the nutrition targets, replacing the stored set so a target reset to its calculated value is removed.</summary>
     public Task<ServerProfileWriteResult> UpdateNutritionTargetsAsync(
         UpdateServerNutritionTargetsRequest request,
         CancellationToken cancellationToken) => UpdateAsync(
         request.UserId,
         request.ExpectedVersion,
         NutritionTargetsReason,
-        (profile, _) => profile.NutritionGoalsJson = MergeTargets(profile.NutritionGoalsJson, request.Targets),
+        (profile, _) => profile.NutritionGoalsJson = request.ClearTargets
+            ? EmptyJsonObject
+            : SerializeTargets(request.Targets),
         cancellationToken);
 
     /// <summary>Applies one update with the version check.</summary>
@@ -255,8 +259,10 @@ public sealed class PostgresProfileDataStore(
         if (state?.TimeZoneId is { } zoneId)
         {
             try { today = WorkoutAccountCalendarRule.LocalDate(new DateTimeOffset(nowUtc, TimeSpan.Zero), TimeZoneInfo.FindSystemTimeZoneById(zoneId)); }
-            catch (TimeZoneNotFoundException) { }
-            catch (InvalidTimeZoneException) { }
+            catch (Exception exception) when (exception is TimeZoneNotFoundException or InvalidTimeZoneException)
+            {
+                Trace.WriteLine($"PostgresProfileDataStore: invalid account timezone ({exception.GetType().Name}).");
+            }
         }
         if (state is not null) state.CycleReadinessPending = true;
         if (WorkoutPopulationScopeRule.Limitation(profile.DateOfBirth, today,
@@ -348,10 +354,21 @@ public sealed class PostgresProfileDataStore(
     private static readonly JsonSerializerOptions WebJsonOptions = new(JsonSerializerDefaults.Web);
 
     /// <summary>Reads the stored activity answers, falling back to an empty answer set when the JSON is absent or unreadable.</summary>
-    private static SavedActivityAnswersDto DeserializeAnswers(string? json) => string.IsNullOrWhiteSpace(json)
-        ? new SavedActivityAnswersDto(0, [], null)
-        : JsonSerializer.Deserialize<SavedActivityAnswersDto>(json, WebJsonOptions)
-          ?? new SavedActivityAnswersDto(0, [], null);
+    private static SavedActivityAnswersDto DeserializeAnswers(string? json)
+    {
+        if (string.IsNullOrWhiteSpace(json))
+            return new SavedActivityAnswersDto(0, [], null);
+        try
+        {
+            return JsonSerializer.Deserialize<SavedActivityAnswersDto>(json, WebJsonOptions)
+                ?? new SavedActivityAnswersDto(0, [], null);
+        }
+        catch (JsonException exception)
+        {
+            Trace.WriteLine($"PostgresProfileDataStore: failed to parse saved activity answers ({exception.GetType().Name}).");
+            return new SavedActivityAnswersDto(0, [], null);
+        }
+    }
 
     /// <summary>Maps a stored profile onto its snapshot shape.</summary>
     private static ServerProfileSnapshot ToSnapshot(
@@ -389,14 +406,13 @@ public sealed class PostgresProfileDataStore(
         profile.GluteFocus,
         DeserializeAnswers(answersJson).EquipmentCapabilities);
 
-    /// <summary>Merges new nutrition targets into the stored JSON, keeping keys the caller did not send.</summary>
-    private static string MergeTargets(string currentJson, IReadOnlyDictionary<string, string> updates)
+    /// <summary>Stores exactly the nutrition targets in the request.</summary>
+    private static string SerializeTargets(IReadOnlyDictionary<string, string> targets)
     {
-        var targets = JsonNode.Parse(string.IsNullOrWhiteSpace(currentJson) ? EmptyJsonObject : currentJson) as JsonObject
-                      ?? new JsonObject();
-        foreach (var update in updates)
-            targets[update.Key] = JsonNode.Parse(update.Value);
-        return targets.ToJsonString();
+        var stored = new JsonObject();
+        foreach (var target in targets)
+            stored[target.Key] = JsonNode.Parse(target.Value);
+        return stored.ToJsonString();
     }
 
     /// <summary>True when the request carries a usable version.</summary>

@@ -16,6 +16,18 @@ public static class WorkoutSessionActionRule
     public const float MinimumWeightKg = 0f;
     public const int MaximumMovementNoteCharacters = 2000;
 
+    /// <summary>Projects a full identifier onto the existing numeric route. Always validate the full id before writing.</summary>
+    public static int ToLegacyIdentifier(Guid id)
+    {
+        var bytes = id.ToByteArray();
+        var raw = BitConverter.ToInt32(bytes, 0) ^
+                  BitConverter.ToInt32(bytes, 4) ^
+                  BitConverter.ToInt32(bytes, 8) ^
+                  BitConverter.ToInt32(bytes, 12);
+        var positive = raw & 0x7FFF_FFFF;
+        return positive == 0 ? 1 : positive;
+    }
+
     /// <summary>True when the identifier is a positive catalog id.</summary>
     public static bool IsValidIdentifier(int identifier) => identifier >= MinimumPositiveIdentifier;
 

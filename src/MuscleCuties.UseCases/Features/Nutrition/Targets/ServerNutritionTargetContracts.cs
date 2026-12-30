@@ -1,4 +1,5 @@
 using MuscleCuties.Core.Models.Enums.Cycle;
+using MuscleCuties.Core.Models.Nutrition.Planning;
 
 namespace MuscleCuties.UseCases.Features.Nutrition.Targets;
 
@@ -19,7 +20,9 @@ public sealed record ServerNutritionTargetProjection(
     bool SavedRequestDiffersFromShownTarget,
     CyclePhase Phase,
     string PhaseCode,
-    string AvailabilityCode);
+    string AvailabilityCode,
+    ProfileNutritionGoals? SavedGoals = null,
+    string DietaryTags = "");
 
 /// <summary>The projection's read.</summary>
 public interface IServerNutritionTargetProjectionStore

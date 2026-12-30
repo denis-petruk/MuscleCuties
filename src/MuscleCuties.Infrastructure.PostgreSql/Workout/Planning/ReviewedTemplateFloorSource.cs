@@ -1,3 +1,4 @@
+using System.Diagnostics;
 
 namespace MuscleCuties.Infrastructure.PostgreSql.Workout.Planning;
 
@@ -46,9 +47,14 @@ internal static class ReviewedTemplateFloorSource
         {
             var template = StrengthTemplateCatalog.Templates.SingleOrDefault(item => item.TemplateId == row.TemplateId && item.Version == row.TemplateVersion);
             if (template is null) continue;
+            if (string.IsNullOrWhiteSpace(row.SlotFloorsJson)) continue;
             Dictionary<string, int>? slots;
             try { slots = JsonSerializer.Deserialize<Dictionary<string, int>>(row.SlotFloorsJson); }
-            catch (JsonException) { continue; }
+            catch (JsonException ex)
+            {
+                Trace.WriteLine($"ReviewedTemplateFloorSource: failed to deserialize slot floors ({ex.GetType().Name}).");
+                continue;
+            }
             if (slots is null || !slots.Keys.ToHashSet(StringComparer.Ordinal).SetEquals(template.Slots.Select(slot => slot.SlotId))) continue;
             var floor = new TemplateVolumeFloor(row.TemplateId, row.MinimumWorkingSets, row.MinimumExercises, slots,
                 TemplateVolumeFloorRule.ReviewedStatus);

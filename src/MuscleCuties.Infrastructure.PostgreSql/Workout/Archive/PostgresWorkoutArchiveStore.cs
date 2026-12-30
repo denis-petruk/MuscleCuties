@@ -1,3 +1,8 @@
+using System.Diagnostics;
+using System.Globalization;
+using MuscleCuties.Core.Domain.Workout;
+using MuscleCuties.Infrastructure.PostgreSql.Workout.ActiveSession;
+using MuscleCuties.Infrastructure.PostgreSql.Workout.Planning;
 using MuscleCuties.UseCases.Features.Workout.Archive;
 
 namespace MuscleCuties.Infrastructure.PostgreSql.Workout.Archive;
@@ -87,13 +92,14 @@ public sealed class PostgresWorkoutArchiveStore(PostgresDbContext dbContext) : I
         await dbContext.Database.CreateExecutionStrategy().ExecuteAsync(async () =>
         {
             dbContext.ChangeTracker.Clear();
-            await using var transaction = await dbContext.Database.BeginTransactionAsync(cancellationToken)
+            await using var transaction = await dbContext.Database.BeginTransactionAsync(
+                    System.Data.IsolationLevel.RepeatableRead, cancellationToken)
                 .ConfigureAwait(false);
             await PostgresTenantContext.SetForCurrentTransactionAsync(dbContext, userId, cancellationToken)
                 .ConfigureAwait(false);
 
             var session = await dbContext.WorkoutSessionLogs.AsNoTracking()
-                .SingleOrDefaultAsync(w => w.UserId == userId && w.Id == sessionId && !w.IsDeleted, cancellationToken)
+                .SingleOrDefaultAsync(w => w.UserId == userId && w.Id == sessionId && !w.IsDeleted && w.CompletedAt != null, cancellationToken)
                 .ConfigureAwait(false);
 
             if (session is null)
@@ -104,9 +110,9 @@ public sealed class PostgresWorkoutArchiveStore(PostgresDbContext dbContext) : I
 
             var sets = await dbContext.ExerciseSetLogs.AsNoTracking()
                 .Where(s => s.UserId == userId && s.WorkoutSessionLogId == sessionId && !s.IsDeleted)
-                .OrderBy(s => s.ExerciseName)
+                // Time first: exercises read in the order they were done, not by name.
+                .OrderBy(s => s.CreatedAt)
                 .ThenBy(s => s.SetNumber)
-                .ThenBy(s => s.CreatedAt)
                 .Select(s => new WorkoutExerciseSetDto(
                     s.Id,
                     s.WorkoutSessionLogId,
@@ -120,14 +126,30 @@ public sealed class PostgresWorkoutArchiveStore(PostgresDbContext dbContext) : I
                     s.RestTimeSeconds))
                 .ToListAsync(cancellationToken)
                 .ConfigureAwait(false);
+            // A stored set id can be a public id (live writer) or a definition id (completion writer). The recorded
+            // name decides which reading is proven, and an unproven set carries no public id.
+            var identity = await ExerciseIdentityLoader.LoadAsync(dbContext, cancellationToken).ConfigureAwait(false);
+            var storedIds = sets.Select(set => int.TryParse(set.ExerciseId, NumberStyles.None, CultureInfo.InvariantCulture, out var id)
+                ? id : (int?)null).Where(id => id is not null).Select(id => id!.Value).Distinct().ToArray();
+            var definitionNames = storedIds.Length == 0 ? new Dictionary<int, string>()
+                : await dbContext.WorkoutExerciseDefinitions.AsNoTracking().Where(row => storedIds.Contains(row.Id))
+                    .ToDictionaryAsync(row => row.Id, row => row.Name, cancellationToken).ConfigureAwait(false);
+            sets = sets.Select(set => set with
+            {
+                PublicExerciseId = int.TryParse(set.ExerciseId, NumberStyles.None, CultureInfo.InvariantCulture, out var stored)
+                    ? identity.PublicIdForRecordedStoredId(stored, set.ExerciseName,
+                        definitionNames.GetValueOrDefault(stored) is { } name ? name : null)
+                    : null
+            }).ToList();
 
             var accountZone = await LoadAccountTimeZoneAsync(userId, cancellationToken).ConfigureAwait(false);
+            var names = await LoadSessionNamesAsync(dbContext, userId, [session], cancellationToken).ConfigureAwait(false);
             await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
 
             var detailKind = sets.Count > 0 ? RecordedSetsDetailKind : NoSetDetailsDetailKind;
             return new WorkoutArchiveDetailDto(
                 session.Id,
-                session.WorkoutName,
+                SessionDisplayNames.Resolve(session.WorkoutName, session.PlannedWorkoutDayId, names),
                 DateTime.SpecifyKind(session.StartedAt, DateTimeKind.Utc),
                 session.CompletedAt.HasValue ? DateTime.SpecifyKind(session.CompletedAt.Value, DateTimeKind.Utc) : null,
                 session.TotalDurationSeconds,
@@ -157,9 +179,10 @@ public sealed class PostgresWorkoutArchiveStore(PostgresDbContext dbContext) : I
                 .ConfigureAwait(false);
             await PostgresTenantContext.SetForCurrentTransactionAsync(dbContext, userId, cancellationToken)
                 .ConfigureAwait(false);
+            await WorkoutSessionAccountLock.AcquireAsync(dbContext, userId, cancellationToken).ConfigureAwait(false);
 
             var session = await dbContext.WorkoutSessionLogs
-                .SingleOrDefaultAsync(w => w.UserId == userId && w.Id == sessionId && !w.IsDeleted, cancellationToken)
+                .SingleOrDefaultAsync(w => w.UserId == userId && w.Id == sessionId && !w.IsDeleted && w.CompletedAt != null, cancellationToken)
                 .ConfigureAwait(false);
 
             if (session is null)
@@ -191,6 +214,7 @@ public sealed class PostgresWorkoutArchiveStore(PostgresDbContext dbContext) : I
                 .ConfigureAwait(false);
             await PostgresTenantContext.SetForCurrentTransactionAsync(dbContext, userId, cancellationToken)
                 .ConfigureAwait(false);
+            await WorkoutSessionAccountLock.AcquireAsync(dbContext, userId, cancellationToken).ConfigureAwait(false);
 
             var set = await dbContext.ExerciseSetLogs
                 .SingleOrDefaultAsync(s => s.UserId == userId && s.Id == setId && !s.IsDeleted, cancellationToken)
@@ -202,33 +226,26 @@ public sealed class PostgresWorkoutArchiveStore(PostgresDbContext dbContext) : I
                 return false;
             }
 
+            var session = await dbContext.WorkoutSessionLogs
+                .SingleOrDefaultAsync(w => w.UserId == userId && w.Id == set.WorkoutSessionLogId &&
+                    !w.IsDeleted && w.CompletedAt != null, cancellationToken)
+                .ConfigureAwait(false);
+            if (session is null)
+            {
+                await transaction.RollbackAsync(cancellationToken).ConfigureAwait(false);
+                return false;
+            }
+
             var nowUtc = DateTime.UtcNow;
             set.WeightKg = (decimal)weightKg;
             set.RepsCompleted = repsCompleted;
             set.UpdatedAt = nowUtc;
-
-            var session = await dbContext.WorkoutSessionLogs
-                .SingleOrDefaultAsync(w => w.UserId == userId && w.Id == set.WorkoutSessionLogId && !w.IsDeleted, cancellationToken)
+            var workingSets = await dbContext.ExerciseSetLogs
+                .Where(s => s.UserId == userId && s.WorkoutSessionLogId == session.Id && !s.IsDeleted && !s.IsWarmup)
+                .ToListAsync(cancellationToken)
                 .ConfigureAwait(false);
-
-            if (session is not null)
-            {
-                var workingSets = await dbContext.ExerciseSetLogs
-                    .Where(s => s.UserId == userId && s.WorkoutSessionLogId == session.Id && !s.IsDeleted && !s.IsWarmup)
-                    .ToListAsync(cancellationToken)
-                    .ConfigureAwait(false);
-
-                decimal totalVol = 0m;
-                foreach (var s in workingSets)
-                {
-                    var w = s.Id == setId ? (decimal)weightKg : s.WeightKg;
-                    var r = s.Id == setId ? repsCompleted : s.RepsCompleted;
-                    totalVol += w * r;
-                }
-
-                session.TotalVolumeKg = Math.Round(totalVol, 1);
-                session.UpdatedAt = nowUtc;
-            }
+            session.TotalVolumeKg = Math.Round(workingSets.Sum(item => item.WeightKg * item.RepsCompleted), 1);
+            session.UpdatedAt = nowUtc;
 
             await dbContext.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
             await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
@@ -333,6 +350,7 @@ public sealed class PostgresWorkoutArchiveStore(PostgresDbContext dbContext) : I
         var setsBySession = sets.GroupBy(s => s.WorkoutSessionLogId)
             .ToDictionary(g => g.Key, g => g.ToList());
 
+        var names = await LoadSessionNamesAsync(dbContext, userId, sessions, cancellationToken).ConfigureAwait(false);
         var result = new List<WorkoutArchiveSummaryDto>(sessions.Count);
         foreach (var session in sessions)
         {
@@ -347,7 +365,7 @@ public sealed class PostgresWorkoutArchiveStore(PostgresDbContext dbContext) : I
             var detailKind = sessionSets.Count > 0 ? RecordedSetsDetailKind : NoSetDetailsDetailKind;
             result.Add(new WorkoutArchiveSummaryDto(
                 session.Id,
-                session.WorkoutName,
+                SessionDisplayNames.Resolve(session.WorkoutName, session.PlannedWorkoutDayId, names),
                 DateTime.SpecifyKind(session.StartedAt, DateTimeKind.Utc),
                 session.CompletedAt.HasValue ? DateTime.SpecifyKind(session.CompletedAt.Value, DateTimeKind.Utc) : null,
                 session.TotalDurationSeconds,
@@ -367,6 +385,14 @@ public sealed class PostgresWorkoutArchiveStore(PostgresDbContext dbContext) : I
         return result;
     }
 
+    /// <summary>Derived names for the sessions whose stored name is the planner's placeholder.</summary>
+    private static Task<IReadOnlyDictionary<Guid, (string Name, int Exercises)>> LoadSessionNamesAsync(
+        PostgresDbContext dbContext, Guid userId, IReadOnlyList<WorkoutSessionLogRecord> sessions,
+        CancellationToken cancellationToken) =>
+        SessionDisplayNames.LoadAsync(dbContext, userId, sessions
+            .Where(session => session.WorkoutName == SessionNameRule.PlaceholderName && session.PlannedWorkoutDayId != null)
+            .Select(session => session.PlannedWorkoutDayId!.Value).Distinct().ToArray(), cancellationToken);
+
     /// <summary>The account's zone, falling back to UTC when none is stored, which every archive date boundary is computed in.</summary>
     private async Task<TimeZoneInfo> LoadAccountTimeZoneAsync(Guid userId, CancellationToken cancellationToken)
     {
@@ -377,8 +403,11 @@ public sealed class PostgresWorkoutArchiveStore(PostgresDbContext dbContext) : I
             .ConfigureAwait(false);
         if (string.IsNullOrWhiteSpace(zoneId)) return TimeZoneInfo.Utc;
         try { return TimeZoneInfo.FindSystemTimeZoneById(zoneId); }
-        catch (TimeZoneNotFoundException) { return TimeZoneInfo.Utc; }
-        catch (InvalidTimeZoneException) { return TimeZoneInfo.Utc; }
+        catch (Exception exception) when (exception is TimeZoneNotFoundException or InvalidTimeZoneException)
+        {
+            Trace.WriteLine($"PostgresWorkoutArchiveStore: invalid account timezone ({exception.GetType().Name}).");
+            return TimeZoneInfo.Utc;
+        }
     }
 
     /// <summary>The local start of a session in the account's zone.</summary>

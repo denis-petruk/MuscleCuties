@@ -16,7 +16,8 @@ public sealed record ProfileFeedbackRequest(
     string AdjustmentText,
     bool IncludeContactEmail,
     string ContactEmail,
-    ProfileFeedbackAttachmentDto? Attachment);
+    ProfileFeedbackAttachmentDto? Attachment,
+    string? AppVersion = null);
 
 /// <summary>Whether the report was sent, and why not when it was not.</summary>
 public sealed record ProfileFeedbackResult(bool DraftOpened, string Message);

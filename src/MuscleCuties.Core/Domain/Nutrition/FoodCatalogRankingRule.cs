@@ -21,7 +21,10 @@ public sealed record FoodCatalogCandidate(
     float? ServingSize,
     string? ServingSizeUnit,
     string? ServingOptionsJson,
-    Guid? UserFoodItemId = null
+    Guid? UserFoodItemId = null,
+    string? SeedCode = null,
+    string? NameRu = null,
+    string? Category = null
 );
 
 /// <summary>
@@ -30,6 +33,7 @@ public sealed record FoodCatalogCandidate(
 /// </summary>
 public static partial class FoodCatalogRankingRule
 {
+    private const int MinimumCompoundPartLength = 3;
     public static readonly HashSet<string> StopWords = new(StringComparer.OrdinalIgnoreCase)
     {
         "a", "an", "and", "for", "in", "of", "or", "the", "to", "with"
@@ -61,13 +65,13 @@ public static partial class FoodCatalogRankingRule
             return [];
 
         var primaryMatches = validCandidates
-            .Where(food => MatchesTokens(BuildPrimarySearchableText(food.Name, food.BrandName, food.BrandOwner, food.GtinUpc), tokens))
+            .Where(food => MatchesTokens(PrimaryText(food), tokens))
             .ToList();
 
         var matches = primaryMatches.Count > 0
             ? primaryMatches
             : validCandidates
-                .Where(food => MatchesTokens(BuildFullSearchableText(BuildPrimarySearchableText(food.Name, food.BrandName, food.BrandOwner, food.GtinUpc), food.Ingredients), tokens))
+                .Where(food => MatchesTokens(BuildFullSearchableText(PrimaryText(food), food.Ingredients), tokens))
                 .ToList();
 
         if (matches.Count == 0)
@@ -76,7 +80,7 @@ public static partial class FoodCatalogRankingRule
         return matches
             .GroupBy(BuildDedupKey)
             .Select(group => group
-                .OrderBy(food => RankName(food.Name, tokens))
+                .OrderBy(food => RankName(food, tokens))
                 .ThenBy(food => WholeFoodRank(food.Name, tokens))
                 .ThenBy(food => food.IsCustom ? 0 : 1)
                 .ThenByDescending(CountPrimaryMacros)
@@ -84,9 +88,9 @@ public static partial class FoodCatalogRankingRule
                 .ThenBy(food => DataTypeRank(food.DataType))
                 .ThenBy(food => food.Name.Length)
                 .First())
-            .OrderBy(food => RankName(food.Name, tokens))
+            .OrderBy(food => RankName(food, tokens))
             .ThenBy(food => WholeFoodRank(food.Name, tokens))
-            .ThenBy(food => SearchFieldRank(BuildPrimarySearchableText(food.Name, food.BrandName, food.BrandOwner, food.GtinUpc), tokens))
+            .ThenBy(food => SearchFieldRank(PrimaryText(food), tokens))
             .ThenBy(food => food.IsCustom ? 0 : 1)
             .ThenBy(food => DataTypeRank(food.DataType))
             .ThenByDescending(CountPrimaryMacros)
@@ -119,13 +123,13 @@ public static partial class FoodCatalogRankingRule
             .ToList();
     }
 
-    /// <summary>Folds case and accents, so a search matches however she typed it.</summary>
+    /// <summary>Folds case, punctuation and ё, so a Latin or Cyrillic search matches however she typed it.</summary>
     public static string NormalizeSearchText(string value)
     {
         if (string.IsNullOrWhiteSpace(value))
             return string.Empty;
 
-        var normalized = SearchCleanupRegex().Replace(value.ToLowerInvariant(), " ");
+        var normalized = SearchCleanupRegex().Replace(value.ToLowerInvariant().Replace('ё', 'е'), " ");
         var tokens = WhiteSpaceRegex()
             .Replace(normalized, " ")
             .Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
@@ -170,12 +174,36 @@ public static partial class FoodCatalogRankingRule
         return normalizedToken;
     }
 
+    /// <summary>Whether a token stands in the text at a word start, or inside a compound after a whole part of it: "berry"
+    ///     is in "blueberry", but "oat" is not in "groats". Digits match anywhere, for barcodes.</summary>
+    internal static bool Carries(string text, string token)
+    {
+        for (var at = text.IndexOf(token, StringComparison.OrdinalIgnoreCase); at >= 0;
+             at = text.IndexOf(token, at + 1, StringComparison.OrdinalIgnoreCase))
+        {
+            var before = at - (text.LastIndexOf(' ', at) + 1);
+            if (before == 0 || before >= MinimumCompoundPartLength || token.Any(char.IsDigit))
+                return true;
+        }
+
+        return false;
+    }
+
     /// <summary>Whether the name carries every query token, the minimum to appear at all.</summary>
     private static bool MatchesTokens(string name, IReadOnlyCollection<string> tokens)
     {
         var normalized = NormalizeSearchText(name);
-        return tokens.All(token => normalized.Contains(token, StringComparison.OrdinalIgnoreCase));
+        return tokens.All(token => Carries(normalized, token));
     }
+
+    /// <summary>The identity text of a candidate, with its Russian name when it has one.</summary>
+    private static string PrimaryText(FoodCatalogCandidate food) => string.Join(" ",
+        BuildPrimarySearchableText(food.Name, food.BrandName, food.BrandOwner, food.GtinUpc), food.NameRu);
+
+    /// <summary>The better of the two languages' name scores.</summary>
+    private static int RankName(FoodCatalogCandidate food, List<string> tokens) => string.IsNullOrWhiteSpace(food.NameRu)
+        ? RankName(food.Name, tokens)
+        : Math.Min(RankName(food.Name, tokens), RankName(food.NameRu, tokens));
 
     /// <summary>Scores how early and completely the name matches, so an exact name outranks a mention.</summary>
     private static int RankName(string name, List<string> tokens)
@@ -265,6 +293,10 @@ public static partial class FoodCatalogRankingRule
                 ? $"custom:{customId:N}"
                 : $"custom-legacy:{food.Id.ToString(CultureInfo.InvariantCulture)}";
 
+        // Shared products have no integer identity, only their code.
+        if (food.Id == 0 && food.SeedCode is not null)
+            return $"catalog:{food.SeedCode}";
+
         // Canonical IDs are stable food identities. Equal names may have different
         // portions, nutrients, sources, or product barcodes.
         return $"catalog:{food.Id.ToString(CultureInfo.InvariantCulture)}";
@@ -285,7 +317,7 @@ public static partial class FoodCatalogRankingRule
         string.Join(" ", primaryText, ingredients);
 
     /// <summary>The generated regex that strips punctuation a search should ignore.</summary>
-    [GeneratedRegex("[^a-z0-9]+")]
+    [GeneratedRegex("[^a-z0-9а-я]+")]
     private static partial Regex SearchCleanupRegex();
 
     /// <summary>The generated regex that collapses runs of whitespace.</summary>

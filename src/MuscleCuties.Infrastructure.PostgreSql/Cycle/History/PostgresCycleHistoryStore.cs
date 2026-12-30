@@ -1,5 +1,6 @@
 using System.Data;
 using Microsoft.EntityFrameworkCore.Storage;
+using MuscleCuties.Infrastructure.PostgreSql.Cycle.PhaseLog;
 using MuscleCuties.Infrastructure.PostgreSql.Workout.ActiveSession;
 using MuscleCuties.Infrastructure.PostgreSql.Workout.Planning;
 using MuscleCuties.UseCases.Features.Cycle.History;
@@ -19,22 +20,9 @@ public sealed class PostgresCycleHistoryStore(PostgresDbContext dbContext, TimeP
             dbContext.ChangeTracker.Clear();
             await using var transaction = await dbContext.Database.BeginTransactionAsync(cancellationToken).ConfigureAwait(false);
             await PostgresTenantContext.SetForCurrentTransactionAsync(dbContext, userId, cancellationToken).ConfigureAwait(false);
-            var cycles = await dbContext.CycleLogs.AsNoTracking()
-                .Where(row => row.UserId == userId && row.StartDate <= today)
-                .OrderBy(row => row.StartDate)
-                .Select(row => new CycleObservation(row.Id, row.StartDate, row.EndDate, row.CycleLength))
-                .ToListAsync(cancellationToken).ConfigureAwait(false);
-            var profileCycleLength = await dbContext.UserProfiles.AsNoTracking()
-                .Where(row => row.UserId == userId)
-                .Select(row => (int?)row.CycleLength)
-                .SingleOrDefaultAsync(cancellationToken).ConfigureAwait(false);
-            var phaseLog = await dbContext.CyclePhaseLogs.AsNoTracking()
-                .Where(row => row.UserId == userId && row.LocalDate <= today)
-                .OrderByDescending(row => row.LocalDate).ThenByDescending(row => row.Id)
-                .Select(row => new CycleManualPhaseLog(row.Phase, row.LocalDate))
-                .FirstOrDefaultAsync(cancellationToken).ConfigureAwait(false);
+            var inputs = await PostgresCyclePredictionInputs.LoadAsync(dbContext, userId, today, cancellationToken).ConfigureAwait(false);
             await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
-            return new CyclePredictionInputs(cycles, profileCycleLength, phaseLog);
+            return inputs;
         }).ConfigureAwait(false);
     }
 
@@ -61,12 +49,14 @@ public sealed class PostgresCycleHistoryStore(PostgresDbContext dbContext, TimeP
             SELECT id, start_date, end_date, cycle_length
             FROM app.cycle_logs
             WHERE user_id = @user_id AND start_date <= @through AND (end_date IS NULL OR end_date >= @from)
+                AND cycle_length <> @removed_start
             ORDER BY start_date
             """, connection, transaction))
         {
             command.Parameters.AddWithValue("user_id", userId);
             command.Parameters.AddWithValue("from", from);
             command.Parameters.AddWithValue("through", through);
+            command.Parameters.AddWithValue("removed_start", CycleLogRecord.RemovedStartLength);
             await using var reader = await command.ExecuteReaderAsync(cancellationToken).ConfigureAwait(false);
             while (await reader.ReadAsync(cancellationToken).ConfigureAwait(false))
             {
@@ -137,7 +127,8 @@ public sealed class PostgresCycleHistoryStore(PostgresDbContext dbContext, TimeP
         }).ConfigureAwait(false);
     }
 
-    /// <summary>Stores a symptom against the cycle that covers its date, refusing a date no cycle covers.</summary>
+    /// <summary>Stores a symptom against the named cycle, refusing one that is not hers. Without a named cycle it goes to the one
+    /// that covers its date, or to the holder row when none does.</summary>
     public async Task<CycleSymptom?> SaveSymptomAsync(SaveCycleSymptom request, CancellationToken cancellationToken)
     {
         return await dbContext.Database.CreateExecutionStrategy().ExecuteAsync(async () =>
@@ -147,11 +138,17 @@ public sealed class PostgresCycleHistoryStore(PostgresDbContext dbContext, TimeP
             await PostgresTenantContext.SetForCurrentTransactionAsync(dbContext, request.UserId, cancellationToken).ConfigureAwait(false);
             await WorkoutSessionAccountLock.AcquireAsync(dbContext, request.UserId, cancellationToken).ConfigureAwait(false);
             await LockRecordIdAsync(request.Id, cancellationToken).ConfigureAwait(false);
-            var cycleExists = await dbContext.CycleLogs.AnyAsync(row => row.UserId == request.UserId && row.Id == request.CycleId, cancellationToken).ConfigureAwait(false);
-            if (!cycleExists) return await Rollback<CycleSymptom>(transaction).ConfigureAwait(false);
+            var cycle = request.CycleId is { } cycleId
+                ? await dbContext.CycleLogs.SingleOrDefaultAsync(row => row.UserId == request.UserId && row.Id == cycleId, cancellationToken).ConfigureAwait(false)
+                : await dbContext.CycleLogs.Where(row => row.UserId == request.UserId && row.StartDate <= request.Date &&
+                          (row.EndDate == null || row.EndDate > request.Date))
+                      .OrderByDescending(row => row.StartDate).FirstOrDefaultAsync(cancellationToken).ConfigureAwait(false)
+                  ?? await PostgresCyclePhaseLogStore.GetOrAddHolderAsync(dbContext, request.UserId, request.Date,
+                      timeProvider.GetUtcNow().UtcDateTime, cancellationToken).ConfigureAwait(false);
+            if (cycle is null) return await Rollback<CycleSymptom>(transaction).ConfigureAwait(false);
             SymptomLogRecord? row = await dbContext.SymptomLogs.SingleOrDefaultAsync(item => item.UserId == request.UserId && item.Id == request.Id, cancellationToken).ConfigureAwait(false);
             row ??= new SymptomLogRecord { Id = request.Id, UserId = request.UserId, CreatedAt = timeProvider.GetUtcNow().UtcDateTime };
-            row.CycleLogId = request.CycleId; row.Date = request.Date; row.SymptomType = request.Type; row.Severity = request.Severity; row.Notes = request.Notes;
+            row.CycleLogId = cycle.Id; row.Date = request.Date; row.SymptomType = request.Type; row.Severity = request.Severity; row.Notes = request.Notes;
             if (dbContext.Entry(row).State == EntityState.Detached) dbContext.SymptomLogs.Add(row);
             await PostgresCycleReadinessReconciler.MarkPendingAsync(dbContext, request.UserId, cancellationToken).ConfigureAwait(false);
             try { await dbContext.SaveChangesAsync(cancellationToken).ConfigureAwait(false); }
@@ -184,7 +181,6 @@ public sealed class PostgresCycleHistoryStore(PostgresDbContext dbContext, TimeP
         }).ConfigureAwait(false);
     }
 
-    /// <summary>Deletes a cycle only when no symptom log still points at it, because that link is restricted.</summary>
     /// <summary>Recomputes every cycle length from the recorded starts, which is what keeps a back-filled history consistent.</summary>
     private async Task RecalculateCycleLengthsFromStartsAsync(Guid userId, CancellationToken cancellationToken)
     {

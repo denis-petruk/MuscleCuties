@@ -14,9 +14,10 @@ public sealed class AccountRegistrationUseCase(IAccountRegistrationGateway gatew
     {
         ArgumentNullException.ThrowIfNull(request);
         if (request.PrivacyConsent is not { } privacyConsent ||
-            !privacyConsent.Accepted || privacyConsent.NoticeVersion != PrivacyNotice.CurrentVersion)
+            !privacyConsent.Accepted || privacyConsent.NoticeVersion != PrivacyNotice.CurrentVersion ||
+            privacyConsent.AcceptedAtUtc == default)
             return new StartAccountRegistrationResult(AccountRegistrationStatus.PrivacyConsentRequired,
-                "Review and accept the privacy notice before creating an account.");
+                PrivacyNotice.ConsentRequiredMessage);
         var email = request.Email?.Trim() ?? string.Empty;
         if (!AuthInputValidator.IsValidEmail(email))
             return new StartAccountRegistrationResult(AccountRegistrationStatus.InvalidEmail,

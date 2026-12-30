@@ -226,7 +226,7 @@ public sealed class DefaultS3PresignedUrlService : IS3PresignedUrlService
     }
 
     /// <summary>The derived signing key for a date and region.</summary>
-    private static byte[] GetSignatureKey(string key, string dateStamp, string regionName, string serviceName)
+    internal static byte[] GetSignatureKey(string key, string dateStamp, string regionName, string serviceName)
     {
         var kSecret = Encoding.UTF8.GetBytes("AWS4" + key);
         var kDate = HMACSHA256.HashData(kSecret, Encoding.UTF8.GetBytes(dateStamp));

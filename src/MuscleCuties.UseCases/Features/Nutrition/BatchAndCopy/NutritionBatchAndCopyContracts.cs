@@ -1,8 +1,10 @@
+using System.Text.Json.Serialization;
 using MuscleCuties.UseCases.Features.Nutrition.Diary.Contracts;
 
 namespace MuscleCuties.UseCases.Features.Nutrition.BatchAndCopy;
 
-/// <summary>One entry of a batch save.</summary>
+/// <summary>One entry of a batch save. The optional catalog seed code is omitted from the JSON when absent, so a batch
+/// without it hashes exactly as before.</summary>
 public sealed record BatchNutritionDiaryEntryInput(
     string? Identity,
     MealType MealType,
@@ -14,7 +16,8 @@ public sealed record BatchNutritionDiaryEntryInput(
     decimal Protein,
     decimal Carbs,
     decimal Fat,
-    DateTime LoggedAtUtc);
+    DateTime LoggedAtUtc,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? CatalogFoodSeedCode = null);
 
 /// <summary>Several entries saved in one call, idempotent on their key.</summary>
 public sealed record BatchSaveNutritionDiaryRequest(

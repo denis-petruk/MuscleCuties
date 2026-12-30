@@ -34,8 +34,8 @@ public sealed class ProfileOverviewUseCase(
     }
 
     /// <summary>Deletes the account's data locally and on the server, clearing the session only after both succeed.</summary>
-    public Task<ProfilePurgeResult> PurgeCurrentAccountAsync(CancellationToken cancellationToken = default)
+    public Task<ProfilePurgeResult> PurgeCurrentAccountAsync(ConfirmedAccountDeletion confirmation, CancellationToken cancellationToken = default)
     {
-        return purgePort.PurgeCurrentAccountAsync(cancellationToken);
+        return purgePort.PurgeCurrentAccountAsync(confirmation, cancellationToken);
     }
 }

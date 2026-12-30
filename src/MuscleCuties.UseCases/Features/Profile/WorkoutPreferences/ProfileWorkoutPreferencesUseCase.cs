@@ -9,6 +9,6 @@ public sealed class ProfileWorkoutPreferencesUseCase(IProfileWorkoutPreferencesS
         store.LoadAsync(cancellationToken);
 
     /// <summary>Saves the workout preferences.</summary>
-    public Task<bool> SaveAsync(WorkoutPreferencesDto preferences, CancellationToken cancellationToken = default) =>
+    public Task<WorkoutPreferencesSaveOutcome> SaveAsync(WorkoutPreferencesDto preferences, CancellationToken cancellationToken = default) =>
         store.SaveAsync(preferences, cancellationToken);
 }

@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<!-- The optional details for a new progress photo, asked in the app instead of by two sequential
+     native prompts: an iOS alert was drawn under the keyboard, and its system styling is the one
+     surface on this page that does not belong to the app. Copy is filled in from code-behind so
+     the sheet keeps the runtime-translated strings the prompts used. -->
+<shared:AnimatedModalView
+    x:Class="MuscleCuties.UI.Controls.Profile.ProgressPhotoSheet"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:shared="clr-namespace:MuscleCuties.UI.Controls.Shared"
+    AutoFocusFirstControl="False">
+
+    <Grid>
+        <BoxView Style="{StaticResource ModalBackdrop}">
+            <BoxView.GestureRecognizers>
+                <TapGestureRecognizer Tapped="OnDismissTapped" />
+            </BoxView.GestureRecognizers>
+        </BoxView>
+
+        <Border
+            x:Name="SheetSurface"
+            Style="{StaticResource ModalSurface}"
+            MaximumHeightRequest="{StaticResource ModalSheetMaximumHeight}"
+            HorizontalOptions="Fill"
+            VerticalOptions="End">
+            <Grid RowDefinitions="Auto,Auto,*,Auto" RowSpacing="{StaticResource UiSpacing0}">
+                <shared:ModalSheetHeader x:Name="Header" />
+
+                <BoxView Grid.Row="1" Style="{StaticResource ModalDivider}" />
+
+                <ScrollView Grid.Row="2" Style="{StaticResource ModalSheetBody}">
+                    <VerticalStackLayout Padding="{DynamicResource PresentationModalPagePadding}"
+                                         Spacing="{StaticResource UiSpaceControl}">
+                        <VerticalStackLayout Spacing="{StaticResource UiSpaceCompact}">
+                            <Label x:Name="WeightLabel" Style="{StaticResource FormFieldLabel}" LineBreakMode="WordWrap" />
+                            <Border Style="{StaticResource InputContainer}">
+                                <Grid ColumnDefinitions="*,Auto"
+                                      ColumnSpacing="{StaticResource UiSpaceTight}"
+                                      VerticalOptions="Center">
+                                    <Entry x:Name="WeightEntry"
+                                           Keyboard="Numeric"
+                                           ClearButtonVisibility="WhileEditing"
+                                           ReturnType="Next"
+                                           Completed="OnWeightCompleted" />
+                                    <Label x:Name="WeightUnitLabel"
+                                           Grid.Column="1"
+                                           Style="{StaticResource MutedLabel}"
+                                           VerticalOptions="Center"
+                                           InputTransparent="True" />
+                                </Grid>
+                            </Border>
+                        </VerticalStackLayout>
+
+                        <VerticalStackLayout Spacing="{StaticResource UiSpaceCompact}">
+                            <Label x:Name="NoteLabel" Style="{StaticResource FormFieldLabel}" LineBreakMode="WordWrap" />
+                            <Border Style="{StaticResource EditorContainer}">
+                                <Editor x:Name="NoteEditor" AutoSize="Disabled" />
+                            </Border>
+                        </VerticalStackLayout>
+                    </VerticalStackLayout>
+                </ScrollView>
+
+                <!-- Skip is a real answer, not a cancel: the photo is saved either way, so the footer
+                     makes that explicit and keeps both actions above the keyboard. The pair keeps a
+                     full control gap: at 10 pt the primary button's warm shadow filled the sliver and
+                     the two pills read as one glued block. -->
+                <VerticalStackLayout Grid.Row="3"
+                                     Padding="{DynamicResource PresentationActionFooterPadding}"
+                                     Spacing="{StaticResource UiSpaceTight}"
+                                     BackgroundColor="{AppThemeBinding Light={StaticResource CardSurface}, Dark={StaticResource PageBackgroundDark}}">
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="{StaticResource UiSpaceControl}">
+                        <Button x:Name="SkipButton"
+                                Style="{StaticResource ButtonSecondary}"
+                                LineBreakMode="WordWrap"
+                                Clicked="OnSkipClicked" />
+                        <Button x:Name="SaveButton"
+                                Grid.Column="1"
+                                Style="{StaticResource ButtonPrimary}"
+                                Shadow="{x:Null}"
+                                LineBreakMode="WordWrap"
+                                Clicked="OnSaveClicked" />
+                    </Grid>
+                </VerticalStackLayout>
+            </Grid>
+        </Border>
+    </Grid>
+</shared:AnimatedModalView>

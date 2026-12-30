@@ -1,0 +1,8 @@
+"NSPhotoLibraryUsageDescription" = "MuscleCuties открывает вашу медиатеку, когда вы выбираете фото профиля или прогресса.";
+"NSCameraUsageDescription" = "MuscleCuties использует камеру, чтобы считать штрихкод с упаковки. Снимок остаётся на устройстве, ищется только номер.";
+"NSHealthShareUsageDescription" = "MuscleCuties считывает шаги, активную энергию, сон и показатели пульса из Apple Health для автозаполнения чекина и расчета суточных калорий.";
+"NSHealthUpdateUsageDescription" = "MuscleCuties ничего не записывает в Apple Health, только читает то, что вы разрешили.";
+
+"NSMicrophoneUsageDescription" = "MuscleCuties включает микрофон, когда вы выбираете голосовой поиск продуктов.";
+"NSSpeechRecognitionUsageDescription" = "MuscleCuties превращает вашу речь в текст для поиска продуктов на этом устройстве. Если для языка нужно распознавание через Apple, мы сначала спросим вас.";
+"NSFaceIDUsageDescription" = "MuscleCuties использует Face ID, чтобы открыть ваши личные фото прогресса.";

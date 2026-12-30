@@ -113,7 +113,7 @@ public static class ProfileNutritionTargetsRule
     }
 
     /// <summary>The fibre target the calories and phase imply.</summary>
-    private static float FiberTarget(float calories, CyclePhase phase)
+    public static float FiberTarget(float calories, CyclePhase phase)
     {
         return RoundToNearest(MathF.Max(25f, calories / 1000f * 14f) +
                               (phase is CyclePhase.Luteal ? 3f : 0f), 1f);

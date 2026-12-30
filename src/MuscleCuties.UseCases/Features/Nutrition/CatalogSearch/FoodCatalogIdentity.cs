@@ -14,6 +14,9 @@ public static class FoodCatalogIdentity
             return $"custom:{userFoodId:N}";
         if (candidate.IsCustom)
             return $"custom-legacy:{candidate.Id.ToString(CultureInfo.InvariantCulture)}";
+        // A shared product must not carry a positive integer id: a meal would log the catalog food with that id instead.
+        if (candidate is { Id: 0, SeedCode: { } code })
+            return code;
         return $"catalog:{candidate.Id.ToString(CultureInfo.InvariantCulture)}";
     }
 }

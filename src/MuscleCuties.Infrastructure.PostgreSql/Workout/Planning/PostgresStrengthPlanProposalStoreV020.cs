@@ -16,7 +16,8 @@ public sealed class PostgresStrengthPlanProposalStoreV020(PostgresDbContext dbCo
     public async Task<StrengthPlanProposalCreatedV020> SaveAsync(Guid userId, StrengthPlanPreviewRequestV020 request,
         StrengthPlanPreviewResponseV020 preview, CancellationToken cancellationToken)
     {
-        preview = GenerationPlanV2Mapper.ForCanonicalUse(preview);
+        preview = GenerationPlanV2Mapper.ForCanonicalUse(preview,
+            await ExerciseIdentityLoader.LoadAsync(dbContext, cancellationToken).ConfigureAwait(false));
         ValidateProposalInput(userId, request, preview);
 
         return await dbContext.Database.CreateExecutionStrategy().ExecuteAsync(async () =>
@@ -43,7 +44,8 @@ public sealed class PostgresStrengthPlanProposalStoreV020(PostgresDbContext dbCo
     {
         if (dbContext.Database.CurrentTransaction is null)
             throw new InvalidOperationException("A planning transaction is required.");
-        preview = GenerationPlanV2Mapper.ForCanonicalUse(preview);
+        preview = GenerationPlanV2Mapper.ForCanonicalUse(preview,
+            await ExerciseIdentityLoader.LoadAsync(dbContext, cancellationToken).ConfigureAwait(false));
         ValidateProposalInput(userId, request, preview);
         if (!automaticOrigin && automaticStartDate is not null)
             throw new ArgumentException("A user proposal cannot specify an automatic start date.");
@@ -84,19 +86,14 @@ public sealed class PostgresStrengthPlanProposalStoreV020(PostgresDbContext dbCo
             .ToListAsync(cancellationToken).ConfigureAwait(false);
         if (preview.SourceInjuryFingerprint != PlanningInputFingerprint.Injuries(injuries))
             throw new WorkoutPlanningInputsChangedException();
-        var logs = await dbContext.WorkoutExerciseLogs.AsNoTracking()
-            .Where(row => row.UserId == userId && row.CompletedSets > 0 && row.CompletedReps > 0)
-            .Select(row => new { row.ExerciseId, row.WorkoutLogId, row.WeightKg })
-            .OrderBy(row => row.WorkoutLogId).ThenBy(row => row.ExerciseId).ThenBy(row => row.WeightKg)
-            .ToListAsync(cancellationToken).ConfigureAwait(false);
-        if (preview.SourceHistoryFingerprint != PlanningInputFingerprint.Hash(logs))
+        if (preview.SourceHistoryFingerprint != await PlanningInputFingerprint.LoadHistoryAsync(dbContext, userId, cancellationToken).ConfigureAwait(false))
             throw new WorkoutPlanningInputsChangedException();
         var planningState = await dbContext.WorkoutAccountPlanningStates.AsNoTracking()
             .SingleOrDefaultAsync(row => row.UserId == userId, cancellationToken).ConfigureAwait(false);
         if (preview.GenerationV2 is not null)
         {
             var timeZoneId = planningState?.TimeZoneId ?? "UTC";
-            var observed = await V2ObservedHistory.LoadAsync(dbContext, userId, timeZoneId, cancellationToken)
+            var observedFingerprint = await V2ObservedHistory.LoadFingerprintAsync(dbContext, userId, timeZoneId, cancellationToken)
                 .ConfigureAwait(false);
             var today = PlanningSafetyInputs.AccountToday(planningState?.TimeZoneId);
             var readinessRevision = today is { } localDate
@@ -106,7 +103,7 @@ public sealed class PostgresStrengthPlanProposalStoreV020(PostgresDbContext dbCo
                     .ConfigureAwait(false)
                 : null;
             if (string.IsNullOrWhiteSpace(preview.SourceObservedHistoryFingerprint) ||
-                preview.SourceObservedHistoryFingerprint != PlanningInputFingerprint.Hash(observed) ||
+                preview.SourceObservedHistoryFingerprint != observedFingerprint ||
                 preview.SourceReadinessRevision != readinessRevision)
                 throw new WorkoutPlanningInputsChangedException();
         }
@@ -305,11 +302,11 @@ public sealed class PostgresStrengthPlanProposalStoreV020(PostgresDbContext dbCo
                 state.SafetyRegenerationPending = true;
             if (newlyUnsafe.Length == 0 && safetyNoLongerEstablished.Length == 0 && !newlySafe && !hiitEvidenceChanged)
                 await WorkoutSessionAccountLock.RequireNoPreviewAsync(dbContext, userId, cancellationToken).ConfigureAwait(false);
-            else if ((newlyUnsafe.Length > 0 || safetyNoLongerEstablished.Length > 0 || hiitEvidenceChanged) && activePlanId is { } planId)
+            // Changed HIIT history removes no day: the start of a HIIT day reads the current history itself.
+            else if ((newlyUnsafe.Length > 0 || safetyNoLongerEstablished.Length > 0) && activePlanId is { } planId)
             {
                 var unsafeActivityIds = newlyUnsafe.Concat(safetyNoLongerEstablished).Select(item =>
                     (int)WorkoutActivityContractMapper.ToCore(item.Activity)).Distinct().ToList();
-                if (hiitEvidenceChanged) unsafeActivityIds.Add((int)WorkoutActivityType.Hiit);
                 safetyPlanChanged = await SuppressUnsafeActivitiesAsync(userId, planId, unsafeActivityIds, cancellationToken)
                     .ConfigureAwait(false);
             }
@@ -370,8 +367,7 @@ public sealed class PostgresStrengthPlanProposalStoreV020(PostgresDbContext dbCo
         if (state.TimeZoneId is null) throw new InvalidOperationException("Establish the account timezone first.");
         TimeZoneInfo zone;
         try { zone = TimeZoneInfo.FindSystemTimeZoneById(state.TimeZoneId); }
-        catch (TimeZoneNotFoundException) { throw new InvalidOperationException("Establish the account timezone first."); }
-        catch (InvalidTimeZoneException) { throw new InvalidOperationException("Establish the account timezone first."); }
+        catch (Exception ex) when (ex is TimeZoneNotFoundException or InvalidTimeZoneException) { throw new InvalidOperationException("Establish the account timezone first."); }
         var today = WorkoutAccountCalendarRule.LocalDate(DateTimeOffset.UtcNow, zone);
         var days = await dbContext.WorkoutDays.Where(day => day.UserId == userId && day.WorkoutPlanId == planId &&
                 (day.Date >= today || dbContext.WorkoutSessionLogs.Any(session => session.UserId == userId &&
@@ -382,7 +378,7 @@ public sealed class PostgresStrengthPlanProposalStoreV020(PostgresDbContext dbCo
                     credit.SourceWorkoutLogId != null && dbContext.WorkoutLogs.Any(log =>
                         log.UserId == userId && log.Id == credit.SourceWorkoutLogId && log.WorkoutDayId == day.Id)) &&
                 !dbContext.WorkoutSessionLogs.Any(session => session.UserId == userId &&
-                    session.PlannedWorkoutDayId == day.Id && session.CompletedAt != null))
+                    !session.IsDeleted && session.PlannedWorkoutDayId == day.Id && session.CompletedAt != null))
             .ToListAsync(cancellationToken).ConfigureAwait(false);
         var changed = days.Any(day => !day.IsRemovedBySafety);
         foreach (var day in days)

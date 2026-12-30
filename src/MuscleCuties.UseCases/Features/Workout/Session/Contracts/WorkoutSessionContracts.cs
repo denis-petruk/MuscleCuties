@@ -57,12 +57,14 @@ public sealed record SwapWorkoutExerciseRequest(
     bool SavePreference);
 
 /// <summary>An alternative the client may offer: eligible by pattern, equipment and restrictions.</summary>
+/// <remarks><c>ExerciseId</c> is the planner definition id that a swap sends back. <c>PublicExerciseId</c> is the catalog id used for the picture only.</remarks>
 public sealed record WorkoutSwapCandidateDto(
     int ExerciseId,
     string Name,
     string MuscleMatch,
     string Equipment,
-    string PrimaryMuscles);
+    string PrimaryMuscles,
+    int? PublicExerciseId = null);
 
 /// <summary>Her note on a movement, saved against the prescribed row.</summary>
 public sealed record SaveWorkoutMovementNoteRequest(int WorkoutDayExerciseId, string? Notes);
@@ -100,6 +102,12 @@ public sealed record WorkoutExerciseDetailDto(
     bool IsLogged,
     IReadOnlyList<WorkoutSetDetailDto> Sets)
 {
+    /// <summary>Catalog labels; absent when the movement has no verified entry.</summary>
+    public string? InspectionMuscle { get; init; }
+    public string? InspectionEquipment { get; init; }
+    /// <summary>Only the server may attest progression from comparable recorded sets.</summary>
+    public bool InspectionHasComparableProgression { get; init; }
+
     /// <summary>Working sets prescribed, excluding warm-ups.</summary>
     public int PlannedSets { get; init; }
     /// <summary>Warm-up sets prescribed, which never count as volume.</summary>
@@ -146,6 +154,16 @@ public sealed record WorkoutExerciseDetailDto(
     public string RecommendationText { get; init; } = string.Empty;
     /// <summary>The recommendation's stable code, which the client may style differently.</summary>
     public string RecommendationCode { get; init; } = string.Empty;
+    /// <summary>The number of working sets the recommendation proposes, when one applies.</summary>
+    public int? RecommendationSets { get; init; }
+    /// <summary>Working sets before the response policy set change, for display.</summary>
+    public int? RecommendationBeforeSets { get; init; }
+    /// <summary>Working sets after the response policy set change, for display.</summary>
+    public int? RecommendationAfterSets { get; init; }
+    /// <summary>Policy effort target in reps left in reserve.</summary>
+    public int? RecommendationTargetRir { get; init; }
+    /// <summary>Policy upper effort bound in reps left in reserve.</summary>
+    public int? RecommendationMaxRir { get; init; }
     /// <summary>The load the recommendation proposes, in kilograms.</summary>
     public decimal? RecommendationLoadKg { get; init; }
     /// <summary>Her own note on this movement.</summary>
@@ -215,7 +233,15 @@ public sealed record WorkoutActivityDetailDto(
 }
 
 /// <summary>Why today's dose was adjusted, ordered by how firmly the evidence supports it.</summary>
-public enum WorkoutDoseAdjustmentReason { DailyReadiness, ProvisionalPhaseFeeling, RepeatedPhasePattern, SafetyReview }
+public enum WorkoutDoseAdjustmentReason
+{
+    DailyReadiness,
+    ProvisionalPhaseFeeling,
+    RepeatedPhasePattern,
+    SafetyReview,
+    ReturnAfterAbsence,
+    RecoveryReduction
+}
 /// <summary>How strong that evidence was, which the client shows next to the reason.</summary>
 public enum WorkoutDoseAdjustmentConfidence { Provisional, Repeated, Current }
 
@@ -245,4 +271,23 @@ public sealed record WorkoutSessionDetailDto(
     public WorkoutDoseAdjustmentConfidence? DoseAdjustmentConfidence { get; init; }
     /// <summary>The policy version that produced the adjustment, so a support report can date it.</summary>
     public string? DoseAdjustmentPolicyVersion { get; init; }
+    /// <summary>The full explanation code for the adjustment, when the response policy produced it.</summary>
+    public string? DoseAdjustmentExplanationCode { get; init; }
+    /// <summary>Working sets before the session-level dose adjustment, for display.</summary>
+    public int? DoseAdjustmentBeforeWorkingSets { get; init; }
+    /// <summary>Working sets after the session-level dose adjustment, for display.</summary>
+    public int? DoseAdjustmentAfterWorkingSets { get; init; }
+}
+
+/// <summary>A swap the server refused and did not apply. <see cref="Code"/> is the server's typed reason.</summary>
+public sealed class WorkoutSwapRefusedException(string code) : InvalidOperationException(code)
+{
+    /// <summary>The server reason when an exercise with a logged set in the open session cannot be swapped.</summary>
+    public const string AfterLoggedSetCode = "SwapAfterLoggedSet";
+
+    /// <summary>The reason when the workout has an edited prescription, so the exercise cannot be swapped now.</summary>
+    public const string AfterOccurrenceEditCode = "SwapAfterOccurrenceEdit";
+
+    /// <summary>The server's typed refusal reason.</summary>
+    public string Code { get; } = code;
 }

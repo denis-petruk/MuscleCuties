@@ -3,13 +3,17 @@ namespace MuscleCuties.Core.Domain.Workout;
 /// <summary>The sets and reps of one exercise, which the minute estimate is computed from.</summary>
 public readonly record struct WorkoutExerciseDose(int Sets, int Reps);
 
-/// <summary>Estimates a session's minutes from its dose and rest, so the week's time budget is respected.</summary>
+/// <summary>Session duration estimates and the minutes shown for completed workouts.</summary>
 public static class WorkoutDurationRule
 {
     private const int DefaultMinutes = 45;
     private const int MaximumMinutes = 240;
     private const int WarmupSeconds = 12 * 60;
     private const int TransitionSeconds = 3 * 60;
+
+    /// <summary>Archive minutes, ties to even. Null means unrecorded; zero means positive time under one rounded minute.</summary>
+    public static int? CompletedDisplayMinutes(int totalSeconds) =>
+        totalSeconds > 0 ? (int)Math.Round(totalSeconds / 60d, MidpointRounding.ToEven) : null;
 
     /// <summary>Estimates the session length including the rest between sets.</summary>
     public static int EstimateStrengthMinutes(IReadOnlyList<WorkoutExerciseDose>? doses)

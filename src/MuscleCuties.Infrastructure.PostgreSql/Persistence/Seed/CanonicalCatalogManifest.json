@@ -922,15 +922,15 @@
       "rows": [
         {
           "seedCode": "urn:musclecuties:seed:v1:13beb208-be92-4686-9ace-babebc89f014",
-          "sourceKey": "BuildStarterFoodItems:Food(name=Carrot, raw)",
+          "sourceKey": "BuildStarterFoodItems:Food(name=Carrot, raw);fdcId=170393",
           "sourceName": "Carrot, raw",
-          "fdcId": null
+          "fdcId": 170393
         },
         {
           "seedCode": "urn:musclecuties:seed:v1:4230f26c-907e-4dd6-853e-6c59323b6045",
-          "sourceKey": "BuildStarterFoodItems:Food(name=Olive oil);fdcId=172187",
+          "sourceKey": "BuildStarterFoodItems:Food(name=Olive oil);fdcId=171413",
           "sourceName": "Olive oil",
-          "fdcId": 172187
+          "fdcId": 171413
         },
         {
           "seedCode": "urn:musclecuties:seed:v1:93f9c92a-bc4d-47fc-9c1b-feb5fd2b5622",
@@ -946,87 +946,87 @@
         },
         {
           "seedCode": "urn:musclecuties:seed:v1:a7e826d7-997f-4f3c-b083-191294bc1a99",
-          "sourceKey": "BuildStarterFoodItems:Food(name=Eggs, whole, raw);fdcId=174161",
+          "sourceKey": "BuildStarterFoodItems:Food(name=Eggs, whole, raw);fdcId=171287",
           "sourceName": "Eggs, whole, raw",
-          "fdcId": 174161
+          "fdcId": 171287
         },
         {
           "seedCode": "urn:musclecuties:seed:v1:1ed4c935-041a-4c46-ba51-a04f6bcfe0c3",
-          "sourceKey": "BuildStarterFoodItems:Food(name=Chicken breast, raw);fdcId=331960",
+          "sourceKey": "BuildStarterFoodItems:Food(name=Chicken breast, raw);fdcId=171077",
           "sourceName": "Chicken breast, raw",
-          "fdcId": 331960
+          "fdcId": 171077
         },
         {
           "seedCode": "urn:musclecuties:seed:v1:9cf0d559-2064-4110-84ea-c43614dfc532",
-          "sourceKey": "BuildStarterFoodItems:Food(name=Spinach, raw);fdcId=173428",
+          "sourceKey": "BuildStarterFoodItems:Food(name=Spinach, raw);fdcId=168462",
           "sourceName": "Spinach, raw",
-          "fdcId": 173428
+          "fdcId": 168462
         },
         {
           "seedCode": "urn:musclecuties:seed:v1:a8af2ea8-5414-4314-81b2-e2a780ab6bf2",
-          "sourceKey": "BuildStarterFoodItems:Food(name=Cannellini beans, cooked)",
+          "sourceKey": "BuildStarterFoodItems:Food(name=Cannellini beans, cooked);fdcId=175203",
           "sourceName": "Cannellini beans, cooked",
-          "fdcId": null
+          "fdcId": 175203
         },
         {
           "seedCode": "urn:musclecuties:seed:v1:65301017-3f0e-4801-93b1-b8bc7c93b1fa",
-          "sourceKey": "BuildStarterFoodItems:Food(name=Black beans, cooked)",
+          "sourceKey": "BuildStarterFoodItems:Food(name=Black beans, cooked);fdcId=173735",
           "sourceName": "Black beans, cooked",
-          "fdcId": null
+          "fdcId": 173735
         },
         {
           "seedCode": "urn:musclecuties:seed:v1:7bbb7bbb-b5ac-422e-a558-50cf6563e592",
-          "sourceKey": "BuildStarterFoodItems:Food(name=Chickpeas, cooked)",
+          "sourceKey": "BuildStarterFoodItems:Food(name=Chickpeas, cooked);fdcId=173757",
           "sourceName": "Chickpeas, cooked",
-          "fdcId": null
+          "fdcId": 173757
         },
         {
           "seedCode": "urn:musclecuties:seed:v1:6cf21d8e-f3dc-4ece-84bc-8359cdb48d0b",
-          "sourceKey": "BuildStarterFoodItems:Food(name=Lentils, cooked)",
+          "sourceKey": "BuildStarterFoodItems:Food(name=Lentils, cooked);fdcId=172421",
           "sourceName": "Lentils, cooked",
-          "fdcId": null
+          "fdcId": 172421
         },
         {
           "seedCode": "urn:musclecuties:seed:v1:175a2926-dc28-42ee-9e25-f66321260e5a",
-          "sourceKey": "BuildStarterFoodItems:Food(name=Quinoa, cooked)",
+          "sourceKey": "BuildStarterFoodItems:Food(name=Quinoa, cooked);fdcId=168917",
           "sourceName": "Quinoa, cooked",
-          "fdcId": null
+          "fdcId": 168917
         },
         {
           "seedCode": "urn:musclecuties:seed:v1:387f6576-d08e-49ee-acb1-692cd0c53ddc",
-          "sourceKey": "BuildStarterFoodItems:Food(name=Marinara sauce)",
+          "sourceKey": "BuildStarterFoodItems:Food(name=Marinara sauce);fdcId=171192",
           "sourceName": "Marinara sauce",
-          "fdcId": null
+          "fdcId": 171192
         },
         {
           "seedCode": "urn:musclecuties:seed:v1:b40bc559-96ab-4ff0-90e9-c4ef81dabbce",
-          "sourceKey": "BuildStarterFoodItems:Food(name=Tomato paste)",
+          "sourceKey": "BuildStarterFoodItems:Food(name=Tomato paste);fdcId=170459",
           "sourceName": "Tomato paste",
-          "fdcId": null
+          "fdcId": 170459
         },
         {
           "seedCode": "urn:musclecuties:seed:v1:a0ebd7cd-ad4a-4b7f-88b6-634dca9ceac4",
-          "sourceKey": "BuildStarterFoodItems:Food(name=Mozzarella cheese, part-skim)",
+          "sourceKey": "BuildStarterFoodItems:Food(name=Mozzarella cheese, part-skim);fdcId=170847",
           "sourceName": "Mozzarella cheese, part-skim",
-          "fdcId": null
+          "fdcId": 170847
         },
         {
           "seedCode": "urn:musclecuties:seed:v1:91fac2ba-c67b-44c4-bfc3-dd881bd9e773",
-          "sourceKey": "BuildStarterFoodItems:Food(name=Parmesan cheese)",
+          "sourceKey": "BuildStarterFoodItems:Food(name=Parmesan cheese);fdcId=170848",
           "sourceName": "Parmesan cheese",
-          "fdcId": null
+          "fdcId": 170848
         },
         {
           "seedCode": "urn:musclecuties:seed:v1:704007a4-7fb5-4f8b-ad2a-fe6b45386d2a",
-          "sourceKey": "BuildStarterFoodItems:Food(name=Turkey pepperoni)",
+          "sourceKey": "BuildStarterFoodItems:Food(name=Turkey pepperoni);fdcId=174593",
           "sourceName": "Turkey pepperoni",
-          "fdcId": null
+          "fdcId": 174593
         },
         {
           "seedCode": "urn:musclecuties:seed:v1:d6b5529b-7ec1-4b9b-8cca-994bbe3f0200",
-          "sourceKey": "BuildStarterFoodItems:Food(name=Firm tofu, calcium-set)",
+          "sourceKey": "BuildStarterFoodItems:Food(name=Firm tofu, calcium-set);fdcId=172475",
           "sourceName": "Firm tofu, calcium-set",
-          "fdcId": null
+          "fdcId": 172475
         },
         {
           "seedCode": "urn:musclecuties:seed:v1:4e2aba62-9e7d-4830-b2b9-7d0f5b8f60fd",
@@ -1036,267 +1036,267 @@
         },
         {
           "seedCode": "urn:musclecuties:seed:v1:960428bc-4469-445e-8858-403ee050e7ed",
-          "sourceKey": "BuildStarterFoodItems:Food(name=Red bell pepper, raw)",
+          "sourceKey": "BuildStarterFoodItems:Food(name=Red bell pepper, raw);fdcId=170108",
           "sourceName": "Red bell pepper, raw",
-          "fdcId": null
+          "fdcId": 170108
         },
         {
           "seedCode": "urn:musclecuties:seed:v1:43d1746e-a1cb-495f-9355-480b7abb8f1c",
-          "sourceKey": "BuildStarterFoodItems:Food(name=Kale, raw)",
+          "sourceKey": "BuildStarterFoodItems:Food(name=Kale, raw);fdcId=168421",
           "sourceName": "Kale, raw",
-          "fdcId": null
+          "fdcId": 168421
         },
         {
           "seedCode": "urn:musclecuties:seed:v1:6e855b39-a762-474e-88eb-7d16369884b4",
-          "sourceKey": "BuildStarterFoodItems:Food(name=Sweet potato, baked)",
+          "sourceKey": "BuildStarterFoodItems:Food(name=Sweet potato, baked);fdcId=168483",
           "sourceName": "Sweet potato, baked",
-          "fdcId": null
+          "fdcId": 168483
         },
         {
           "seedCode": "urn:musclecuties:seed:v1:320875bd-bf94-468d-b667-7f022ae56b02",
-          "sourceKey": "BuildStarterFoodItems:Food(name=Avocado, raw)",
+          "sourceKey": "BuildStarterFoodItems:Food(name=Avocado, raw);fdcId=171705",
           "sourceName": "Avocado, raw",
-          "fdcId": null
+          "fdcId": 171705
         },
         {
           "seedCode": "urn:musclecuties:seed:v1:7cb28fd6-5aa1-4e50-a21e-bed96bc6882a",
-          "sourceKey": "BuildStarterFoodItems:Food(name=Greek yogurt, plain nonfat)",
+          "sourceKey": "BuildStarterFoodItems:Food(name=Greek yogurt, plain nonfat);fdcId=330137",
           "sourceName": "Greek yogurt, plain nonfat",
-          "fdcId": null
+          "fdcId": 330137
         },
         {
           "seedCode": "urn:musclecuties:seed:v1:654d9db4-07f9-4004-9435-9fd3ee2be3f6",
-          "sourceKey": "BuildStarterFoodItems:Food(name=Cottage cheese, low-fat)",
+          "sourceKey": "BuildStarterFoodItems:Food(name=Cottage cheese, low-fat);fdcId=172182",
           "sourceName": "Cottage cheese, low-fat",
-          "fdcId": null
+          "fdcId": 172182
         },
         {
           "seedCode": "urn:musclecuties:seed:v1:ab51e88a-f29d-4ad1-bfff-27b6314b9e73",
-          "sourceKey": "BuildStarterFoodItems:Food(name=Blueberries, raw)",
+          "sourceKey": "BuildStarterFoodItems:Food(name=Blueberries, raw);fdcId=171711",
           "sourceName": "Blueberries, raw",
-          "fdcId": null
+          "fdcId": 171711
         },
         {
           "seedCode": "urn:musclecuties:seed:v1:267fc209-f4a8-457a-967a-adea6eb4318f",
-          "sourceKey": "BuildStarterFoodItems:Food(name=Pumpkin seeds)",
+          "sourceKey": "BuildStarterFoodItems:Food(name=Pumpkin seeds);fdcId=170556",
           "sourceName": "Pumpkin seeds",
-          "fdcId": null
+          "fdcId": 170556
         },
         {
           "seedCode": "urn:musclecuties:seed:v1:f7d86f48-cd1f-4eb2-b806-6062fad8938a",
-          "sourceKey": "BuildStarterFoodItems:Food(name=Salmon, cooked)",
+          "sourceKey": "BuildStarterFoodItems:Food(name=Salmon, cooked);fdcId=175168",
           "sourceName": "Salmon, cooked",
-          "fdcId": null
+          "fdcId": 175168
         },
         {
           "seedCode": "urn:musclecuties:seed:v1:82b6d47f-5571-4b1c-a5fc-8ef5a96a874f",
-          "sourceKey": "BuildStarterFoodItems:Food(name=Tuna, canned in water)",
+          "sourceKey": "BuildStarterFoodItems:Food(name=Tuna, canned in water);fdcId=334194",
           "sourceName": "Tuna, canned in water",
-          "fdcId": null
+          "fdcId": 334194
         },
         {
           "seedCode": "urn:musclecuties:seed:v1:d98e925f-edf4-468b-92b9-278984145064",
-          "sourceKey": "BuildStarterFoodItems:Food(name=Hummus)",
+          "sourceKey": "BuildStarterFoodItems:Food(name=Hummus);fdcId=174289",
           "sourceName": "Hummus",
-          "fdcId": null
+          "fdcId": 174289
         },
         {
           "seedCode": "urn:musclecuties:seed:v1:0d142e9f-69ee-4a20-9315-594dacf90ed8",
-          "sourceKey": "BuildStarterFoodItems:Food(name=Chia seeds)",
+          "sourceKey": "BuildStarterFoodItems:Food(name=Chia seeds);fdcId=170554",
           "sourceName": "Chia seeds",
-          "fdcId": null
+          "fdcId": 170554
         },
         {
           "seedCode": "urn:musclecuties:seed:v1:eb57c10c-1db3-406b-86fe-bf554e7b653b",
-          "sourceKey": "BuildStarterFoodItems:Food(name=Fortified soy milk, unsweetened)",
+          "sourceKey": "BuildStarterFoodItems:Food(name=Fortified soy milk, unsweetened);fdcId=175215",
           "sourceName": "Fortified soy milk, unsweetened",
-          "fdcId": null
+          "fdcId": 175215
         },
         {
           "seedCode": "urn:musclecuties:seed:v1:aa27bdf9-47ca-4dea-b75d-441e2a9047a3",
-          "sourceKey": "BuildStarterFoodItems:Food(name=White potato, baked)",
+          "sourceKey": "BuildStarterFoodItems:Food(name=White potato, baked);fdcId=170434",
           "sourceName": "White potato, baked",
-          "fdcId": null
+          "fdcId": 170434
         },
         {
           "seedCode": "urn:musclecuties:seed:v1:86f87bf4-eab3-4331-903c-fc70e77a48f4",
-          "sourceKey": "BuildStarterFoodItems:Food(name=Whole wheat bread)",
+          "sourceKey": "BuildStarterFoodItems:Food(name=Whole wheat bread);fdcId=172688",
           "sourceName": "Whole wheat bread",
-          "fdcId": null
+          "fdcId": 172688
         },
         {
           "seedCode": "urn:musclecuties:seed:v1:55b0cc42-6876-4f00-8ff0-d7bd53b269ee",
-          "sourceKey": "BuildStarterFoodItems:Food(name=Flour tortilla, whole wheat)",
+          "sourceKey": "BuildStarterFoodItems:Food(name=Flour tortilla, whole wheat);fdcId=174081",
           "sourceName": "Flour tortilla, whole wheat",
-          "fdcId": null
+          "fdcId": 174081
         },
         {
           "seedCode": "urn:musclecuties:seed:v1:151986ec-e325-498b-8e6d-9806e6e724f2",
-          "sourceKey": "BuildStarterFoodItems:Food(name=Hamburger bun, whole wheat)",
+          "sourceKey": "BuildStarterFoodItems:Food(name=Hamburger bun, whole wheat);fdcId=174090",
           "sourceName": "Hamburger bun, whole wheat",
-          "fdcId": null
+          "fdcId": 174090
         },
         {
           "seedCode": "urn:musclecuties:seed:v1:b19c54d8-3a06-4e66-97f1-d95172aea6a2",
-          "sourceKey": "BuildStarterFoodItems:Food(name=Pinto beans, cooked)",
+          "sourceKey": "BuildStarterFoodItems:Food(name=Pinto beans, cooked);fdcId=175200",
           "sourceName": "Pinto beans, cooked",
-          "fdcId": null
+          "fdcId": 175200
         },
         {
           "seedCode": "urn:musclecuties:seed:v1:d348ddc0-a066-4e57-9508-dfe33e5d20f0",
-          "sourceKey": "BuildStarterFoodItems:Food(name=Brown rice, cooked)",
+          "sourceKey": "BuildStarterFoodItems:Food(name=Brown rice, cooked);fdcId=169704",
           "sourceName": "Brown rice, cooked",
-          "fdcId": null
+          "fdcId": 169704
         },
         {
           "seedCode": "urn:musclecuties:seed:v1:3edc5a43-5cfd-4e5a-a5cb-9f8cf1810a8c",
-          "sourceKey": "BuildStarterFoodItems:Food(name=Turkey ham, sliced)",
+          "sourceKey": "BuildStarterFoodItems:Food(name=Turkey ham, sliced);fdcId=168092",
           "sourceName": "Turkey ham, sliced",
-          "fdcId": null
+          "fdcId": 168092
         },
         {
           "seedCode": "urn:musclecuties:seed:v1:95dd65e6-9ba7-42f2-8bd0-4daabc447001",
-          "sourceKey": "BuildStarterFoodItems:Food(name=Turkey sausage)",
+          "sourceKey": "BuildStarterFoodItems:Food(name=Turkey sausage);fdcId=173871",
           "sourceName": "Turkey sausage",
-          "fdcId": null
+          "fdcId": 173871
         },
         {
           "seedCode": "urn:musclecuties:seed:v1:25893a74-41e8-4011-b535-b43c52ad75a3",
-          "sourceKey": "BuildStarterFoodItems:Food(name=Ground turkey, raw)",
+          "sourceKey": "BuildStarterFoodItems:Food(name=Ground turkey, raw);fdcId=171505",
           "sourceName": "Ground turkey, raw",
-          "fdcId": null
+          "fdcId": 171505
         },
         {
           "seedCode": "urn:musclecuties:seed:v1:b2cd1ac6-dc7c-4428-8842-eab46580b3a5",
-          "sourceKey": "BuildStarterFoodItems:Food(name=Ground beef, 90% lean)",
+          "sourceKey": "BuildStarterFoodItems:Food(name=Ground beef, 90% lean);fdcId=174030",
           "sourceName": "Ground beef, 90% lean",
-          "fdcId": null
+          "fdcId": 174030
         },
         {
           "seedCode": "urn:musclecuties:seed:v1:428a4296-b6b4-4345-a0ba-bc5d36d8835a",
-          "sourceKey": "BuildStarterFoodItems:Food(name=Ground chicken, raw)",
+          "sourceKey": "BuildStarterFoodItems:Food(name=Ground chicken, raw);fdcId=171116",
           "sourceName": "Ground chicken, raw",
-          "fdcId": null
+          "fdcId": 171116
         },
         {
           "seedCode": "urn:musclecuties:seed:v1:60941ad8-f714-4879-a865-32e0e409549a",
-          "sourceKey": "BuildStarterFoodItems:Food(name=Lettuce, romaine)",
+          "sourceKey": "BuildStarterFoodItems:Food(name=Lettuce, romaine);fdcId=169247",
           "sourceName": "Lettuce, romaine",
-          "fdcId": null
+          "fdcId": 169247
         },
         {
           "seedCode": "urn:musclecuties:seed:v1:70001df4-c692-4ae1-8a4c-4d28ef9312c9",
-          "sourceKey": "BuildStarterFoodItems:Food(name=Onion, raw)",
+          "sourceKey": "BuildStarterFoodItems:Food(name=Onion, raw);fdcId=170000",
           "sourceName": "Onion, raw",
-          "fdcId": null
+          "fdcId": 170000
         },
         {
           "seedCode": "urn:musclecuties:seed:v1:46c23102-ab19-47ea-8a94-0d9e4f3023eb",
-          "sourceKey": "BuildStarterFoodItems:Food(name=Tomato, raw)",
+          "sourceKey": "BuildStarterFoodItems:Food(name=Tomato, raw);fdcId=170457",
           "sourceName": "Tomato, raw",
-          "fdcId": null
+          "fdcId": 170457
         },
         {
           "seedCode": "urn:musclecuties:seed:v1:1e5697d3-9401-4e33-bb32-421cb7a54ee8",
-          "sourceKey": "BuildStarterFoodItems:Food(name=Strawberries, raw)",
+          "sourceKey": "BuildStarterFoodItems:Food(name=Strawberries, raw);fdcId=167762",
           "sourceName": "Strawberries, raw",
-          "fdcId": null
+          "fdcId": 167762
         },
         {
           "seedCode": "urn:musclecuties:seed:v1:b9b0f408-04d2-4dee-bac8-a25672f1c945",
-          "sourceKey": "BuildStarterFoodItems:Food(name=Raspberries, raw)",
+          "sourceKey": "BuildStarterFoodItems:Food(name=Raspberries, raw);fdcId=167755",
           "sourceName": "Raspberries, raw",
-          "fdcId": null
+          "fdcId": 167755
         },
         {
           "seedCode": "urn:musclecuties:seed:v1:a3a6d650-fbc8-4d93-b08a-730fecadb1d1",
-          "sourceKey": "BuildStarterFoodItems:Food(name=Banana, raw)",
+          "sourceKey": "BuildStarterFoodItems:Food(name=Banana, raw);fdcId=173944",
           "sourceName": "Banana, raw",
-          "fdcId": null
+          "fdcId": 173944
         },
         {
           "seedCode": "urn:musclecuties:seed:v1:a1cb51b9-30ff-4953-9e19-4caa72abdca1",
-          "sourceKey": "BuildStarterFoodItems:Food(name=Crushed tomatoes, canned)",
+          "sourceKey": "BuildStarterFoodItems:Food(name=Crushed tomatoes, canned);fdcId=170501",
           "sourceName": "Crushed tomatoes, canned",
-          "fdcId": null
+          "fdcId": 170501
         },
         {
           "seedCode": "urn:musclecuties:seed:v1:4dcbf919-f8ce-48ba-9582-e754a4d275c4",
-          "sourceKey": "BuildStarterFoodItems:Food(name=Sriracha sauce)",
+          "sourceKey": "BuildStarterFoodItems:Food(name=Sriracha sauce);fdcId=171186",
           "sourceName": "Sriracha sauce",
-          "fdcId": null
+          "fdcId": 171186
         },
         {
           "seedCode": "urn:musclecuties:seed:v1:30c4ad65-abc5-4038-81aa-37c9c8ce6705",
-          "sourceKey": "BuildStarterFoodItems:Food(name=Sour cream, reduced fat)",
+          "sourceKey": "BuildStarterFoodItems:Food(name=Sour cream, reduced fat);fdcId=173442",
           "sourceName": "Sour cream, reduced fat",
-          "fdcId": null
+          "fdcId": 173442
         },
         {
           "seedCode": "urn:musclecuties:seed:v1:58ba3d4c-32e2-4fa9-90e2-407da188872a",
-          "sourceKey": "BuildStarterFoodItems:Food(name=Yellow mustard)",
+          "sourceKey": "BuildStarterFoodItems:Food(name=Yellow mustard);fdcId=172234",
           "sourceName": "Yellow mustard",
-          "fdcId": null
+          "fdcId": 172234
         },
         {
           "seedCode": "urn:musclecuties:seed:v1:367d1f83-dfdb-4512-ba44-8dd059186c67",
-          "sourceKey": "BuildStarterFoodItems:Food(name=Ketchup, zero sugar)",
+          "sourceKey": "BuildStarterFoodItems:Food(name=Ketchup, zero sugar);fdcId=168556",
           "sourceName": "Ketchup, zero sugar",
-          "fdcId": null
+          "fdcId": 168556
         },
         {
           "seedCode": "urn:musclecuties:seed:v1:e9a30a11-11c7-4434-bce2-efc008c92ed7",
-          "sourceKey": "BuildStarterFoodItems:Food(name=Hot sauce, generic)",
+          "sourceKey": "BuildStarterFoodItems:Food(name=Hot sauce, generic);fdcId=174527",
           "sourceName": "Hot sauce, generic",
-          "fdcId": null
+          "fdcId": 174527
         },
         {
           "seedCode": "urn:musclecuties:seed:v1:7b455f18-8758-4045-b842-f80210e9b0c2",
-          "sourceKey": "BuildStarterFoodItems:Food(name=Greek yogurt, plain 2%)",
+          "sourceKey": "BuildStarterFoodItems:Food(name=Greek yogurt, plain 2%);fdcId=170903",
           "sourceName": "Greek yogurt, plain 2%",
-          "fdcId": null
+          "fdcId": 170903
         },
         {
           "seedCode": "urn:musclecuties:seed:v1:2d8dfda3-7eb4-4191-87df-f9e79c95121c",
-          "sourceKey": "BuildStarterFoodItems:Food(name=Apple cider vinegar)",
+          "sourceKey": "BuildStarterFoodItems:Food(name=Apple cider vinegar);fdcId=173469",
           "sourceName": "Apple cider vinegar",
-          "fdcId": null
+          "fdcId": 173469
         },
         {
           "seedCode": "urn:musclecuties:seed:v1:5ee2a840-3a64-4e54-98af-ecdb6d79f4fc",
-          "sourceKey": "BuildStarterFoodItems:Food(name=White vinegar, distilled)",
+          "sourceKey": "BuildStarterFoodItems:Food(name=White vinegar, distilled);fdcId=172237",
           "sourceName": "White vinegar, distilled",
-          "fdcId": null
+          "fdcId": 172237
         },
         {
           "seedCode": "urn:musclecuties:seed:v1:7721bdf8-f962-46bc-a7f8-86b3e44fd9d1",
-          "sourceKey": "BuildStarterFoodItems:Food(name=Salsa, no sugar added)",
+          "sourceKey": "BuildStarterFoodItems:Food(name=Salsa, no sugar added);fdcId=174524",
           "sourceName": "Salsa, no sugar added",
-          "fdcId": null
+          "fdcId": 174524
         },
         {
           "seedCode": "urn:musclecuties:seed:v1:43313937-eed2-4c02-9d9f-91be60ba92f1",
-          "sourceKey": "BuildStarterFoodItems:Food(name=Honey)",
+          "sourceKey": "BuildStarterFoodItems:Food(name=Honey);fdcId=169640",
           "sourceName": "Honey",
-          "fdcId": null
+          "fdcId": 169640
         },
         {
           "seedCode": "urn:musclecuties:seed:v1:7d2d7d38-7dee-416e-b07d-4a60796ff3db",
-          "sourceKey": "BuildStarterFoodItems:Food(name=Peanut butter, natural)",
+          "sourceKey": "BuildStarterFoodItems:Food(name=Peanut butter, natural);fdcId=172470",
           "sourceName": "Peanut butter, natural",
-          "fdcId": null
+          "fdcId": 172470
         },
         {
           "seedCode": "urn:musclecuties:seed:v1:cbcbc046-08e7-4846-ba67-cd5975537ab6",
-          "sourceKey": "BuildStarterFoodItems:Food(name=Dark chocolate, 70%)",
+          "sourceKey": "BuildStarterFoodItems:Food(name=Dark chocolate, 70%);fdcId=170273",
           "sourceName": "Dark chocolate, 70%",
-          "fdcId": null
+          "fdcId": 170273
         },
         {
           "seedCode": "urn:musclecuties:seed:v1:58ca469a-d880-46b9-ba69-9e8c5e1b33db",
-          "sourceKey": "BuildStarterFoodItems:Food(name=Maple syrup)",
+          "sourceKey": "BuildStarterFoodItems:Food(name=Maple syrup);fdcId=169661",
           "sourceName": "Maple syrup",
-          "fdcId": null
+          "fdcId": 169661
         }
       ]
     },
@@ -5693,8 +5693,8 @@
           "eligibleForHiBlock": false,
           "unilateralDoublesTime": false,
           "isBodyweight": false,
-          "contraindications": 0,
-          "preferredFor": 103,
+          "contraindications": 2,
+          "preferredFor": 101,
           "supineOrProne": 0,
           "valsalvaDemand": 0,
           "substituteGroupId": null
@@ -5714,8 +5714,8 @@
           "eligibleForHiBlock": false,
           "unilateralDoublesTime": false,
           "isBodyweight": false,
-          "contraindications": 0,
-          "preferredFor": 103,
+          "contraindications": 2,
+          "preferredFor": 101,
           "supineOrProne": 2,
           "valsalvaDemand": 0,
           "substituteGroupId": null

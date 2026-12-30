@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Text.Json;
 
 namespace MuscleCuties.Core.Domain.Workout;
@@ -12,9 +13,11 @@ public static class ExcludedExerciseIds
     /// <summary>Reads the stored exclusion list, returning an empty set for missing or malformed JSON rather than throwing.</summary>
     public static HashSet<int> Parse(string? json)
     {
+        if (string.IsNullOrWhiteSpace(json))
+            return new HashSet<int>();
         try
         {
-            using var document = JsonDocument.Parse(string.IsNullOrWhiteSpace(json) ? "[]" : json);
+            using var document = JsonDocument.Parse(json);
             if (document.RootElement.ValueKind != JsonValueKind.Array)
                 return new HashSet<int>();
             return document.RootElement.EnumerateArray()
@@ -25,6 +28,7 @@ public static class ExcludedExerciseIds
         }
         catch (JsonException)
         {
+            Trace.WriteLine("[ExcludedExerciseIds] Malformed excluded-exercise JSON; returning empty set.");
             return new HashSet<int>();
         }
     }

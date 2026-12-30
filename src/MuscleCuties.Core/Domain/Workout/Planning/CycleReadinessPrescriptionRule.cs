@@ -21,7 +21,7 @@ public sealed record CycleReadinessPrescriptionInput(
     PhaseReviewProvenance PhaseProvenance,
     PhaseBaseline? ProvisionalPhaseFeeling,
     CheckInScoreResult? TodayCheckIn,
-    bool HasNewPainOrSafetyConcern,
+    bool HasNewPain,
     IReadOnlyList<CycleReadinessExercise> Exercises,
     IReadOnlyList<CycleReadinessPatternObservation>? PatternObservations = null,
     DateOnly? EvaluationDate = null,
@@ -45,14 +45,13 @@ public sealed record CycleReadinessPrescriptionDecision(
 /// a repeated pattern. Repeated low readiness requires trusted completed workouts across
 /// distinct cycles and check-ins. Current evidence is never counted twice.
 /// <para>
-/// Precedence is part of the contract: invalid input and safety concerns withhold the session first,
-/// then a missing or incomplete approval withholds the adjustment, and only then is evidence used.
-/// Safety therefore never reports a policy gap, and a policy gap never masks a safety stop.
+/// Precedence is part of the contract: invalid input is reported first, then a missing or incomplete approval
+/// withholds the adjustment, and only then is evidence used. Pain in a check-in names no area, so it eases the day
+/// like a symptom (owner decision 2026-12-22): it never withholds the session. A named injury leaves out its exercises.
 /// </para>
 /// <para>
-/// The readiness signal is the soreness-free <see cref="TodayCheckInScoreRule"/> 0.4 arithmetic
-/// (ratified amendment A-8, 2026-11-15), so a check-in that differs only in ordinary muscle soreness
-/// cannot change this decision; short sleep and routine symptoms remain independent signals.
+/// The readiness signal is the <see cref="TodayCheckInScoreRule"/> 0.4 arithmetic; short sleep and routine
+/// symptoms remain independent signals.
 /// </para>
 /// </summary>
 public static class CycleReadinessPrescriptionRule
@@ -77,7 +76,7 @@ public static class CycleReadinessPrescriptionRule
     /// <summary>Reduces load only on a repeated symptom pattern, so one bad day never changes the plan.</summary>
     public static CycleReadinessPrescriptionDecision Evaluate(CycleReadinessPrescriptionInput? input)
     {
-        if (input is null || input.Exercises is null || input.HasNewPainOrSafetyConcern ||
+        if (input is null || input.Exercises is null ||
             input.Exercises.Any(exercise => exercise is null || exercise.PrescriptionId == Guid.Empty ||
                 exercise.Sets < MinimumWorkingSets || exercise.OptionalSets < 0 ||
                 exercise.OptionalSets >= exercise.Sets))
@@ -103,8 +102,8 @@ public static class CycleReadinessPrescriptionRule
             (input.PhaseProvenance == PhaseReviewProvenance.UserConfirmed ||
              input.PhaseProvenance == PhaseReviewProvenance.Estimated && input.PhaseEstimateReliable);
         // Owner decision S-03 / Decision 5 (2026-11-09): a cycle phase or estimate alone never changes the dose.
-        // Only a current check-in signal (short sleep, lighter/easier band) or routine symptoms reduce one set.
-        var shouldReduce = dailyReduction || input.RoutineSymptoms;
+        // Only a current check-in signal (short sleep, lighter/easier band), routine symptoms or new pain reduce one set.
+        var shouldReduce = dailyReduction || input.RoutineSymptoms || input.HasNewPain;
         const string reason = DailyReadinessAdjustment;
         const CycleReadinessConfidence confidence = CycleReadinessConfidence.Current;
         if (!shouldReduce)

@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<ContentView
+    x:Class="MuscleCuties.UI.Controls.Shared.ThemedDatePicker"
+    x:Name="Root"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:loc="clr-namespace:MuscleCuties.UI.Services.Localization"
+    xmlns:sharedControls="clr-namespace:MuscleCuties.UI.Controls.Shared"
+    x:DataType="sharedControls:ThemedDatePicker">
+
+    <!-- The native iOS date field shows the system calendar style. This control keeps the same warm
+         input frame and opens day, month and year columns in a warm card under it. -->
+    <VerticalStackLayout Spacing="0">
+        <Border Style="{StaticResource PickerContainer}">
+            <Border.Triggers>
+                <DataTrigger TargetType="Border" Binding="{Binding IsPlain, Source={x:Reference Root}}" Value="True">
+                    <Setter Property="BackgroundColor" Value="{StaticResource Transparent}" />
+                    <Setter Property="StrokeThickness" Value="{StaticResource UiStrokeWidth0}" />
+                    <Setter Property="Padding" Value="0" />
+                    <Setter Property="MinimumHeightRequest" Value="{StaticResource PresentationMinimumTouchSize}" />
+                </DataTrigger>
+            </Border.Triggers>
+            <Grid ColumnDefinitions="*,Auto"
+                  ColumnSpacing="{StaticResource UiSpaceTight}"
+                  MinimumHeightRequest="{StaticResource PresentationInputMinimumHeight}">
+                <Label x:Name="FieldLabel"
+                       Text="{Binding DateText, Source={x:Reference Root}}"
+                       Style="{StaticResource BodyLabel}"
+                       sharedControls:CappedTextSize.IsCompactLabel="True"
+                       VerticalOptions="Center"
+                       LineBreakMode="TailTruncation"
+                       AutomationProperties.IsInAccessibleTree="False"
+                       InputTransparent="True" />
+                <Path Grid.Column="1"
+                      Data="M6 9L12 15L18 9"
+                      Stroke="{AppThemeBinding Light={StaticResource TextSecondary}, Dark={StaticResource TextSecondaryDark}}"
+                      StrokeThickness="{StaticResource UiStrokeWidth2}"
+                      StrokeLineCap="Round"
+                      StrokeLineJoin="Round"
+                      WidthRequest="{StaticResource UiDimension16}"
+                      HeightRequest="{StaticResource UiDimension16}"
+                      Aspect="Uniform"
+                      HorizontalOptions="Center"
+                      VerticalOptions="Center"
+                      InputTransparent="True">
+                    <Path.Triggers>
+                        <DataTrigger TargetType="Path" Binding="{Binding IsOpen, Source={x:Reference Root}}" Value="True">
+                            <Setter Property="Rotation" Value="180" />
+                        </DataTrigger>
+                    </Path.Triggers>
+                </Path>
+                <sharedControls:CardTapTarget Grid.ColumnSpan="2"
+                                              AutomationId="{Binding FieldAutomationId, Source={x:Reference Root}}"
+                                              Command="{Binding ToggleCommand, Source={x:Reference Root}}"
+                                              IsEnabled="{Binding IsEnabled, Source={x:Reference Root}}"
+                                              SemanticProperties.Description="{Binding AccessibilityText, Source={x:Reference Root}}" />
+            </Grid>
+        </Border>
+
+        <Border IsVisible="{Binding IsOpen, Source={x:Reference Root}}"
+                Style="{StaticResource CardSecondary}"
+                Padding="0"
+                Margin="0,4,0,0">
+            <VerticalStackLayout Spacing="0">
+                <Grid ColumnDefinitions="*,*,*" ColumnSpacing="0" Margin="0,6,0,0">
+                    <sharedControls:OptionColumn x:Name="DayColumn" />
+                    <sharedControls:OptionColumn x:Name="MonthColumn" Grid.Column="1" />
+                    <sharedControls:OptionColumn x:Name="YearColumn" Grid.Column="2" />
+                </Grid>
+                <Label IsVisible="{Binding IsAnswered, Source={x:Reference Root}, Converter={StaticResource InvertedBoolConverter}}"
+                       Text="{loc:LocalizedText Common_DatePartsHint}"
+                       Style="{StaticResource CaptionCentered}"
+                       HorizontalTextAlignment="Center"
+                       Margin="{StaticResource UiInsets16}" />
+                <Button Text="{loc:LocalizedText Common_Done}"
+                        IsVisible="{Binding IsAnswered, Source={x:Reference Root}}"
+                        Command="{Binding DoneCommand, Source={x:Reference Root}}"
+                        Style="{StaticResource ButtonSecondary}"
+                        Margin="{StaticResource UiInsets8}" />
+            </VerticalStackLayout>
+        </Border>
+    </VerticalStackLayout>
+</ContentView>

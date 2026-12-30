@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<!-- What follows the logged meals on the diary: water, copy yesterday and the day's notes. -->
+<ContentView
+    x:Class="MuscleCuties.UI.Controls.Nutrition.FoodLogDayExtrasView"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:loc="clr-namespace:MuscleCuties.UI.Services.Localization"
+    xmlns:nutritionControls="clr-namespace:MuscleCuties.UI.Controls.Nutrition"
+    xmlns:vm="clr-namespace:MuscleCuties.UI.ViewModels.Nutrition"
+    x:DataType="vm:FoodLogViewModel">
+
+    <VerticalStackLayout Spacing="{StaticResource UiSpaceControl}" Padding="0,14,0,24">
+        <Border Style="{StaticResource CardPrimary}" IsVisible="{Binding ShowsDayCards}" InputTransparent="{Binding IsDayPending}">
+            <nutritionControls:HydrationLogView />
+        </Border>
+
+        <Button Style="{StaticResource ButtonSecondary}"
+                HorizontalOptions="Fill"
+                Text="{loc:LocalizedText Nutrition_FoodLog_CopyYesterday}"
+                Command="{Binding CopyYesterdayDiaryCommand}"
+                IsVisible="{Binding CanCopyYesterday}" />
+
+        <!-- Diary notes. The editor's own frame is the only box, so the section sits on the page like its heading. -->
+        <VerticalStackLayout Spacing="{StaticResource UiSpacing6}">
+            <Label Text="{loc:LocalizedText Nutrition_FoodLog_Notes}"
+                   Style="{StaticResource FormFieldLabel}" LineBreakMode="WordWrap" />
+            <Border Style="{StaticResource EditorContainer}">
+                <Editor Text="{Binding NotesText}"
+                        IsEnabled="{Binding IsDayAvailable}"
+                        AutoSize="TextChanges"
+                        MinimumHeightRequest="72"
+                        Placeholder="{loc:LocalizedText Nutrition_FoodLog_NotesPlaceholder}"
+                        SemanticProperties.Description="{loc:LocalizedText Nutrition_FoodLog_Notes}" />
+            </Border>
+            <Button Text="{loc:LocalizedText Nutrition_FoodLog_SaveNotes}"
+                    Style="{StaticResource ButtonSecondary}"
+                    Command="{Binding SaveNotesCommand}"
+                    IsVisible="{Binding CanSaveNotes}" />
+        </VerticalStackLayout>
+    </VerticalStackLayout>
+</ContentView>

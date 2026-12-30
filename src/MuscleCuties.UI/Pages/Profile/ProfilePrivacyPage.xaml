@@ -1,0 +1,282 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<ContentPage
+    x:Class="MuscleCuties.UI.Pages.Profile.ProfilePrivacyPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:local="clr-namespace:MuscleCuties.UI.Pages.Profile"
+    xmlns:loc="clr-namespace:MuscleCuties.UI.Services.Localization"
+    xmlns:sharedControls="clr-namespace:MuscleCuties.UI.Controls.Shared"
+    xmlns:profile="clr-namespace:MuscleCuties.UI.ViewModels.Profile"
+    x:DataType="local:ProfilePrivacyPage"
+    Shell.NavBarIsVisible="False"
+    Shell.TabBarIsVisible="False"
+    BackgroundColor="{DynamicResource AdaptiveCanvas}">
+
+    <!-- One scale for this page: 17 rows, 15 copy. -->
+    <ContentPage.Resources>
+        <Style x:Key="PrivacyRowTitle" TargetType="Label" BasedOn="{StaticResource CardTitle}">
+            <Setter Property="sharedControls:CappedTextSize.IsCompactLabel" Value="True" />
+        </Style>
+        <Style x:Key="PrivacyBody" TargetType="Label" BasedOn="{StaticResource BodyLabel}">
+            <Setter Property="FontSize" Value="{StaticResource UiFontSize15}" />
+            <Setter Property="LineHeight" Value="1.1" />
+            <Setter Property="sharedControls:CappedTextSize.IsCompactControl" Value="True" />
+        </Style>
+    </ContentPage.Resources>
+
+    <!-- The scroller runs to the screen edge; the save bar keeps clear of the home indicator itself. -->
+    <Grid SafeAreaEdges="Container,Container,Container,None" RowDefinitions="Auto,*,Auto">
+        <!-- Plain Back link, 44 points tall; the page title starts the content. -->
+        <Grid Grid.Row="0" Padding="20,12,20,0" MaximumWidthRequest="{StaticResource PageContentMaxWidth}" HorizontalOptions="Fill">
+            <sharedControls:BackLink Text="{loc:LocalizedText Common_Back}"
+                                     Command="{Binding BackCommand}" />
+        </Grid>
+
+        <ScrollView x:Name="PageScroll" Grid.Row="1">
+            <VerticalStackLayout Padding="{DynamicResource PresentationFormPagePadding}" Spacing="{StaticResource UiSpaceControl}" MaximumWidthRequest="{StaticResource PageContentMaxWidth}" HorizontalOptions="Fill">
+
+                <Label Text="{loc:LocalizedText Profile_Bloom_PrivacyTitle}"
+                       Style="{StaticResource PageTitle}"
+                       TextColor="{DynamicResource AdaptiveInk}"
+                       LineBreakMode="WordWrap" />
+
+                <!-- Cycle details: hiding applies at once, showing waits for Save. A failed write says so under the switch. -->
+                <Border Style="{StaticResource CardPrimary}" Padding="16,10">
+                    <VerticalStackLayout Spacing="{StaticResource UiSpaceTight}">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource UiSpaceCompact}">
+                            <VerticalStackLayout Spacing="2" VerticalOptions="Center">
+                                <Label Text="{Binding PhaseVisibility.SwitchLabel}"
+                                       Style="{StaticResource BodyLabel}"
+                                       LineBreakMode="WordWrap"
+                                       AutomationProperties.IsInAccessibleTree="False" />
+                                <Label Text="{Binding PhaseVisibility.SwitchHint}"
+                                       Style="{StaticResource CaptionSmall}"
+                                       LineBreakMode="WordWrap"
+                                       AutomationProperties.IsInAccessibleTree="False" />
+                            </VerticalStackLayout>
+                            <Switch Grid.Column="1"
+                                    AutomationId="ProfilePrivacyPhaseVisibilitySwitch"
+                                    MinimumHeightRequest="{StaticResource PresentationMinimumTouchSize}"
+                                    OnColor="{DynamicResource AdaptiveAction}"
+                                    IsToggled="{Binding PhaseVisibility.SwitchValue, Mode=TwoWay}"
+                                    SemanticProperties.Description="{Binding PhaseVisibility.SwitchLabel}"
+                                    SemanticProperties.Hint="{Binding PhaseVisibility.SwitchHint}"
+                                    VerticalOptions="Center" />
+                        </Grid>
+                        <Label Text="{Binding PhaseVisibility.ErrorText}"
+                               IsVisible="{Binding PhaseVisibility.HasError}"
+                               Style="{StaticResource ErrorLabel}"
+                               LineBreakMode="WordWrap">
+                            <Label.Behaviors>
+                                <sharedControls:ScreenReaderStatusAnnouncementBehavior />
+                            </Label.Behaviors>
+                        </Label>
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Photos: the lock applies at once and sits with the album it locks. -->
+                <Border Style="{StaticResource CardPrimary}" Padding="16,0">
+                    <VerticalStackLayout>
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource UiSpaceCompact}" Padding="0,10">
+                            <VerticalStackLayout Spacing="2" VerticalOptions="Center">
+                                <Label Text="{loc:LocalizedText Profile_PhotoLock_SettingTitle}"
+                                       Style="{StaticResource BodyLabel}"
+                                       LineBreakMode="WordWrap"
+                                       AutomationProperties.IsInAccessibleTree="False" />
+                                <Label Text="{Binding PhotoLock.Subtitle}"
+                                       Style="{StaticResource CaptionSmall}"
+                                       LineBreakMode="WordWrap" />
+                            </VerticalStackLayout>
+                            <Switch Grid.Column="1"
+                                    AutomationId="ProfilePrivacyPhotoLockSwitch"
+                                    MinimumHeightRequest="{StaticResource PresentationMinimumTouchSize}"
+                                    OnColor="{DynamicResource AdaptiveAction}"
+                                    IsToggled="{Binding PhotoLock.IsOn, Mode=TwoWay}"
+                                    IsEnabled="{Binding PhotoLock.CanChange}"
+                                    SemanticProperties.Description="{loc:LocalizedText Profile_PhotoLock_SettingTitle}"
+                                    SemanticProperties.Hint="{Binding PhotoLock.Subtitle}"
+                                    VerticalOptions="Center" />
+                        </Grid>
+                        <BoxView HeightRequest="{StaticResource UiDimension1}" Color="{DynamicResource AdaptiveHairline}" />
+                        <Grid ColumnDefinitions="*,Auto" MinimumHeightRequest="52" AutomationId="ProfilePrivacyAlbumRow">
+                            <Label Text="{loc:LocalizedText Profile_Bloom_Photos}"
+                                   Style="{StaticResource BodyLabel}"
+                                   LineBreakMode="WordWrap"
+                                   VerticalOptions="Center"
+                                   AutomationProperties.IsInAccessibleTree="False" />
+                            <Path Grid.Column="1" Style="{StaticResource RowChevron}" />
+                            <sharedControls:CardTapTarget Grid.ColumnSpan="2"
+                                                           AutomationId="ProfilePrivacyAlbum"
+                                                           Command="{Binding OpenAlbumCommand}"
+                                                           SemanticProperties.Description="{loc:LocalizedText Profile_Bloom_Photos}" />
+                        </Grid>
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Reminders: the only place that asks for notification permission. -->
+                <Border Style="{StaticResource CardPrimary}" Padding="16,10">
+                    <VerticalStackLayout Spacing="{StaticResource UiSpaceTight}">
+                        <Label Text="{loc:LocalizedText Profile_Reminders_Title}"
+                               Style="{StaticResource EyebrowLabel}"
+                               TextColor="{DynamicResource AdaptiveMuted}"
+                               SemanticProperties.HeadingLevel="Level2" />
+                        <VerticalStackLayout BindableLayout.ItemsSource="{Binding Reminders.Items}"
+                                             Spacing="{StaticResource UiSpaceCompact}">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="profile:ReminderItemViewModel">
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource UiSpaceCompact}">
+                                        <VerticalStackLayout Spacing="2" VerticalOptions="Center">
+                                            <Label Text="{Binding Title}"
+                                                   Style="{StaticResource BodyLabel}"
+                                                   LineBreakMode="WordWrap"
+                                                   AutomationProperties.IsInAccessibleTree="False" />
+                                            <Label Text="{Binding Hint}"
+                                                   Style="{StaticResource CaptionSmall}"
+                                                   LineBreakMode="WordWrap"
+                                                   AutomationProperties.IsInAccessibleTree="False" />
+                                        </VerticalStackLayout>
+                                        <Switch Grid.Column="1"
+                                                AutomationId="{Binding AutomationId}"
+                                                MinimumHeightRequest="{StaticResource PresentationMinimumTouchSize}"
+                                                OnColor="{DynamicResource AdaptiveAction}"
+                                                IsToggled="{Binding IsOn, Mode=TwoWay}"
+                                                IsEnabled="{Binding CanChange}"
+                                                SemanticProperties.Description="{Binding Title}"
+                                                SemanticProperties.Hint="{Binding Hint}"
+                                                VerticalOptions="Center" />
+                                    </Grid>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </VerticalStackLayout>
+                        <Label Text="{loc:LocalizedText Profile_Reminders_Blocked}"
+                               IsVisible="{Binding Reminders.IsBlocked}"
+                               Style="{StaticResource ErrorLabel}"
+                               LineBreakMode="WordWrap">
+                            <Label.Behaviors>
+                                <sharedControls:ScreenReaderStatusAnnouncementBehavior />
+                            </Label.Behaviors>
+                        </Label>
+                        <Button Text="{loc:LocalizedText Profile_Reminders_OpenSettings}"
+                                AutomationId="ProfilePrivacyRemindersSettings"
+                                Style="{StaticResource ButtonSecondary}"
+                                Command="{Binding OpenSystemSettingsCommand}"
+                                IsVisible="{Binding Reminders.IsBlocked}"
+                                HorizontalOptions="Fill" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border Style="{StaticResource CardPrimary}" IsVisible="{Binding HealthSync.IsAvailable}">
+                    <VerticalStackLayout Spacing="{StaticResource UiSpaceCompact}"
+                                         BindingContext="{Binding HealthSync}"
+                                         x:DataType="profile:ProfileHealthSyncViewModel">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                            <Label Text="{loc:LocalizedText Profile_HealthSync_Title}"
+                                   Style="{StaticResource BodyLabel}"
+                                   SemanticProperties.HeadingLevel="Level2" />
+                            <Label Grid.Column="1"
+                                   Text="{Binding StatusLabel}"
+                                   Style="{StaticResource MutedLabel}"
+                                   VerticalOptions="Center" />
+                        </Grid>
+                        <ActivityIndicator Style="{StaticResource StateBusyInline}"
+                                           IsRunning="{Binding IsBusy}"
+                                           IsVisible="{Binding IsBusy}" />
+                        <Label Text="{Binding StatusText}" Style="{StaticResource MutedLabel}">
+                            <Label.Behaviors>
+                                <sharedControls:ScreenReaderStatusAnnouncementBehavior />
+                            </Label.Behaviors>
+                        </Label>
+                        <Label Text="{Binding ErrorText}" IsVisible="{Binding HasError}" Style="{StaticResource ErrorLabel}" LineBreakMode="WordWrap">
+                            <Label.Behaviors>
+                                <sharedControls:ScreenReaderStatusAnnouncementBehavior />
+                            </Label.Behaviors>
+                        </Label>
+                        <Button Text="{loc:LocalizedText Profile_HealthSync_Connect}" Style="{StaticResource ButtonPrimary}"
+                                Command="{Binding ConnectCommand}" IsVisible="{Binding IsConnected, Converter={StaticResource InvertedBoolConverter}}" HorizontalOptions="Fill" />
+                        <Button Text="{loc:LocalizedText Profile_HealthSync_Refresh}" Style="{StaticResource ButtonSecondary}"
+                                Command="{Binding ConnectCommand}" IsVisible="{Binding IsConnected}" HorizontalOptions="Fill" />
+                        <Button Text="{loc:LocalizedText Profile_HealthSync_Disconnect}" Style="{StaticResource ButtonSecondary}"
+                                Command="{Binding DisconnectCommand}" IsVisible="{Binding IsConnected}" HorizontalOptions="Fill" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- What is stored, where it goes, and the limits of the guidance. -->
+                <Border Style="{StaticResource CardPrimary}">
+                    <VerticalStackLayout Spacing="{StaticResource UiSpaceControl}">
+                        <Label Text="{loc:LocalizedText Profile_Privacy_DataTitle}"
+                               Style="{StaticResource EyebrowLabel}"
+                               TextColor="{DynamicResource AdaptiveMuted}"
+                               LineBreakMode="WordWrap"
+                               SemanticProperties.HeadingLevel="Level2" />
+                        <VerticalStackLayout Spacing="{StaticResource UiSpaceMicro}">
+                            <Label Text="{loc:LocalizedText Profile_Privacy_StorageLabel}" Style="{StaticResource PrivacyRowTitle}" />
+                            <Label Text="{loc:LocalizedText Profile_Privacy_StorageBody}" Style="{StaticResource PrivacyBody}" />
+                        </VerticalStackLayout>
+                        <VerticalStackLayout Spacing="{StaticResource UiSpaceMicro}">
+                            <Label Text="{loc:LocalizedText Profile_Privacy_EmailLabel}" Style="{StaticResource PrivacyRowTitle}" />
+                            <Label Text="{loc:LocalizedText Profile_Privacy_EmailBody}" Style="{StaticResource PrivacyBody}" />
+                        </VerticalStackLayout>
+                        <VerticalStackLayout Spacing="{StaticResource UiSpaceMicro}">
+                            <Label Text="{loc:LocalizedText Profile_Privacy_FoodLabel}" Style="{StaticResource PrivacyRowTitle}" />
+                            <Label Text="{loc:LocalizedText Profile_Privacy_FoodBody}" Style="{StaticResource PrivacyBody}" />
+                        </VerticalStackLayout>
+                        <VerticalStackLayout Spacing="{StaticResource UiSpaceMicro}">
+                            <Label Text="{loc:LocalizedText Profile_Privacy_HealthLabel}" Style="{StaticResource PrivacyRowTitle}" />
+                            <Label Text="{loc:LocalizedText Profile_Privacy_HealthBody}" Style="{StaticResource PrivacyBody}" />
+                        </VerticalStackLayout>
+                        <Label Text="{loc:LocalizedText Profile_Privacy_ChoicesBody}" Style="{StaticResource PrivacyBody}" />
+                        <BoxView HeightRequest="{StaticResource UiDimension1}" Color="{DynamicResource AdaptiveHairline}" />
+                        <VerticalStackLayout Spacing="{StaticResource UiSpaceMicro}">
+                            <Label Text="{loc:LocalizedText Profile_Privacy_DisclaimerTitle}" Style="{StaticResource PrivacyRowTitle}" />
+                            <Label Text="{loc:LocalizedText Profile_Privacy_DisclaimerBody}" Style="{StaticResource PrivacyBody}" />
+                        </VerticalStackLayout>
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- The two documents. -->
+                <Border Style="{StaticResource CardPrimary}" Padding="16,0">
+                    <VerticalStackLayout>
+                        <Grid ColumnDefinitions="*,Auto" MinimumHeightRequest="52" AutomationId="ProfilePrivacyNoticeRow">
+                            <Label Text="{loc:LocalizedText Profile_Privacy_Notice}"
+                                   Style="{StaticResource BodyLabel}"
+                                   LineBreakMode="WordWrap"
+                                   VerticalOptions="Center"
+                                   AutomationProperties.IsInAccessibleTree="False" />
+                            <Path Grid.Column="1" Style="{StaticResource RowChevron}" />
+                            <sharedControls:CardTapTarget Grid.ColumnSpan="2"
+                                                           AutomationId="ProfilePrivacyNotice"
+                                                           Command="{Binding OpenPolicyCommand}"
+                                                           SemanticProperties.Description="{loc:LocalizedText Profile_Privacy_Notice}" />
+                        </Grid>
+                        <BoxView HeightRequest="{StaticResource UiDimension1}" Color="{DynamicResource AdaptiveHairline}" />
+                        <Grid ColumnDefinitions="*,Auto" MinimumHeightRequest="52" AutomationId="ProfilePrivacyTermsRow">
+                            <Label Text="{loc:LocalizedText Profile_Privacy_Terms}"
+                                   Style="{StaticResource BodyLabel}"
+                                   LineBreakMode="WordWrap"
+                                   VerticalOptions="Center"
+                                   AutomationProperties.IsInAccessibleTree="False" />
+                            <Path Grid.Column="1" Style="{StaticResource RowChevron}" />
+                            <sharedControls:CardTapTarget Grid.ColumnSpan="2"
+                                                           AutomationId="ProfilePrivacyTerms"
+                                                           Command="{Binding OpenTermsCommand}"
+                                                           SemanticProperties.Description="{loc:LocalizedText Profile_Privacy_Terms}" />
+                        </Grid>
+                    </VerticalStackLayout>
+                </Border>
+            </VerticalStackLayout>
+        </ScrollView>
+        <sharedControls:ScrollEdgeFade Grid.Row="1" IsAtTop="True" Scroller="{x:Reference PageScroll}" />
+
+        <!-- Only turning cycle details on waits for Save, so the bar is here only then. -->
+        <sharedControls:ScrollEdgeFade Grid.Row="1" sharedControls:SoftReveal.IsShown="{Binding PhaseVisibility.HasPendingChoice}" />
+        <VerticalStackLayout Grid.Row="2" Padding="{DynamicResource PresentationActionFooterPadding}"
+                             MaximumWidthRequest="{StaticResource PageContentMaxWidth}" HorizontalOptions="Fill"
+                             sharedControls:SoftReveal.IsShown="{Binding PhaseVisibility.HasPendingChoice}">
+            <Button AutomationId="ProfilePrivacySave"
+                    Style="{StaticResource ButtonPrimary}"
+                    Text="{loc:LocalizedText Profile_Privacy_SaveChoices}"
+                    Command="{Binding PhaseVisibility.SaveChoicesCommand}" />
+        </VerticalStackLayout>
+    </Grid>
+</ContentPage>

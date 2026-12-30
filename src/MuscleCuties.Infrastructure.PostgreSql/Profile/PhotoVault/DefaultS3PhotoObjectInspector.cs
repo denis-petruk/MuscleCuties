@@ -59,7 +59,7 @@ public sealed partial class DefaultS3PhotoObjectInspector : IS3PhotoObjectInspec
         {
             throw new S3PhotoObjectInspectionException(S3PhotoObjectInspectionFailure.Transient, "S3 object inspection transport failed.", exception);
         }
-        catch (TaskCanceledException exception) when (!cancellationToken.IsCancellationRequested)
+        catch (OperationCanceledException exception) when (!cancellationToken.IsCancellationRequested)
         {
             throw new S3PhotoObjectInspectionException(S3PhotoObjectInspectionFailure.Transient, "S3 object inspection timed out.", exception);
         }
@@ -129,15 +129,6 @@ public sealed partial class DefaultS3PhotoObjectInspector : IS3PhotoObjectInspec
         var host = $"{_bucket}.s3.{_region}.amazonaws.com";
         var path = string.Join('/', key.Split('/').Select(Uri.EscapeDataString));
         return new Uri($"https://{host}/{path}", UriKind.Absolute);
-    }
-
-    /// <summary>The derived signing key for a request date, which is how SigV4 scopes a secret to one day and region.</summary>
-    private byte[] GetSigningKey(string dateStamp)
-    {
-        var dateKey = HMACSHA256.HashData(Encoding.UTF8.GetBytes("AWS4" + _secretKey), Encoding.UTF8.GetBytes(dateStamp));
-        var regionKey = HMACSHA256.HashData(dateKey, Encoding.UTF8.GetBytes(_region));
-        var serviceKey = HMACSHA256.HashData(regionKey, Encoding.UTF8.GetBytes(ServiceName));
-        return HMACSHA256.HashData(serviceKey, Encoding.UTF8.GetBytes(RequestType));
     }
 
     /// <summary>Reads a required credential, failing with a configuration error rather than sending an unsigned request.</summary>

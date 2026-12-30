@@ -126,5 +126,5 @@ public interface IProfileWorkoutPreferencesUseCase
 {
     Task<WorkoutPreferencesDto?> LoadAsync(CancellationToken cancellationToken = default);
 
-    Task<bool> SaveAsync(WorkoutPreferencesDto preferences, CancellationToken cancellationToken = default);
+    Task<WorkoutPreferencesSaveOutcome> SaveAsync(WorkoutPreferencesDto preferences, CancellationToken cancellationToken = default);
 }

@@ -57,7 +57,6 @@ public sealed class PostgresHiitEvidenceCaptureStore(PostgresDbContext context, 
     {
         if (string.IsNullOrWhiteSpace(zoneId)) throw new InvalidOperationException("Establish the account timezone first.");
         try { return WorkoutAccountCalendarRule.LocalDate(now, TimeZoneInfo.FindSystemTimeZoneById(zoneId)); }
-        catch (TimeZoneNotFoundException) { throw new InvalidOperationException("Establish the account timezone first."); }
-        catch (InvalidTimeZoneException) { throw new InvalidOperationException("Establish the account timezone first."); }
+        catch (Exception ex) when (ex is TimeZoneNotFoundException or InvalidTimeZoneException) { throw new InvalidOperationException("Establish the account timezone first."); }
     }
 }

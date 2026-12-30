@@ -1,0 +1,209 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<sharedControls:AnimatedModalView
+    x:Class="MuscleCuties.UI.Controls.Nutrition.DishDetailModal"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:loc="clr-namespace:MuscleCuties.UI.Services.Localization"
+    xmlns:nutritionControls="clr-namespace:MuscleCuties.UI.Controls.Nutrition"
+    xmlns:nutritionModels="clr-namespace:MuscleCuties.UI.Models.UI.Nutrition"
+    xmlns:sharedControls="clr-namespace:MuscleCuties.UI.Controls.Shared"
+    xmlns:vm="clr-namespace:MuscleCuties.UI.ViewModels.Nutrition"
+    x:DataType="vm:NutritionViewModel"
+    IsOpen="{Binding IsDishDetailVisible}">
+
+    <Grid>
+        <BoxView Style="{StaticResource ModalBackdrop}">
+            <BoxView.GestureRecognizers>
+                <TapGestureRecognizer Command="{Binding CloseDishDetailCommand}" />
+            </BoxView.GestureRecognizers>
+        </BoxView>
+
+        <Border
+            x:Name="SheetSurface"
+            Style="{StaticResource ModalSurface}"
+            MaximumHeightRequest="{StaticResource ModalSheetMaximumHeight}"
+            VerticalOptions="End">
+            <Grid RowDefinitions="Auto,Auto,*,Auto">
+
+                <Grid
+                    Padding="{DynamicResource PresentationModalHeaderPadding}"
+                    ColumnDefinitions="Auto,*,Auto"
+                    ColumnSpacing="{StaticResource UiSpaceCompact}">
+                    <Border
+                        WidthRequest="{StaticResource UiDimension72}"
+                        HeightRequest="{StaticResource UiDimension72}"
+                        BackgroundColor="{DynamicResource AdaptivePetal}"
+                        StrokeThickness="{StaticResource UiStrokeWidth0}"
+                        StrokeShape="{StaticResource UiRoundRectangleRadius999}"
+                        VerticalOptions="Start"
+                        AutomationProperties.IsInAccessibleTree="False">
+                        <Grid>
+                            <sharedControls:TileArtView
+                                Art="{Binding DishDetail.Picture}"
+                                WidthRequest="{StaticResource UiDimension72}"
+                                HeightRequest="{StaticResource UiDimension72}"
+                                HorizontalOptions="Center"
+                                VerticalOptions="Center" />
+                        </Grid>
+                    </Border>
+                    <VerticalStackLayout Grid.Column="1" Spacing="{StaticResource UiSpacing2}" VerticalOptions="Center">
+                        <Label Text="{Binding DishDetail.EyebrowText}" Style="{StaticResource AccentLabel}" LineBreakMode="WordWrap" />
+                        <Label Text="{Binding DishDetail.Title}" Style="{StaticResource ModalTitle}" FontSize="{StaticResource UiFontSize20}" LineBreakMode="WordWrap" />
+                    </VerticalStackLayout>
+                    <Border
+                        Grid.Column="2"
+                        Style="{StaticResource ModalIconButton}"
+                        VerticalOptions="Start"
+                        SemanticProperties.Description="{loc:LocalizedText Nutrition_DishDetail_Close}">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding CloseDishDetailCommand}" />
+                        </Border.GestureRecognizers>
+                        <Path Style="{StaticResource ModalCloseIcon}" />
+                    </Border>
+                </Grid>
+
+                <BoxView Grid.Row="1" Style="{StaticResource ModalDivider}" />
+
+                <ScrollView x:Name="DishScroll" Grid.Row="2" Style="{StaticResource ModalSheetBody}">
+                    <VerticalStackLayout Spacing="{StaticResource UiSpaceContent}" Padding="{DynamicResource PresentationModalPagePadding}">
+                        <VerticalStackLayout Spacing="{StaticResource UiSpaceMicro}">
+                            <Label
+                                Text="{Binding DishDetail.CaloriesText}"
+                                Style="{StaticResource SectionTitle}"
+                                TextColor="{DynamicResource AdaptiveInk}" />
+                            <Label
+                                Text="{Binding DishDetail.MacrosText}"
+                                Style="{StaticResource MutedLabel}"
+                                LineBreakMode="WordWrap" />
+                            <Label
+                                Text="{Binding DishDetail.Description}"
+                                IsVisible="{Binding DishDetail.HasDescription, FallbackValue=False}"
+                                Style="{StaticResource BodyLabel}"
+                                TextColor="{DynamicResource AdaptiveInk}"
+                                LineBreakMode="WordWrap" />
+                            <Label
+                                Text="{Binding DishDetail.Plan.NoteText}"
+                                IsVisible="{Binding DishDetail.Plan.HasNote, FallbackValue=False}"
+                                Style="{StaticResource ErrorLabel}"
+                                LineBreakMode="WordWrap">
+                                <Label.Behaviors>
+                                    <sharedControls:ScreenReaderStatusAnnouncementBehavior />
+                                </Label.Behaviors>
+                            </Label>
+                        </VerticalStackLayout>
+
+                        <VerticalStackLayout Spacing="{StaticResource UiSpaceTight}">
+                            <Label
+                                Text="{loc:LocalizedText Nutrition_MealDetail_Ingredients}"
+                                Style="{StaticResource SectionTitle}"
+                                TextColor="{DynamicResource AdaptiveInk}"
+                                SemanticProperties.HeadingLevel="Level3" />
+                            <VerticalStackLayout BindableLayout.ItemsSource="{Binding DishDetail.Ingredients}" Spacing="{StaticResource UiSpaceTight}">
+                                <BindableLayout.ItemTemplate>
+                                    <DataTemplate x:DataType="nutritionModels:DishLine">
+                                        <nutritionControls:DishLineView />
+                                    </DataTemplate>
+                                </BindableLayout.ItemTemplate>
+                            </VerticalStackLayout>
+                        </VerticalStackLayout>
+
+                        <VerticalStackLayout Spacing="{StaticResource UiSpaceTight}" IsVisible="{Binding DishDetail.HasSides, FallbackValue=False}">
+                            <Label
+                                Text="{loc:LocalizedText Nutrition_DishDetail_Sides}"
+                                Style="{StaticResource SectionTitle}"
+                                TextColor="{DynamicResource AdaptiveInk}"
+                                SemanticProperties.HeadingLevel="Level3" />
+                            <VerticalStackLayout BindableLayout.ItemsSource="{Binding DishDetail.Sides}" Spacing="{StaticResource UiSpaceTight}">
+                                <BindableLayout.ItemTemplate>
+                                    <DataTemplate x:DataType="nutritionModels:DishLine">
+                                        <nutritionControls:DishLineView />
+                                    </DataTemplate>
+                                </BindableLayout.ItemTemplate>
+                            </VerticalStackLayout>
+                        </VerticalStackLayout>
+
+                        <VerticalStackLayout Spacing="{StaticResource UiSpaceTight}" IsVisible="{Binding DishDetail.HasSpices, FallbackValue=False}">
+                            <Label
+                                Text="{loc:LocalizedText Nutrition_MealDetail_Seasoning}"
+                                Style="{StaticResource SectionTitle}"
+                                TextColor="{DynamicResource AdaptiveInk}"
+                                SemanticProperties.HeadingLevel="Level3" />
+                            <Label
+                                Text="{Binding DishDetail.Spices}"
+                                Style="{StaticResource BodyLabel}"
+                                TextColor="{DynamicResource AdaptiveInk}"
+                                LineBreakMode="WordWrap" />
+                        </VerticalStackLayout>
+
+                        <VerticalStackLayout Spacing="{StaticResource UiSpaceTight}" IsVisible="{Binding DishDetail.HasSteps, FallbackValue=False}">
+                            <Label
+                                Text="{loc:LocalizedText Nutrition_DishDetail_HowToCook}"
+                                Style="{StaticResource SectionTitle}"
+                                TextColor="{DynamicResource AdaptiveInk}"
+                                SemanticProperties.HeadingLevel="Level3" />
+                            <VerticalStackLayout BindableLayout.ItemsSource="{Binding DishDetail.Steps}" Spacing="{StaticResource UiSpaceCompact}">
+                                <BindableLayout.ItemTemplate>
+                                    <DataTemplate x:DataType="nutritionModels:DishStep">
+                                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{StaticResource UiSpaceCompact}"
+                                              SemanticProperties.Description="{Binding AccessibilityText}">
+                                            <Label
+                                                Text="{Binding Number}"
+                                                Style="{StaticResource BodyStrong}"
+                                                TextColor="{DynamicResource AdaptiveAccent}"
+                                                MinimumWidthRequest="{StaticResource UiDimension20}" />
+                                            <Label
+                                                Grid.Column="1"
+                                                Text="{Binding Text}"
+                                                Style="{StaticResource BodyLabel}"
+                                                TextColor="{DynamicResource AdaptiveInk}"
+                                                LineBreakMode="WordWrap" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </BindableLayout.ItemTemplate>
+                            </VerticalStackLayout>
+                        </VerticalStackLayout>
+                    </VerticalStackLayout>
+                </ScrollView>
+                <sharedControls:ScrollEdgeFade Grid.Row="2" IsAtTop="True" Scroller="{x:Reference DishScroll}" />
+                <sharedControls:ScrollEdgeFade Grid.Row="2" Scroller="{x:Reference DishScroll}" />
+
+                <VerticalStackLayout
+                    Grid.Row="3"
+                    Padding="{DynamicResource PresentationActionFooterPadding}"
+                    Spacing="{StaticResource UiSpaceTight}"
+                    BackgroundColor="{DynamicResource AdaptiveCanvas}">
+                    <Button
+                        AutomationId="LogPlannedDish"
+                        Style="{StaticResource ButtonPrimary}"
+                        Text="{loc:LocalizedText Nutrition_DishDetail_Log}"
+                        IsVisible="{Binding DishDetail.IsOpen, FallbackValue=False}"
+                        IsEnabled="{Binding DishDetail.Plan.CanLog, FallbackValue=False}"
+                        Command="{Binding LogDishDetailCommand}" />
+                    <sharedControls:AdaptiveRow
+                        Columns="2"
+                        ColumnSpacing="{StaticResource UiSpaceCompact}"
+                        RowSpacing="{StaticResource UiSpaceTight}"
+                        IsVisible="{Binding DishDetail.IsOpen, FallbackValue=False}">
+                        <Button
+                            Style="{StaticResource ButtonSecondary}"
+                            Text="{Binding DishDetail.AnotherText}"
+                            IsEnabled="{Binding DishDetail.Plan.CanRefresh, FallbackValue=False}"
+                            Command="{Binding ReplaceDishDetailCommand}" />
+                        <Button
+                            Style="{StaticResource ButtonSecondary}"
+                            Text="{loc:LocalizedText Nutrition_DishDetail_Adjust}"
+                            IsEnabled="{Binding DishDetail.Plan.CanLog, FallbackValue=False}"
+                            Command="{Binding AdjustDishDetailCommand}"
+                            SemanticProperties.Hint="{loc:LocalizedText Nutrition_DishDetail_AdjustHint}" />
+                    </sharedControls:AdaptiveRow>
+                    <Button
+                        Style="{StaticResource ButtonSecondary}"
+                        Text="{loc:LocalizedText Nutrition_DishDetail_Undo}"
+                        IsVisible="{Binding DishDetail.Plan.CanUndoLog, FallbackValue=False}"
+                        Command="{Binding UndoDishDetailCommand}" />
+                </VerticalStackLayout>
+            </Grid>
+        </Border>
+    </Grid>
+</sharedControls:AnimatedModalView>

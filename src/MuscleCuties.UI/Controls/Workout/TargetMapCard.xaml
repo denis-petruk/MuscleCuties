@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<ContentView
+    x:Class="MuscleCuties.UI.Controls.Workout.TargetMapCard"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:loc="clr-namespace:MuscleCuties.UI.Services.Localization">
+
+    <!-- B33 target card: the bodies and their highlighted muscles show only when a target resolves, otherwise the text stands alone. -->
+    <Border Style="{StaticResource CardPrimary}">
+        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{StaticResource UiSpaceCompact}">
+            <Border x:Name="MapFrame"
+                    Padding="4"
+                    IsVisible="False"
+                    StrokeThickness="{StaticResource UiStrokeWidth1}"
+                    Stroke="{AppThemeBinding Light={StaticResource CardHairlineLight}, Dark={StaticResource CardHairlineDark}}"
+                    StrokeShape="{StaticResource UiRoundRectangleRadius16}"
+                    BackgroundColor="{DynamicResource AdaptiveCanvas}"
+                    AutomationProperties.IsInAccessibleTree="True">
+                <HorizontalStackLayout x:Name="BodiesLayout"
+                                       Spacing="4"
+                                       HorizontalOptions="Center"
+                                       VerticalOptions="Center"
+                                       InputTransparent="True" />
+            </Border>
+            <VerticalStackLayout x:Name="TextStack" Grid.Column="1" Spacing="2" VerticalOptions="Center">
+                <Label Text="{loc:LocalizedText Workout_Bloom_TargetMuscles}"
+                       Style="{StaticResource CaptionLabel}" />
+                <Label x:Name="PrimaryLabel"
+                       Style="{StaticResource BodyStrong}"
+                       LineBreakMode="WordWrap" />
+                <Label x:Name="SecondaryLabel"
+                       Style="{StaticResource CaptionLabel}"
+                       LineBreakMode="WordWrap"
+                       IsVisible="False" />
+            </VerticalStackLayout>
+        </Grid>
+    </Border>
+</ContentView>

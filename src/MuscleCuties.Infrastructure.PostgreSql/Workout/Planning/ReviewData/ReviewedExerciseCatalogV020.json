@@ -2264,7 +2264,7 @@
       "expectedRequiredEquipment": 4,
       "expectedSetupSeconds": 45,
       "expectedSecondsPerRep": 4,
-      "expectedContraindications": 0,
+      "expectedContraindications": 2,
       "reviewDecision": "Approved with conditions",
       "supportedExperiences": [
         "Unknown",
@@ -2316,7 +2316,7 @@
       "expectedRequiredEquipment": 4,
       "expectedSetupSeconds": 45,
       "expectedSecondsPerRep": 4,
-      "expectedContraindications": 0,
+      "expectedContraindications": 2,
       "reviewDecision": "Approved with conditions",
       "supportedExperiences": [
         "Unknown",

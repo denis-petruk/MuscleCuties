@@ -94,9 +94,24 @@ public sealed class Barcode : IEquatable<Barcode>
         if (string.IsNullOrWhiteSpace(input))
             return new Barcode(string.Empty, string.Empty, format, false, "Barcode cannot be empty.");
 
-        var trimmed = input.Trim();
+        // Packages print the digits in groups ("3 017620 422003"), and people type them the same way.
+        var grouped = input.Trim();
+        var compact = grouped.Replace(" ", string.Empty).Replace("-", string.Empty);
+        var trimmed = IsAllDigits(compact) ? compact : grouped;
 
         var detectedFormat = format == BarcodeFormat.Unknown ? DetectFormat(trimmed) : format;
+
+        // A short or non-standard numeric code used to fall through to Code 128 and reach the
+        // catalog as "not found". Refuse it as an invalid format instead.
+        if (format == BarcodeFormat.Unknown && IsAllDigits(trimmed) &&
+            trimmed.Length is not (UpcECompressedLength or Ean8Length or UpcALength or Ean13Length or 14))
+            return new Barcode(trimmed, trimmed, BarcodeFormat.Unknown, false,
+                "Enter a valid barcode number (8, 12 or 13 digits).");
+
+        // Eight typed digits are an EAN-8 or a UPC-E; the check digit tells which.
+        if (format == BarcodeFormat.Unknown && trimmed.Length == Ean8Length && IsAllDigits(trimmed) &&
+            !ValidateEan8(trimmed).IsValid && ValidateUpcE(trimmed) is { IsValid: true } upcE)
+            return upcE;
 
         return detectedFormat switch
         {

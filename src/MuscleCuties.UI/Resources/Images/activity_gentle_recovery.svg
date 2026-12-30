@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Matches the phase set: outline, flat fill, one shade, one highlight. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+    <path d="M21 39C11 32.5 5 26.2 5 18.6 5 12.8 9.2 8.8 14 8.8 17 8.8 19.6 10.4 21 13 22.4 10.4 25 8.8 28 8.8 32.8 8.8 37 12.8 37 18.6 37 26.2 31 32.5 21 39z" fill="#F3AFC8"/>
+    <path d="M34.6 11.8C35 23 28 31.6 14.6 34.6 16.6 36.1 18.7 37.5 21 39 31 32.5 37 26.2 37 18.6 37 15.8 36.1 13.5 34.6 11.8z" fill="#E286AB"/>
+    <path d="M21 39C11 32.5 5 26.2 5 18.6 5 12.8 9.2 8.8 14 8.8 17 8.8 19.6 10.4 21 13 22.4 10.4 25 8.8 28 8.8 32.8 8.8 37 12.8 37 18.6 37 26.2 31 32.5 21 39z" fill="none" stroke="#C85A87" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M9.8 19.4C9.8 16.6 11.2 14.6 13.6 13.8" fill="none" stroke="#FFF0F5" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M26 41.5C24.6 31.6 31 24.8 43 24.6 43.6 35.6 37 42.6 26 41.5z" fill="#B9E0B6"/>
+    <path d="M26 41.5L43 24.6C43.6 35.6 37 42.6 26 41.5z" fill="#8CC78E"/>
+    <path d="M26 41.5C24.6 31.6 31 24.8 43 24.6 43.6 35.6 37 42.6 26 41.5z" fill="none" stroke="#4A9656" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M22.8 44.4L35.6 32" fill="none" stroke="#4A9656" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

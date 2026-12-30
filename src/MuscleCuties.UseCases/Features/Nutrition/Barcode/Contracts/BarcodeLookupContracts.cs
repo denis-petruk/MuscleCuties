@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using MuscleCuties.UseCases.Features.Nutrition.CatalogSearch.Contracts;
 
 namespace MuscleCuties.UseCases.Features.Nutrition.Barcode.Contracts;
@@ -26,4 +27,13 @@ public sealed record BarcodeLookupResult(
     string NormalizedBarcode,
     FoodCatalogItemDto? FoodItem,
     string? ErrorMessage
-);
+)
+{
+    /// <summary>What an outside source knows of the product, whether or not it is enough to log. Phone only.</summary>
+    [JsonIgnore]
+    public PackagedFoodLabel? KnownLabel { get; init; }
+
+    /// <summary>True when our catalog does not know the code and the outside source could not be asked. Phone only.</summary>
+    [JsonIgnore]
+    public bool IsOutsideSourceUnavailable { get; init; }
+}

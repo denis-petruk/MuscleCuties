@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using MuscleCuties.Core.Domain.Health;
 using MuscleCuties.Infrastructure.PostgreSql.Workout.ActiveSession;
 using MuscleCuties.Infrastructure.PostgreSql.Workout.Session;
@@ -97,7 +98,13 @@ public sealed class PostgresAcceptStrengthPlanProposalStoreV020(PostgresDbContex
         // A response can be lost after commit. Replaying the same accepted proposal
         // returns its original result without creating another plan or revision.
         if (proposal.Status == AcceptedStatus && proposal.AcceptedRevisionId is { } acceptedRevisionId)
+        {
+            // Acceptance advances the version once. An earlier lease owner cannot replay the apply.
+            if (origin == AcceptanceOrigin.User && (proposal.LeaseId != request.LeaseId ||
+                proposal.LeaseFence != request.Fence || proposal.ConcurrencyVersion - 1 != request.ProposalVersion))
+                return new(StaleStatus, proposal.PlanId, null, PreviewLeaseExpiredOrInvalidCode);
             return new(AcceptedStatus, proposal.PlanId, acceptedRevisionId, null);
+        }
         if (proposal.Status != ProposedStatus)
             return new(ConflictStatus, proposal.PlanId, null,
                 ProposalAlreadyDecidedCode);
@@ -116,15 +123,10 @@ public sealed class PostgresAcceptStrengthPlanProposalStoreV020(PostgresDbContex
             return new(InvalidProposalStatus, null, null,
                 ProposalSnapshotInvalidCode);
 
-        var currentLogs = await dbContext.WorkoutExerciseLogs.AsNoTracking()
-            .Where(row => row.UserId == userId && row.CompletedSets > 0 && row.CompletedReps > 0)
-            .Select(row => new { row.ExerciseId, row.WorkoutLogId, row.WeightKg })
-            .OrderBy(row => row.WorkoutLogId).ThenBy(row => row.ExerciseId).ThenBy(row => row.WeightKg)
-            .ToListAsync(cancellationToken).ConfigureAwait(false);
         var currentInjuries = await dbContext.WorkoutInjuryLogs.AsNoTracking()
             .Where(row => row.UserId == userId)
             .ToListAsync(cancellationToken).ConfigureAwait(false);
-        if (proposalSnapshot.SourceHistoryFingerprint != PlanningInputFingerprint.Hash(currentLogs) ||
+        if (proposalSnapshot.SourceHistoryFingerprint != await PlanningInputFingerprint.LoadHistoryAsync(dbContext, userId, cancellationToken).ConfigureAwait(false) ||
             proposalSnapshot.SourceInjuryFingerprint != PlanningInputFingerprint.Injuries(currentInjuries) ||
             string.IsNullOrWhiteSpace(proposalSnapshot.SourceCatalogFingerprint) ||
             proposalSnapshot.SourceCatalogFingerprint != await PlanningCatalogFingerprint.LoadAsync(dbContext, userId, cancellationToken).ConfigureAwait(false))
@@ -149,12 +151,11 @@ public sealed class PostgresAcceptStrengthPlanProposalStoreV020(PostgresDbContex
                 PlanningInputsChangedSinceProposalCode);
         TimeZoneInfo zone;
         try { zone = TimeZoneInfo.FindSystemTimeZoneById(zoneId); }
-        catch (TimeZoneNotFoundException) { return new(LimitedStatus, null, null, CalendarNotEstablishedCode); }
-        catch (InvalidTimeZoneException) { return new(LimitedStatus, null, null, CalendarNotEstablishedCode); }
+        catch (Exception ex) when (ex is TimeZoneNotFoundException or InvalidTimeZoneException) { return new(LimitedStatus, null, null, CalendarNotEstablishedCode); }
 
         if (proposalSnapshot.GenerationV2 is not null)
         {
-            var observed = await V2ObservedHistory.LoadAsync(dbContext, userId, zoneId, cancellationToken)
+            var observedFingerprint = await V2ObservedHistory.LoadFingerprintAsync(dbContext, userId, zoneId, cancellationToken)
                 .ConfigureAwait(false);
             var readinessLocalDate = WorkoutAccountCalendarRule.LocalDate(DateTimeOffset.UtcNow, zone);
             var readinessRevision = await dbContext.DailyReadinessLogs.AsNoTracking().Where(row =>
@@ -162,7 +163,7 @@ public sealed class PostgresAcceptStrengthPlanProposalStoreV020(PostgresDbContex
                 .Select(row => (long?)row.PlanningRevision).SingleOrDefaultAsync(cancellationToken)
                 .ConfigureAwait(false);
             if (string.IsNullOrWhiteSpace(proposalSnapshot.SourceObservedHistoryFingerprint) ||
-                proposalSnapshot.SourceObservedHistoryFingerprint != PlanningInputFingerprint.Hash(observed) ||
+                proposalSnapshot.SourceObservedHistoryFingerprint != observedFingerprint ||
                 proposalSnapshot.SourceReadinessRevision != readinessRevision)
                 return new(StaleStatus, proposal.PlanId, null, PlanningInputsChangedSinceProposalCode);
         }
@@ -191,8 +192,13 @@ public sealed class PostgresAcceptStrengthPlanProposalStoreV020(PostgresDbContex
         }
 
 
-        if (origin == AcceptanceOrigin.User && activePlanId is not null &&
-            proposalSnapshot.RequiresReducedVolumeAcknowledgment && !request.ReducedVolumeAcknowledged)
+        // A reduced-frequency fallback must be expressly accepted even as her first plan.
+        // Ordinary first plans retain their existing behavior.
+        var requiresFirstPlanAcknowledgment = proposalSnapshot.AdvisoryCodes?.Contains(
+            PreviewStrengthPlanV020UseCase.SingleStrengthSessionForRecoverySpacing, StringComparer.Ordinal) == true;
+        if (origin == AcceptanceOrigin.User && !request.ReducedVolumeAcknowledged &&
+            (requiresFirstPlanAcknowledgment ||
+             activePlanId is not null && proposalSnapshot.RequiresReducedVolumeAcknowledgment))
             return new(ConflictStatus, proposal.PlanId, null,
                 ReducedVolumeAcknowledgmentRequiredCode);
 
@@ -264,7 +270,11 @@ public sealed class PostgresAcceptStrengthPlanProposalStoreV020(PostgresDbContex
                 proposalSnapshot.MixedActivitySchedule!.Activities.Single(decision =>
                     decision.ActivityTypeId == session.ActivityTypeId), groups);
         }).ToArray();
-        if (WorkoutScheduleValidationRule.Validate(validationSessions).Count != 0)
+        // The preview treats consecutive-day muscle overlap as an advisory, not a hard block,
+        // and the V2 planner can place sessions on consecutive available days. Accepting must
+        // apply the same rule set as the preview or every such feasible plan is refused on apply.
+        if (WorkoutScheduleValidationRule.Validate(validationSessions)
+            .Any(code => code != WorkoutScheduleValidationRule.ConsecutiveStrengthMuscleGroups))
             return new(LimitedStatus, null, null,
                 ProposalScheduleSafetyInvalidCode);
 
@@ -339,6 +349,7 @@ public sealed class PostgresAcceptStrengthPlanProposalStoreV020(PostgresDbContex
             });
             profile.PreferredWorkoutActivityTypes = string.Join(',', draft.ActivityTypes
                 .Select(value => ((WorkoutActivityType)value).ToString()).OrderBy(value => value, StringComparer.Ordinal));
+            profile.WorkoutWeekdaysAnswered = true;
             profile.AvailableWorkoutWeekdaysJson = JsonSerializer.Serialize(draft.AvailableWeekdays
                 .Select(value => ((DayOfWeek)value).ToString()).OrderBy(value => value, StringComparer.Ordinal));
             profile.ActivitySessionDurationsJson = JsonSerializer.Serialize(draft.ActivitySessionDurationsMinutes
@@ -402,6 +413,7 @@ public sealed class PostgresAcceptStrengthPlanProposalStoreV020(PostgresDbContex
         var planDays = new List<WorkoutDayRecord>(OverviewScheduleWeeks *
             (DaysPerWeek + scheduleSessions.Length));
         var exercises = new List<WorkoutDayExerciseRecord>();
+        var createdAt = DateTimeOffset.UtcNow;
         for (var weekIndex = 0; weekIndex < OverviewScheduleWeeks; weekIndex++)
             for (var dayOffset = 0; dayOffset < DaysPerWeek; dayOffset++)
             {
@@ -456,7 +468,9 @@ public sealed class PostgresAcceptStrengthPlanProposalStoreV020(PostgresDbContex
                         slot.MinimumRepetitions is >= MinimumRepetitionCount))
                         exercises.Add(new WorkoutDayExerciseRecord
                         {
-                            Id = Guid.CreateVersion7(),
+                            // Readers sort by id, and ids made in the same millisecond sort at random: step the time so
+                            // the week list names the exercises in the order the session does them.
+                            Id = Guid.CreateVersion7(createdAt.AddMilliseconds(exercises.Count)),
                             UserId = userId,
                             WorkoutDayId = dayId,
                             ExerciseId = slot.ExerciseId!.Value,
@@ -475,6 +489,23 @@ public sealed class PostgresAcceptStrengthPlanProposalStoreV020(PostgresDbContex
         await PostgresCanonicalOccurrenceAdjustment.ApplyAsync(dbContext, userId, activePlanId,
             today, firstDate.Value, zone, proposalSnapshot.Sessions, planDays, exercises,
             cancellationToken).ConfigureAwait(false);
+        // This week's finished workouts move to the new plan, so Today, Train and the week keep them.
+        if (activePlanId is { } replacedPlanId)
+        {
+            var weekMonday = MondayOf(today);
+            var finished = await dbContext.WorkoutDays.Where(day => day.UserId == userId &&
+                    day.WorkoutPlanId == replacedPlanId && day.Date >= weekMonday &&
+                    (dbContext.WorkoutSessionLogs.Any(session => session.UserId == userId && !session.IsDeleted &&
+                         session.PlannedWorkoutDayId == day.Id && session.CompletedAt != null) ||
+                     dbContext.WorkoutLogs.Any(log => log.UserId == userId && log.WorkoutDayId == day.Id &&
+                         log.CompletionPercent >= 100)))
+                .ToListAsync(cancellationToken).ConfigureAwait(false);
+            foreach (var day in finished)
+            {
+                day.WorkoutPlanId = plan.Id;
+                day.WeekIndex = 0;
+            }
+        }
         dbContext.WorkoutDays.AddRange(planDays);
         dbContext.WorkoutDayExercises.AddRange(exercises);
         dbContext.WorkoutPlanRevisionsV02.Add(new WorkoutPlanRevisionV02Record
@@ -592,7 +623,7 @@ public sealed class PostgresAcceptStrengthPlanProposalStoreV020(PostgresDbContex
                     !day.IsRemovedByReadiness && !day.IsRemovedByUserAdjustment && !day.IsRemovedBySafety &&
                     !(completedToday && day.Date == today) &&
                     !dbContext.WorkoutSessionLogs.Any(session => session.UserId == userId &&
-                        session.PlannedWorkoutDayId == day.Id && session.CompletedAt != null) &&
+                        !session.IsDeleted && session.PlannedWorkoutDayId == day.Id && session.CompletedAt != null) &&
                     !dbContext.WorkoutCompletionDayCredits.Any(credit => credit.UserId == userId &&
                         credit.SourceWorkoutLogId != null && dbContext.WorkoutLogs.Any(log =>
                             log.UserId == userId && log.Id == credit.SourceWorkoutLogId && log.WorkoutDayId == day.Id)))
@@ -602,12 +633,15 @@ public sealed class PostgresAcceptStrengthPlanProposalStoreV020(PostgresDbContex
     /// <summary>Reads a stored snapshot, answering null on unreadable JSON so a corrupt row degrades instead of failing the request.</summary>
     private static T? Deserialize<T>(string json)
     {
+        if (string.IsNullOrWhiteSpace(json))
+            return default;
         try
         {
             return JsonSerializer.Deserialize<T>(json, JsonOptions);
         }
-        catch (JsonException)
+        catch (JsonException ex)
         {
+            Trace.WriteLine($"PostgresAcceptStrengthPlanProposalStoreV020: failed to deserialize {typeof(T).Name} ({ex.GetType().Name}).");
             return default;
         }
     }
@@ -747,7 +781,7 @@ public sealed class PostgresAcceptStrengthPlanProposalStoreV020(PostgresDbContex
     };
 
     /// <summary>The display name of an activity.</summary>
-    private static string ActivityName(WorkoutActivityType activity) => activity switch
+    internal static string ActivityName(WorkoutActivityType activity) => activity switch
     {
         WorkoutActivityType.HighVolumeStrength => "High volume strength",
         WorkoutActivityType.StrengthHighIntensity => "Strength high intensity",
@@ -794,7 +828,8 @@ public sealed class PostgresAcceptStrengthPlanProposalStoreV020(PostgresDbContex
         string? InjuryProvenanceFingerprint = null,
         GenerationPlanV2? GenerationV2 = null,
         string? SourceObservedHistoryFingerprint = null,
-        long? SourceReadinessRevision = null);
+        long? SourceReadinessRevision = null,
+        IReadOnlyList<string>? AdvisoryCodes = null);
 
     /// <summary>The plan as accepted, which is what the revision row keeps.</summary>
     private sealed record AcceptedPlanSnapshot(

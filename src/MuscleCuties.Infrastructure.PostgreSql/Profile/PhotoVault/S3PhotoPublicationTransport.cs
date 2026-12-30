@@ -136,7 +136,7 @@ public sealed partial class DefaultS3PhotoObjectInspector
         var canonical = $"{method.Method}\n{uri.AbsolutePath}\n{query}\n{canonicalHeaders}\n{signedHeaders}\n{payloadHash}";
         var scope = $"{date}/{_region}/{ServiceName}/{RequestType}";
         var toSign = $"{Algorithm}\n{headers["x-amz-date"]}\n{scope}\n{ToHex(SHA256.HashData(Encoding.UTF8.GetBytes(canonical)))}";
-        var signature = ToHex(HMACSHA256.HashData(GetSigningKey(date), Encoding.UTF8.GetBytes(toSign)));
+        var signature = ToHex(HMACSHA256.HashData(DefaultS3PresignedUrlService.GetSignatureKey(_secretKey, date, _region, ServiceName), Encoding.UTF8.GetBytes(toSign)));
         request.Headers.TryAddWithoutValidation("Authorization", $"{Algorithm} Credential={_accessKey}/{scope}, SignedHeaders={signedHeaders}, Signature={signature}");
         return request;
     }

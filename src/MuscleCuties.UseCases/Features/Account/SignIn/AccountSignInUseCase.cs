@@ -39,7 +39,9 @@ public sealed class AccountSignInUseCase(IAccountSignInStore store) : IAccountSi
             request.Nonce,
             request.NonceChallengeId,
             cancellationToken,
-            request.AuthorizationCode).ConfigureAwait(false);
+            request.AuthorizationCode,
+            request.FirstName,
+            request.LastName).ConfigureAwait(false);
         return new AccountSignInResult(
             outcome.Succeeded,
             outcome.IsOnboardingComplete,

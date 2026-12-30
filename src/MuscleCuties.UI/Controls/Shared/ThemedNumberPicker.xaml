@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<ContentView
+    x:Class="MuscleCuties.UI.Controls.Shared.ThemedNumberPicker"
+    x:Name="Root"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:sharedControls="clr-namespace:MuscleCuties.UI.Controls.Shared"
+    x:DataType="sharedControls:ThemedNumberPicker">
+
+    <!-- The native iOS wheel shows a grey system drum with a blue Done bar. This control keeps the
+         warm input frame and opens one value column under it; tapping a value chooses it and closes. -->
+    <VerticalStackLayout Spacing="0">
+        <Border Style="{StaticResource PickerContainer}">
+            <Grid ColumnDefinitions="*,Auto"
+                  ColumnSpacing="{StaticResource UiSpaceTight}"
+                  MinimumHeightRequest="{StaticResource PresentationInputMinimumHeight}">
+                <Label x:Name="FieldLabel"
+                       Text="{Binding SelectedText, Source={x:Reference Root}}"
+                       Style="{StaticResource BodyLabel}"
+                       TextColor="{DynamicResource AdaptiveMuted}"
+                       sharedControls:CappedTextSize.IsCompactLabel="True"
+                       VerticalOptions="Center"
+                       LineBreakMode="TailTruncation"
+                       AutomationProperties.IsInAccessibleTree="False"
+                       InputTransparent="True" />
+                <Path Grid.Column="1"
+                      Data="M6 9L12 15L18 9"
+                      Stroke="{AppThemeBinding Light={StaticResource TextSecondary}, Dark={StaticResource TextSecondaryDark}}"
+                      StrokeThickness="{StaticResource UiStrokeWidth2}"
+                      StrokeLineCap="Round"
+                      StrokeLineJoin="Round"
+                      WidthRequest="{StaticResource UiDimension16}"
+                      HeightRequest="{StaticResource UiDimension16}"
+                      Aspect="Uniform"
+                      HorizontalOptions="Center"
+                      VerticalOptions="Center"
+                      InputTransparent="True">
+                    <Path.Triggers>
+                        <DataTrigger TargetType="Path" Binding="{Binding IsOpen, Source={x:Reference Root}}" Value="True">
+                            <Setter Property="Rotation" Value="180" />
+                        </DataTrigger>
+                    </Path.Triggers>
+                </Path>
+                <sharedControls:CardTapTarget Grid.ColumnSpan="2"
+                                              AutomationId="{Binding FieldAutomationId, Source={x:Reference Root}}"
+                                              Command="{Binding ToggleCommand, Source={x:Reference Root}}"
+                                              IsEnabled="{Binding IsEnabled, Source={x:Reference Root}}"
+                                              SemanticProperties.Description="{Binding AccessibilityText, Source={x:Reference Root}}" />
+            </Grid>
+        </Border>
+
+        <Border IsVisible="{Binding IsOpen, Source={x:Reference Root}}"
+                Style="{StaticResource CardSecondary}"
+                Padding="0"
+                Margin="0,4,0,0">
+            <sharedControls:OptionColumn x:Name="ValueColumn" Margin="0,6" />
+        </Border>
+    </VerticalStackLayout>
+</ContentView>

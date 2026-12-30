@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Matches the phase set: outline, flat fill, one shade, one highlight. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96">
+    <path d="M44 80C22 66 8 52 8 35 8 22.5 17 14 27.5 14 34.5 14 40.6 17.6 44 23.4 47.4 17.6 53.5 14 60.5 14 71 14 80 22.5 80 35 80 52 66 66 44 80z" fill="#F3AFC8"/>
+    <path d="M74.6 20.4C75 45 60 63 30.6 70.6 34.8 73.9 39.3 77 44 80 66 66 80 52 80 35 80 29 78 24 74.6 20.4z" fill="#E286AB"/>
+    <path d="M44 80C22 66 8 52 8 35 8 22.5 17 14 27.5 14 34.5 14 40.6 17.6 44 23.4 47.4 17.6 53.5 14 60.5 14 71 14 80 22.5 80 35 80 52 66 66 44 80z" fill="none" stroke="#C85A87" stroke-width="4.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M18 37C18 31 21 26.6 26 25" fill="none" stroke="#FFF0F5" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="69" cy="67" r="19" fill="#B9E0B6"/>
+    <path d="M84.4 55.8A19 19 0 0 1 57.8 82.4C74 82.6 84.6 72 84.4 55.8z" fill="#8CC78E"/>
+    <circle cx="69" cy="67" r="19" fill="none" stroke="#4A9656" stroke-width="4.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M60.5 67.5L66.5 73.5 78 61" fill="none" stroke="#2F7A3E" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

@@ -8,11 +8,7 @@ namespace MuscleCuties.Core.Domain.Workout;
 /// <summary>The scoring rules: each signal contributes within its configured bounds, and the total is clamped.</summary>
 public static class ReadinessRule
 {
-    /// <summary>
-    /// Version of this readiness arithmetic. Reported soreness is not an input (ratified A-8, 2026-11-15),
-    /// so a score produced here cannot move when only the soreness answer changes. The caller still passes
-    /// <see cref="DailyInputs.Soreness"/> because the check-in record keeps the answer for the user's history.
-    /// </summary>
+    /// <summary>Version of this readiness arithmetic.</summary>
     public const string ArithmeticVersion = "MC-READINESS-ARITHMETIC-0.2";
 
     /// <summary>Missing check-in coverage cannot produce a positive readiness recommendation.</summary>

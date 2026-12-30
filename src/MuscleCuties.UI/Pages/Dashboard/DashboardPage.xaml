@@ -1,0 +1,878 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<ContentPage
+    x:Class="MuscleCuties.UI.Pages.Dashboard.DashboardPage"
+    x:Name="DashboardRoot"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:loc="clr-namespace:MuscleCuties.UI.Services.Localization"
+    xmlns:dashboardControls="clr-namespace:MuscleCuties.UI.Controls.Dashboard"
+    xmlns:exerciseControls="clr-namespace:MuscleCuties.UI.Controls.Exercise"
+    xmlns:sharedControls="clr-namespace:MuscleCuties.UI.Controls.Shared"
+    xmlns:injuryControls="clr-namespace:MuscleCuties.UI.Controls.Injury"
+    xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+    xmlns:vm="clr-namespace:MuscleCuties.UI.ViewModels.Dashboard"
+    x:DataType="vm:DashboardViewModel"
+    Shell.NavBarIsVisible="False">
+
+    <Grid x:Name="PageRoot" RowDefinitions="Auto,Auto,*">
+
+        <!-- Greeting header of every Today state: avatar, greeting, date and calendar. -->
+        <Grid Padding="20,12,20,4"
+              ColumnDefinitions="Auto,*,Auto"
+              ColumnSpacing="12"
+              IsVisible="{Binding ShowTodayGreetingHeader}">
+            <Border WidthRequest="{StaticResource UiDimension44}"
+                    HeightRequest="{StaticResource UiDimension44}"
+                    StrokeThickness="{StaticResource UiStrokeWidth0}"
+                    StrokeShape="{StaticResource UiRoundRectangleRadius999}"
+                    BackgroundColor="{DynamicResource AdaptiveAccent}"
+                    VerticalOptions="Center">
+                <Label Text="{Binding DisplayNameInitial}"
+                       Style="{StaticResource SectionTitle}"
+                       TextColor="{DynamicResource AdaptiveOnAccent}"
+                       HorizontalOptions="Center"
+                       VerticalOptions="Center"
+                       AutomationProperties.IsInAccessibleTree="False"
+                       IsVisible="{Binding HasDisplayNameInitial}" />
+            </Border>
+            <!-- No name yet: a person glyph instead of an empty disc. -->
+            <Path Data="M12 11.5a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M4.5 20.5a7.5 7.5 0 0 1 15 0"
+                  Stroke="{DynamicResource AdaptiveOnAccent}"
+                  StrokeThickness="{StaticResource UiStrokeWidth1_8}"
+                  StrokeLineCap="Round"
+                  StrokeLineJoin="Round"
+                  Aspect="Uniform"
+                  Fill="{StaticResource Transparent}"
+                  WidthRequest="{StaticResource UiDimension20}"
+                  HeightRequest="{StaticResource UiDimension20}"
+                  HorizontalOptions="Center"
+                  VerticalOptions="Center"
+                  AutomationProperties.IsInAccessibleTree="False"
+                  IsVisible="{Binding HasDisplayNameInitial, Converter={StaticResource InvertedBoolConverter}}" />
+            <VerticalStackLayout Grid.Column="1" Spacing="0" VerticalOptions="Center">
+                <Label Text="{Binding Greetings, Converter={StaticResource LocalizedStringConverter}}"
+                       Style="{StaticResource SectionTitle}"
+                       FontSize="{StaticResource BloomFontSizeBody}"
+                       LineBreakMode="WordWrap" />
+                <Label Text="{Binding TodayDateText}"
+                       Style="{StaticResource MutedLabel}"
+                       LineBreakMode="WordWrap" />
+            </VerticalStackLayout>
+            <Border Grid.Column="2"
+                    Style="{StaticResource HeaderIconButton}"
+                    VerticalOptions="Center">
+                <Grid>
+                    <Path Data="M6 5h12a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3z M3 10h18 M8 3v4 M16 3v4"
+                          Stroke="{DynamicResource AdaptiveAccent}"
+                          StrokeThickness="{StaticResource UiStrokeWidth1_8}"
+                          StrokeLineCap="Round"
+                          StrokeLineJoin="Round"
+                          Aspect="Uniform"
+                          Fill="{StaticResource Transparent}"
+                          WidthRequest="{StaticResource UiDimension20}"
+                          HeightRequest="{StaticResource UiDimension20}"
+                          HorizontalOptions="Center"
+                          VerticalOptions="Center" />
+                    <sharedControls:CardTapTarget Command="{Binding OpenCycleCommand}"
+                                                  SemanticProperties.Description="{loc:LocalizedText Dashboard_Today_CalendarA11y}" />
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- Refresh failure on an existing dashboard: inline banner, keeps the content readable. -->
+        <VerticalStackLayout Grid.Row="1"
+                             Padding="20,8,20,0"
+                             Spacing="{StaticResource UiSpaceTight}"
+                             IsVisible="{Binding HasRefreshError}">
+            <Label Text="{Binding LoadErrorMessage}" Style="{StaticResource BodyLabel}" LineBreakMode="WordWrap" />
+            <Button Text="{loc:LocalizedText Dashboard_Shared_Retry}"
+                    Command="{Binding RetryLoadCommand}"
+                    IsVisible="{Binding HasRetryLoadCommand}"
+                    Style="{StaticResource ButtonSecondary}" />
+        </VerticalStackLayout>
+
+        <!-- No data yet: keep the Today rhythm without presenting estimated values or tappable empty cards. -->
+        <ScrollView Grid.RowSpan="3" IsVisible="{Binding IsInitialLoadPending}">
+            <VerticalStackLayout Padding="{DynamicResource PresentationPageContentPadding}"
+                                 Spacing="16"
+                                 MaximumWidthRequest="{StaticResource UiDimension640}"
+                                 HorizontalOptions="Fill">
+                <Grid ColumnDefinitions="44,*" ColumnSpacing="12"
+                      AutomationProperties.IsInAccessibleTree="False">
+                    <Border WidthRequest="44" HeightRequest="44"
+                            StrokeThickness="0" StrokeShape="{StaticResource UiRoundRectangleRadius999}"
+                            Background="{DynamicResource AdaptivePetalBrush}" />
+                    <VerticalStackLayout Grid.Column="1" Spacing="8" VerticalOptions="Center">
+                        <Border HeightRequest="14" WidthRequest="150" HorizontalOptions="Start"
+                                StrokeThickness="0" StrokeShape="{StaticResource UiRoundRectangleRadius999}"
+                                Background="{DynamicResource AdaptivePetalBrush}" />
+                        <Border HeightRequest="8" WidthRequest="92" HorizontalOptions="Start"
+                                StrokeThickness="0" StrokeShape="{StaticResource UiRoundRectangleRadius999}"
+                                Background="{DynamicResource AdaptivePetalBrush}" />
+                    </VerticalStackLayout>
+                </Grid>
+
+                <Border Style="{StaticResource CardPrimary}" Padding="16">
+                    <VerticalStackLayout Spacing="12">
+                        <Label Text="{loc:LocalizedText Dashboard_Shared_LoadingYourData}"
+                               Style="{StaticResource SectionTitle}"
+                               SemanticProperties.Description="{loc:LocalizedText Dashboard_Shared_LoadingPageDataA11y}" />
+                        <exerciseControls:ExerciseLoopView x:Name="LoadingExercise"
+                               IsRequested="{Binding IsInitialLoadPending}"
+                               IsVisible="{Binding IsInitialLoadPending}"
+                               HeightRequest="152"
+                               InputTransparent="True"
+                               AutomationProperties.IsInAccessibleTree="False" />
+                        <Border HeightRequest="12" WidthRequest="164" HorizontalOptions="Start"
+                                StrokeThickness="0" StrokeShape="{StaticResource UiRoundRectangleRadius999}"
+                                Background="{DynamicResource AdaptivePetalBrush}"
+                                AutomationProperties.IsInAccessibleTree="False" />
+                        <Border HeightRequest="8" WidthRequest="112" HorizontalOptions="Start"
+                                StrokeThickness="0" StrokeShape="{StaticResource UiRoundRectangleRadius999}"
+                                Background="{DynamicResource AdaptivePetalBrush}"
+                                AutomationProperties.IsInAccessibleTree="False" />
+                    </VerticalStackLayout>
+                </Border>
+                <Border Style="{StaticResource CardPrimary}" Padding="16"
+                        AutomationProperties.IsInAccessibleTree="False">
+                    <VerticalStackLayout Spacing="12">
+                        <Border HeightRequest="12" WidthRequest="120" HorizontalOptions="Start"
+                                StrokeThickness="0" StrokeShape="{StaticResource UiRoundRectangleRadius999}"
+                                Background="{DynamicResource AdaptivePetalBrush}" />
+                        <Grid ColumnDefinitions="*,*,*" ColumnSpacing="12">
+                            <Border HeightRequest="56" StrokeThickness="0"
+                                    StrokeShape="{StaticResource UiRoundRectangleRadius999}"
+                                    Background="{DynamicResource AdaptivePetalBrush}" />
+                            <Border Grid.Column="1" HeightRequest="56" StrokeThickness="0"
+                                    StrokeShape="{StaticResource UiRoundRectangleRadius999}"
+                                    Background="{DynamicResource AdaptivePetalBrush}" />
+                            <Border Grid.Column="2" HeightRequest="56" StrokeThickness="0"
+                                    StrokeShape="{StaticResource UiRoundRectangleRadius999}"
+                                    Background="{DynamicResource AdaptivePetalBrush}" />
+                        </Grid>
+                    </VerticalStackLayout>
+                </Border>
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <RefreshView Grid.Row="2"
+                     IsVisible="{Binding ShowTodayBody}"
+                     Command="{Binding RefreshCommand}"
+                     IsRefreshing="{Binding IsRefreshing}"
+                     RefreshColor="{DynamicResource AdaptiveAccent}">
+            <ScrollView x:Name="TodayScroll">
+                <VerticalStackLayout Padding="{DynamicResource PresentationPageContentPadding}"
+                                     Spacing="16"
+                                     MaximumWidthRequest="{StaticResource UiDimension640}"
+                                     HorizontalOptions="Fill">
+
+                    <sharedControls:OfflineNoteView IsVisible="{Binding IsOfflineNoteVisible}" />
+
+                    <sharedControls:BloomWeekStrip Days="{Binding TodayWeekDays}" />
+
+                    <!-- B08 Today -->
+                    <VerticalStackLayout IsVisible="{Binding ShowTodayPrimaryScreen}" Spacing="16">
+                        <Border Style="{StaticResource CardPrimary}" Padding="0">
+                            <Grid RowDefinitions="Auto,Auto,Auto,Auto">
+                                <Grid BackgroundColor="{DynamicResource AdaptivePetal}"
+                                      ColumnDefinitions="*,Auto"
+                                      IsClippedToBounds="True" Padding="20,10,8,0">
+                                    <VerticalStackLayout Spacing="6" Padding="0,8,0,16" VerticalOptions="Center">
+                                        <Label Text="{Binding TodaySessionEyebrow}"
+                                               IsVisible="{Binding ShowTodaySessionEyebrow}"
+                                               Style="{StaticResource EyebrowLabel}"
+                                               CharacterSpacing="1.2"
+                                               LineBreakMode="WordWrap" />
+                                        <Label Text="{Binding TodaySessionTitle, Converter={StaticResource LocalizedStringConverter}}"
+                                               Style="{StaticResource PageTitle}"
+                                               LineBreakMode="WordWrap" />
+                                    </VerticalStackLayout>
+                                    <sharedControls:AdaptiveKittenArt Grid.Column="1"
+                                                                      Pose="Strength"
+                                                                      WidthRequest="140"
+                                                                      HeightRequest="140" Margin="0,0,0,-6"
+                                                                      HorizontalOptions="End"
+                                                                      VerticalOptions="End" />
+                                </Grid>
+                                <!-- Blocked or cautious state, or a logged symptom: the reason as body text above the stats. -->
+                                <Label Grid.Row="1"
+                                       Text="{Binding TodayStatusBodyText}"
+                                       IsVisible="{Binding ShowTodayStatusBody}"
+                                       Style="{StaticResource BodyLabel}"
+                                       Margin="20,16,20,16"
+                                       LineBreakMode="WordWrap" />
+                                <Label Grid.Row="2"
+                                       Text="{Binding TodaySessionStatsLine}"
+                                       IsVisible="{Binding HasTodaySessionStatsLine}"
+                                       Style="{StaticResource BodyLabel}"
+                                       Margin="20,16,20,14"
+                                       LineBreakMode="WordWrap" />
+                                <!-- Three columns, or one label and value row each at the larger text sizes. -->
+                                <sharedControls:AdaptiveRow x:Name="TodayStats"
+                                                            Grid.Row="2"
+                                                            Columns="3"
+                                                            StackAtXXL="True"
+                                                            Padding="16,14,16,12"
+                                                            IsVisible="{Binding ShowTodaySessionStats}">
+                                    <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="12">
+                                        <Label Grid.ColumnSpan="2"
+                                               Text="{Binding TodayDurationText, Converter={StaticResource LocalizedStringConverter}}"
+                                               Style="{StaticResource BodyStrong}"
+                                               HorizontalTextAlignment="Center"
+                                               VerticalOptions="Center">
+                                            <Label.Triggers>
+                                                <DataTrigger TargetType="Label" Binding="{Binding IsStacked, Source={x:Reference TodayStats}, x:DataType=sharedControls:AdaptiveRow}" Value="True">
+                                                    <Setter Property="Grid.Column" Value="1" />
+                                                    <Setter Property="Grid.ColumnSpan" Value="1" />
+                                                </DataTrigger>
+                                            </Label.Triggers>
+                                        </Label>
+                                        <Label Grid.Row="1" Grid.ColumnSpan="2"
+                                               Text="{loc:LocalizedText Dashboard_Workout_Duration}"
+                                               Style="{StaticResource MutedLabel}"
+                                               HorizontalTextAlignment="Center"
+                                               VerticalOptions="Center">
+                                            <Label.Triggers>
+                                                <DataTrigger TargetType="Label" Binding="{Binding IsStacked, Source={x:Reference TodayStats}, x:DataType=sharedControls:AdaptiveRow}" Value="True">
+                                                    <Setter Property="Grid.Row" Value="0" />
+                                                    <Setter Property="Grid.ColumnSpan" Value="1" />
+                                                    <Setter Property="HorizontalTextAlignment" Value="Start" />
+                                                </DataTrigger>
+                                            </Label.Triggers>
+                                        </Label>
+                                    </Grid>
+                                    <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="12">
+                                        <Label Grid.ColumnSpan="2"
+                                               Text="{Binding TodayExercisesText}"
+                                               Style="{StaticResource BodyStrong}"
+                                               HorizontalTextAlignment="Center"
+                                               VerticalOptions="Center">
+                                            <Label.Triggers>
+                                                <DataTrigger TargetType="Label" Binding="{Binding IsStacked, Source={x:Reference TodayStats}, x:DataType=sharedControls:AdaptiveRow}" Value="True">
+                                                    <Setter Property="Grid.Column" Value="1" />
+                                                    <Setter Property="Grid.ColumnSpan" Value="1" />
+                                                </DataTrigger>
+                                            </Label.Triggers>
+                                        </Label>
+                                        <Label Grid.Row="1" Grid.ColumnSpan="2"
+                                               Text="{loc:LocalizedText Dashboard_Workout_CountExercises}"
+                                               Style="{StaticResource MutedLabel}"
+                                               HorizontalTextAlignment="Center"
+                                               VerticalOptions="Center">
+                                            <Label.Triggers>
+                                                <DataTrigger TargetType="Label" Binding="{Binding IsStacked, Source={x:Reference TodayStats}, x:DataType=sharedControls:AdaptiveRow}" Value="True">
+                                                    <Setter Property="Grid.Row" Value="0" />
+                                                    <Setter Property="Grid.ColumnSpan" Value="1" />
+                                                    <Setter Property="HorizontalTextAlignment" Value="Start" />
+                                                </DataTrigger>
+                                            </Label.Triggers>
+                                        </Label>
+                                    </Grid>
+                                    <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="12">
+                                        <Label Grid.ColumnSpan="2"
+                                               Text="{Binding TodayIntensityText, Converter={StaticResource LocalizedStringConverter}}"
+                                               Style="{StaticResource BodyStrong}"
+                                               HorizontalTextAlignment="Center"
+                                               VerticalOptions="Center">
+                                            <Label.Triggers>
+                                                <DataTrigger TargetType="Label" Binding="{Binding IsStacked, Source={x:Reference TodayStats}, x:DataType=sharedControls:AdaptiveRow}" Value="True">
+                                                    <Setter Property="Grid.Column" Value="1" />
+                                                    <Setter Property="Grid.ColumnSpan" Value="1" />
+                                                </DataTrigger>
+                                            </Label.Triggers>
+                                        </Label>
+                                        <Label Grid.Row="1" Grid.ColumnSpan="2"
+                                               Text="{loc:LocalizedText Dashboard_Workout_Intensity}"
+                                               Style="{StaticResource MutedLabel}"
+                                               HorizontalTextAlignment="Center"
+                                               VerticalOptions="Center">
+                                            <Label.Triggers>
+                                                <DataTrigger TargetType="Label" Binding="{Binding IsStacked, Source={x:Reference TodayStats}, x:DataType=sharedControls:AdaptiveRow}" Value="True">
+                                                    <Setter Property="Grid.Row" Value="0" />
+                                                    <Setter Property="Grid.ColumnSpan" Value="1" />
+                                                    <Setter Property="HorizontalTextAlignment" Value="Start" />
+                                                </DataTrigger>
+                                            </Label.Triggers>
+                                        </Label>
+                                    </Grid>
+                                </sharedControls:AdaptiveRow>
+                                <VerticalStackLayout Grid.Row="3" Spacing="0" HorizontalOptions="Fill">
+                                    <VerticalStackLayout.Style>
+                                        <Style TargetType="VerticalStackLayout">
+                                            <Setter Property="Padding" Value="16,0,16,16" />
+                                            <Style.Triggers>
+                                                <!-- The Preview link under the button brings its own bottom space. -->
+                                                <DataTrigger TargetType="VerticalStackLayout" Binding="{Binding ShowTodayPreviewLink}" Value="True">
+                                                    <Setter Property="Padding" Value="16,0,16,4" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </VerticalStackLayout.Style>
+                                    <Button Style="{StaticResource ButtonPrimaryPlay}"
+                                            Text="{Binding ReadyPrimaryActionText}"
+                                            Command="{Binding ReadyPrimaryCommand}"
+                                            IsEnabled="{Binding IsTodayKnown}"
+                                            IsVisible="{Binding WorkoutButtonFilled}"
+                                            AutomationId="DashboardStartWorkoutButton"
+                                            SemanticProperties.Description="{Binding ReadyPrimaryActionText}" />
+                                    <!-- Outlined while the next meal takes the one filled block. -->
+                                    <Button Style="{StaticResource ButtonSecondary}"
+                                            Text="{Binding ReadyPrimaryActionText}"
+                                            Command="{Binding ReadyPrimaryCommand}"
+                                            IsEnabled="{Binding IsTodayKnown}"
+                                            IsVisible="{Binding WorkoutButtonOutlined}"
+                                            SemanticProperties.Description="{Binding ReadyPrimaryActionText}" />
+                                    <!-- A hold asks for nothing: a quiet way to what paused the plan. -->
+                                    <Button Style="{StaticResource ButtonSecondary}"
+                                            Text="{Binding ReadyPrimaryActionText}"
+                                            Command="{Binding ReadyPrimaryCommand}"
+                                            IsVisible="{Binding ShowTodayHoldAction}"
+                                            AutomationId="DashboardHoldActionButton"
+                                            SemanticProperties.Description="{Binding ReadyPrimaryActionText}" />
+                                    <Button Style="{StaticResource ButtonLink}"
+                                            Text="{loc:LocalizedText Dashboard_Today_PreviewExercises}"
+                                            Command="{Binding PreviewWorkoutCommand}"
+                                            IsVisible="{Binding ShowTodayPreviewLink}"
+                                            HorizontalOptions="Center" />
+                                </VerticalStackLayout>
+                            </Grid>
+                        </Border>
+                    </VerticalStackLayout>
+
+                    <!-- Next meal: one line of food under the workout. The filled block goes to whichever is next in time. -->
+                    <Border IsVisible="{Binding ShowNextMealOpen}" Style="{StaticResource CardSecondary}">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding OpenNextRecipeCommand}" />
+                        </Border.GestureRecognizers>
+                        <VerticalStackLayout Spacing="{StaticResource UiSpaceTight}">
+                            <!-- The text column gets the width the picture leaves: the dish name wraps to two lines. The foods are in the recipe. -->
+                            <!-- The spoken line sits here, not on the card: on the card it would swallow the button for VoiceOver. -->
+                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{StaticResource UiSpaceTight}"
+                                  SemanticProperties.Description="{Binding NextMealAccessibilityText}">
+                                <sharedControls:TileArtView
+                                    Art="{Binding NextMealPicture}"
+                                    WidthRequest="{StaticResource UiDimension72}"
+                                    HeightRequest="{StaticResource UiDimension72}"
+                                    VerticalOptions="Center" />
+                                <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center" HorizontalOptions="Fill">
+                                    <Label Text="{Binding NextMealEyebrow}" Style="{StaticResource AccentLabel}" LineBreakMode="WordWrap" />
+                                    <Label Text="{Binding NextMealShortTitle}" Style="{StaticResource BodyStrong}" LineBreakMode="TailTruncation" MaxLines="2" />
+                                    <Label Text="{Binding NextMealDetail}" Style="{StaticResource MutedLabel}" LineBreakMode="WordWrap" />
+                                </VerticalStackLayout>
+                            </Grid>
+                            <!-- The drawn check answers the tap for a moment; the card then moves to the next meal. -->
+                            <sharedControls:LogMark
+                                HasDisc="True"
+                                IsOn="{Binding IsNextMealAnswering}"
+                                IsVisible="{Binding IsNextMealAnswering}"
+                                WidthRequest="{StaticResource UiDimension56}"
+                                HeightRequest="{StaticResource UiDimension56}"
+                                HorizontalOptions="Start" />
+                            <Button Style="{StaticResource ButtonPrimary}"
+                                    Text="{loc:LocalizedText Dashboard_Today_EatNextMeal}"
+                                    Command="{Binding EatNextMealCommand}"
+                                    IsVisible="{Binding MealButtonFilled}"
+                                    AutomationId="DashboardEatNextMealButton" />
+                            <Button Style="{StaticResource ButtonSecondary}"
+                                    Text="{loc:LocalizedText Dashboard_Today_EatNextMeal}"
+                                    Command="{Binding EatNextMealCommand}"
+                                    IsVisible="{Binding MealButtonOutlined}"
+                                    AutomationId="DashboardEatNextMealOutlinedButton" />
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <!-- Logged from this card: Undo stays here until another meal is logged. -->
+                    <Grid IsVisible="{Binding ShowNextMealFailed}" ColumnDefinitions="*,Auto" Padding="4,0">
+                        <Label Text="{Binding NextMealFailedText}" Style="{StaticResource BodyLabel}" VerticalOptions="Center" LineBreakMode="WordWrap" />
+                        <Button Grid.Column="1" Style="{StaticResource ButtonLink}"
+                                Text="{loc:LocalizedText Dashboard_Today_EatNextMeal}"
+                                Command="{Binding EatNextMealCommand}" />
+                    </Grid>
+                    <Grid IsVisible="{Binding ShowNextMealLogged}" ColumnDefinitions="*,Auto" Padding="4,0">
+                        <Label Text="{Binding NextMealLoggedText}" Style="{StaticResource BodyLabel}" VerticalOptions="Center" LineBreakMode="NoWrap"
+                               SemanticProperties.Description="{Binding NextMealLoggedAccessibilityText}" />
+                        <Button Grid.Column="1" Style="{StaticResource ButtonLink}"
+                                Text="{loc:LocalizedText Dashboard_Today_UndoNextMeal}"
+                                Command="{Binding UndoNextMealCommand}" />
+                    </Grid>
+
+                    <!-- All meals logged: say so warmly, with nothing to tap. -->
+                    <Border IsVisible="{Binding ShowNextMealAllEaten}" Style="{StaticResource CardSecondary}">
+                        <VerticalStackLayout Spacing="{StaticResource UiSpaceTight}">
+                            <Label Text="{loc:LocalizedText Dashboard_Today_AllMealsEatenTitle}" Style="{StaticResource BodyStrong}" LineBreakMode="WordWrap" />
+                            <Label Text="{loc:LocalizedText Dashboard_Today_AllMealsEatenBody}" Style="{StaticResource MutedLabel}" LineBreakMode="WordWrap" />
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <!-- B31 Rest day, and the same calm layout once today's session is done -->
+                    <VerticalStackLayout IsVisible="{Binding ShowTodayRestScreen}" Spacing="8">
+                        <!-- The kitten stands on the card's lower edge and her ears rise above it, so she is a sibling: a Border clips. -->
+                        <Grid>
+                            <Border BackgroundColor="{DynamicResource AdaptivePetal}"
+                                    StrokeThickness="{StaticResource UiStrokeWidth0}"
+                                    StrokeShape="{StaticResource UiRoundRectangleRadius24}"
+                                    Padding="20,16,0,0"
+                                    MinimumHeightRequest="138">
+                                <Grid ColumnDefinitions="*,130" ColumnSpacing="8">
+                                    <VerticalStackLayout Spacing="6" Margin="0,0,0,16" VerticalOptions="Center">
+                                        <Label Text="{Binding TodayRestTitle}"
+                                               Style="{StaticResource PageTitle}"
+                                               LineBreakMode="WordWrap" />
+                                        <Label Text="{Binding TodayRestBodyText}"
+                                               Style="{StaticResource BodyLabel}"
+                                               LineBreakMode="WordWrap" />
+                                    </VerticalStackLayout>
+                                </Grid>
+                            </Border>
+                            <sharedControls:AdaptiveKittenArt Pose="Comfort"
+                                                              WidthRequest="154"
+                                                              HeightRequest="154"
+                                                              HorizontalOptions="End"
+                                                              VerticalOptions="End" />
+                        </Grid>
+                        <sharedControls:BloomRuledRow Title="{Binding TodayRestNextSessionTitle}"
+                                                       Support="{Binding TodayNextSessionDetail}"
+                                                       IconData="M7 10h10M7 14h10M8 8v8m8-8v8M6 10v4m12-4v4M10 10v4m4-4v4"
+                                                       IsVisible="{Binding HasTodayRestNextSession}"
+                                                       Command="{Binding OpenWorkoutCommand}" />
+                        <VerticalStackLayout Spacing="0" IsVisible="{Binding ShowTodayRestIdeas}">
+                            <sharedControls:BloomRuledRow Title="{loc:LocalizedText Dashboard_Today_LightWalk}"
+                                                           Support="{loc:LocalizedText Dashboard_Today_LightWalkSupport}"
+                                                           IconData="M5.5 4.5c1.8-1.2 4-.2 4.2 2.4.1 1.8-.7 2.8-.9 4.3l-3.9.3c-.3-1.6-1.2-2.6-1.2-4.2 0-1.2.7-2.2 1.8-2.8zM5.1 14.1l3.7-.3c.3 1.7-.3 2.7-1.6 2.8-1.3.1-2.1-.8-2.1-2.5zM18.5 8.2c-1.8-1.2-4-.2-4.2 2.4-.1 1.8.7 2.8.9 4.3l3.9.3c.3-1.6 1.2-2.6 1.2-4.2 0-1.2-.7-2.2-1.8-2.8zM18.9 17.8l-3.7-.3c-.3 1.7.3 2.7 1.6 2.8 1.3.1 2.1-.8 2.1-2.5z"
+                                                           ShowChevron="False" />
+                            <sharedControls:BloomRuledRow Title="{loc:LocalizedText Dashboard_Today_Stretch}"
+                                                           Support="{loc:LocalizedText Dashboard_Today_StretchSupport}"
+                                                           IconData="M12 2.5a2 2 0 1 0 0 4 2 2 0 1 0 0-4zM12 7v5m0-3-5-3m5 3 5-3m-5 6-4 5 4 2 4-2-4-5m-8 9h16"
+                                                           ShowChevron="False" />
+                        </VerticalStackLayout>
+                    </VerticalStackLayout>
+
+                    <!-- Check-in, insights and history stay in place on every kind of day. -->
+                    <VerticalStackLayout IsVisible="{Binding ShowTodayDailyCards}" Spacing="16">
+                        <Border Stroke="{DynamicResource AdaptiveHairlineBrush}"
+                                StrokeThickness="{StaticResource UiStrokeWidth1}"
+                                StrokeShape="{StaticResource UiRoundRectangleRadius24}"
+                                BackgroundColor="{DynamicResource AdaptiveCanvas}"
+                                Padding="16,10"
+                                MinimumHeightRequest="52"
+                                SemanticProperties.Description="{Binding TodayCheckInCardTitle}">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding OpenDailyCheckInCommand}" />
+                            </Border.GestureRecognizers>
+                            <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="12">
+                                <Path Data="M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-3 4.5 4.5 0 0 1 8 3c0 6-8 11-8 11z"
+                                      Stroke="{DynamicResource AdaptiveAccent}"
+                                      StrokeThickness="{StaticResource UiStrokeWidth1_8}"
+                                      StrokeLineCap="Round"
+                                      StrokeLineJoin="Round"
+                                      Aspect="Uniform"
+                                      Fill="{StaticResource Transparent}"
+                                      WidthRequest="{StaticResource UiDimension22}"
+                                      HeightRequest="{StaticResource UiDimension22}"
+                                      VerticalOptions="Center" />
+                                <Label Grid.Column="1"
+                                       Text="{Binding TodayCheckInCardTitle}"
+                                       Style="{StaticResource BodyLabel}"
+                                       VerticalOptions="Center" />
+                                <Label Grid.Column="2"
+                                       Text="{loc:LocalizedText Dashboard_Today_CheckInAction}"
+                                       IsVisible="{Binding NeedsDailyCheckIn}"
+                                       Style="{StaticResource AccentLabel}"
+                                       FontSize="{StaticResource UiFontSize15}"
+                                       VerticalOptions="Center" />
+                                <sharedControls:LogMark Grid.Column="2" VerticalOptions="Center"
+                                                        IsOn="{Binding NeedsDailyCheckIn, Converter={StaticResource InvertedBoolConverter}}"
+                                                        IsVisible="{Binding NeedsDailyCheckIn, Converter={StaticResource InvertedBoolConverter}}"
+                                                        WidthRequest="{StaticResource UiDimension18}" HeightRequest="{StaticResource UiDimension18}" />
+                                <Path Grid.Column="3" Style="{StaticResource RowChevron}" />
+                            </Grid>
+                        </Border>
+
+                        <VerticalStackLayout Spacing="8">
+                            <Label Text="{loc:LocalizedText Dashboard_Today_DailyInsights}"
+                                   Style="{StaticResource SectionTitle}" />
+                            <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8">
+                                <Border BackgroundColor="{DynamicResource AdaptiveCanvas}"
+                                        Stroke="{DynamicResource AdaptiveHairlineBrush}"
+                                        StrokeThickness="{StaticResource UiStrokeWidth1}"
+                                        StrokeShape="{StaticResource UiRoundRectangleRadius24}"
+                                        Padding="2,12"
+                                        MinimumHeightRequest="{StaticResource BloomTargetSize}"
+                                        SemanticProperties.Description="{Binding TodayTrainingRingAccessibilityText}">
+                                    <Border.GestureRecognizers>
+                                        <TapGestureRecognizer Command="{Binding OpenWorkoutCommand}" />
+                                    </Border.GestureRecognizers>
+                                    <VerticalStackLayout Spacing="2" HorizontalOptions="Center">
+                                        <Grid WidthRequest="64" HeightRequest="64" HorizontalOptions="Center">
+                                            <dashboardControls:DashboardProgressRing Progress="{Binding TodayTrainingRingProgress}"
+                                                                                     RingColor="{DynamicResource AdaptiveAccent}"
+                                                                                     WidthRequest="64"
+                                                                                     HeightRequest="64" />
+                                            <Label Text="{Binding TodayTrainingRingValueText}"
+                                                   FontFamily="{StaticResource AppFontSemibold}"
+                                                   FontSize="{StaticResource BloomFontSizeSupport}"
+                                                   TextColor="{DynamicResource AdaptiveInk}"
+                                                   HorizontalOptions="Center"
+                                                   VerticalOptions="Center" />
+                                        </Grid>
+                                        <Label Text="{loc:LocalizedText Dashboard_Today_Training}"
+                                               Style="{StaticResource BodyStrong}"
+                                               HorizontalTextAlignment="Center" />
+                                        <Label Text="{Binding TodayTrainingRingCaption}"
+                                               Style="{StaticResource AccentLabel}"
+                                               HorizontalTextAlignment="Center" />
+                                    </VerticalStackLayout>
+                                </Border>
+
+                                <Border Grid.Column="1"
+                                        BackgroundColor="{DynamicResource AdaptivePetal}"
+                                        StrokeThickness="{StaticResource UiStrokeWidth0}"
+                                        StrokeShape="{StaticResource UiRoundRectangleRadius24}"
+                                        Padding="2,12"
+                                        MinimumHeightRequest="{StaticResource BloomTargetSize}"
+                                        SemanticProperties.Description="{Binding TodayProteinRingAccessibilityText}">
+                                    <Border.GestureRecognizers>
+                                        <TapGestureRecognizer Command="{Binding OpenQuickAddMealCommand}" />
+                                    </Border.GestureRecognizers>
+                                    <VerticalStackLayout Spacing="2" HorizontalOptions="Center">
+                                        <Grid WidthRequest="64" HeightRequest="64" HorizontalOptions="Center">
+                                            <dashboardControls:DashboardProgressRing Progress="{Binding TodayProteinRingProgress}"
+                                                                                     TrackColor="{DynamicResource AdaptiveCanvas}"
+                                                                                     RingColor="{DynamicResource AdaptiveAccent}"
+                                                                                     WidthRequest="64"
+                                                                                     HeightRequest="64" />
+                                            <Label Text="{Binding TodayProteinRingValueText}"
+                                                   FontFamily="{StaticResource AppFontSemibold}"
+                                                   FontSize="{StaticResource BloomFontSizeSupport}"
+                                                   TextColor="{DynamicResource AdaptiveInk}"
+                                                   HorizontalOptions="Center"
+                                                   VerticalOptions="Center" />
+                                        </Grid>
+                                        <Label Text="{loc:LocalizedText Dashboard_Nutrition_Protein}"
+                                               Style="{StaticResource BodyStrong}"
+                                               HorizontalTextAlignment="Center" />
+                                        <Label Text="{loc:LocalizedText Dashboard_Today_AddMeal}"
+                                               Style="{StaticResource AccentLabel}"
+                                               HorizontalTextAlignment="Center" />
+                                    </VerticalStackLayout>
+                                </Border>
+
+                                <Border Grid.Column="2"
+                                        BackgroundColor="{DynamicResource AdaptiveCanvas}"
+                                        Stroke="{DynamicResource AdaptiveHairlineBrush}"
+                                        StrokeThickness="{StaticResource UiStrokeWidth1}"
+                                        StrokeShape="{StaticResource UiRoundRectangleRadius24}"
+                                        Padding="2,12"
+                                        MinimumHeightRequest="{StaticResource BloomTargetSize}"
+                                        SemanticProperties.Description="{Binding TodayCycleRingAccessibilityText}">
+                                    <Border.GestureRecognizers>
+                                        <TapGestureRecognizer Command="{Binding OpenCycleCommand}" />
+                                    </Border.GestureRecognizers>
+                                    <VerticalStackLayout Spacing="2" HorizontalOptions="Center">
+                                        <Grid WidthRequest="64" HeightRequest="64" HorizontalOptions="Center">
+                                            <dashboardControls:DashboardProgressRing Progress="{Binding TodayCycleRingProgress}"
+                                                                                     RingColor="{DynamicResource AdaptiveAccent}"
+                                                                                     WidthRequest="64"
+                                                                                     HeightRequest="64" />
+                                            <Label Text="{Binding TodayCycleRingValueText}"
+                                                   FontFamily="{StaticResource AppFontSemibold}"
+                                                   FontSize="{StaticResource BloomFontSizeSupport}"
+                                                   TextColor="{DynamicResource AdaptiveInk}"
+                                                   HorizontalOptions="Center"
+                                                   VerticalOptions="Center" />
+                                        </Grid>
+                                        <Label Text="{loc:LocalizedText Dashboard_Today_Cycle}"
+                                               Style="{StaticResource BodyStrong}"
+                                               HorizontalTextAlignment="Center" />
+                                        <Label Text="{Binding TodayCycleRingCaption}"
+                                               Style="{StaticResource AccentLabel}"
+                                               HorizontalTextAlignment="Center" />
+                                    </VerticalStackLayout>
+                                </Border>
+                            </Grid>
+                        </VerticalStackLayout>
+
+                        <Grid ColumnDefinitions="Auto,*,Auto"
+                              ColumnSpacing="10"
+                              MinimumHeightRequest="{StaticResource BloomTargetSize}"
+                              SemanticProperties.Description="{loc:LocalizedText Dashboard_Today_TrainingHistory}">
+                            <Grid.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding OpenWorkoutHistoryCommand}" />
+                            </Grid.GestureRecognizers>
+                            <Path Data="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"
+                                  Stroke="{DynamicResource AdaptiveAccent}"
+                                  StrokeThickness="{StaticResource UiStrokeWidth1_8}"
+                                  StrokeLineCap="Round"
+                                  StrokeLineJoin="Round"
+                                  Aspect="Uniform"
+                                  Fill="{StaticResource Transparent}"
+                                  WidthRequest="{StaticResource UiDimension20}"
+                                  HeightRequest="{StaticResource UiDimension20}"
+                                  VerticalOptions="Center" />
+                            <Label Grid.Column="1"
+                                   Text="{loc:LocalizedText Dashboard_Today_TrainingHistory}"
+                                   Style="{StaticResource BodyLabel}"
+                                   VerticalOptions="Center" />
+                            <Path Grid.Column="2" Style="{StaticResource RowChevron}" />
+                        </Grid>
+                    </VerticalStackLayout>
+
+                    <!-- S39 Workout on hold -->
+                    <VerticalStackLayout IsVisible="{Binding IsWorkoutOnHold}" Spacing="16">
+                        <Border BackgroundColor="{DynamicResource AdaptiveCanvas}"
+                                Stroke="{DynamicResource AdaptiveAccentBrush}"
+                                StrokeThickness="{StaticResource UiStrokeWidth1_5}"
+                                StrokeShape="{StaticResource UiRoundRectangleRadius24}"
+                                Padding="18">
+                            <VerticalStackLayout Spacing="12">
+                                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                                    <Border WidthRequest="40"
+                                            HeightRequest="40"
+                                            StrokeThickness="{StaticResource UiStrokeWidth0}"
+                                            StrokeShape="{StaticResource UiRoundRectangleRadius13}"
+                                            BackgroundColor="{DynamicResource AdaptivePetal}"
+                                            VerticalOptions="Center">
+                                        <Path Data="M8 5v14M16 5v14"
+                                              Stroke="{DynamicResource AdaptiveAccent}"
+                                              StrokeThickness="2.2"
+                                              StrokeLineCap="Round"
+                                              Aspect="Uniform"
+                                              Fill="{StaticResource Transparent}"
+                                              WidthRequest="{StaticResource UiDimension20}"
+                                              HeightRequest="{StaticResource UiDimension20}"
+                                              HorizontalOptions="Center"
+                                              VerticalOptions="Center" />
+                                    </Border>
+                                    <VerticalStackLayout Grid.Column="1" Spacing="0" VerticalOptions="Center">
+                                        <Label Text="{loc:LocalizedText Dashboard_Today_OnHoldEyebrow}"
+                                               Style="{StaticResource AccentLabel}" />
+                                        <Label Text="{Binding ReadySessionTitle, Converter={StaticResource LocalizedStringConverter}}"
+                                               Style="{StaticResource SectionTitle}"
+                                               LineBreakMode="WordWrap" />
+                                    </VerticalStackLayout>
+                                </Grid>
+                                <Button Style="{StaticResource ButtonPrimaryPlay}"
+                                        Text="{Binding ReadyPrimaryActionText}"
+                                        Command="{Binding ReadyPrimaryCommand}"
+                                        IsVisible="{Binding ReadyHasAction}"
+                                        SemanticProperties.Description="{Binding ReadyPrimaryActionText}" />
+                                <Label Text="{loc:LocalizedText Dashboard_Today_OnHoldHint}"
+                                       Style="{StaticResource MutedLabel}" />
+                            </VerticalStackLayout>
+                        </Border>
+
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                            <Border BackgroundColor="{DynamicResource AdaptivePetal}"
+                                    StrokeThickness="{StaticResource UiStrokeWidth0}"
+                                    StrokeShape="{StaticResource UiRoundRectangleRadius24}"
+                                    Padding="14,14,14,0"
+                                    SemanticProperties.Description="{Binding TodayCheckInTileAccessibilityText}">
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding OpenDailyCheckInCommand}" />
+                                </Border.GestureRecognizers>
+                                <Grid RowDefinitions="Auto,*" RowSpacing="10">
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <Label Text="{loc:LocalizedText Dashboard_Today_CheckIn}"
+                                               Style="{StaticResource BodyStrong}" />
+                                        <Path Grid.Column="1" Style="{StaticResource RowChevron}" />
+                                    </Grid>
+                                    <Grid Grid.Row="1" ColumnDefinitions="Auto,*" ColumnSpacing="6" VerticalOptions="End">
+                                        <sharedControls:AdaptiveKittenArt Pose="Comfort"
+                                                                          WidthRequest="72"
+                                                                          HeightRequest="72"
+                                                                          VerticalOptions="End" />
+                                        <Label Grid.Column="1"
+                                               Text="{Binding TodayCheckInStatusText}"
+                                               Style="{StaticResource MutedLabel}"
+                                               VerticalOptions="Center" />
+                                    </Grid>
+                                </Grid>
+                            </Border>
+
+                            <Border Grid.Column="1"
+                                    BackgroundColor="{DynamicResource AdaptivePetal}"
+                                    StrokeThickness="{StaticResource UiStrokeWidth0}"
+                                    StrokeShape="{StaticResource UiRoundRectangleRadius24}"
+                                    Padding="14"
+                                    SemanticProperties.Description="{Binding TodayCaloriesTileAccessibilityText}">
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding OpenNutritionCommand}" />
+                                </Border.GestureRecognizers>
+                                <VerticalStackLayout Spacing="10">
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <Label Text="{loc:LocalizedText Dashboard_Today_Nutrition}"
+                                               Style="{StaticResource BodyStrong}" />
+                                        <Path Grid.Column="1" Style="{StaticResource RowChevron}" />
+                                    </Grid>
+                                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                                        <dashboardControls:DashboardProgressRing WidthRequest="48"
+                                                                                 HeightRequest="48"
+                                                                                 Progress="{Binding TodayCaloriesRingProgress}"
+                                                                                 TrackColor="{DynamicResource AdaptiveCanvas}"
+                                                                                 RingColor="{DynamicResource AdaptiveAccent}" />
+                                        <sharedControls:BloomStatPair Grid.Column="1"
+                                                                      Value="{Binding TodayCaloriesValueText}"
+                                                                      Caption="{Binding TodayCaloriesOfText}"
+                                                                      HorizontalOptions="Start"
+                                                                      VerticalOptions="Center" />
+                                    </Grid>
+                                    <Label Text="{Binding TodayCaloriesRemainingText}"
+                                           Style="{StaticResource MutedLabel}" />
+                                </VerticalStackLayout>
+                            </Border>
+                        </Grid>
+                    </VerticalStackLayout>
+
+                    <!-- S43 Plan unavailable -->
+                    <VerticalStackLayout IsVisible="{Binding IsPlanUnavailable}" Spacing="16">
+                        <Border Style="{StaticResource CardPrimary}" Padding="18,22">
+                            <VerticalStackLayout Spacing="12" HorizontalOptions="Fill">
+                                <Grid WidthRequest="150" HeightRequest="120" HorizontalOptions="Center">
+                                    <Ellipse WidthRequest="120"
+                                             HeightRequest="90"
+                                             HorizontalOptions="Center"
+                                             VerticalOptions="Center"
+                                             Fill="{DynamicResource AdaptivePetalBrush}" />
+                                    <Path Data="M7 18h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 9a4.5 4.5 0 0 0 1 9z"
+                                          Stroke="{DynamicResource AdaptiveAccent}"
+                                          StrokeThickness="1.4"
+                                          StrokeLineCap="Round"
+                                          StrokeLineJoin="Round"
+                                          Aspect="Uniform"
+                                          Fill="{StaticResource Transparent}"
+                                          WidthRequest="82"
+                                          HeightRequest="82"
+                                          HorizontalOptions="Center"
+                                          VerticalOptions="Start"
+                                          Margin="0,22,0,0" />
+                                    <Border WidthRequest="38"
+                                            HeightRequest="38"
+                                            StrokeThickness="{StaticResource UiStrokeWidth0}"
+                                            StrokeShape="{StaticResource UiRoundRectangleRadius999}"
+                                            BackgroundColor="{DynamicResource AdaptiveAccent}"
+                                            HorizontalOptions="End"
+                                            VerticalOptions="End"
+                                            Margin="0,0,14,8">
+                                        <Path Data="M13 3L5 14h6l-1 7 8-11h-6z"
+                                              Stroke="{DynamicResource AdaptiveOnAccent}"
+                                              StrokeThickness="2"
+                                              StrokeLineCap="Round"
+                                              StrokeLineJoin="Round"
+                                              Aspect="Uniform"
+                                              Fill="{StaticResource Transparent}"
+                                              WidthRequest="{StaticResource UiDimension20}"
+                                              HeightRequest="{StaticResource UiDimension20}"
+                                              HorizontalOptions="Center"
+                                              VerticalOptions="Center" />
+                                    </Border>
+                                </Grid>
+                                <Label Text="{loc:LocalizedText Dashboard_Today_LoadFailedTitle}"
+                                       Style="{StaticResource SectionTitle}"
+                                       HorizontalTextAlignment="Center" />
+                                <Label Text="{Binding TodayLoadFailedBodyText}"
+                                       Style="{StaticResource MutedLabel}"
+                                       FontSize="{StaticResource UiFontSize15}"
+                                       HorizontalTextAlignment="Center" />
+                                <Button Style="{StaticResource ButtonPrimary}"
+                                        Text="{Binding TodayRecoveryActionText}"
+                                        Command="{Binding RetryTodayCommand}"
+                                        IsVisible="{Binding HasTodayRetryAction}" />
+                            </VerticalStackLayout>
+                        </Border>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </ScrollView>
+        </RefreshView>
+        <sharedControls:ScrollEdgeFade Grid.Row="2" IsAtTop="True"
+                                       IsVisible="{Binding ShowTodayBody}"
+                                       Scroller="{x:Reference TodayScroll}" />
+
+        <sharedControls:PageLoadingOverlay
+            Grid.RowSpan="3"
+            SuppressError="True"
+            MessageText="{Binding LoadErrorMessage}"
+            RetryCommand="{Binding RetryLoadCommand}" />
+        <!-- S45 first entry: shown only while there is no check-in today or in the trend; the preview
+             pills are empty on purpose, never a zero or a sample value. -->
+        <Grid Grid.RowSpan="3"
+              IsVisible="{Binding ShowFirstEntry}"
+              RowDefinitions="Auto,*,Auto"
+              BackgroundColor="{DynamicResource AdaptiveCanvas}">
+            <Grid Padding="20,12,20,0">
+                <sharedControls:BackLink AutomationId="FirstEntryGoToTodayButton"
+                                         Text="{loc:LocalizedText Common_Back}"
+                                         Command="{Binding DismissFirstEntryCommand}" />
+            </Grid>
+            <ScrollView Grid.Row="1">
+                <VerticalStackLayout Padding="20,8,20,32" Spacing="16" MaximumWidthRequest="{StaticResource PageContentMaxWidth}">
+                    <VerticalStackLayout Spacing="10" HorizontalOptions="Center">
+                        <Border BackgroundColor="{DynamicResource AdaptivePetal}" StrokeThickness="0"
+                                WidthRequest="232" HeightRequest="212" HorizontalOptions="Center">
+                            <Border.StrokeShape><RoundRectangle CornerRadius="116,116,26,26" /></Border.StrokeShape>
+                            <sharedControls:AdaptiveKittenArt AutomationId="FirstEntryKitten" Pose="Comfort"
+                                                               WidthRequest="196" HeightRequest="196"
+                                                               VerticalOptions="End" HorizontalOptions="Center" />
+                        </Border>
+                        <Label Text="{loc:LocalizedText Dashboard_FirstEntry_Eyebrow}" Style="{StaticResource EyebrowLabel}"
+                               TextColor="{DynamicResource AdaptiveAccent}" HorizontalTextAlignment="Center" />
+                        <Label Text="{loc:LocalizedText Dashboard_FirstEntry_Title}" Style="{StaticResource PageTitle}"
+                               HorizontalTextAlignment="Center" SemanticProperties.HeadingLevel="Level1" />
+                        <Label Text="{loc:LocalizedText Dashboard_FirstEntry_Body}" Style="{StaticResource MutedLabel}"
+                               HorizontalTextAlignment="Center" LineBreakMode="WordWrap" />
+                    </VerticalStackLayout>
+                    <Border Stroke="{DynamicResource AdaptiveHairlineBrush}"
+                            StrokeThickness="{StaticResource UiStrokeWidth1}"
+                            BackgroundColor="{DynamicResource AdaptiveCanvas}" Padding="16,14">
+                        <Border.StrokeShape><RoundRectangle CornerRadius="22" /></Border.StrokeShape>
+                        <VerticalStackLayout>
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                <Label Text="{loc:LocalizedText Dashboard_FirstEntry_Preview}" Style="{StaticResource EyebrowLabel}" />
+                                <Label Grid.Column="1" Text="{loc:LocalizedText Dashboard_FirstEntry_Duration}" Style="{StaticResource CaptionLabel}" />
+                            </Grid>
+                                <Grid ColumnDefinitions="*,Auto" MinimumHeightRequest="{StaticResource BloomTargetSize}">
+                                    <Label Text="{loc:LocalizedText Dashboard_Today_CheckInEnergy}" Style="{StaticResource BodyLabel}" VerticalOptions="Center" />
+                                    <HorizontalStackLayout Grid.Column="1" Spacing="6" VerticalOptions="Center">
+                                        <Border WidthRequest="34" HeightRequest="10" BackgroundColor="{DynamicResource AdaptiveHairline}" StrokeThickness="0"><Border.StrokeShape><RoundRectangle CornerRadius="5" /></Border.StrokeShape></Border><Border WidthRequest="34" HeightRequest="10" BackgroundColor="{DynamicResource AdaptiveHairline}" StrokeThickness="0"><Border.StrokeShape><RoundRectangle CornerRadius="5" /></Border.StrokeShape></Border><Border WidthRequest="34" HeightRequest="10" BackgroundColor="{DynamicResource AdaptiveHairline}" StrokeThickness="0"><Border.StrokeShape><RoundRectangle CornerRadius="5" /></Border.StrokeShape></Border>
+                                    </HorizontalStackLayout>
+                                </Grid>
+                                <Grid ColumnDefinitions="*,Auto" MinimumHeightRequest="{StaticResource BloomTargetSize}">
+                                    <Label Text="{loc:LocalizedText Dashboard_Today_CheckInSleep}" Style="{StaticResource BodyLabel}" VerticalOptions="Center" />
+                                    <HorizontalStackLayout Grid.Column="1" Spacing="6" VerticalOptions="Center">
+                                        <Border WidthRequest="34" HeightRequest="10" BackgroundColor="{DynamicResource AdaptiveHairline}" StrokeThickness="0"><Border.StrokeShape><RoundRectangle CornerRadius="5" /></Border.StrokeShape></Border><Border WidthRequest="34" HeightRequest="10" BackgroundColor="{DynamicResource AdaptiveHairline}" StrokeThickness="0"><Border.StrokeShape><RoundRectangle CornerRadius="5" /></Border.StrokeShape></Border><Border WidthRequest="34" HeightRequest="10" BackgroundColor="{DynamicResource AdaptiveHairline}" StrokeThickness="0"><Border.StrokeShape><RoundRectangle CornerRadius="5" /></Border.StrokeShape></Border>
+                                    </HorizontalStackLayout>
+                                </Grid>
+                                <Grid ColumnDefinitions="*,Auto" MinimumHeightRequest="{StaticResource BloomTargetSize}">
+                                    <Label Text="{loc:LocalizedText Dashboard_CheckIn_SorenessTitle}" Style="{StaticResource BodyLabel}" VerticalOptions="Center" />
+                                    <HorizontalStackLayout Grid.Column="1" Spacing="6" VerticalOptions="Center">
+                                        <Border WidthRequest="34" HeightRequest="10" BackgroundColor="{DynamicResource AdaptiveHairline}" StrokeThickness="0"><Border.StrokeShape><RoundRectangle CornerRadius="5" /></Border.StrokeShape></Border><Border WidthRequest="34" HeightRequest="10" BackgroundColor="{DynamicResource AdaptiveHairline}" StrokeThickness="0"><Border.StrokeShape><RoundRectangle CornerRadius="5" /></Border.StrokeShape></Border><Border WidthRequest="34" HeightRequest="10" BackgroundColor="{DynamicResource AdaptiveHairline}" StrokeThickness="0"><Border.StrokeShape><RoundRectangle CornerRadius="5" /></Border.StrokeShape></Border>
+                                    </HorizontalStackLayout>
+                                </Grid>
+                                <Grid ColumnDefinitions="*,Auto" MinimumHeightRequest="{StaticResource BloomTargetSize}">
+                                    <Label Text="{loc:LocalizedText Dashboard_Today_CheckInMood}" Style="{StaticResource BodyLabel}" VerticalOptions="Center" />
+                                    <HorizontalStackLayout Grid.Column="1" Spacing="6" VerticalOptions="Center">
+                                        <Border WidthRequest="34" HeightRequest="10" BackgroundColor="{DynamicResource AdaptiveHairline}" StrokeThickness="0"><Border.StrokeShape><RoundRectangle CornerRadius="5" /></Border.StrokeShape></Border><Border WidthRequest="34" HeightRequest="10" BackgroundColor="{DynamicResource AdaptiveHairline}" StrokeThickness="0"><Border.StrokeShape><RoundRectangle CornerRadius="5" /></Border.StrokeShape></Border><Border WidthRequest="34" HeightRequest="10" BackgroundColor="{DynamicResource AdaptiveHairline}" StrokeThickness="0"><Border.StrokeShape><RoundRectangle CornerRadius="5" /></Border.StrokeShape></Border>
+                                    </HorizontalStackLayout>
+                                </Grid>
+                        </VerticalStackLayout>
+                    </Border>
+                </VerticalStackLayout>
+            </ScrollView>
+            <sharedControls:ScrollEdgeFade Grid.Row="1" />
+            <Button Grid.Row="2" Margin="16,8,16,12"
+                    Style="{StaticResource ButtonPrimary}" AutomationId="FirstEntryCheckInButton"
+                    Text="{loc:LocalizedText Dashboard_FirstEntry_CheckIn}"
+                    Command="{Binding StartFirstEntryCheckInCommand}" />
+        </Grid>
+        <toolkit:LazyView
+            x:Name="InjuryModalLazy"
+            Grid.RowSpan="3"
+            x:TypeArguments="injuryControls:InjuryLogModal"
+            InputTransparent="{Binding IsInjuryModalVisible, Converter={StaticResource InvertedBoolConverter}}" />
+        <toolkit:LazyView
+            x:Name="CheckInModalLazy"
+            Grid.RowSpan="3"
+            x:TypeArguments="dashboardControls:DailyCheckInModal"
+            InputTransparent="{Binding IsCheckInModalVisible, Converter={StaticResource InvertedBoolConverter}}" />
+    </Grid>
+</ContentPage>

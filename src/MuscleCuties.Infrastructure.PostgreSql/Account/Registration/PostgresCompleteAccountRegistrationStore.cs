@@ -24,17 +24,15 @@ public sealed class PostgresCompleteAccountRegistrationStore(
     private const string NoNutritionTargetsJson = "{}";
     private const string NoReproductiveContextJson = "{}";
     private const string InitialSnapshotReason = "Initial";
-    private const string OnboardingPhaseNote = "Set from onboarding quiz";
     private const int FullGymChoiceValue = 1;
     private const int HomeEquipmentChoiceValue = 2;
     private const int BodyweightEquipmentChoiceValue = 3;
     private const int RegistrationEmailChallengePurpose = 1;
-    private const int MaximumPrivacyNoticeVersionCharacters = 64;
     private const int UnknownCycleLength = 0;
     private static readonly DateOnly MinimumSupportedCycleDate = new(1970, 1, 1);
 
     /// <summary>The consent recorded for a pending registration.</summary>
-    public async Task<RegistrationPrivacyConsent?> GetPendingPrivacyConsentAsync(
+    public async Task<PendingPrivacyConsent?> GetPendingPrivacyConsentAsync(
         string emailReceiptId,
         string challengeId,
         string normalizedEmail,
@@ -50,7 +48,7 @@ public sealed class PostgresCompleteAccountRegistrationStore(
             .SingleOrDefaultAsync(cancellationToken).ConfigureAwait(false);
         return consent?.PrivacyNoticeVersion is { Length: > 0 } version &&
                consent.PrivacyNoticeAcceptedAtUtc is { } acceptedAt
-            ? new RegistrationPrivacyConsent(version, true, new DateTimeOffset(DateTime.SpecifyKind(acceptedAt, DateTimeKind.Utc)))
+            ? new PendingPrivacyConsent(version, new DateTimeOffset(DateTime.SpecifyKind(acceptedAt, DateTimeKind.Utc)))
             : null;
     }
 
@@ -86,24 +84,21 @@ public sealed class PostgresCompleteAccountRegistrationStore(
         string passwordHash,
         string emailReceiptId,
         DateTimeOffset emailReceiptExpiresAt,
-        RegistrationPrivacyConsent privacyConsent,
         CancellationToken cancellationToken)
     {
         var now = timeProvider.GetUtcNow();
-        if (emailReceiptExpiresAt <= now || string.IsNullOrWhiteSpace(privacyConsent.NoticeVersion) ||
-            privacyConsent.NoticeVersion.Length > MaximumPrivacyNoticeVersionCharacters ||
-            privacyConsent.AcceptedAtUtc == default || privacyConsent.AcceptedAtUtc.Offset != TimeSpan.Zero ||
-            privacyConsent.AcceptedAtUtc > now)
+        if (emailReceiptExpiresAt <= now)
             return new CompleteAccountRegistrationResult(CompleteAccountRegistrationStatus.InvalidEmailVerification);
-
+        // The consent is read here, never taken from the caller: the challenge row is this registration's record
+        // of which notice was accepted and when, scoped by receipt and address, so no caller can complete an
+        // account with a consent that disagrees with it. A challenge with no recorded acceptance is a missing
+        // acceptance, not a wrong verification code, so the answer makes the user re-accept the notice.
         var pendingConsent = await GetPendingPrivacyConsentAsync(
                 emailReceiptId, request.EmailChallengeId, normalizedEmail, cancellationToken)
             .ConfigureAwait(false);
-        if (pendingConsent is null ||
-            !string.Equals(pendingConsent.NoticeVersion, privacyConsent.NoticeVersion, StringComparison.Ordinal) ||
-            pendingConsent.Accepted != privacyConsent.Accepted ||
-            Math.Abs((pendingConsent.AcceptedAtUtc - privacyConsent.AcceptedAtUtc).TotalSeconds) >= 1)
-            return new CompleteAccountRegistrationResult(CompleteAccountRegistrationStatus.PrivacyConsentRequired);
+        if (pendingConsent is null)
+            return new CompleteAccountRegistrationResult(CompleteAccountRegistrationStatus.PrivacyConsentRequired,
+                ErrorMessage: PrivacyNotice.ConsentRequiredMessage);
 
         var questions = await dbContext.QuizQuestions
             .AsNoTracking()
@@ -157,8 +152,8 @@ public sealed class PostgresCompleteAccountRegistrationStore(
                     Username = request.Username.Trim(),
                     CredentialType = PasswordCredentialType,
                     PasswordHash = passwordHash,
-                    PrivacyNoticeVersion = privacyConsent.NoticeVersion,
-                    PrivacyNoticeAcceptedAtUtc = privacyConsent.AcceptedAtUtc.UtcDateTime,
+                    PrivacyNoticeVersion = pendingConsent.NoticeVersion,
+                    PrivacyNoticeAcceptedAtUtc = pendingConsent.AcceptedAtUtc.UtcDateTime,
                     CreatedAt = now.UtcDateTime,
                     UpdatedAt = now.UtcDateTime,
                     IsOnboardingComplete = false
@@ -241,7 +236,7 @@ public sealed class PostgresCompleteAccountRegistrationStore(
                             Phase = onboardingPhase.ToString(),
                             LocalDate = onboardingLocalDate,
                             LoggedAt = UtcMidnight(onboardingLocalDate),
-                            Note = OnboardingPhaseNote,
+                            Note = CyclePeriodStartRule.OnboardingNote,
                             CreatedAt = now.UtcDateTime
                         });
                     }
@@ -265,26 +260,6 @@ public sealed class PostgresCompleteAccountRegistrationStore(
                     _ => CompleteAccountRegistrationStatus.EmailReceiptAlreadyUsed
                 };
                 return new CompleteAccountRegistrationResult(status);
-            }
-            catch (PostgresException exception) when (exception.SqlState == PostgresErrorCodes.SerializationFailure)
-            {
-                await RollbackAsync(transaction).ConfigureAwait(false);
-                return new CompleteAccountRegistrationResult(CompleteAccountRegistrationStatus.Failed,
-                    ErrorMessage: "The registration changed concurrently. Please try again.");
-            }
-            catch (DbUpdateException exception) when
-                (FindPostgresException(exception)?.SqlState == PostgresErrorCodes.SerializationFailure)
-            {
-                await RollbackAsync(transaction).ConfigureAwait(false);
-                return new CompleteAccountRegistrationResult(CompleteAccountRegistrationStatus.Failed,
-                    ErrorMessage: "The registration changed concurrently. Please try again.");
-            }
-            catch (RetryLimitExceededException exception) when
-                (FindPostgresException(exception)?.SqlState == PostgresErrorCodes.SerializationFailure)
-            {
-                await RollbackAsync(transaction).ConfigureAwait(false);
-                return new CompleteAccountRegistrationResult(CompleteAccountRegistrationStatus.Failed,
-                    ErrorMessage: "The registration changed concurrently. Please try again.");
             }
             catch (Exception exception) when
                 (FindPostgresException(exception)?.SqlState == PostgresErrorCodes.SerializationFailure)
@@ -389,6 +364,7 @@ public sealed class PostgresCompleteAccountRegistrationStore(
                     profile.TrainingExperienceLevel = profileProjection.TrainingExperienceLevel;
                     profile.CurrentCyclePhase = profileProjection.CurrentCyclePhase;
                     profile.WorkoutDaysPerWeek = profileProjection.WorkoutDaysPerWeek;
+                    profile.WorkoutWeekdaysAnswered = profileProjection.WorkoutWeekdaysAnswered;
                     profile.AvailableWorkoutWeekdaysJson = profileProjection.AvailableWorkoutWeekdaysJson;
                     profile.ActivitySessionDurationsJson = profileProjection.ActivitySessionDurationsJson;
                     profile.RequestedActivitySessionsPerWeekJson = profileProjection.RequestedActivitySessionsPerWeekJson;
@@ -462,7 +438,7 @@ public sealed class PostgresCompleteAccountRegistrationStore(
                             Phase = onboardingPhase.ToString(),
                             LocalDate = onboardingLocalDate,
                             LoggedAt = UtcMidnight(onboardingLocalDate),
-                            Note = OnboardingPhaseNote,
+                            Note = CyclePeriodStartRule.OnboardingNote,
                             CreatedAt = now.UtcDateTime
                         });
                     }
@@ -474,26 +450,6 @@ public sealed class PostgresCompleteAccountRegistrationStore(
                 await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
 
                 return new CompleteAccountOnboardingResult(CompleteAccountOnboardingStatus.Completed, userId);
-            }
-            catch (PostgresException exception) when (exception.SqlState == PostgresErrorCodes.SerializationFailure)
-            {
-                await RollbackAsync(transaction).ConfigureAwait(false);
-                return new CompleteAccountOnboardingResult(CompleteAccountOnboardingStatus.Failed,
-                    ErrorMessage: "Onboarding changed concurrently. Please try again.");
-            }
-            catch (DbUpdateException exception) when
-                (FindPostgresException(exception)?.SqlState == PostgresErrorCodes.SerializationFailure)
-            {
-                await RollbackAsync(transaction).ConfigureAwait(false);
-                return new CompleteAccountOnboardingResult(CompleteAccountOnboardingStatus.Failed,
-                    ErrorMessage: "Onboarding changed concurrently. Please try again.");
-            }
-            catch (RetryLimitExceededException exception) when
-                (FindPostgresException(exception)?.SqlState == PostgresErrorCodes.SerializationFailure)
-            {
-                await RollbackAsync(transaction).ConfigureAwait(false);
-                return new CompleteAccountOnboardingResult(CompleteAccountOnboardingStatus.Failed,
-                    ErrorMessage: "Onboarding changed concurrently. Please try again.");
             }
             catch (Exception exception) when
                 (FindPostgresException(exception)?.SqlState == PostgresErrorCodes.SerializationFailure)
@@ -564,6 +520,7 @@ public sealed class PostgresCompleteAccountRegistrationStore(
             TrainingExperienceLevel = ((TrainingExperienceLevel)experienceValue).ToString(),
             CurrentCyclePhase = ((CyclePhase)phaseValue).ToString(),
             WorkoutDaysPerWeek = weekdays.Length,
+            WorkoutWeekdaysAnswered = true,
             AvailableWorkoutWeekdaysJson = JsonSerializer.Serialize(weekdays
                 .Select(value => ((DayOfWeek)value).ToString()).OrderBy(value => value, StringComparer.Ordinal)),
             ActivitySessionDurationsJson = JsonSerializer.Serialize(

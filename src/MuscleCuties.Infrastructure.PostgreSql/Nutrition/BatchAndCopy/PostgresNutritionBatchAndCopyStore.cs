@@ -63,7 +63,8 @@ public sealed class PostgresNutritionBatchAndCopyStore(
                 var firstDate = request.SourceDate < request.TargetDate ? request.SourceDate : request.TargetDate;
                 var secondDate = request.SourceDate < request.TargetDate ? request.TargetDate : request.SourceDate;
                 await NutritionDiaryDayLock.AcquireAsync(context, userId, firstDate, ct).ConfigureAwait(false);
-                await NutritionDiaryDayLock.AcquireAsync(context, userId, secondDate, ct).ConfigureAwait(false);
+                if (secondDate != firstDate)
+                    await NutritionDiaryDayLock.AcquireAsync(context, userId, secondDate, ct).ConfigureAwait(false);
 
                 var currentSource = await BuildDateSnapshotCoreAsync(context, userId, request.SourceDate, ct).ConfigureAwait(false);
                 var currentTarget = await BuildDateSnapshotCoreAsync(context, userId, request.TargetDate, ct).ConfigureAwait(false);
@@ -84,8 +85,8 @@ public sealed class PostgresNutritionBatchAndCopyStore(
                         .Where(row => row.UserId == userId && row.Date == request.TargetDate);
                     if (mealFilter is not null)
                     {
-                        targetSnapshotsQuery = targetSnapshotsQuery.Where(row => row.MealType == mealFilter);
-                        targetMealsQuery = targetMealsQuery.Where(row => row.MealType == mealFilter);
+                        targetSnapshotsQuery = targetSnapshotsQuery.Where(row => EF.Functions.ILike(row.MealType, mealFilter));
+                        targetMealsQuery = targetMealsQuery.Where(row => EF.Functions.ILike(row.MealType, mealFilter));
                     }
 
                     var targetSnapshots = await targetSnapshotsQuery.ToListAsync(ct).ConfigureAwait(false);
@@ -169,6 +170,8 @@ public sealed class PostgresNutritionBatchAndCopyStore(
                     deletedCount++;
                 }
 
+                var knownCodes = await CatalogFoodLinkResolver.KnownSeedCodesAsync(
+                    context, request.UpsertEntries.Select(entry => entry.CatalogFoodSeedCode), ct).ConfigureAwait(false);
                 var savedIdentities = new List<string>(request.UpsertEntries.Count);
                 for (var index = 0; index < request.UpsertEntries.Count; index++)
                 {
@@ -192,6 +195,8 @@ public sealed class PostgresNutritionBatchAndCopyStore(
                     };
                     row.LocalDate = request.Date;
                     row.MealType = item.MealType.ToString();
+                    row.CatalogFoodSeedCode = CatalogFoodLinkResolver.ResolveOnSave(item.CatalogFoodSeedCode, row.CatalogFoodSeedCode,
+                        row.Name, item.Name.Trim(), knownCodes);
                     row.Name = item.Name.Trim();
                     row.ServingSize = item.ServingSize;
                     row.ServingUnit = item.ServingUnit.Trim();
@@ -245,7 +250,8 @@ public sealed class PostgresNutritionBatchAndCopyStore(
                 var firstDate = request.SourceDate < request.TargetDate ? request.SourceDate : request.TargetDate;
                 var secondDate = request.SourceDate < request.TargetDate ? request.TargetDate : request.SourceDate;
                 await NutritionDiaryDayLock.AcquireAsync(context, userId, firstDate, ct).ConfigureAwait(false);
-                await NutritionDiaryDayLock.AcquireAsync(context, userId, secondDate, ct).ConfigureAwait(false);
+                if (secondDate != firstDate)
+                    await NutritionDiaryDayLock.AcquireAsync(context, userId, secondDate, ct).ConfigureAwait(false);
 
                 var nowUtc = timeProvider.GetUtcNow().UtcDateTime;
                 var mealFilter = request.MealType?.ToString();
@@ -285,8 +291,8 @@ public sealed class PostgresNutritionBatchAndCopyStore(
             .Where(row => row.UserId == userId && row.Date == sourceDate);
         if (mealFilter is not null)
         {
-            sourceSnapshotsQuery = sourceSnapshotsQuery.Where(row => row.MealType == mealFilter);
-            sourceMealsQuery = sourceMealsQuery.Where(row => row.MealType == mealFilter);
+            sourceSnapshotsQuery = sourceSnapshotsQuery.Where(row => EF.Functions.ILike(row.MealType, mealFilter));
+            sourceMealsQuery = sourceMealsQuery.Where(row => EF.Functions.ILike(row.MealType, mealFilter));
         }
 
         var sourceSnapshots = await sourceSnapshotsQuery
@@ -326,6 +332,7 @@ public sealed class PostgresNutritionBatchAndCopyStore(
                 Protein = snapshot.Protein,
                 Carbs = snapshot.Carbs,
                 Fat = snapshot.Fat,
+                CatalogFoodSeedCode = snapshot.CatalogFoodSeedCode,
                 LoggedAtTimestamp = copiedTimestamp,
                 CreatedAt = nowUtc,
                 UpdatedAt = nowUtc
@@ -414,7 +421,8 @@ public sealed class PostgresNutritionBatchAndCopyStore(
                 row.Calories,
                 row.Protein,
                 row.Carbs,
-                row.Fat))
+                row.Fat,
+                CatalogFoodSeedCode: row.CatalogFoodSeedCode))
             .ToArray();
 
         var revisionPayload = string.Join("|", snapshots.Select(s => $"{s.Id:N}:{s.UpdatedAt.Ticks}:{s.Calories}:{s.MealType}"));

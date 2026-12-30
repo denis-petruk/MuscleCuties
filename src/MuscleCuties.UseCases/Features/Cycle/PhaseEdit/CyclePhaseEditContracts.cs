@@ -2,8 +2,9 @@ using MuscleCuties.UseCases.Features.Cycle.Contracts;
 
 namespace MuscleCuties.UseCases.Features.Cycle.PhaseEdit;
 
-/// <summary>A day whose phase she is correcting.</summary>
-public sealed record CyclePhaseEditRequest(DateTime Date, CyclePhaseDto Phase, string? Note);
+/// <summary>A day whose phase she is correcting. IsPeriodStart is true when she marked the day as a period start, not
+/// only as a menstrual day.</summary>
+public sealed record CyclePhaseEditRequest(DateTime Date, CyclePhaseDto Phase, string? Note, bool IsPeriodStart = false);
 
 /// <summary>
 /// Persistence-free outcome of a manual phase edit. Presentation maps each value to its own copy so a
@@ -36,4 +37,6 @@ public sealed record CyclePhaseEditResult(CyclePhaseEditOutcome Outcome, CyclePh
 public interface ICyclePhaseEditUseCase
 {
     Task<CyclePhaseEditResult> SaveAsync(CyclePhaseEditRequest request, CancellationToken cancellationToken = default);
+    /// <summary>Takes back the period start recorded on a day; its flow and symptoms stay.</summary>
+    Task<CyclePhaseEditResult> RemoveStartAsync(DateTime date, CancellationToken cancellationToken = default);
 }

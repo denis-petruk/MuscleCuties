@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<ContentView
+    x:Class="MuscleCuties.UI.Controls.Nutrition.QuickFoodItemRow"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:loc="clr-namespace:MuscleCuties.UI.Services.Localization"
+    xmlns:sharedControls="clr-namespace:MuscleCuties.UI.Controls.Shared"
+    xmlns:uiModels="clr-namespace:MuscleCuties.UI.Models.UI.Nutrition;assembly=MuscleCuties.UI"
+    xmlns:vm="clr-namespace:MuscleCuties.UI.ViewModels.Nutrition;assembly=MuscleCuties.UI"
+    x:DataType="uiModels:QuickFoodItemUiModel">
+
+    <Grid ColumnDefinitions="Auto,*,Auto" MinimumHeightRequest="{StaticResource PresentationMinimumTouchSize}">
+        <!-- At rest the food's own drawing. While she chooses several foods, a checkbox takes its place. -->
+        <sharedControls:TileArtView Art="{Binding Picture}"
+                                    WidthRequest="{StaticResource UiDimension48}" HeightRequest="{StaticResource UiDimension48}"
+                                    VerticalOptions="Center" HorizontalOptions="Center"
+                                    AutomationProperties.IsInAccessibleTree="False"
+                                    IsVisible="{Binding IsQuickSelectionMode, Source={RelativeSource AncestorType={x:Type vm:FoodLogViewModel}}, x:DataType=vm:FoodLogViewModel, Converter={StaticResource InvertedBoolConverter}}" />
+
+        <!-- Multi-Select Checkbox -->
+        <Grid WidthRequest="{StaticResource PresentationMinimumTouchSize}"
+              HeightRequest="{StaticResource PresentationMinimumTouchSize}"
+              SemanticProperties.Description="{Binding SelectionAccessibilityText}"
+              SemanticProperties.Hint="{Binding SelectionStateText}"
+              VerticalOptions="Center"
+              IsVisible="{Binding IsQuickSelectionMode, Source={RelativeSource AncestorType={x:Type vm:FoodLogViewModel}}, x:DataType=vm:FoodLogViewModel}">
+            <Grid.GestureRecognizers>
+                <TapGestureRecognizer
+                    Command="{Binding ToggleQuickFoodSelectionCommand, Source={RelativeSource AncestorType={x:Type vm:FoodLogViewModel}}, x:DataType=vm:FoodLogViewModel}"
+                    CommandParameter="{Binding .}" />
+            </Grid.GestureRecognizers>
+            <Border Style="{StaticResource SelectionCheckbox}" HorizontalOptions="Center" VerticalOptions="Center"
+                    InputTransparent="True">
+                <Path Data="M3 7L6 10L13 3"
+                      Stroke="{StaticResource ContrastInk}" StrokeThickness="{StaticResource UiStrokeWidth2}"
+                      HorizontalOptions="Center" VerticalOptions="Center"
+                      IsVisible="{Binding IsSelected}" />
+            </Border>
+        </Grid>
+
+        <!-- The food itself: a tap opens it with its amount. -->
+        <Grid Grid.Column="1" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto"
+              ColumnSpacing="{StaticResource UiSpaceTight}" Padding="{StaticResource UiInsets0_8}"
+              MinimumHeightRequest="{StaticResource PresentationMinimumTouchSize}"
+              SemanticProperties.Description="{Binding RowAccessibilityText}"
+              SemanticProperties.Hint="{loc:LocalizedText Nutrition_FoodSearch_PickHint}">
+            <Grid.GestureRecognizers>
+                <TapGestureRecognizer
+                    Command="{Binding SelectQuickFoodCommand, Source={RelativeSource AncestorType={x:Type vm:FoodLogViewModel}}, x:DataType=vm:FoodLogViewModel}"
+                    CommandParameter="{Binding .}" />
+            </Grid.GestureRecognizers>
+            <Label Text="{Binding DisplayName}" Style="{StaticResource CardTitle}" LineBreakMode="WordWrap" />
+            <Label Grid.Row="1" Text="{Binding Detail}" Style="{StaticResource MutedLabel}" LineBreakMode="WordWrap" />
+            <Label Grid.RowSpan="2" Grid.Column="1"
+                   Text="{Binding Calories, Converter={StaticResource LocalizedFormatConverter}, ConverterParameter=Nutrition_Format_CaloriesValueKcal}"
+                   Style="{StaticResource CaptionStrong}" VerticalOptions="Center" />
+        </Grid>
+
+        <!-- Logs the shown amount without opening it. -->
+        <Border Grid.Column="2" Style="{StaticResource HeaderIconButton}"
+                BackgroundColor="{StaticResource Transparent}" StrokeThickness="0" VerticalOptions="Center"
+                IsVisible="{Binding IsQuickSelectionMode, Source={RelativeSource AncestorType={x:Type vm:FoodLogViewModel}}, x:DataType=vm:FoodLogViewModel, Converter={StaticResource InvertedBoolConverter}}"
+                SemanticProperties.Description="{Binding DisplayName, Converter={StaticResource LocalizedFormatConverter}, ConverterParameter=Nutrition_FoodSearch_LogNowFormat}">
+            <Border.GestureRecognizers>
+                <TapGestureRecognizer
+                    Command="{Binding QuickLogFoodCommand, Source={RelativeSource AncestorType={x:Type vm:FoodLogViewModel}}, x:DataType=vm:FoodLogViewModel}"
+                    CommandParameter="{Binding .}" />
+            </Border.GestureRecognizers>
+            <Path Style="{StaticResource NutritionLineIcon}" Data="M12 5L12 19M5 12L19 12" WidthRequest="18" HeightRequest="18" />
+        </Border>
+    </Grid>
+</ContentView>

@@ -1,0 +1,181 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<ContentPage
+    x:Class="MuscleCuties.UI.Pages.Profile.ProfileWorkoutPreferencesPage"
+    x:Name="Root"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:loc="clr-namespace:MuscleCuties.UI.Services.Localization"
+    xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+    xmlns:profileControls="clr-namespace:MuscleCuties.UI.Controls.Profile"
+    xmlns:sharedControls="clr-namespace:MuscleCuties.UI.Controls.Shared"
+    xmlns:workoutModels="clr-namespace:MuscleCuties.UI.Models.UI.Workout"
+    xmlns:vm="clr-namespace:MuscleCuties.UI.ViewModels.Profile"
+    xmlns:workoutVm="clr-namespace:MuscleCuties.UI.ViewModels.Workout"
+    x:DataType="vm:ProfileWorkoutPreferencesViewModel"
+    Shell.NavBarIsVisible="False"
+    Shell.TabBarIsVisible="False">
+
+
+    <!-- The scroller runs to the screen edge; the save bar keeps clear of the home indicator itself. -->
+    <Grid SafeAreaEdges="Container,Container,Container,None" RowDefinitions="Auto,*,Auto">
+    <!-- Plain Back link, 44 points tall; the page title starts the content. -->
+    <Grid Grid.Row="0" Padding="20,12,20,0" MaximumWidthRequest="{StaticResource PageContentMaxWidth}" HorizontalOptions="Fill">
+        <sharedControls:BackLink Text="{loc:LocalizedText Common_Back}"
+                                 Command="{Binding BackCommand, Source={x:Reference Root}}" />
+    </Grid>
+    <ScrollView x:Name="PageScroll" IsEnabled="{Binding IsSaving, Converter={StaticResource InvertedBoolConverter}}" Grid.Row="1">
+        <VerticalStackLayout x:Name="FormBody" Padding="{DynamicResource PresentationFormPagePadding}" Spacing="{StaticResource UiSpaceContent}" MaximumWidthRequest="{StaticResource PageContentMaxWidth}" HorizontalOptions="Fill">
+            <Label Text="{loc:LocalizedText Profile_WorkoutPrefs_HeroTitle}"
+                   Style="{StaticResource PageTitle}"
+                   TextColor="{DynamicResource AdaptiveInk}"
+                   LineBreakMode="WordWrap" />
+
+            <!-- Before the first plan: what to change in plain words, and one tap for each change that works. -->
+            <Border Style="{StaticResource CardPrimary}" IsVisible="{Binding ShowsFirstSetup}">
+                <VerticalStackLayout Spacing="{StaticResource UiSpaceCompact}">
+                    <Label Text="{Binding FirstSetupTitle}"
+                           Style="{StaticResource CardTitle}"
+                           LineBreakMode="WordWrap"
+                           SemanticProperties.HeadingLevel="Level2" />
+                    <Label Text="{Binding FirstSetupBody}"
+                           Style="{StaticResource BodyLabel}"
+                           LineBreakMode="WordWrap" />
+                    <VerticalStackLayout Spacing="{StaticResource UiSpaceTight}"
+                                         IsVisible="{Binding HasFirstSetupOptions}">
+                        <Label Text="{loc:LocalizedText Workout_FirstSetup_OptionsHint}"
+                               Style="{StaticResource MutedLabel}"
+                               LineBreakMode="WordWrap" />
+                        <VerticalStackLayout Spacing="{StaticResource UiSpaceTight}"
+                                             BindableLayout.ItemsSource="{Binding FirstSetupOptions}">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="workoutVm:FirstSetupOption">
+                                    <Button Style="{StaticResource ButtonSecondary}"
+                                            Text="{Binding Text}"
+                                            LineBreakMode="WordWrap"
+                                            Command="{Binding Source={RelativeSource AncestorType={x:Type vm:ProfileWorkoutPreferencesViewModel}}, Path=ApplyFirstSetupOptionCommand}"
+                                            CommandParameter="{Binding .}"
+                                            SemanticProperties.Description="{Binding Text}" />
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </VerticalStackLayout>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Availability: the heading with the live count, then one card with the seven days. -->
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource UiSpaceTight}">
+                <Label Text="{loc:LocalizedText Profile_WorkoutPrefs_WeeklyAvailability}"
+                       Style="{StaticResource EyebrowLabel}"
+                       TextColor="{DynamicResource AdaptiveMuted}"
+                       LineBreakMode="WordWrap"
+                       VerticalOptions="Center"
+                       SemanticProperties.HeadingLevel="Level2" />
+                <Label Grid.Column="1"
+                       Text="{Binding WeekdaySummaryText}"
+                       AutomationId="WorkoutPrefsWeekdaySummary"
+                       Style="{StaticResource AccentLabel}"
+                       FontSize="{StaticResource UiFontSize15}"
+                       HorizontalTextAlignment="End"
+                       LineBreakMode="WordWrap"
+                       VerticalOptions="Center" />
+            </Grid>
+
+            <Border Style="{StaticResource CardPrimary}" Padding="16,0">
+                    <!-- B20 availability: seven day rows with iOS switches. The row owns the tap so the
+                         existing minimum/maximum rules and unsaved-change tracking stay the one path. -->
+                    <!-- The last hairline sits under the card outline. -->
+                    <VerticalStackLayout Spacing="0" Margin="0,0,0,-1" BindableLayout.ItemsSource="{Binding AvailableWeekdays}">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="workoutModels:WorkoutWeekdayOptionItem">
+                                <VerticalStackLayout Spacing="0">
+                                    <Grid ColumnDefinitions="*,Auto"
+                                          ColumnSpacing="{StaticResource UiSpaceCompact}"
+                                          MinimumHeightRequest="46">
+                                        <Label Text="{Binding Label}"
+                                               Style="{StaticResource BodyLabel}"
+                                               LineBreakMode="WordWrap"
+                                               VerticalOptions="Center" />
+                                        <Switch Grid.Column="1"
+                                                IsToggled="{Binding IsSelected}"
+                                                OnColor="{DynamicResource AdaptiveAction}"
+                                                VerticalOptions="Center"
+                                                InputTransparent="True"
+                                                AutomationProperties.IsInAccessibleTree="False" />
+                                        <sharedControls:CardTapTarget Grid.ColumnSpan="2"
+                                                                       AutomationId="{Binding AutomationId}"
+                                                                       Command="{Binding Source={RelativeSource AncestorType={x:Type vm:ProfileWorkoutPreferencesViewModel}}, Path=ToggleWeekdayCommand}"
+                                                                       CommandParameter="{Binding .}"
+                                                                       SemanticProperties.Description="{Binding Label}" />
+                                    </Grid>
+                                    <BoxView HeightRequest="{StaticResource UiDimension1}"
+                                             Color="{DynamicResource AdaptiveHairline}"
+                                             BackgroundColor="{DynamicResource AdaptiveHairline}" />
+                                </VerticalStackLayout>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+            </Border>
+
+            <Label Text="{loc:LocalizedText Profile_WorkoutPrefs_SingleSessionFootnote}"
+                   Style="{StaticResource MutedLabel}"
+                   LineBreakMode="WordWrap" />
+
+            <VerticalStackLayout IsVisible="{Binding HasGeneralStrength}" Spacing="{StaticResource UiSpaceTight}">
+                <Label Text="{loc:LocalizedText Profile_WorkoutPrefs_GeneralStrengthDuration}"
+                       Style="{StaticResource FormFieldLabel}" LineBreakMode="WordWrap" />
+                <sharedControls:ThemedPicker
+                    AutomationId="ProfileGeneralStrengthDurationPicker"
+                    ItemsSource="{Binding GeneralStrengthDurationOptions}"
+                    SelectedItem="{Binding SelectedGeneralStrengthDuration, Mode=TwoWay}"
+                    ItemLabelPath="Label"
+                    Placeholder="{loc:LocalizedText Profile_WorkoutPrefs_GeneralStrengthDuration}"
+                    FieldDescription="{loc:LocalizedText Profile_WorkoutPrefs_GeneralStrengthDuration}"
+                    IsEnabled="{Binding CanSave}" />
+            </VerticalStackLayout>
+
+            <toolkit:LazyView
+                x:Name="PreferenceChoicesLazy"
+                x:TypeArguments="profileControls:ProfileWorkoutPreferencesChoices" />
+        </VerticalStackLayout>
+    </ScrollView>
+    <sharedControls:ScrollEdgeFade Grid.Row="1" IsAtTop="True" Scroller="{x:Reference PageScroll}" />
+    <!-- The way on to the plan: here after a change, or while there is no plan yet. -->
+    <sharedControls:ScrollEdgeFade Grid.Row="1" sharedControls:SoftReveal.IsShown="{Binding ShowsFooter}" />
+    <VerticalStackLayout x:Name="PrefsFooter" Grid.Row="2" Padding="{DynamicResource PresentationActionFooterPadding}" Spacing="{StaticResource UiSpaceTight}" MaximumWidthRequest="{StaticResource PageContentMaxWidth}" HorizontalOptions="Fill"
+                         sharedControls:SoftReveal.IsShown="{Binding ShowsFooter}">
+        <Label
+            Text="{Binding StatusMessage, Converter={StaticResource LocalizedStringConverter}}"
+            Style="{StaticResource ErrorLabel}"
+            LineBreakMode="WordWrap"
+            IsVisible="{Binding StatusMessage, Converter={StaticResource StringToBoolConverter}}">
+            <Label.Behaviors>
+                <sharedControls:ScreenReaderStatusAnnouncementBehavior />
+            </Label.Behaviors>
+        </Label>
+        <Label
+            Text="{Binding FutureEffectMessage}"
+            Style="{StaticResource MutedLabel}"
+            LineBreakMode="WordWrap"
+            IsVisible="{Binding HasFutureEffectMessage}">
+            <Label.Behaviors>
+                <sharedControls:ScreenReaderStatusAnnouncementBehavior />
+            </Label.Behaviors>
+        </Label>
+        <Button Style="{StaticResource ButtonPrimary}"
+            AutomationId="WorkoutPrefsContinue"
+            Text="{Binding SaveActionText}"
+            IsVisible="{Binding ShowsSaveAction}"
+            Command="{Binding SaveCommand}"
+            IsEnabled="{Binding CanSave}" />
+        <ActivityIndicator
+                        Style="{StaticResource StateBusyInline}"
+            IsRunning="{Binding IsSaving}"
+            IsVisible="{Binding IsSaving}"
+            HorizontalOptions="Center"
+            SemanticProperties.Description="{loc:LocalizedText Profile_WorkoutPrefs_SavingPreferences}" />
+    </VerticalStackLayout>
+    <sharedControls:PageLoadingOverlay BackCommand="{Binding BackCommand, Source={x:Reference Root}}" Grid.RowSpan="3"
+                                       Form="{x:Reference FormBody}" FormFooter="{x:Reference PrefsFooter}" />
+</Grid>
+</ContentPage>

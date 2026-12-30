@@ -1,0 +1,298 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<!-- "+" on Nutrition and in the diary: food search first, or the form that replaced it. -->
+<sharedControls:AnimatedModalView
+    x:Class="MuscleCuties.UI.Controls.Nutrition.FoodLogEntrySheet"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:loc="clr-namespace:MuscleCuties.UI.Services.Localization"
+    xmlns:nutritionControls="clr-namespace:MuscleCuties.UI.Controls.Nutrition"
+    xmlns:sharedControls="clr-namespace:MuscleCuties.UI.Controls.Shared"
+    xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+    xmlns:uiModels="clr-namespace:MuscleCuties.UI.Models.UI.Nutrition"
+    xmlns:vm="clr-namespace:MuscleCuties.UI.ViewModels.Nutrition"
+    x:DataType="vm:FoodLogViewModel"
+    AutoFocusFirstControl="False"
+    RevealFocusedField="False"
+    IsOpen="{Binding IsEditModalVisible}">
+    <Grid>
+    <BoxView Style="{StaticResource ModalBackdrop}">
+        <BoxView.GestureRecognizers>
+            <TapGestureRecognizer Command="{Binding CloseEditModalCommand}" />
+        </BoxView.GestureRecognizers>
+    </BoxView>
+
+    <Border
+        x:Name="EditSheetSurface"
+        Style="{StaticResource ModalSurface}" MaximumHeightRequest="{StaticResource ModalSheetMaximumHeight}" VerticalOptions="End">
+        <Border.GestureRecognizers>
+            <TapGestureRecognizer /> <!-- Absorb tap inside dialog -->
+        </Border.GestureRecognizers>
+
+        <Grid RowDefinitions="Auto,Auto,*,Auto">
+            <Grid Padding="{DynamicResource PresentationModalHeaderPadding}" ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource UiSpaceCompact}">
+                    <Label
+                        Text="{Binding EditModalTitle, Converter={StaticResource LocalizedStringConverter}}"
+                        Style="{StaticResource ModalTitle}"
+                        VerticalOptions="Center" />
+                    <Border
+                        Grid.Column="1"
+                        Style="{StaticResource ModalIconButton}"
+                        SemanticProperties.Description="{loc:LocalizedText Common_Close}">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding CloseEditModalCommand}" />
+                        </Border.GestureRecognizers>
+                        <Path Style="{StaticResource ModalCloseIcon}" />
+                    </Border>
+            </Grid>
+
+            <!-- The answer to the last action stays in view, however far the form is scrolled. -->
+            <VerticalStackLayout Grid.Row="1">
+                <BoxView Style="{StaticResource ModalDivider}" />
+                <Label Text="{Binding StatusMessage, Converter={StaticResource LocalizedStringConverter}}"
+                       IsVisible="{Binding IsStatusVisible}" Style="{StaticResource BodyLabel}"
+                       Margin="20,8" LineBreakMode="WordWrap" />
+            </VerticalStackLayout>
+
+            <ScrollView x:Name="EditModalScroll" Grid.Row="2">
+                <VerticalStackLayout Padding="{DynamicResource PresentationModalPagePadding}" Spacing="{StaticResource UiSpaceCompact}">
+
+                <!-- Add food: search, scan or by hand, then foods that one tap adds. -->
+                <ActivityIndicator
+                Style="{StaticResource StateBusyInline}" IsRunning="{Binding IsWriting}" IsVisible="{Binding IsWriting}" />
+                <VerticalStackLayout IsVisible="{Binding IsFastLoggingVisible}" Spacing="{StaticResource UiSpaceCompact}"
+                                     IsEnabled="{Binding IsWriting, Converter={StaticResource InvertedBoolConverter}}">
+                    <!-- Search first: every letter lists her own foods, then the catalog kept on the phone. -->
+                    <Border Style="{StaticResource InputContainer}" Padding="16,0,4,0">
+                        <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="{StaticResource UiSpaceMicro}">
+                            <Path Style="{StaticResource NutritionLineIcon}" WidthRequest="18" HeightRequest="18"
+                                  Data="M11 4A7 7 0 1 1 11 18A7 7 0 1 1 11 4M16 16L21 21"
+                                  AutomationProperties.IsInAccessibleTree="False" />
+                            <Entry x:Name="EditFoodSearchEntry" Grid.Column="1" Text="{Binding FoodSearchQuery}"
+                                   Placeholder="{loc:LocalizedText Nutrition_FoodSearch_Placeholder}"
+                                   SemanticProperties.Description="{loc:LocalizedText Nutrition_SearchFoods}"
+                                   IsSpellCheckEnabled="False" IsTextPredictionEnabled="False"
+                                   ReturnType="Search" ReturnCommand="{Binding SearchMoreFoodsCommand}"
+                                   VerticalOptions="Center" />
+                            <Border Grid.Column="2" Style="{StaticResource HeaderIconButton}"
+                                    BackgroundColor="{StaticResource Transparent}" StrokeThickness="0" VerticalOptions="Center"
+                                    AutomationId="AddFoodScanBarcode"
+                                    SemanticProperties.Description="{loc:LocalizedText Nutrition_Barcode_ScanWithCamera}">
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding OpenBarcodeScannerCommand}" />
+                                </Border.GestureRecognizers>
+                                <Path Style="{StaticResource NutritionLineIcon}" WidthRequest="21" HeightRequest="18"
+                                      Data="M4 8L4 5L7 5M17 5L20 5L20 8M20 16L20 19L17 19M7 19L4 19L4 16M8 9L8 15M11 9L11 15M13.5 9L13.5 15M16 9L16 15" />
+                            </Border>
+                            <Border x:Name="FoodSearchVoiceButton" Grid.Column="3"
+                                    Style="{StaticResource HeaderIconButton}"
+                                    BackgroundColor="{StaticResource Transparent}" StrokeThickness="0"
+                                    VerticalOptions="Center"
+                                    AutomationId="FoodSearchVoiceButton"
+                                    SemanticProperties.Description="{loc:LocalizedText Nutrition_Voice_Start}">
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Tapped="OnFoodSearchVoiceTapped" />
+                                </Border.GestureRecognizers>
+                                <Path x:Name="FoodSearchVoiceIcon" Style="{StaticResource NutritionLineIcon}"
+                                      WidthRequest="16" HeightRequest="21"
+                                      Data="M12 3A3 3 0 0 1 15 6L15 11A3 3 0 0 1 9 11L9 6A3 3 0 0 1 12 3M6 11A6 6 0 0 0 18 11M12 17L12 21M9 21L15 21" />
+                            </Border>
+                        </Grid>
+                    </Border>
+                    <Label x:Name="FoodSearchVoiceStatus" IsVisible="False" LineBreakMode="WordWrap"
+                           Style="{StaticResource CaptionLabel}" AutomationId="FoodSearchVoiceStatus" />
+                    <!-- Rows are picked one by one at rest; "Select several" turns on the checkboxes. -->
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource UiSpaceCompact}">
+                        <Button Style="{StaticResource ButtonLinkQuiet}" HorizontalOptions="Start" AutomationId="AddFoodMore"
+                                IsVisible="{Binding HasSpokenFoods, Converter={StaticResource InvertedBoolConverter}}"
+                                Text="{loc:LocalizedText Nutrition_AddFood_More}" Command="{Binding ToggleMoreWaysCommand}"
+                                SemanticProperties.Hint="{loc:LocalizedText Nutrition_AddFood_MoreHint}" />
+                        <!-- After speech this line says what was heard, above the foods found in it. -->
+                        <Label Text="{Binding SpokenFoodsNote}" IsVisible="{Binding HasSpokenFoods}" AutomationId="SpokenFoodsNote"
+                               Style="{StaticResource CaptionLabel}" LineBreakMode="WordWrap" VerticalOptions="Center">
+                            <Label.Behaviors>
+                                <sharedControls:ScreenReaderStatusAnnouncementBehavior />
+                            </Label.Behaviors>
+                        </Label>
+                        <Button Grid.Column="1" Style="{StaticResource ButtonLink}" VerticalOptions="Center"
+                                Text="{Binding QuickSelectionToggleText}" Command="{Binding ToggleQuickSelectionModeCommand}"
+                                IsVisible="{Binding CanSelectSeveralFoods}" />
+                    </Grid>
+                    <VerticalStackLayout IsVisible="{Binding ShowsMoreWays}" Spacing="{StaticResource UiSpaceTight}">
+                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="{StaticResource UiSpaceTight}"
+                              MinimumHeightRequest="{StaticResource PresentationMinimumTouchSize}">
+                            <Path Style="{StaticResource NutritionLineIcon}" WidthRequest="18" HeightRequest="18"
+                                  Data="M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4" VerticalOptions="Center" AutomationProperties.IsInAccessibleTree="False" />
+                            <Label Grid.Column="1" Text="{loc:LocalizedText Nutrition_AddFood_ByHand}" Style="{StaticResource BodyStrong}"
+                                   LineBreakMode="WordWrap" VerticalOptions="Center" AutomationProperties.IsInAccessibleTree="False" />
+                            <Path Grid.Column="2" Style="{StaticResource RowChevron}" AutomationProperties.IsInAccessibleTree="False" />
+                            <sharedControls:CardTapTarget Grid.ColumnSpan="3" AutomationId="AddFoodByHand" Command="{Binding UseManualFoodCommand}"
+                                                          SemanticProperties.Description="{loc:LocalizedText Nutrition_AddFood_ByHand}" />
+                        </Grid>
+                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="{StaticResource UiSpaceTight}"
+                              MinimumHeightRequest="{StaticResource PresentationMinimumTouchSize}">
+                            <Path Style="{StaticResource NutritionLineIcon}" WidthRequest="18" HeightRequest="18"
+                                  Data="M13 2L3 14h7l-1 8 10-12h-7l1-8z" VerticalOptions="Center" AutomationProperties.IsInAccessibleTree="False" />
+                            <Label Grid.Column="1" Text="{loc:LocalizedText Nutrition_FoodLog_QuickAdd}" Style="{StaticResource BodyStrong}"
+                                   LineBreakMode="WordWrap" VerticalOptions="Center" AutomationProperties.IsInAccessibleTree="False" />
+                            <Path Grid.Column="2" Style="{StaticResource RowChevron}" AutomationProperties.IsInAccessibleTree="False" />
+                            <sharedControls:CardTapTarget Grid.ColumnSpan="3" Command="{Binding OpenQuickAddCaloriesCommand}"
+                                                          SemanticProperties.Description="{loc:LocalizedText Nutrition_FoodLog_QuickAdd}" />
+                        </Grid>
+                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="{StaticResource UiSpaceTight}"
+                              MinimumHeightRequest="{StaticResource PresentationMinimumTouchSize}" IsVisible="{Binding CanCreateRecipes}">
+                            <Path Style="{StaticResource NutritionLineIcon}" WidthRequest="18" HeightRequest="18"
+                                  Data="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4zM8 9h6" VerticalOptions="Center" AutomationProperties.IsInAccessibleTree="False" />
+                            <Label Grid.Column="1" Text="{loc:LocalizedText Nutrition_Recipe_Create}" Style="{StaticResource BodyStrong}"
+                                   LineBreakMode="WordWrap" VerticalOptions="Center" AutomationProperties.IsInAccessibleTree="False" />
+                            <Path Grid.Column="2" Style="{StaticResource RowChevron}" AutomationProperties.IsInAccessibleTree="False" />
+                            <sharedControls:CardTapTarget Grid.ColumnSpan="3" Command="{Binding OpenRecipeBuilderCommand}"
+                                                          SemanticProperties.Description="{loc:LocalizedText Nutrition_Recipe_Create}" />
+                        </Grid>
+                    </VerticalStackLayout>
+                    <VerticalStackLayout BindableLayout.ItemsSource="{Binding FoodSearchResults}" IsVisible="{Binding HasFoodSearchResults}">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="uiModels:QuickFoodItemUiModel">
+                                <nutritionControls:QuickFoodItemRow />
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                    <Label Text="{Binding FoodSearchStatus}" IsVisible="{Binding HasFoodSearchStatus}"
+                           Style="{StaticResource CaptionLabel}" LineBreakMode="WordWrap">
+                        <Label.Behaviors>
+                            <sharedControls:ScreenReaderStatusAnnouncementBehavior />
+                        </Label.Behaviors>
+                    </Label>
+                    <Button Style="{StaticResource ButtonLink}" HorizontalOptions="Start" IsVisible="{Binding HasFoodQuery}"
+                            Text="{loc:LocalizedText Nutrition_FoodSearch_More}" Command="{Binding SearchMoreFoodsCommand}" />
+
+                    <VerticalStackLayout IsVisible="{Binding ShowsRecentIngredients}" Spacing="{StaticResource UiSpaceMicro}">
+                        <Label Text="{loc:LocalizedText Nutrition_FoodLog_RecentIngredientsThisMeal}" Style="{StaticResource FormFieldLabel}" LineBreakMode="WordWrap"
+                               SemanticProperties.HeadingLevel="Level2" />
+                        <VerticalStackLayout BindableLayout.ItemsSource="{Binding RecentIngredients}">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="uiModels:QuickFoodItemUiModel">
+                                    <nutritionControls:QuickFoodItemRow />
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </VerticalStackLayout>
+                    </VerticalStackLayout>
+
+                    <VerticalStackLayout IsVisible="{Binding ShowsRecentSuggestions}" Spacing="{StaticResource UiSpaceMicro}">
+                        <Label Text="{loc:LocalizedText Nutrition_FoodLog_RecentAcceptedSuggestions}" Style="{StaticResource FormFieldLabel}" LineBreakMode="WordWrap"
+                               SemanticProperties.HeadingLevel="Level2" />
+                        <VerticalStackLayout BindableLayout.ItemsSource="{Binding RecentSuggestions}">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="uiModels:QuickFoodItemUiModel">
+                                    <nutritionControls:QuickFoodItemRow />
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </VerticalStackLayout>
+                    </VerticalStackLayout>
+
+                    <!-- Saved Recipes Shelf -->
+                    <VerticalStackLayout IsVisible="{Binding ShowsSavedRecipes}" Spacing="{StaticResource UiSpacing6}">
+                        <Label Text="{loc:LocalizedText Nutrition_FoodLog_SavedRecipes}" Style="{StaticResource FormFieldLabel}" LineBreakMode="WordWrap" />
+                        <VerticalStackLayout BindableLayout.ItemsSource="{Binding SavedRecipes}" Spacing="{StaticResource UiSpaceMicro}">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="uiModels:RecipeSummaryItem">
+                                    <Border Style="{StaticResource CardSecondary}">
+                                        <Grid RowDefinitions="Auto,Auto" RowSpacing="{StaticResource UiSpaceTight}">
+                                            <VerticalStackLayout Spacing="{StaticResource UiSpacing2}">
+                                                <Label Text="{Binding Name}" Style="{StaticResource CardTitle}"
+                                                       LineBreakMode="WordWrap" />
+                                                <Label Text="{Binding PerServingCalories, Converter={StaticResource LocalizedFormatConverter}, ConverterParameter=Nutrition_Recipe_PerServingFormat}"
+                                                       Style="{StaticResource MutedLabel}"
+                                                       LineBreakMode="WordWrap" />
+                                            </VerticalStackLayout>
+                                            <Grid Grid.Row="1" ColumnDefinitions="*,*,*" ColumnSpacing="{StaticResource UiSpaceTight}">
+                                                <Button Text="{loc:LocalizedText Nutrition_Recipe_Log}"
+                                                        Style="{StaticResource ButtonLink}"
+                                                        Command="{Binding LogRecipeCommand, Source={RelativeSource AncestorType={x:Type vm:FoodLogViewModel}}, x:DataType=vm:FoodLogViewModel}"
+                                                        CommandParameter="{Binding .}" />
+                                                <Button Grid.Column="1" Text="{loc:LocalizedText Common_Edit}"
+                                                        Style="{StaticResource ButtonLink}"
+                                                        Command="{Binding EditRecipeCommand, Source={RelativeSource AncestorType={x:Type vm:FoodLogViewModel}}, x:DataType=vm:FoodLogViewModel}"
+                                                        CommandParameter="{Binding .}" />
+                                                <Button Grid.Column="2" Text="{loc:LocalizedText Common_Delete}"
+                                                        Style="{StaticResource ButtonLink}"
+                                                        Command="{Binding DeleteRecipeCommand, Source={RelativeSource AncestorType={x:Type vm:FoodLogViewModel}}, x:DataType=vm:FoodLogViewModel}"
+                                                        CommandParameter="{Binding .}" />
+                                            </Grid>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </VerticalStackLayout>
+                    </VerticalStackLayout>
+
+                    <!-- From the catalog on the phone, so the sheet is never empty. -->
+                    <VerticalStackLayout IsVisible="{Binding ShowsCommonFoods}" Spacing="{StaticResource UiSpaceMicro}">
+                        <Label Text="{loc:LocalizedText Nutrition_AddMeal_CommonFoods}" Style="{StaticResource FormFieldLabel}" LineBreakMode="WordWrap"
+                               SemanticProperties.HeadingLevel="Level2" />
+                        <VerticalStackLayout BindableLayout.ItemsSource="{Binding CommonFoods}">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="uiModels:QuickFoodItemUiModel">
+                                    <nutritionControls:QuickFoodItemRow />
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </VerticalStackLayout>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+
+                <!-- Built on first use: these forms used to be laid out before the sheet could open. -->
+                <toolkit:LazyView x:Name="RecipeBuilder" x:TypeArguments="nutritionControls:FoodLogRecipeBuilderView"
+                                  IsVisible="{Binding IsRecipeBuilderVisible}" />
+                <toolkit:LazyView x:Name="QuickCalories" x:TypeArguments="nutritionControls:FoodLogQuickCaloriesView"
+                                  IsVisible="{Binding IsQuickAddCaloriesVisible}" />
+                <toolkit:LazyView x:Name="BarcodeLookup" x:TypeArguments="nutritionControls:FoodLogBarcodeView"
+                                  IsVisible="{Binding IsBarcodeScannerVisible}" />
+                <toolkit:LazyView x:Name="ManualEditor" x:TypeArguments="nutritionControls:FoodLogManualEditorView"
+                                  IsVisible="{Binding IsManualEditorVisible}" />
+                </VerticalStackLayout>
+            </ScrollView>
+            <sharedControls:ScrollEdgeFade Grid.Row="2" IsAtTop="True" Scroller="{x:Reference EditModalScroll}" />
+            <sharedControls:ScrollEdgeFade Grid.Row="2" Scroller="{x:Reference EditModalScroll}" />
+            <!-- Several foods at once: the action stays in view while the list scrolls. -->
+            <Grid Grid.Row="3" IsVisible="{Binding IsFastLoggingVisible}">
+                <Grid IsVisible="{Binding HasSelectedQuickFoods}"
+                      BackgroundColor="{DynamicResource AdaptiveCanvas}"
+                      Padding="{DynamicResource PresentationActionFooterPadding}">
+                    <Button Style="{StaticResource ButtonPrimary}" Shadow="{x:Null}"
+                            Text="{Binding SelectedQuickFoodsSummaryText}"
+                            Command="{Binding BatchLogSelectedFoodsCommand}"
+                            IsEnabled="{Binding IsWriting, Converter={StaticResource InvertedBoolConverter}}" />
+                </Grid>
+            </Grid>
+            <!-- NM02: the trailing action column collapses when no second action applies, so a
+                 sole Save fills the footer instead of leaving an empty half. -->
+            <Grid Grid.Row="3"
+                IsVisible="{Binding IsManualEditorVisible}"
+                ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource UiSpaceControl}"
+                BackgroundColor="{DynamicResource AdaptiveCanvas}"
+                Padding="{DynamicResource PresentationActionFooterPadding}">
+                <!-- A hidden Delete keeps its column gap, so Save would stop short of the right edge: the gap goes with it. -->
+                <Grid.Triggers>
+                    <DataTrigger TargetType="Grid" Binding="{Binding CanDeleteEditingFood}" Value="False">
+                        <Setter Property="ColumnSpacing" Value="0" />
+                    </DataTrigger>
+                </Grid.Triggers>
+                <Button Style="{StaticResource ButtonPrimary}"
+                    Shadow="{x:Null}"
+                    Text="{Binding SaveActionText}"
+                    Command="{Binding SaveFoodItemCommand}"
+                    IsEnabled="{Binding IsWriting, Converter={StaticResource InvertedBoolConverter}}" />
+
+                <Button
+                    Grid.Column="1"
+                    Style="{StaticResource ButtonSecondary}"
+                    Text="{loc:LocalizedText Common_Delete}"
+                    Command="{Binding DeleteFoodItemCommand}"
+                    IsVisible="{Binding CanDeleteEditingFood}"
+                    IsEnabled="{Binding IsWriting, Converter={StaticResource InvertedBoolConverter}}"
+                    SemanticProperties.Description="{loc:LocalizedText Common_Delete}" />
+            </Grid>
+        </Grid>
+    </Border>
+    </Grid>
+</sharedControls:AnimatedModalView>

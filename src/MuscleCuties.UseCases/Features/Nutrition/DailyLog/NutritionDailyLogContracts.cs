@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using MuscleCuties.Core.Models.Enums.Cycle;
 using MuscleCuties.Core.Models.Enums.Nutrition;
 
@@ -10,7 +11,9 @@ public sealed record LoggedIngredientDto(
     float Grams
 );
 
-/// <summary>One logged food with its nutrients for the amount eaten.</summary>
+/// <summary>One logged food with its nutrients for the amount eaten. The catalog seed code is written only when present:
+/// batch and copy request ids hash this record's JSON, so a food without a link keeps its id, and a linked food gets one that
+/// includes the link.</summary>
 public sealed record LoggedFoodItemDto(
     Guid Id,
     Guid DailyLogId,
@@ -27,9 +30,14 @@ public sealed record LoggedFoodItemDto(
     IReadOnlyList<LoggedIngredientDto> Ingredients,
     string? AcceptedSuggestionName = null,
     CyclePhase? AcceptedSuggestionPhase = null,
-    int? LoggedMealId = null
+    int? LoggedMealId = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? CatalogFoodSeedCode = null
 )
 {
+    /// <summary>The diary day the entry is stored under; set when one entry is read by its id.</summary>
+    [JsonIgnore]
+    public DateOnly? LocalDate { get; init; }
+
     /// <summary>True when the entry is a meal made of ingredients.</summary>
     public bool IsGroupedMeal => Ingredients.Count > 0;
 }
@@ -66,7 +74,9 @@ public sealed record QuickFoodItemSnapshot(
     string Detail,
     Guid? SourceId = null,
     int? IngredientFoodItemId = null,
-    IReadOnlyList<LoggedIngredientDto>? Ingredients = null
+    IReadOnlyList<LoggedIngredientDto>? Ingredients = null,
+    string? CatalogFoodSeedCode = null,
+    string? Category = null
 );
 
 /// <summary>A food returned by the fast lookup, trimmed for the search list.</summary>
@@ -76,5 +86,8 @@ public sealed record FastLookupFoodItemDto(
     double Protein,
     double Carbs,
     double Fats,
-    bool IsCustom
+    bool IsCustom,
+    string? SeedCode = null,
+    bool IsOpenFoodFacts = false,
+    string? Category = null
 );

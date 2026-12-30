@@ -59,7 +59,7 @@ public sealed class WorkoutActiveSessionUseCase(IWorkoutActiveSessionStore store
     }
 
     /// <summary>Starts a planned session.</summary>
-    public Task<ActiveWorkoutSessionSnapshot> StartSessionAsync(
+    public async Task<ActiveWorkoutSessionSnapshot> StartSessionAsync(
         Guid userId,
         StartWorkoutSessionCommand command,
         CancellationToken cancellationToken = default)
@@ -71,11 +71,33 @@ public sealed class WorkoutActiveSessionUseCase(IWorkoutActiveSessionStore store
             command.Notes?.Length > MaximumNotesLength)
             throw new ArgumentException("Workout session requires a valid name and bounded notes.", nameof(command));
 
-        return store.StartSessionAsync(
+        var receipt = await store.StartSessionAsync(
             userId,
             command with { WorkoutName = command.WorkoutName.Trim() },
-            cancellationToken);
+            cancellationToken).ConfigureAwait(false);
+        if (!receipt.Replayed) return receipt;
+
+        // A successful command remains a fact. Its old response is not authority to open a session today.
+        var (current, binding, held) = await store.ReadStartReplayAsync(userId, receipt.SessionId,
+            cancellationToken).ConfigureAwait(false);
+        if (current is not { IsCompleted: false, IsCanceled: false, CompletedAtUtc: null } ||
+            current.SessionId != receipt.SessionId || current.OccurrenceId != receipt.OccurrenceId ||
+            current.PlannedWorkoutDayId != receipt.PlannedWorkoutDayId ||
+            current.PlannedWorkoutDayId != command.PlannedWorkoutDayId)
+            throw new WorkoutSessionStartBlockedException(WorkoutSessionStartBlockCode.SessionNotActive);
+        if (held) throw new WorkoutSessionStartBlockedException(WorkoutSessionStartBlockCode.SafetyReviewRequired);
+        if ((command.ReadyBinding is { } expected && !StartBindingMatches(expected, binding)) ||
+            (command.PlannedWorkoutDayId.HasValue && (binding is null || binding.OccurrenceId != current.OccurrenceId)))
+            throw new WorkoutSessionStartBlockedException(WorkoutSessionStartBlockCode.PrescriptionChanged);
+        return current with { Replayed = true };
     }
+
+    /// <summary>The stored binding must name the same lineage; an old request without a stamp stays compatible.</summary>
+    private static bool StartBindingMatches(ReadySessionBinding expected, ReadySessionBinding? actual) =>
+        actual is not null && actual.PlanId == expected.PlanId && actual.RevisionId == expected.RevisionId &&
+        actual.Version == expected.Version && actual.OccurrenceId == expected.OccurrenceId &&
+        (expected.InspectedStamp is null ||
+            string.Equals(expected.InspectedStamp, actual.InspectedStamp, StringComparison.Ordinal));
 
     /// <summary>Creates or updates one set in the active session.</summary>
     public Task<ActiveWorkoutSessionSnapshot?> UpsertSetAsync(

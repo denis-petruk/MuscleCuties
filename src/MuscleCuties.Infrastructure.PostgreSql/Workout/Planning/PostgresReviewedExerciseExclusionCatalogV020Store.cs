@@ -17,6 +17,8 @@ public sealed class PostgresReviewedExerciseExclusionCatalogV020Store(
             .SelectMany(exerciseIds => exerciseIds)
             .ToHashSet();
         var entries = definitions.Select(definition => (definition.Id, definition.Name));
-        return ReviewedExerciseExclusionCatalogV020Mapper.FromCatalog(entries, reviewedExerciseIds);
+        var identity = await ExerciseIdentityLoader.LoadAsync(dbContext, cancellationToken).ConfigureAwait(false);
+        return ReviewedExerciseExclusionCatalogV020Mapper.FromCatalog(entries, reviewedExerciseIds,
+            identity.PublicIdForDefinition);
     }
 }

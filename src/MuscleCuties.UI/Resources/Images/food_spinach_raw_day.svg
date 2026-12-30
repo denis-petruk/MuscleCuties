@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">
+<g transform="translate(24 43.5) rotate(-46)"><g transform="translate(0 -12) scale(.8)"><path d="M0 5V17" fill="none" stroke="#2F6B3F" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M0 4V17" fill="none" stroke="#62AA62" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M0 5C-2 2.4 -9.6 2.6 -10.6 -5C-11.4 -13 -4.6 -19.6 0 -21C4.6 -19.6 11.4 -13 10.6 -5C9.6 2.6 2 2.4 0 5z" fill="#62AA62"/>
+<path d="M0 5V-20C5 -17.6 10.4 -12 10 -5C9 1.6 2 2.4 0 5z" fill="#458A4D"/>
+<path d="M0 5C-2 2.4 -9.6 2.6 -10.6 -5C-11.4 -13 -4.6 -19.6 0 -21C4.6 -19.6 11.4 -13 10.6 -5C9.6 2.6 2 2.4 0 5z" fill="none" stroke="#2F6B3F" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M0 4V-14M0 -1L-5 -5.4M0 -1L5 -5.4M0 -7.6L-4 -11M0 -7.6L4 -11" fill="none" stroke="#C4E6B4" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g></g><g transform="translate(24 43.5) rotate(46)"><g transform="translate(0 -12) scale(.8)"><path d="M0 5V17" fill="none" stroke="#2F6B3F" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M0 4V17" fill="none" stroke="#62AA62" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M0 5C-2 2.4 -9.6 2.6 -10.6 -5C-11.4 -13 -4.6 -19.6 0 -21C4.6 -19.6 11.4 -13 10.6 -5C9.6 2.6 2 2.4 0 5z" fill="#62AA62"/>
+<path d="M0 5V-20C5 -17.6 10.4 -12 10 -5C9 1.6 2 2.4 0 5z" fill="#458A4D"/>
+<path d="M0 5C-2 2.4 -9.6 2.6 -10.6 -5C-11.4 -13 -4.6 -19.6 0 -21C4.6 -19.6 11.4 -13 10.6 -5C9.6 2.6 2 2.4 0 5z" fill="none" stroke="#2F6B3F" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M0 4V-14M0 -1L-5 -5.4M0 -1L5 -5.4M0 -7.6L-4 -11M0 -7.6L4 -11" fill="none" stroke="#C4E6B4" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g></g><g transform="translate(24 26.4) scale(1.04)"><path d="M0 5V17" fill="none" stroke="#3B7A45" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M0 4V17" fill="none" stroke="#83C57C" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M0 5C-2 2.4 -9.6 2.6 -10.6 -5C-11.4 -13 -4.6 -19.6 0 -21C4.6 -19.6 11.4 -13 10.6 -5C9.6 2.6 2 2.4 0 5z" fill="#83C57C"/>
+<path d="M0 5V-20C5 -17.6 10.4 -12 10 -5C9 1.6 2 2.4 0 5z" fill="#5CA560"/>
+<path d="M0 5C-2 2.4 -9.6 2.6 -10.6 -5C-11.4 -13 -4.6 -19.6 0 -21C4.6 -19.6 11.4 -13 10.6 -5C9.6 2.6 2 2.4 0 5z" fill="none" stroke="#3B7A45" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M0 4V-14M0 -1L-5 -5.4M0 -1L5 -5.4M0 -7.6L-4 -11M0 -7.6L4 -11" fill="none" stroke="#DCF3CE" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+</svg>

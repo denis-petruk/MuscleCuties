@@ -1,0 +1,286 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<sharedControls:AnimatedModalView
+    x:Class="MuscleCuties.UI.Controls.Nutrition.MealSuggestionModal"
+    x:Name="SuggestionRoot"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:loc="clr-namespace:MuscleCuties.UI.Services.Localization"
+    xmlns:nutritionModels="clr-namespace:MuscleCuties.UI.Models.UI.Nutrition"
+    xmlns:sharedControls="clr-namespace:MuscleCuties.UI.Controls.Shared"
+    xmlns:vm="clr-namespace:MuscleCuties.UI.ViewModels.Nutrition"
+    x:DataType="vm:NutritionViewModel"
+    IsOpen="{Binding IsSuggestionModalVisible}">
+
+    <Grid>
+        <BoxView Style="{StaticResource ModalBackdrop}">
+            <BoxView.GestureRecognizers>
+                <TapGestureRecognizer Command="{Binding CloseSuggestionModalCommand}" />
+            </BoxView.GestureRecognizers>
+        </BoxView>
+
+        <Border
+            x:Name="SheetSurface"
+            Style="{StaticResource ModalSurface}" MaximumHeightRequest="{StaticResource ModalSheetMaximumHeight}" VerticalOptions="End">
+            <Grid RowDefinitions="Auto,Auto,Auto,*">
+                <Grid
+                    Grid.Row="0"
+                    ColumnDefinitions="*,Auto,Auto"
+                    RowDefinitions="Auto,Auto"
+                    ColumnSpacing="{StaticResource UiSpacing10}"
+                    RowSpacing="{StaticResource UiSpaceMicro}"
+                    Padding="{DynamicResource PresentationModalHeaderPadding}">
+                    <Label
+                        Grid.Row="0"
+                        Grid.Column="0"
+                        Text="{loc:LocalizedText Nutrition_Suggestions_MealIdeasTitle}"
+                        Style="{StaticResource ModalTitle}"
+                        LineBreakMode="WordWrap" />
+                    <Label
+                        Grid.Row="1"
+                        Grid.Column="0"
+                        Text="{Binding SuggestionTargetText, Converter={StaticResource LocalizedStringConverter}}"
+                        Style="{StaticResource ModalSubtitle}"
+                        LineBreakMode="WordWrap" />
+                    <Border
+                        Grid.Row="0"
+                        Grid.Column="1"
+                        Grid.RowSpan="2"
+                        Style="{StaticResource ModalIconButton}"
+                        VerticalOptions="Start"
+                        IsVisible="{Binding ShowSuggestionResults}"
+                        SemanticProperties.Description="{loc:LocalizedText Nutrition_MealSuggestion_RefreshMealSuggestions}">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding RefreshSuggestionsCommand}" />
+                        </Border.GestureRecognizers>
+                        <Path
+                            Data="M17.65 6.35A7.958 7.958 0 0012 4a8 8 0 00-8 8 8 8 0 008 8 7.985 7.985 0 005.93-2.65l-1.46-1.46A5.98 5.98 0 0112 18a6 6 0 01-6-6 6 6 0 016-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"
+                            Fill="{AppThemeBinding Light={StaticResource TextSecondary}, Dark={StaticResource TextPrimaryDark}}"
+                            Aspect="Uniform"
+                            WidthRequest="{StaticResource UiDimension18}"
+                            HeightRequest="{StaticResource UiDimension18}"
+                            HorizontalOptions="Center"
+                            VerticalOptions="Center" />
+                    </Border>
+
+                    <Border
+                        Grid.Row="0"
+                        Grid.Column="2"
+                        Grid.RowSpan="2"
+                        Style="{StaticResource ModalIconButton}"
+                        VerticalOptions="Start"
+                        SemanticProperties.Description="{loc:LocalizedText Nutrition_MealSuggestion_CloseSuggestions}">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding CloseSuggestionModalCommand}" />
+                        </Border.GestureRecognizers>
+                        <Path Style="{StaticResource ModalCloseIcon}" />
+                    </Border>
+                </Grid>
+
+                <BoxView
+                    Grid.Row="1"
+                    Style="{StaticResource ModalDivider}" />
+
+                <!-- Breakfast Preference Segmented Toggle -->
+                <Grid
+                    Grid.Row="2"
+                    ColumnDefinitions="*,*"
+                    ColumnSpacing="{StaticResource UiSpacing10}"
+                    Padding="{StaticResource UiInsets16_8}"
+                    IsVisible="{Binding IsBreakfastSuggestion}">
+                    <sharedControls:SelectionCell
+                        x:Name="SavouryBreakfastCell"
+                        Grid.Column="0"
+                        Style="{StaticResource ChoiceCellCompact}"
+                        IsSelected="{Binding IsSavouryBreakfast}"
+                        SemanticProperties.Description="{loc:LocalizedText Nutrition_Breakfast_Savoury}">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer
+                                Command="{Binding SetBreakfastPreferenceCommand}"
+                                CommandParameter="Savoury" />
+                        </Border.GestureRecognizers>
+                        <Label
+                            Text="{loc:LocalizedText Nutrition_Breakfast_Savoury}"
+                            BindingContext="{Binding Source={x:Reference SavouryBreakfastCell}}"
+                            Style="{StaticResource ChoiceCellLabel}" />
+                    </sharedControls:SelectionCell>
+                    <sharedControls:SelectionCell
+                        x:Name="SweetBreakfastCell"
+                        Grid.Column="1"
+                        Style="{StaticResource ChoiceCellCompact}"
+                        IsSelected="{Binding IsSweetBreakfast}"
+                        SemanticProperties.Description="{loc:LocalizedText Nutrition_Breakfast_Sweet}">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer
+                                Command="{Binding SetBreakfastPreferenceCommand}"
+                                CommandParameter="Sweet" />
+                        </Border.GestureRecognizers>
+                        <Label
+                            Text="{loc:LocalizedText Nutrition_Breakfast_Sweet}"
+                            BindingContext="{Binding Source={x:Reference SweetBreakfastCell}}"
+                            Style="{StaticResource ChoiceCellLabel}" />
+                    </sharedControls:SelectionCell>
+                </Grid>
+
+                <Grid
+                    Grid.Row="3"
+                    RowDefinitions="Auto,Auto"
+                    RowSpacing="{StaticResource UiSpacing10}"
+                    IsVisible="{Binding IsLoadingSuggestions}"
+                    HorizontalOptions="Center"
+                    VerticalOptions="Center"
+                    SemanticProperties.Description="{loc:LocalizedText Nutrition_MealSuggestion_FindingMealIdeasFromUsdaFoods}">
+                    <ActivityIndicator
+                        Style="{StaticResource StateBusyInline}"
+                        Grid.Row="0"
+                        IsRunning="{Binding IsLoadingSuggestions}"
+                       
+                        WidthRequest="{StaticResource UiDimension32}"
+                        HeightRequest="{StaticResource UiDimension32}" />
+                    <Label Grid.Row="1"
+                           Text="{loc:LocalizedText Nutrition_Suggestions_FindingMealIdea}"
+                           Style="{StaticResource ModalSubtitle}"
+                           LineBreakMode="WordWrap"
+                           HorizontalTextAlignment="Center" />
+                </Grid>
+
+                <ScrollView
+                    Grid.Row="3"
+                    IsVisible="{Binding HasMealSuggestionError}">
+                    <Grid RowDefinitions="Auto,Auto,Auto"
+                          RowSpacing="{StaticResource UiSpaceCompact}"
+                          Padding="{DynamicResource PresentationModalPagePadding}">
+                        <Path
+                            Grid.Row="0"
+                            Data="M3 2v7c0 1.1.9 2 2 2h2c1.1 0 2-.9 2-2V2M6 2v20M15 2v8h4M19 2v20"
+                            Style="{StaticResource NutritionLineIcon}"
+                            Stroke="{DynamicResource AdaptiveActionBrush}"
+                            WidthRequest="{StaticResource UiDimension32}"
+                            HeightRequest="{StaticResource UiDimension32}"
+                            HorizontalOptions="Center" />
+                        <Label
+                            Grid.Row="1"
+                            Text="{Binding MealSuggestionError, Converter={StaticResource LocalizedStringConverter}}"
+                            Style="{StaticResource ModalSubtitle}"
+                            LineBreakMode="WordWrap"
+                            HorizontalTextAlignment="Center" />
+                        <Button
+                            Grid.Row="2"
+                            Text="{loc:LocalizedText Common_TryAgain}"
+                            Command="{Binding RefreshSuggestionsCommand}"
+                            Style="{StaticResource ButtonSecondary}"
+                            HorizontalOptions="Center" />
+                    </Grid>
+                </ScrollView>
+
+                <ScrollView
+                    Grid.Row="3"
+                    IsVisible="{Binding HasNoMealSuggestions}">
+                    <Grid RowDefinitions="Auto,Auto,Auto,Auto"
+                          RowSpacing="{StaticResource UiSpacing10}"
+                          Padding="{DynamicResource PresentationModalPagePadding}">
+                        <Path
+                            Grid.Row="0"
+                            Data="M12 21V8M12 11c-3 0-5-2-5-5 3 0 5 2 5 5ZM12 15c3 0 5-2 5-5-3 0-5 2-5 5ZM12 19c-3 0-5-2-5-5 3 0 5 2 5 5"
+                            Style="{StaticResource NutritionLineIcon}"
+                            Stroke="{DynamicResource AdaptiveActionBrush}"
+                            WidthRequest="{StaticResource UiDimension32}"
+                            HeightRequest="{StaticResource UiDimension32}"
+                            HorizontalOptions="Center" />
+                        <Label
+                            Grid.Row="1"
+                            Text="{loc:LocalizedText Nutrition_MealSuggestion_NoCloseMatchYet}"
+                            Style="{StaticResource BodyStrong}"
+                            LineBreakMode="WordWrap"
+                            HorizontalTextAlignment="Center"
+                            HorizontalOptions="Center" />
+                        <Label
+                            Grid.Row="2"
+                            Text="{loc:LocalizedText Nutrition_MealSuggestion_TryAnotherMealOrRefreshThe}"
+                            Style="{StaticResource ModalSubtitle}"
+                            LineBreakMode="WordWrap"
+                            HorizontalTextAlignment="Center"
+                            HorizontalOptions="Center" />
+                        <Button
+                            Grid.Row="3"
+                            Text="{loc:LocalizedText Common_TryAgain}"
+                            Command="{Binding RefreshSuggestionsCommand}"
+                            Style="{StaticResource ButtonSecondary}"
+                            HorizontalOptions="Center" />
+                    </Grid>
+                </ScrollView>
+
+                <CollectionView
+                    x:Name="SuggestionCollection"
+                    Grid.Row="3"
+                    ItemsSource="{Binding MealSuggestions}"
+                    ItemSizingStrategy="MeasureAllItems"
+                    SelectionMode="None"
+                    IsVisible="{Binding HasMealSuggestions}"
+                    Margin="{DynamicResource PresentationModalPagePadding}"
+                    SizeChanged="OnSuggestionsSizeChanged">
+                    <CollectionView.ItemsLayout>
+                        <GridItemsLayout
+                            x:Name="SuggestionLayout"
+                            Orientation="Vertical"
+                            Span="2"
+                            HorizontalItemSpacing="{StaticResource UiSpacing10}"
+                            VerticalItemSpacing="{StaticResource UiSpacing10}" />
+                    </CollectionView.ItemsLayout>
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate x:DataType="nutritionModels:MealSuggestionItem">
+                            <Border Style="{StaticResource CardSecondary}">
+                                <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" ColumnDefinitions="Auto,*"
+                                      ColumnSpacing="{StaticResource UiSpaceTight}" RowSpacing="{StaticResource UiSpaceMicro}">
+                                    <Path
+                                        Data="{Binding IconPathData, Converter={StaticResource StringToGeometryConverter}}"
+                                        Style="{StaticResource NutritionLineIcon}"
+                                        WidthRequest="{StaticResource UiDimension18}"
+                                        HeightRequest="{StaticResource UiDimension18}"
+                                        VerticalOptions="Center" />
+                                     <Label
+                                        Grid.Column="1"
+                                        Text="{Binding Title}"
+                                        Style="{StaticResource CardTitle}"
+                                        LineBreakMode="WordWrap" />
+                                    <Label
+                                        Grid.Row="1"
+                                        Grid.ColumnSpan="2"
+                                        Text="{Binding ConceptDescription, Converter={StaticResource LocalizedStringConverter}}"
+                                        Style="{StaticResource MutedLabel}"
+                                        LineBreakMode="WordWrap" />
+                                    <Label
+                                        Grid.Row="2"
+                                        Grid.ColumnSpan="2"
+                                        Text="{Binding CaloriesText}"
+                                        Style="{StaticResource CaptionStrong}" />
+                                    <Label
+                                        Grid.Row="3"
+                                        Grid.ColumnSpan="2"
+                                        Text="{Binding MacrosText, Converter={StaticResource LocalizedStringConverter}}"
+                                        Style="{StaticResource MutedLabel}" LineBreakMode="WordWrap" />
+                                    <Label
+                                        Grid.Row="4"
+                                        Grid.ColumnSpan="2"
+                                        Text="{Binding SidesLineText, Converter={StaticResource LocalizedStringConverter}}"
+                                        Style="{StaticResource MutedLabel}"
+                                        LineBreakMode="WordWrap"
+                                        IsVisible="{Binding HasSides}" />
+                                    <Button
+                                        Grid.Row="5"
+                                        Grid.ColumnSpan="2"
+                                        Style="{StaticResource ButtonLink}"
+                                        Text="{loc:LocalizedText Nutrition_MealSuggestion_ViewMeal}"
+                                        Command="{Binding Source={RelativeSource AncestorType={x:Type vm:NutritionViewModel}}, Path=OpenMealDetailCommand, x:DataType=vm:NutritionViewModel}"
+                                        CommandParameter="{Binding .}"
+                                        Margin="{StaticResource UiInsets0_4_0_0}"
+                                        SemanticProperties.Description="{loc:LocalizedText Nutrition_MealSuggestion_ViewMealDetails}" />
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+            </Grid>
+        </Border>
+    </Grid>
+</sharedControls:AnimatedModalView>

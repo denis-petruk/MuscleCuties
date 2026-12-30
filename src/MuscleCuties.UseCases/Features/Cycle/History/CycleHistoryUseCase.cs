@@ -1,6 +1,7 @@
 namespace MuscleCuties.UseCases.Features.Cycle.History;
 
 using MuscleCuties.Core.Domain.Cycle;
+using MuscleCuties.Core.Models.Enums.Cycle;
 using CoreCycleObservation = MuscleCuties.Core.Domain.Cycle.CycleObservation;
 
 /// <summary>Reads and writes cycle history, recalculating lengths when a start changes.</summary>
@@ -26,24 +27,37 @@ public sealed class CycleHistoryUseCase(ICycleHistoryStore store)
             throw new ArgumentOutOfRangeException(nameof(today), "A valid owner and supported local date are required.");
 
         var inputs = await store.LoadPredictionInputsAsync(userId, today, cancellationToken).ConfigureAwait(false);
-        var todayDateTime = today.ToDateTime(TimeOnly.MinValue, DateTimeKind.Unspecified);
-        MuscleCuties.Core.Domain.Cycle.CyclePhaseObservation? manualPhaseLog = null;
-        if (inputs.ManualPhaseLog is { } loggedPhase &&
-            !int.TryParse(loggedPhase.Phase, out _) &&
-            Enum.TryParse<MuscleCuties.Core.Models.Enums.Cycle.CyclePhase>(loggedPhase.Phase, true, out var phase) &&
-            Enum.IsDefined(phase))
-        {
-            manualPhaseLog = new(phase, loggedPhase.LocalDate.ToDateTime(TimeOnly.MinValue, DateTimeKind.Unspecified));
-        }
+        var estimate = Estimate(inputs, today);
+        return new CyclePredictionProjection(
+            today,
+            estimate.HasActiveCycle,
+            ToDateOnly(estimate.CurrentCycleStartDate),
+            estimate.CurrentDay,
+            estimate.PredictedCycleLength,
+            estimate.CurrentPhase.ToString(),
+            ToDateOnly(estimate.PredictedNextPeriodDate),
+            estimate.DaysUntilPeriod,
+            ToDateOnly(estimate.PredictedOvulationDate),
+            ToDateOnly(estimate.FertileWindowStartDate),
+            ToDateOnly(estimate.FertileWindowEndDate),
+            estimate.PredictionSource);
+    }
 
+    /// <summary>The estimate for a day from the stored inputs, shared by every server path that needs the logged phase.</summary>
+    public static CyclePredictionEstimate Estimate(CyclePredictionInputs inputs, DateOnly today)
+    {
+        ArgumentNullException.ThrowIfNull(inputs);
+        var todayDateTime = today.ToDateTime(TimeOnly.MinValue, DateTimeKind.Unspecified);
+        var phaseLogs = ToPhaseObservations(inputs.PhaseLogs);
         var history = inputs.Cycles
             .OrderBy(cycle => cycle.StartDate)
             .Select(cycle => ToCoreObservation(cycle, cycle.CycleLength))
             .ToList();
-        if (manualPhaseLog is { } anchor && history.Count == 0)
+        if (history.Count == 0 && phaseLogs.Count > 0)
         {
             // The onboarding quiz phase is a captured observation, not a floating label: with no cycle
             // start recorded yet it anchors the first cycle so day counting begins on the selected phase.
+            var anchor = phaseLogs[^1];
             var impliedStart = CyclePhaseRule.GetImpliedCycleStart(
                 anchor.Phase,
                 DateOnly.FromDateTime(anchor.LoggedAt),
@@ -59,20 +73,22 @@ public sealed class CycleHistoryUseCase(ICycleHistoryStore store)
                           (latestCycle.EndDate is null || latestCycle.EndDate > todayDateTime)
             ? latestCycle
             : null;
-        var estimate = CyclePredictionDomainRule.CreatePrediction(activeCycle, history, inputs.ProfileCycleLength, todayDateTime, manualPhaseLog);
-        return new CyclePredictionProjection(
-            today,
-            estimate.HasActiveCycle,
-            ToDateOnly(estimate.CurrentCycleStartDate),
-            estimate.CurrentDay,
-            estimate.PredictedCycleLength,
-            estimate.CurrentPhase.ToString(),
-            ToDateOnly(estimate.PredictedNextPeriodDate),
-            estimate.DaysUntilPeriod,
-            ToDateOnly(estimate.PredictedOvulationDate),
-            ToDateOnly(estimate.FertileWindowStartDate),
-            ToDateOnly(estimate.FertileWindowEndDate),
-            estimate.PredictionSource);
+        return CyclePredictionDomainRule.CreatePrediction(activeCycle, history, inputs.ProfileCycleLength, todayDateTime, phaseLogs);
+    }
+
+    /// <summary>Stored phase logs as observations, leaving out rows whose phase is not a known name.</summary>
+    public static List<CyclePhaseObservation> ToPhaseObservations(IEnumerable<CycleManualPhaseLog> logs)
+    {
+        ArgumentNullException.ThrowIfNull(logs);
+        var observations = new List<CyclePhaseObservation>();
+        foreach (var log in logs)
+        {
+            if (!int.TryParse(log.Phase, out _) && Enum.TryParse<CyclePhase>(log.Phase, true, out var phase) &&
+                Enum.IsDefined(phase))
+                observations.Add(new(phase, log.LocalDate.ToDateTime(TimeOnly.MinValue, DateTimeKind.Unspecified)));
+        }
+
+        return observations;
     }
 
     /// <summary>Converts a stored cycle into the domain observation the prediction rules read.</summary>
@@ -93,7 +109,7 @@ public sealed class CycleHistoryUseCase(ICycleHistoryStore store)
         return store.SaveCycleAsync(request, cancellationToken);
     }
 
-    /// <summary>Stores a symptom against a cycle, refusing one whose cycle is not hers.</summary>
+    /// <summary>Stores a symptom, with or without a cycle, refusing one whose cycle is not hers.</summary>
     public Task<CycleSymptom?> SaveSymptomAsync(SaveCycleSymptom request, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(request);

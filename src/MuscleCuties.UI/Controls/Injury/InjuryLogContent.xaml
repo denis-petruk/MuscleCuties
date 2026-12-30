@@ -1,0 +1,340 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<ContentView
+    x:Class="MuscleCuties.UI.Controls.Injury.InjuryLogContent"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:loc="clr-namespace:MuscleCuties.UI.Services.Localization"
+    xmlns:vm="clr-namespace:MuscleCuties.UI.ViewModels.Workout"
+    xmlns:ui="clr-namespace:MuscleCuties.UI.Models.UI.Workout"
+    xmlns:shared="clr-namespace:MuscleCuties.UI.Controls.Shared"
+    xmlns:injuryControls="clr-namespace:MuscleCuties.UI.Controls.Injury"
+    x:DataType="vm:InjuryLogViewModel">
+    <ContentView.Resources>
+        <DataTemplate x:Key="InjuryRow" x:DataType="ui:InjuryLogItem">
+            <SwipeView Margin="{StaticResource UiInsets0_0_0_12}">
+                <SwipeView.RightItems>
+                    <SwipeItems>
+                        <SwipeItem Text="{loc:LocalizedText Common_Delete}"
+                                   BackgroundColor="{AppThemeBinding Light={StaticResource ErrorLight}, Dark={StaticResource ErrorDark}}"
+                                   Command="{Binding Source={RelativeSource AncestorType={x:Type vm:InjuryLogViewModel}}, Path=DeleteInjuryCommand, x:DataType=vm:InjuryLogViewModel}"
+                                   CommandParameter="{Binding Id}" />
+                    </SwipeItems>
+                </SwipeView.RightItems>
+                <Border Style="{StaticResource CardPrimary}">
+                    <VerticalStackLayout Spacing="{StaticResource UiSpaceTight}">
+                        <!-- Status as a quiet eyebrow, the site as the title, and pain as one warm
+                             capsule on the right: the row reads top-down without a second strip. -->
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource UiSpaceTight}">
+                            <VerticalStackLayout Spacing="{StaticResource UiSpaceMicro}">
+                                <Label Text="{Binding StatusName, Converter={StaticResource LocalizedStringConverter}}"
+                                       Style="{StaticResource EyebrowLabel}"
+                                       LineBreakMode="WordWrap">
+                                    <Label.Triggers>
+                                        <DataTrigger TargetType="Label" Binding="{Binding IsActive}" Value="False">
+                                            <Setter Property="TextColor"
+                                                    Value="{AppThemeBinding Light={StaticResource TextSecondary},
+                                                                            Dark={StaticResource TextSecondaryDark}}" />
+                                        </DataTrigger>
+                                    </Label.Triggers>
+                                </Label>
+                                <Label Text="{Binding SiteName, Converter={StaticResource LocalizedStringConverter}}"
+                                       Style="{StaticResource CardTitle}"
+                                       LineBreakMode="WordWrap" />
+                                <Label Text="{Binding SinceText, Converter={StaticResource LocalizedFormatConverter}, ConverterParameter=Injury_LogContent_SinceValue}"
+                                       Style="{StaticResource CaptionLabel}"
+                                       LineBreakMode="WordWrap" />
+                            </VerticalStackLayout>
+                            <Border Grid.Column="1" Style="{StaticResource PillBadge}" VerticalOptions="Start">
+                                <Label Text="{Binding PainLabel, Converter={StaticResource LocalizedFormatConverter}, ConverterParameter=Injury_LogContent_PainValueFormat}"
+                                       Style="{StaticResource CaptionSmallStrong}"
+                                       LineBreakMode="WordWrap" />
+                            </Border>
+                        </Grid>
+                        <Label Style="{StaticResource AccentLabel}" LineBreakMode="WordWrap"
+                               IsVisible="{Binding IsPainReassessmentDue}"
+                               Text="{loc:LocalizedText Injury_PainReassessmentDue}" />
+                        <BoxView HeightRequest="{StaticResource UiStrokeWidth1}"
+                                 Color="{AppThemeBinding Light={StaticResource DividerSubtleLight}, Dark={StaticResource DividerSubtleDark}}" />
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource UiSpaceTight}">
+                            <Button Text="{loc:LocalizedText Common_Edit}"
+                                    Style="{StaticResource ButtonLink}" HorizontalOptions="Start"
+                                    SemanticProperties.Description="{Binding SiteName, Converter={StaticResource LocalizedFormatConverter}, ConverterParameter=Injury_LogContent_EditValueInjury}"
+                                    Command="{Binding Source={RelativeSource AncestorType={x:Type vm:InjuryLogViewModel}}, Path=EditInjuryCommand, x:DataType=vm:InjuryLogViewModel}"
+                                    CommandParameter="{Binding .}" />
+                            <Button Grid.Column="1" Text="{loc:LocalizedText Injury_LogContent_Clear}"
+                                    Style="{StaticResource ButtonLink}" HorizontalOptions="End"
+                                    IsVisible="{Binding IsActive}"
+                                    SemanticProperties.Description="{Binding SiteName, Converter={StaticResource LocalizedFormatConverter}, ConverterParameter=Injury_LogContent_MarkValueInjuryCleared}"
+                                    Command="{Binding Source={RelativeSource AncestorType={x:Type vm:InjuryLogViewModel}}, Path=MarkClearedCommand, x:DataType=vm:InjuryLogViewModel}"
+                                    CommandParameter="{Binding .}" />
+                        </Grid>
+                    </VerticalStackLayout>
+                </Border>
+            </SwipeView>
+        </DataTemplate>
+    </ContentView.Resources>
+
+    <Grid>
+        <ScrollView x:Name="InjuryList" Style="{StaticResource ModalSheetBody}">
+            <VerticalStackLayout Padding="{DynamicResource PresentationModalPagePadding}" Spacing="{StaticResource UiSpaceCompact}">
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{StaticResource UiSpaceTight}"
+                      IsVisible="{Binding SavedNoteText, Converter={StaticResource StringToBoolConverter}}">
+                    <shared:LogMark Note="{Binding SavedNoteText}" VerticalOptions="Center"
+                                    WidthRequest="{StaticResource UiDimension18}" HeightRequest="{StaticResource UiDimension18}" />
+                    <Label Grid.Column="1" Text="{Binding SavedNoteText}" Style="{StaticResource BodyStrong}" LineBreakMode="WordWrap">
+                        <Label.Behaviors>
+                            <shared:ScreenReaderStatusAnnouncementBehavior />
+                        </Label.Behaviors>
+                    </Label>
+                </Grid>
+                <Grid RowSpacing="{StaticResource UiSpacing0}" RowDefinitions="Auto,Auto,Auto,Auto,Auto">
+                    <Label Text="{loc:LocalizedText Injury_LogContent_UpdatingYourInjuryLog}"
+                           Style="{StaticResource MutedLabel}" LineBreakMode="WordWrap"
+                           IsVisible="{Binding ShowWaitingNote}" />
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource UiSpaceTight}"
+                          IsVisible="{Binding IsLoadError}">
+                        <Label Text="{Binding ErrorText, Converter={StaticResource LocalizedStringConverter}}"
+                               Style="{StaticResource MutedLabel}" LineBreakMode="WordWrap" VerticalOptions="Center">
+                            <Label.Behaviors>
+                                <shared:ScreenReaderStatusAnnouncementBehavior />
+                            </Label.Behaviors>
+                        </Label>
+                        <Button Grid.Column="1" Text="{loc:LocalizedText Common_TryAgain}"
+                                Style="{StaticResource ButtonLink}" Command="{Binding LoadCommand}" />
+                    </Grid>
+                    <Grid Grid.Row="1" RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="{StaticResource UiSpaceTight}"
+                          Margin="{StaticResource UiInsets0_0_0_12}" IsVisible="{Binding HasActionError}">
+                        <Label LineBreakMode="WordWrap" Grid.Row="0" Text="{Binding ErrorText, Converter={StaticResource LocalizedStringConverter}}"
+                               Style="{StaticResource ErrorLabel}">
+                            <Label.Behaviors>
+                                <shared:ScreenReaderStatusAnnouncementBehavior />
+                            </Label.Behaviors>
+                        </Label>
+                        <Button Grid.Row="2" Text="{loc:LocalizedText Injury_LogContent_RefreshPlan}"
+                                Style="{StaticResource ButtonSecondary}"
+                                Command="{Binding LoadCommand}" IsVisible="{Binding IsPlanRefreshError}" />
+                        <Button Grid.Row="3" Text="{loc:LocalizedText Injury_LogContent_RefreshPage}"
+                                Style="{StaticResource ButtonSecondary}"
+                                Command="{Binding RetryPageRefreshCommand}" IsVisible="{Binding IsPageRefreshError}" />
+                    </Grid>
+
+                    <!-- Add and edit form: the sheet title says which one it is; the questions stand on the sheet itself. -->
+                    <VerticalStackLayout Grid.Row="2" Spacing="20"
+                                         IsVisible="{Binding ShowAddForm}"
+                                         InputTransparent="{Binding IsBusy}">
+                        <VerticalStackLayout Spacing="{StaticResource UiSpaceTight}">
+                            <Label LineBreakMode="WordWrap" Text="{loc:LocalizedText Injury_LogContent_BodyAreaRequired}"
+                                   Style="{StaticResource FormFieldLabel}" />
+                            <!-- Four equal columns keep the eight sites in two even rows at reading
+                                 sizes; at XXL and accessibility sizes the shared row stacks them one
+                                 per line, because a quarter of the width breaks "Shoulder" inside the word. -->
+                            <shared:AdaptiveRow Columns="4" StackAtXXL="True"
+                                  ColumnSpacing="6" RowSpacing="6">
+                                <injuryControls:InjuryChoiceChip
+                                        Text="{Binding AvailableSites[0].Label, Converter={StaticResource LocalizedStringConverter}}"
+                                        IsSelected="{Binding AvailableSites[0].IsSelected}"
+                                        SelectCommand="{Binding SelectSiteCommand}"
+                                        SelectCommandParameter="{Binding AvailableSites[0]}" />
+                                <injuryControls:InjuryChoiceChip
+                                        Text="{Binding AvailableSites[1].Label, Converter={StaticResource LocalizedStringConverter}}"
+                                        IsSelected="{Binding AvailableSites[1].IsSelected}"
+                                        SelectCommand="{Binding SelectSiteCommand}"
+                                        SelectCommandParameter="{Binding AvailableSites[1]}" />
+                                <injuryControls:InjuryChoiceChip
+                                        Text="{Binding AvailableSites[2].Label, Converter={StaticResource LocalizedStringConverter}}"
+                                        IsSelected="{Binding AvailableSites[2].IsSelected}"
+                                        SelectCommand="{Binding SelectSiteCommand}"
+                                        SelectCommandParameter="{Binding AvailableSites[2]}" />
+                                <injuryControls:InjuryChoiceChip
+                                        Text="{Binding AvailableSites[3].Label, Converter={StaticResource LocalizedStringConverter}}"
+                                        IsSelected="{Binding AvailableSites[3].IsSelected}"
+                                        SelectCommand="{Binding SelectSiteCommand}"
+                                        SelectCommandParameter="{Binding AvailableSites[3]}" />
+                                <injuryControls:InjuryChoiceChip
+                                        Text="{Binding AvailableSites[4].Label, Converter={StaticResource LocalizedStringConverter}}"
+                                        IsSelected="{Binding AvailableSites[4].IsSelected}"
+                                        SelectCommand="{Binding SelectSiteCommand}"
+                                        SelectCommandParameter="{Binding AvailableSites[4]}" />
+                                <injuryControls:InjuryChoiceChip
+                                        Text="{Binding AvailableSites[5].Label, Converter={StaticResource LocalizedStringConverter}}"
+                                        IsSelected="{Binding AvailableSites[5].IsSelected}"
+                                        SelectCommand="{Binding SelectSiteCommand}"
+                                        SelectCommandParameter="{Binding AvailableSites[5]}" />
+                                <injuryControls:InjuryChoiceChip
+                                        Text="{Binding AvailableSites[6].Label, Converter={StaticResource LocalizedStringConverter}}"
+                                        IsSelected="{Binding AvailableSites[6].IsSelected}"
+                                        SelectCommand="{Binding SelectSiteCommand}"
+                                        SelectCommandParameter="{Binding AvailableSites[6]}" />
+                                <injuryControls:InjuryChoiceChip
+                                        Text="{Binding AvailableSites[7].Label, Converter={StaticResource LocalizedStringConverter}}"
+                                        IsSelected="{Binding AvailableSites[7].IsSelected}"
+                                        SelectCommand="{Binding SelectSiteCommand}"
+                                        SelectCommandParameter="{Binding AvailableSites[7]}" />
+                            </shared:AdaptiveRow>
+                        </VerticalStackLayout>
+
+                        <VerticalStackLayout Spacing="{StaticResource UiSpaceTight}">
+                            <Label LineBreakMode="WordWrap" Text="{loc:LocalizedText Injury_LogContent_StatusRequired}"
+                                   Style="{StaticResource FormFieldLabel}" />
+                            <FlexLayout Wrap="Wrap" Direction="Row"
+                                        Margin="0,0,-6,-6"
+                                        BindableLayout.ItemsSource="{Binding AvailableStatuses}">
+                                <BindableLayout.ItemTemplate>
+                                    <DataTemplate x:DataType="ui:InjuryStatusOption">
+                                        <injuryControls:InjuryChoiceChip
+                                                Margin="0,0,6,6"
+                                                FlexLayout.Grow="1"
+                                                Text="{Binding Label, Converter={StaticResource LocalizedStringConverter}}"
+                                                IsSelected="{Binding IsSelected}"
+                                                SelectCommand="{Binding Source={RelativeSource AncestorType={x:Type vm:InjuryLogViewModel}}, Path=SelectStatusCommand, x:DataType=vm:InjuryLogViewModel}"
+                                                SelectCommandParameter="{Binding .}" />
+                                    </DataTemplate>
+                                </BindableLayout.ItemTemplate>
+                            </FlexLayout>
+                        </VerticalStackLayout>
+
+                        <VerticalStackLayout Spacing="{StaticResource UiSpaceTight}">
+                            <Label LineBreakMode="WordWrap" Text="{loc:LocalizedText Injury_LogContent_StartedOn}"
+                                   Style="{StaticResource FormFieldLabel}" />
+                            <shared:ThemedDatePicker Date="{Binding SinceDateValue, Mode=TwoWay}"
+                                                     MaximumDate="{Binding Today}"
+                                                     Description="{loc:LocalizedText Injury_LogContent_InjuryStartDate}" />
+                        </VerticalStackLayout>
+
+                        <VerticalStackLayout Spacing="{StaticResource UiSpaceMicro}">
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource UiSpaceTight}">
+                                <Label LineBreakMode="WordWrap" Text="{loc:LocalizedText Injury_LogContent_PainLevel}"
+                                       Style="{StaticResource FormFieldLabel}"
+                                       VerticalOptions="Center" />
+                                <Border Grid.Column="1" Style="{StaticResource PillBadge}">
+                                    <Label LineBreakMode="WordWrap"
+                                           Text="{Binding PainLabelText, Converter={StaticResource LocalizedStringConverter}}"
+                                           Style="{StaticResource AccentLabel}" />
+                                </Border>
+                            </Grid>
+                            <Slider Minimum="0" Maximum="5" Value="{Binding NewPainLevel}" DragCompleted="OnPainDragCompleted"
+                                    MinimumHeightRequest="{StaticResource UiDimension48}"
+                                    HorizontalOptions="Fill"
+                                    MinimumTrackColor="{DynamicResource AdaptiveAction}" ThumbColor="{DynamicResource AdaptiveAction}"
+                                    MaximumTrackColor="{AppThemeBinding Light={StaticResource ControlBoundaryLight}, Dark={StaticResource ControlBoundaryDark}}"
+                                    SemanticProperties.Description="{loc:LocalizedText Injury_LogContent_PainLevelFromZeroToFive}" />
+                            <!-- The thumb is 28 pt wide with 2 pt beside it, so its centre travels from 16 pt inside one
+                                 edge to 16 pt inside the other. A 32 pt cell placed by its share of the free width
+                                 has the same centre at every stop. -->
+                            <AbsoluteLayout>
+                                <Label AbsoluteLayout.LayoutBounds="0,0,32,AutoSize" AbsoluteLayout.LayoutFlags="XProportional"
+                                       Text="0" Style="{StaticResource CaptionTiny}" HorizontalTextAlignment="Center"
+                                       AutomationProperties.IsInAccessibleTree="False" />
+                                <Label AbsoluteLayout.LayoutBounds="0.2,0,32,AutoSize" AbsoluteLayout.LayoutFlags="XProportional"
+                                       Text="1" Style="{StaticResource CaptionTiny}" HorizontalTextAlignment="Center"
+                                       AutomationProperties.IsInAccessibleTree="False" />
+                                <Label AbsoluteLayout.LayoutBounds="0.4,0,32,AutoSize" AbsoluteLayout.LayoutFlags="XProportional"
+                                       Text="2" Style="{StaticResource CaptionTiny}" HorizontalTextAlignment="Center"
+                                       AutomationProperties.IsInAccessibleTree="False" />
+                                <Label AbsoluteLayout.LayoutBounds="0.6,0,32,AutoSize" AbsoluteLayout.LayoutFlags="XProportional"
+                                       Text="3" Style="{StaticResource CaptionTiny}" HorizontalTextAlignment="Center"
+                                       AutomationProperties.IsInAccessibleTree="False" />
+                                <Label AbsoluteLayout.LayoutBounds="0.8,0,32,AutoSize" AbsoluteLayout.LayoutFlags="XProportional"
+                                       Text="4" Style="{StaticResource CaptionTiny}" HorizontalTextAlignment="Center"
+                                       AutomationProperties.IsInAccessibleTree="False" />
+                                <Label AbsoluteLayout.LayoutBounds="1,0,32,AutoSize" AbsoluteLayout.LayoutFlags="XProportional"
+                                       Text="5" Style="{StaticResource CaptionTiny}" HorizontalTextAlignment="Center"
+                                       AutomationProperties.IsInAccessibleTree="False" />
+                            </AbsoluteLayout>
+                        </VerticalStackLayout>
+
+                        <VerticalStackLayout Spacing="{StaticResource UiSpaceTight}">
+                            <Label LineBreakMode="WordWrap" Text="{loc:LocalizedText Injury_Log_WorseningTrigger_Label}"
+                                   Style="{StaticResource FormFieldLabel}" />
+                            <shared:ThemedPicker ItemsSource="{Binding WorseningTriggerOptions}"
+                                                 ItemLabelPath="Label"
+                                                 SelectedItem="{Binding SelectedWorseningOption, Mode=TwoWay}"
+                                                 FieldDescription="{loc:LocalizedText Injury_Log_WorseningTrigger_Label}" />
+                        </VerticalStackLayout>
+
+                        <VerticalStackLayout Spacing="{StaticResource UiSpaceTight}">
+                            <Label LineBreakMode="WordWrap" Text="{loc:LocalizedText Injury_Log_ClinicianAdvisedAvoid_Label}"
+                                   Style="{StaticResource FormFieldLabel}" />
+                            <FlexLayout Wrap="Wrap" Direction="Row" AlignItems="Stretch"
+                                        Margin="0,0,-6,-6"
+                                        BindableLayout.ItemsSource="{Binding ClinicianAdviceOptions}">
+                                <BindableLayout.ItemTemplate>
+                                    <DataTemplate x:DataType="ui:InjuryAdviceOption">
+                                        <injuryControls:InjuryChoiceChip
+                                                Margin="0,0,6,6"
+                                                FlexLayout.Grow="1"
+                                                Text="{Binding LabelKey, Converter={StaticResource LocalizedStringConverter}}"
+                                                IsSelected="{Binding IsSelected}"
+                                                SelectCommand="{Binding Source={RelativeSource AncestorType={x:Type vm:InjuryLogViewModel}}, Path=SelectClinicianAdviceOptionCommand, x:DataType=vm:InjuryLogViewModel}"
+                                                SelectCommandParameter="{Binding .}" />
+                                    </DataTemplate>
+                                </BindableLayout.ItemTemplate>
+                            </FlexLayout>
+                        </VerticalStackLayout>
+
+                        <Border IsVisible="{Binding ShowsSafetyGuidance}"
+                                Style="{StaticResource CardSecondary}" StrokeShape="{StaticResource UiRoundRectangleRadius16}"
+                                Padding="{StaticResource UiInsets12}">
+                            <VerticalStackLayout Spacing="{StaticResource UiSpaceMicro}">
+                                <Label LineBreakMode="WordWrap" Text="{loc:LocalizedText Injury_Log_Safety_StopAndSeekCare}"
+                                       Style="{StaticResource MutedLabel}"
+                                       IsVisible="{Binding ShowsSafetyGuidance}" />
+                                <Label LineBreakMode="WordWrap" Text="{loc:LocalizedText Injury_Log_Safety_ClinicianRestriction}"
+                                       Style="{StaticResource MutedLabel}"
+                                       IsVisible="{Binding ClinicianAdvisedAvoid}" />
+                            </VerticalStackLayout>
+                        </Border>
+                    </VerticalStackLayout>
+
+                    <!-- Empty state: a small picture and two lines, straight on the sheet. -->
+                    <VerticalStackLayout Grid.Row="3" Spacing="{StaticResource UiSpaceTight}"
+                                         IsVisible="{Binding ShowEmptyState}">
+                        <Image Source="injury_free.png" WidthRequest="{StaticResource UiDimension56}" HeightRequest="{StaticResource UiDimension56}"
+                               HorizontalOptions="Center"
+                               AutomationProperties.IsInAccessibleTree="False" />
+                        <VerticalStackLayout Spacing="{StaticResource UiSpaceMicro}">
+                            <Label Text="{Binding EmptyStateTitle, Converter={StaticResource LocalizedStringConverter}}"
+                                   Style="{StaticResource StateEmptyTitle}" HorizontalTextAlignment="Center"
+                                   LineBreakMode="WordWrap" />
+                            <Label Text="{Binding EmptyStateDetail, Converter={StaticResource LocalizedStringConverter}}"
+                                   Style="{StaticResource StateEmptyBody}"
+                                   HorizontalTextAlignment="Center"
+                                   LineBreakMode="WordWrap" />
+                        </VerticalStackLayout>
+                    </VerticalStackLayout>
+                    <Label LineBreakMode="WordWrap" Grid.Row="4" Margin="0,20,0,0" Text="{loc:LocalizedText Injury_LogContent_ActiveInjuries}" Style="{StaticResource SectionTitle}"
+                           IsVisible="{Binding HasActiveInjuries}" />
+                </Grid>
+
+                <VerticalStackLayout IsVisible="{Binding HasActiveInjuries}"
+                                     Spacing="{StaticResource UiSpaceCompact}"
+                                     BindableLayout.ItemsSource="{Binding ActiveInjuries}"
+                                     BindableLayout.ItemTemplate="{StaticResource InjuryRow}" />
+
+                <Grid RowDefinitions="Auto,Auto" RowSpacing="{StaticResource UiSpaceTight}" IsVisible="{Binding HasClearedInjuries}">
+                    <Grid Grid.Row="0" ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource UiSpaceTight}" Padding="{StaticResource UiInsets0_8}">
+                        <Label LineBreakMode="WordWrap" Text="{loc:LocalizedText Injury_LogContent_History}" Style="{StaticResource SectionTitle}"
+                               VerticalOptions="Center" />
+                        <Button Grid.Column="1" Text="{loc:LocalizedText Injury_LogContent_Show}" Style="{StaticResource ButtonLink}"
+                                HorizontalOptions="End" VerticalOptions="Center"
+                                Command="{Binding ToggleHistoryCommand}"
+                                SemanticProperties.Description="{loc:LocalizedText Injury_LogContent_ToggleClearedInjuryHistory}"
+                                SemanticProperties.Hint="{loc:LocalizedText Injury_LogContent_Show}">
+                            <Button.Triggers>
+                                <DataTrigger TargetType="Button" Binding="{Binding IsHistoryExpanded}" Value="True">
+                                    <Setter Property="Text" Value="{loc:LocalizedText Injury_LogContent_Hide}" />
+                                    <Setter Property="SemanticProperties.Hint" Value="{loc:LocalizedText Injury_LogContent_Hide}" />
+                                </DataTrigger>
+                            </Button.Triggers>
+                        </Button>
+                    </Grid>
+                    <VerticalStackLayout Grid.Row="1" IsVisible="{Binding IsHistoryExpanded}"
+                                         BindableLayout.ItemsSource="{Binding ClearedInjuries}"
+                                         BindableLayout.ItemTemplate="{StaticResource InjuryRow}" />
+                </Grid>
+            </VerticalStackLayout>
+        </ScrollView>
+        <shared:ScrollEdgeFade IsAtTop="True" Scroller="{x:Reference InjuryList}" />
+    </Grid>
+</ContentView>

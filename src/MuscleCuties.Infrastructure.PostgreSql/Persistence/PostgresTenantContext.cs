@@ -25,6 +25,6 @@ public static class PostgresTenantContext
             connection,
             (NpgsqlTransaction)currentTransaction.GetDbTransaction());
         command.Parameters.AddWithValue("user_id", userId.ToString("D"));
-        await command.ExecuteScalarAsync(cancellationToken);
+        await command.ExecuteScalarAsync(cancellationToken).ConfigureAwait(false);
     }
 }

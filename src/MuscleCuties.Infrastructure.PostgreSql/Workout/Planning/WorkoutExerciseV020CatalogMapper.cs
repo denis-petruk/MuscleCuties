@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using MuscleCuties.Core.Models.Enums.Users;
 using MuscleCuties.Infrastructure.PostgreSql.Models.Catalog;
 
@@ -7,6 +8,14 @@ namespace MuscleCuties.Infrastructure.PostgreSql.Workout.Planning;
 public static class WorkoutExerciseV020CatalogMapper
 {
     private const decimal SecondsPerMinute = 60m;
+
+    private static readonly InjuryFlag KnownInjuryFlags = Enum.GetValues<InjuryFlag>()
+        .Where(flag => flag != InjuryFlag.None)
+        .Aggregate(InjuryFlag.None, (current, flag) => current | flag);
+
+    private static readonly EquipmentSet KnownEquipmentFlags = Enum.GetValues<EquipmentSet>()
+        .Where(flag => flag != EquipmentSet.None)
+        .Aggregate(EquipmentSet.None, (current, flag) => current | flag);
 
     /// <summary>One catalog row as the planner's entry, carrying only the reviewed values a restriction may use.</summary>
     public static StrengthExerciseCatalogEntry Map(WorkoutExerciseDefinition definition)
@@ -37,10 +46,7 @@ public static class WorkoutExerciseV020CatalogMapper
             gaps.Add("TimedHoldOrCarryDurationMissing");
         if (!Enum.IsDefined(definition.Pattern))
             gaps.Add("MovementPatternMissingOrInvalid");
-        var knownInjuryFlags = Enum.GetValues<InjuryFlag>()
-            .Where(flag => flag != InjuryFlag.None)
-            .Aggregate(InjuryFlag.None, (current, flag) => current | flag);
-        if ((definition.Contraindications & ~knownInjuryFlags) != InjuryFlag.None)
+        if ((definition.Contraindications & ~KnownInjuryFlags) != InjuryFlag.None)
             gaps.Add("ContraindicationMetadataInvalid");
 
         var candidate = new ReviewedExerciseCandidate(
@@ -61,7 +67,11 @@ public static class WorkoutExerciseV020CatalogMapper
             null,
             conditions.Present,
             conditions.Substitutions,
-            definition.UnilateralDoublesTime);
+            definition.UnilateralDoublesTime)
+        {
+            SkillDemand = definition.SkillDemand,
+            FatigueCost = definition.FatigueCost
+        };
         return new StrengthExerciseCatalogEntry(definition.Name, candidate,
             Array.AsReadOnly(gaps.Distinct(StringComparer.Ordinal).OrderBy(gap => gap, StringComparer.Ordinal).ToArray()));
     }
@@ -108,6 +118,7 @@ public static class WorkoutExerciseV020CatalogMapper
         }
         catch (Exception exception) when (exception is JsonException or InvalidOperationException or FormatException)
         {
+            Trace.WriteLine($"WorkoutExerciseV020CatalogMapper: failed to parse review conditions ({exception.GetType().Name}).");
             return (null, null, false, null);
         }
     }
@@ -136,10 +147,7 @@ public static class WorkoutExerciseV020CatalogMapper
         MapFlag(EquipmentSet.Sliders, ExerciseEquipmentKind.Sliders);
         MapFlag(EquipmentSet.BandAnchor, ExerciseEquipmentKind.BandAnchor);
 
-        var knownFlags = Enum.GetValues<EquipmentSet>()
-            .Where(flag => flag != EquipmentSet.None)
-            .Aggregate(EquipmentSet.None, (current, flag) => current | flag);
-        var unknownFlags = required & ~knownFlags;
+        var unknownFlags = required & ~KnownEquipmentFlags;
         if (unknownFlags != EquipmentSet.None)
             gaps.Add($"UnmappedEquipmentFlags:{(int)unknownFlags}");
         return result.Count == 0 ? null : result;
@@ -169,13 +177,23 @@ public static class WorkoutExerciseV020CatalogMapper
         try
         {
             var values = JsonSerializer.Deserialize<string[]>(json);
-            if (values is null || !allowEmpty && values.Length == 0 ||
-                values.Any(value => !Enum.TryParse<TEnum>(value, true, out var parsed) || !Enum.IsDefined(parsed)))
+            if (values is null || (!allowEmpty && values.Length == 0))
             {
                 gaps.Add($"{label}Invalid");
                 return null;
             }
-            return values.Select(value => Enum.Parse<TEnum>(value, true)).ToHashSet();
+
+            var result = new HashSet<TEnum>(values.Length);
+            foreach (var value in values)
+            {
+                if (!Enum.TryParse<TEnum>(value, true, out var parsed) || !Enum.IsDefined(parsed))
+                {
+                    gaps.Add($"{label}Invalid");
+                    return null;
+                }
+                result.Add(parsed);
+            }
+            return result;
         }
         catch (JsonException)
         {

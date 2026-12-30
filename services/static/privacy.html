@@ -2,175 +2,529 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="MuscleCuties Privacy Policy / Политика конфиденциальности.">
+  <meta name="theme-color" content="#fffaf6" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#362a3b" media="(prefers-color-scheme: dark)">
+  <link rel="canonical" href="https://musclecuties.app/privacy">
+  <link rel="alternate" hreflang="en" href="https://musclecuties.app/privacy?lang=en">
+  <link rel="alternate" hreflang="ru" href="https://musclecuties.app/privacy?lang=ru">
+  <link rel="alternate" hreflang="x-default" href="https://musclecuties.app/privacy">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MuscleCuties">
+  <meta property="og:title" content="MuscleCuties Privacy Policy">
+  <meta property="og:description" content="How MuscleCuties processes, stores and protects your information, and how you can control your data.">
+  <meta property="og:url" content="https://musclecuties.app/privacy">
+  <meta property="og:image" content="https://musclecuties.app/assets/app-preview.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="The MuscleCuties kitten pressing a barbell beside the words Heavy weights. Soft paws.">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="ru_RU">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="MuscleCuties Privacy Policy">
+  <meta name="twitter:description" content="How MuscleCuties processes, stores and protects your information, and how you can control your data.">
+  <meta name="twitter:image" content="https://musclecuties.app/assets/app-preview.jpg">
   <title>MuscleCuties — Privacy Policy / Политика конфиденциальности</title>
   <link rel="icon" type="image/png" href="assets/app-icon.png">
-  <link rel="stylesheet" href="site.css">
+  <link rel="preload" href="assets/Nunito-Regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/Literata-SemiBold.woff2" as="font" type="font/woff2" crossorigin>
+  <script src="lang-init.js"></script>
+  <link rel="stylesheet" href="site.css?v=2e2027a641">
   <script src="site.js" defer></script>
 </head>
 <body>
   <a class="skip-link ui-en" lang="en" href="#content-en">Skip to content</a>
   <a class="skip-link ui-ru" lang="ru" href="#content-ru">Перейти к содержанию</a>
   <div class="container">
-    <header id="page-top">
-      <a class="brand" href="index.html"><img src="assets/app-icon.png" width="40" height="40" alt="">MuscleCuties</a>
-      <nav class="site-nav">
-        <a href="privacy.html" aria-current="page"><span class="ui-en" lang="en">Privacy</span> <span class="ui-ru" lang="ru">Конфиденциальность</span></a>
-        <a href="terms.html"><span class="ui-en" lang="en">Terms</span> <span class="ui-ru" lang="ru">Условия</span></a>
-        <a href="support.html"><span class="ui-en" lang="en">Support</span> <span class="ui-ru" lang="ru">Поддержка</span></a>
+    <header class="site-header">
+      <a class="brand" translate="no" href="/"><svg role="img" aria-label="MuscleCuties" width="236" height="34"><use href="assets/icons.svg#wordmark"/></svg></a>
+      <nav class="site-nav" aria-label="Main">
+        <a href="/privacy" aria-current="page"><span class="ui-en" lang="en">Privacy</span> <span class="ui-ru" lang="ru">Конфиденциальность</span></a>
+        <a href="/terms"><span class="ui-en" lang="en">Terms</span> <span class="ui-ru" lang="ru">Условия</span></a>
+        <a href="/support"><span class="ui-en" lang="en">Support</span> <span class="ui-ru" lang="ru">Поддержка</span></a>
       </nav>
-      <div class="lang-switcher">
-        <button type="button" lang="en" id="btn-en" class="lang-btn" aria-pressed="true" onclick="setLanguage('en')">English</button>
-        <button type="button" lang="ru" id="btn-ru" class="lang-btn" aria-pressed="false" onclick="setLanguage('ru')">Русский</button>
+      <div class="lang-switcher" role="group" aria-label="Language / Язык">
+        <button type="button" lang="en" id="btn-en" class="lang-btn" aria-pressed="true" data-lang="en" aria-label="English"><span class="language-name">English</span><span class="language-code">EN</span></button>
+        <button type="button" lang="ru" id="btn-ru" class="lang-btn" aria-pressed="false" data-lang="ru" aria-label="Русский"><span class="language-name">Русский</span><span class="language-code">RU</span></button>
       </div>
+      <p class="visually-hidden" id="lang-status" role="status"></p>
     </header>
 
-    <!-- ENGLISH CONTENT -->
-    <main tabindex="-1" lang="en" id="content-en" class="document privacy">
-      <div class="document-opening">
-        <h1>MuscleCuties Privacy Policy</h1>
-        <img class="pose pose-journal" src="assets/pose-journal.jpg" width="265" height="314" alt="" decoding="async">
+    <main class="landing doc privacy">
+      <div id="content-en" lang="en" tabindex="-1">
+        <div class="art-card">
+        <section class="doc-hero">
+          <div>
+            <h1>MuscleCuties Privacy Policy</h1>
+            <p class="doc-meta">Last updated: December 28, 2026</p>
+          </div>
+          <img class="kitten" src="assets/kitten_lock-481c4a685d.webp" alt="" width="880" height="880" decoding="async" fetchpriority="high" data-asset-slot="privacy-hero">
+        </section>
+        <nav class="shortcuts" aria-label="Shortcuts"><a href="#part-54-en"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#trash"/></svg><span>Delete your data</span></a><a href="#part-53-en"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#copy"/></svg><span>Get a copy</span></a><a href="#contact-en"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#mail"/></svg><span>Contact us</span></a></nav>
+        </div>
+        <div class="doc-body">
+          <details class="contents">
+            <summary>On this page</summary>
+            <ol>
+                <li><a href="#summary-en">Summary</a></li>
+                <li><a href="#part-2-en">Who we are</a></li>
+                <li><a href="#collect-en">What we store and why</a></li>
+                <li><a href="#storage-en">How we protect it and how long we keep it</a></li>
+                <li><a href="#rights-en">Your rights and how to use them</a></li>
+                <li><a href="#part-6-en">How to exercise these rights</a></li>
+                <li><a href="#contact-en">Changes and contact</a></li>
+            </ol>
+            <div class="finished" hidden><strong>That is the whole page.</strong><img class="kitten" src="assets/kitten_trophy-77a990c601.webp" alt="" width="880" height="880" loading="lazy" decoding="async"></div>
+          </details>
+          <div class="doc-copy">
+            <p>MuscleCuties is a strength-training journal for iOS. This notice explains what we collect, why we collect it, how long we keep it, and how you stay in control of it.</p>
+
+            <h2 id="summary-en">1. Summary</h2>
+            <ul class="brief">
+              <li><strong>Delete your data.</strong> Open the app and go to <em>You / Delete Account and Data</em>. See section 4.2 for photo and backup timing.</li>
+              <li><strong>Change your data.</strong> Edit your profile, logs and entries in the app whenever you like.</li>
+              <li><strong>Pay nothing for privacy.</strong> No advertising SDKs, no third-party trackers inside the app, and we never sell personal data.</li>
+              <li><strong>Health records stay in our own systems.</strong> Workout, cycle, meal and photo records live in our PostgreSQL database and in private Amazon S3 storage.</li>
+              <li><strong>Ask us anything.</strong> Use the contact details in the footer, and we usually answer within 1&ndash;2 business days.</li>
+            </ul>
+
+            <h2 id="part-2-en">2. Who we are</h2>
+            <p>MuscleCuties is operated by Denis Petruk, working as an individual from Ontario, Canada. This notice covers the MuscleCuties iOS app and this website.</p>
+            <div class="id-panel">
+              <dl class="facts id-facts">
+                <div>
+                  <dt>Operator</dt>
+                  <dd>Denis Petruk, operating personally from Ontario, Canada</dd>
+                </div>
+                <div>
+                  <dt>Correspondence address</dt>
+                  <dd>191 Sherbourne Street, Toronto, ON M5A 3X1, Canada</dd>
+                </div>
+                <div class="id-wide">
+                  <dt>Applies to</dt>
+                  <dd>the MuscleCuties iOS app and musclecuties.app</dd>
+                </div>
+              </dl>
+            </div>
+            <p>The notice does not cover Apple&rsquo;s own services. Sign in with Apple, the App Store and Apple Health follow <a href="https://www.apple.com/legal/privacy/" rel="noopener">Apple&rsquo;s privacy policy</a>.</p>
+
+            <h2 id="collect-en">3. What we store and why</h2>
+            <p>We store the data you enter, so the app can work. Each entry below says what we keep, why, for how long, and who else handles it.</p>
+
+            <section class="sheet">
+              <div class="sheet-head"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#user"/></svg><h3 id="part-31-en">3.1 Account and sign-in</h3></div>
+              <div class="sheet-body">
+            <dl class="facts">
+              <dt>Who it concerns</dt>
+              <dd>Everyone with a MuscleCuties account.</dd>
+              <dt>What we keep</dt>
+              <dd>Your email address, a password hash, your date of birth to confirm you are 18 or older, and the identifier Apple returns if you use Sign in with Apple.</dd>
+              <dt>Why</dt>
+              <dd>To create, secure and recover your account.</dd>
+              <dt>How long</dt>
+              <dd>Until you delete the account.</dd>
+              <dt>Who else handles it</dt>
+              <dd>Amazon SES delivers the six-digit sign-in code from our own verified domain. The code expires after 5&nbsp;minutes; the challenge record is purged after 1 hour and counters after 24 hours. Apple handles Sign in with Apple under its own policy. Neither service receives your password or your health records.</dd>
+            </dl>
+              </div>
+            </section>
+
+            <section class="sheet">
+              <div class="sheet-head"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#dumbbell"/></svg><h3 id="part-32-en">3.2 Training journal</h3></div>
+              <div class="sheet-body">
+            <dl class="facts">
+              <dt>What we keep</dt>
+              <dd>Your workouts, sets, weights, reps, notes, goals, training preferences and any injuries or restrictions you report.</dd>
+              <dt>Why</dt>
+              <dd>To show your history and let you continue where you left off.</dd>
+              <dt>How long</dt>
+              <dd>Until you delete the entry or the account.</dd>
+            </dl>
+              </div>
+            </section>
+
+            <section class="sheet">
+              <div class="sheet-head"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#apple"/></svg><h3 id="part-33-en">3.3 Food, recovery and cycle logs</h3></div>
+              <div class="sheet-body">
+            <dl class="facts">
+              <dt>What we keep</dt>
+              <dd>Meals and nutrition entries, recovery and sleep notes, cycle history and the symptoms you record.</dd>
+              <dt>Why</dt>
+              <dd>To show food and recovery trends, estimate cycle dates and adapt training suggestions to the information you provide.</dd>
+              <dt>How long</dt>
+              <dd>Until you delete the entry or the account.</dd>
+              <dt>Food search</dt>
+              <dd>When you search our food catalog, your iPhone sends the food names you typed or spoke to our server, which looks them up in our own database. We do not send your search terms to an outside food service. Use food names only and keep private details out of searches.</dd>
+              <dt>Foods you add</dt>
+              <dd>A food you create yourself is saved with your account, and only you can see it.</dd>
+              <dt>Barcode lookup</dt>
+              <dd>The camera reads the barcode on your iPhone and the picture stays there. We look for the number in our own food catalog first. If it is not there, or our server does not answer, your iPhone sends the number to Open Food Facts, a public product database. The request carries no name, account or food log. Like any website, Open Food Facts can see your IP address. If you log the product, we save its barcode and label values with your foods. When our catalog does not have a number, we may keep that number, how many times it was asked for and the last date, with no link to you, to decide which products to add.</dd>
+              <dt>Optional voice search</dt>
+              <dd>With microphone and speech recognition permission, your iPhone converts speech to text on the device. If it cannot recognize your language offline, the app asks before using Apple’s online speech recognition. If you agree, Apple receives the recordings of your food phrases until you close the app, and handles them under its own privacy policy. If you decline, no recording is sent. We never receive or keep the audio. The resulting text works like a typed search, so the food names in it may be sent to our server. You can turn off these permissions in Settings and keep typing.</dd>
+            </dl>
+              </div>
+            </section>
+
+            <section class="sheet">
+              <div class="sheet-head"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#camera"/></svg><h3 id="part-34-en">3.4 Progress photos</h3></div>
+              <div class="sheet-body">
+            <dl class="facts">
+              <dt>What we keep</dt>
+              <dd>The photos you choose to add, in private Amazon S3 buckets.</dd>
+              <dt>Why</dt>
+              <dd>So you can compare progress over time.</dd>
+              <dt>How long</dt>
+              <dd>Until you delete the photo or the account.</dd>
+              <dt>Who else handles it</dt>
+              <dd>Amazon Web Services hosts the photos in private S3 storage. Access uses short-lived links.</dd>
+            </dl>
+              </div>
+            </section>
+
+            <section class="sheet">
+              <div class="sheet-head"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#heart"/></svg><h3 id="part-35-en">3.5 Apple Health (optional)</h3></div>
+              <div class="sheet-body">
+            <dl class="facts">
+              <dt>What we read</dt>
+              <dd>With your permission, the app can read steps, active energy, resting heart rate, heart rate variability and sleep analysis. You choose which categories to share.</dd>
+              <dt>Why</dt>
+              <dd>To show weekly activity and recovery summaries. You can revoke access in Apple Health at any time. This stops future reads for those categories.</dd>
+              <dt>What we never do</dt>
+              <dd>We never write to HealthKit and never send HealthKit data to a third party. Health Connect and Whoop are not connected in this release.</dd>
+            </dl>
+              </div>
+            </section>
+
+            <section class="sheet">
+              <div class="sheet-head"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#phone"/></svg><h3 id="part-36-en">3.6 Offline cache on your device</h3></div>
+              <div class="sheet-body">
+            <dl class="facts">
+              <dt>What we keep there</dt>
+              <dd>An encrypted snapshot of your journal, so the gym works without a network. The app uses no SQLite database.</dd>
+              <dt>How long</dt>
+              <dd>Until you sign out or delete the account. Either action wipes the cache at once.</dd>
+            </dl>
+              </div>
+            </section>
+
+            <section class="sheet">
+              <div class="sheet-head"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#globe"/></svg><h3 id="part-37-en">3.7 Food data sources and licences</h3></div>
+              <div class="sheet-body">
+            <p>Our food catalog is built from public sources.</p>
+            <ul>
+              <li><strong>USDA.</strong> Generic and US branded foods from <a href="https://fdc.nal.usda.gov" rel="noopener">USDA FoodData Central</a>, U.S. Department of Agriculture, Agricultural Research Service, released as public data (CC0 1.0).</li>
+              <li><strong>Open Food Facts.</strong> Contains information from <a href="https://world.openfoodfacts.org" rel="noopener">Open Food Facts</a>, which is made available under the <a href="https://opendatacommons.org/licenses/odbl/1-0/" rel="noopener">Open Database License (ODbL) 1.0</a>. Individual contents are under the <a href="https://opendatacommons.org/licenses/dbcl/1-0/" rel="noopener">Database Contents License</a>.</li>
+              <li><strong>MenuStat.</strong> US restaurant chain menu items from <a href="https://data.cityofnewyork.us/d/qgc5-ecnb" rel="noopener">MenuStat</a>, New York City Department of Health and Mental Hygiene, menu years 2017&ndash;2018, obtained through NYC Open Data under its <a href="https://www.nyc.gov/html/data/terms.html" rel="noopener">terms of use</a>. The City gives no warranty for the data, and menus may have changed since.</li>
+              <li><strong>Manufacturers and users.</strong> Label values published by brands and shops, including the Kazakhstan online store <a href="https://arbuz.kz" rel="noopener">Arbuz.kz</a>. These are kept in separate tables from the Open Food Facts data.</li>
+            </ul>
+            <p>Catalog values can be wrong or out of date, so check the label. Where a product has no vitamin or mineral data, we may estimate it from a similar USDA food and mark it as an estimate (&asymp;).</p>
+            <h4>Our adapted Open Food Facts database</h4>
+            <p>We keep a selection of Open Food Facts: products sold in the United States, Canada, Kazakhstan and Russia that have usable nutrition values, with brand spelling unified and categories added. This adapted database is available under the ODbL 1.0. To get a free machine-readable copy, write to <a href="mailto:deniska.petruk@icloud.com">deniska.petruk@icloud.com</a>.</p>
+              </div>
+            </section>
+
+            <h2 id="storage-en">4. How we protect it and how long we keep it</h2>
+            <section class="sheet">
+              <div class="sheet-head"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#lock"/></svg><h3 id="part-41-en">4.1 Where your data lives</h3></div>
+              <div class="sheet-body">
+            <ul>
+              <li><strong>PostgreSQL.</strong> We use access controls to separate account records and encrypted connections to transfer them.</li>
+              <li><strong>Amazon S3.</strong> Private buckets for progress and meal photos, reached only through short-lived authenticated links.</li>
+              <li><strong>Passwords.</strong> Stored as modern hashes, never in readable form.</li>
+              <li><strong>Your device.</strong> An encrypted local cache that is wiped when you sign out.</li>
+            </ul>
+              </div>
+            </section>
+
+            <section class="sheet">
+              <div class="sheet-head"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#clock"/></svg><h3 id="part-42-en">4.2 How long we keep it</h3></div>
+              <div class="sheet-body">
+            <p>Active records stay while your account exists. When you delete the account, your credentials, profile, cycle logs, workout history and nutrition records leave active storage at once, Apple tokens are revoked, every photo is queued for permanent deletion, and the cache on your device is cleared.</p>
+            <p>Automated database snapshots rotate on a fixed lifecycle and are overwritten. Support email is kept only as long as it takes to answer you and close the thread.</p>
+              </div>
+            </section>
+
+            <section class="sheet">
+              <div class="sheet-head"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#globe"/></svg><h3 id="part-43-en">4.3 This website</h3></div>
+              <div class="sheet-body">
+            <p>When you choose a language, this site saves that choice in local storage on this browser. Clear site data to remove it. The workout preview uses sample records and does not update your account. Cloudflare Web Analytics counts visits in aggregate without advertising cookies.</p>
+              </div>
+            </section>
+
+            <section class="sheet">
+              <div class="sheet-head"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#stop"/></svg><h3 id="part-44-en">4.4 No sale, no advertising</h3></div>
+              <div class="sheet-body">
+            <p>We do not sell personal data. We do not share health records with advertising or analytics networks, and the app contains no third-party marketing trackers.</p>
+              </div>
+            </section>
+
+            <h2 id="rights-en">5. Your rights and how to use them</h2>
+            <div class="rows">
+              <div><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#eye"/></svg><div><h3 id="part-51-en">5.1 See your data</h3><p>In the app you can see your profile, journal, logs and photos. If something is missing, write to us and we will look with you.</p></div></div>
+              <div><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#pencil"/></svg><div><h3 id="part-52-en">5.2 Correct your data</h3><p>You can change your profile and any entry yourself, at any time. If you cannot edit something, we will correct it for you on request.</p></div></div>
+              <div><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#copy"/></svg><div><h3 id="part-53-en">5.3 Export your data</h3><p>Ask us for a copy and we will send your records in a structured, machine-readable format. Requests by email are answered electronically.</p></div></div>
+              <div><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#trash"/></svg><div><h3 id="part-54-en">5.4 Delete your data</h3><p>Go to <em>You / Delete Account and Data</em>. You cannot undo account deletion. Photos are queued for removal and backup copies expire separately as described in section 4.2.</p></div></div>
+              <div><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#flag"/></svg><div><h3 id="part-55-en">5.5 Object or complain</h3><p>If you disagree with how we handle your data, tell us first. You may also complain to the privacy regulator in your country, including the Office of the Privacy Commissioner of Canada.</p></div></div>
+            </div>
+<h2 id="part-6-en">6. How to exercise these rights</h2>
+            <p>Use the contact details in the footer to write to us from the address on your account, or contact us in the app. We typically reply within 1&ndash;2 business days, Monday to Friday, 9:00&nbsp;AM &ndash; 5:00&nbsp;PM EST.</p>
+
+            <h2 id="contact-en">7. Changes and contact</h2>
+            <p>We post material changes here with a new date. If a new use of your information requires consent, we will ask before starting that use.</p>
+            <div class="meta-box">
+              <p><strong>Denis Petruk</strong> &mdash; 191 Sherbourne Street, Toronto, ON M5A 3X1, Canada</p>
+              <p>Support inquiries are typically answered within 1&ndash;2 business days (Monday through Friday, 9:00&nbsp;AM &ndash; 5:00&nbsp;PM EST).</p>
+            </div>
+            <p>See also our <a href="/terms">Terms of Use</a> and <a href="/health">Health Disclaimer</a>.</p>
+          </div>
+        </div>
       </div>
-      <p>This Privacy Policy explains how MuscleCuties processes, stores, and protects your information, and how you can exercise full control over your personal data.</p>
 
-      <details class="contents">
-        <summary>On this page</summary>
-        <ol>
-          <li><a href="#scope-en">Scope &amp; Age Eligibility</a></li>
-          <li><a href="#storage-en">What Is Stored and How It Is Protected</a></li>
-          <li><a href="#processors-en">Limited External Requests &amp; Processor Inventory</a></li>
-          <li><a href="#rights-en">Choices, In-App Account Deletion &amp; Rights</a></li>
-          <li><a href="#retention-en">Retention, Governance &amp; Contact</a></li>
-        </ol>
-      </details>
+      <div id="content-ru" lang="ru" tabindex="-1">
+        <div class="art-card">
+        <section class="doc-hero">
+          <div>
+            <h1>Политика конфиденциальности MuscleCuties</h1>
+            <p class="doc-meta">Обновлено: 28 декабря 2026 г.</p>
+          </div>
+          <img class="kitten" src="assets/kitten_lock-481c4a685d.webp" alt="" width="880" height="880" decoding="async" fetchpriority="high" data-asset-slot="privacy-hero">
+        </section>
+        <nav class="shortcuts" aria-label="Быстрый переход"><a href="#part-54-ru"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#trash"/></svg><span>Удалить данные</span></a><a href="#part-53-ru"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#copy"/></svg><span>Получить копию</span></a><a href="#contact-ru"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#mail"/></svg><span>Написать нам</span></a></nav>
+        </div>
+        <div class="doc-body">
+          <details class="contents">
+            <summary>На этой странице</summary>
+            <ol>
+                <li><a href="#summary-ru">Кратко</a></li>
+                <li><a href="#part-2-ru">Кто мы</a></li>
+                <li><a href="#collect-ru">Какие данные мы храним и зачем</a></li>
+                <li><a href="#storage-ru">Как мы их защищаем и сколько храним</a></li>
+                <li><a href="#rights-ru">Ваши права и как ими пользоваться</a></li>
+                <li><a href="#part-6-ru">Как воспользоваться правами</a></li>
+                <li><a href="#contact-ru">Изменения и контакты</a></li>
+            </ol>
+            <div class="finished" hidden><strong>Страница дочитана.</strong><img class="kitten" src="assets/kitten_trophy-77a990c601.webp" alt="" width="880" height="880" loading="lazy" decoding="async"></div>
+          </details>
+          <div class="doc-copy">
+            <p>MuscleCuties — дневник силовых тренировок для iOS. Здесь описано, какие данные мы собираем, зачем, как долго храним и как вы ими управляете.</p>
 
-      <div class="meta-box">
-        <p><strong>Effective Date:</strong> October 24, 2026</p>
-        <p><strong>Operator:</strong> Denis Petruk, operating personally from Ontario, Canada</p>
-        <p><strong>Correspondence address:</strong> 191 Sherbourne Street, Toronto, ON M5A 3X1, Canada</p>
-        <p><strong>Privacy &amp; Support Email:</strong> <a href="mailto:support@example.org">support@example.org</a></p>
-        <p><strong>Telephone:</strong> +1 437-779-3693</p>
+            <h2 id="summary-ru">1. Кратко</h2>
+            <ul class="brief">
+              <li><strong>Удаление данных.</strong> Откройте приложение и перейдите в <em>Профиль / Удалить аккаунт и данные</em>. Об удалении фото и резервных копий см. раздел 4.2.</li>
+              <li><strong>Изменение данных.</strong> Профиль, журналы и записи можно менять в приложении в любой момент.</li>
+              <li><strong>Приватность без оплаты.</strong> Никаких рекламных SDK, никаких сторонних трекеров в приложении. Мы не продаём персональные данные.</li>
+              <li><strong>Данные о здоровье остаются в наших системах.</strong> Тренировки, цикл, питание и фотографии хранятся в собственной базе PostgreSQL и в приватном хранилище Amazon S3.</li>
+              <li><strong>Спросите нас.</strong> Контакты указаны в подвале сайта — обычно отвечаем в течение 1&ndash;2 рабочих дней.</li>
+            </ul>
+
+            <h2 id="part-2-ru">2. Кто мы</h2>
+            <p>MuscleCuties — проект Дениса Петрука (Denis Petruk), частного лица из провинции Онтарио, Канада. Эта политика относится к приложению MuscleCuties для iOS и к сайту musclecuties.app.</p>
+            <div class="id-panel">
+              <dl class="facts id-facts">
+                <div>
+                  <dt>Оператор</dt>
+                  <dd>Денис Петрук (Denis Petruk), Онтарио, Канада</dd>
+                </div>
+                <div>
+                  <dt>Почтовый адрес</dt>
+                  <dd>191 Sherbourne Street, Toronto, ON M5A 3X1, Canada</dd>
+                </div>
+                <div class="id-wide">
+                  <dt>Область действия</dt>
+                  <dd>приложение MuscleCuties для iOS и сайт musclecuties.app</dd>
+                </div>
+              </dl>
+            </div>
+            <p>Политика не распространяется на сервисы Apple. Sign in with Apple, App Store и Apple Health работают по <a href="https://www.apple.com/legal/privacy/" rel="noopener">политике конфиденциальности Apple</a>.</p>
+
+            <h2 id="collect-ru">3. Какие данные мы храним и зачем</h2>
+            <p>Мы храним данные, которые вы вводите, — иначе приложение не сможет работать. Для каждого набора указано, что именно мы храним, зачем, как долго и кто ещё участвует.</p>
+
+            <section class="sheet">
+              <div class="sheet-head"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#user"/></svg><h3 id="part-31-ru">3.1 Аккаунт и вход</h3></div>
+              <div class="sheet-body">
+            <dl class="facts">
+              <dt>Кого касается</dt>
+              <dd>Всех, у кого есть аккаунт MuscleCuties.</dd>
+              <dt>Что храним</dt>
+              <dd>Адрес электронной почты, хеш пароля, дату рождения для подтверждения возраста 18 лет и идентификатор, который возвращает Apple при входе через Sign in with Apple.</dd>
+              <dt>Зачем</dt>
+              <dd>Чтобы создать аккаунт, защитить его и восстановить доступ.</dd>
+              <dt>Как долго</dt>
+              <dd>До удаления аккаунта.</dd>
+              <dt>Кто ещё участвует</dt>
+              <dd>Amazon SES отправляет шестизначный код входа с нашего подтверждённого домена. Код действует 5&nbsp;минут; запись проверки удаляется через час, счётчики — через 24 часа. Sign in with Apple обрабатывает Apple по своей политике. Ни один из сервисов не получает пароль или данные о здоровье.</dd>
+            </dl>
+              </div>
+            </section>
+
+            <section class="sheet">
+              <div class="sheet-head"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#dumbbell"/></svg><h3 id="part-32-ru">3.2 Дневник тренировок</h3></div>
+              <div class="sheet-body">
+            <dl class="facts">
+              <dt>Что храним</dt>
+              <dd>Тренировки, подходы, веса, повторения, заметки, цели, настройки и сведения о травмах или ограничениях, которые вы указали.</dd>
+              <dt>Зачем</dt>
+              <dd>Чтобы показать историю и продолжить с того места, где вы остановились.</dd>
+              <dt>Как долго</dt>
+              <dd>До удаления записи или аккаунта.</dd>
+            </dl>
+              </div>
+            </section>
+
+            <section class="sheet">
+              <div class="sheet-head"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#apple"/></svg><h3 id="part-33-ru">3.3 Питание, отдых и цикл</h3></div>
+              <div class="sheet-body">
+            <dl class="facts">
+              <dt>Что храним</dt>
+              <dd>Приёмы пищи и записи о питании, заметки об отдыхе и сне, историю цикла и отмеченные симптомы.</dd>
+              <dt>Зачем</dt>
+              <dd>Чтобы показать динамику питания и восстановления, рассчитать примерные даты цикла и адаптировать рекомендации по тренировкам с учётом ваших данных.</dd>
+              <dt>Как долго</dt>
+              <dd>До удаления записи или аккаунта.</dd>
+              <dt>Поиск продуктов</dt>
+              <dd>Когда вы ищете в нашем каталоге продуктов, iPhone отправляет на наш сервер названия, которые вы ввели или произнесли, и сервер ищет их в нашей базе. Мы не передаём поисковые запросы сторонним сервисам продуктов. Указывайте только названия продуктов без личных данных.</dd>
+              <dt>Добавленные вами продукты</dt>
+              <dd>Продукт, который вы создали сами, сохраняется в вашем аккаунте, и видите его только вы.</dd>
+              <dt>Поиск по штрихкоду</dt>
+              <dd>Камера считывает штрихкод на вашем iPhone, снимок остаётся на устройстве. Сначала мы ищем номер в своём каталоге продуктов. Если его там нет или наш сервер не отвечает, iPhone отправляет номер в Open Food Facts, открытую базу продуктов. В запросе нет имени, аккаунта и дневника питания. Как любой сайт, Open Food Facts видит ваш IP-адрес. Если вы запишете продукт, мы сохраним его штрихкод и данные этикетки среди ваших продуктов. Если номера нет в нашем каталоге, мы можем сохранить сам номер, число запросов и дату последнего, без связи с вами, чтобы решить, какие продукты добавить.</dd>
+              <dt>Голосовой поиск по желанию</dt>
+              <dd>С вашего разрешения iPhone использует микрофон и распознаёт речь на устройстве. Если для вашего языка это невозможно без сети, приложение сначала спросит, можно ли использовать онлайн-распознавание Apple. Если вы согласитесь, Apple будет получать записи ваших фраз о еде, пока вы не закроете приложение, и обрабатывать их по своей политике конфиденциальности. Если откажетесь, записи не отправляются. Мы не получаем и не храним звук. Дальше текст обрабатывается как обычный запрос, поэтому названия продуктов из него могут отправляться на наш сервер. Разрешения можно отключить в настройках и вводить текст вручную.</dd>
+            </dl>
+              </div>
+            </section>
+
+            <section class="sheet">
+              <div class="sheet-head"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#camera"/></svg><h3 id="part-34-ru">3.4 Фотографии прогресса</h3></div>
+              <div class="sheet-body">
+            <dl class="facts">
+              <dt>Что храним</dt>
+              <dd>Фотографии, которые вы добавляете, в приватных корзинах Amazon S3.</dd>
+              <dt>Зачем</dt>
+              <dd>Чтобы вы могли сравнивать прогресс во времени.</dd>
+              <dt>Как долго</dt>
+              <dd>До удаления фотографии или аккаунта.</dd>
+              <dt>Кто ещё участвует</dt>
+              <dd>Amazon Web Services хранит фотографии в закрытом хранилище S3. Для доступа используются временные ссылки.</dd>
+            </dl>
+              </div>
+            </section>
+
+            <section class="sheet">
+              <div class="sheet-head"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#heart"/></svg><h3 id="part-35-ru">3.5 Apple Health (по желанию)</h3></div>
+              <div class="sheet-body">
+            <dl class="facts">
+              <dt>Что читаем</dt>
+              <dd>С вашего разрешения приложение может читать данные о шагах, активной энергии, пульсе в покое, вариабельности сердечного ритма и сне. Вы выбираете доступные категории.</dd>
+              <dt>Зачем</dt>
+              <dd>Чтобы показывать недельную сводку активности и восстановления. Вы можете в любой момент отозвать доступ в приложении «Здоровье». Чтение выбранных категорий прекратится.</dd>
+              <dt>Чего мы не делаем</dt>
+              <dd>Не записываем ничего в HealthKit и не передаём данные HealthKit третьим лицам. Health Connect и Whoop в этой версии не подключены.</dd>
+            </dl>
+              </div>
+            </section>
+
+            <section class="sheet">
+              <div class="sheet-head"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#phone"/></svg><h3 id="part-36-ru">3.6 Локальный кэш на устройстве</h3></div>
+              <div class="sheet-body">
+            <dl class="facts">
+              <dt>Что хранится</dt>
+              <dd>Зашифрованная копия журнала, чтобы приложение работало в зале без сети. База SQLite не используется.</dd>
+              <dt>Как долго</dt>
+              <dd>До выхода из аккаунта или его удаления. Любое из этих действий сразу стирает кэш.</dd>
+            </dl>
+              </div>
+            </section>
+
+            <section class="sheet">
+              <div class="sheet-head"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#globe"/></svg><h3 id="part-37-ru">3.7 Источники данных о продуктах и лицензии</h3></div>
+              <div class="sheet-body">
+            <p>Наш каталог продуктов собран из открытых источников.</p>
+            <ul>
+              <li><strong>USDA.</strong> Обычные и брендовые американские продукты из <a href="https://fdc.nal.usda.gov" rel="noopener">USDA FoodData Central</a> (Служба сельскохозяйственных исследований Министерства сельского хозяйства США), открытые данные (CC0 1.0).</li>
+              <li><strong>Open Food Facts.</strong> Содержит информацию из <a href="https://world.openfoodfacts.org" rel="noopener">Open Food Facts</a>, доступной по лицензии <a href="https://opendatacommons.org/licenses/odbl/1-0/" rel="noopener">Open Database License (ODbL) 1.0</a>. Отдельные записи доступны по <a href="https://opendatacommons.org/licenses/dbcl/1-0/" rel="noopener">Database Contents License</a>.</li>
+              <li><strong>MenuStat.</strong> Блюда американских ресторанных сетей из <a href="https://data.cityofnewyork.us/d/qgc5-ecnb" rel="noopener">MenuStat</a> (Департамент здравоохранения и психической гигиены Нью-Йорка), меню 2017&ndash;2018 годов, получены через NYC Open Data на <a href="https://www.nyc.gov/html/data/terms.html" rel="noopener">условиях использования</a> портала. Город не даёт гарантий на эти данные, и меню с тех пор могли измениться.</li>
+              <li><strong>Производители и пользователи.</strong> Данные этикеток, опубликованные брендами и магазинами, включая казахстанский интернет-магазин <a href="https://arbuz.kz" rel="noopener">Arbuz.kz</a>. Они хранятся в отдельных таблицах, не вместе с данными Open Food Facts.</li>
+            </ul>
+            <p>Значения в каталоге могут быть неточными или устаревшими, поэтому сверяйтесь с этикеткой. Если у продукта нет данных о витаминах и минералах, мы можем оценить их по похожему продукту из USDA и пометить как оценку (&asymp;).</p>
+            <h4>Наша адаптированная база Open Food Facts</h4>
+            <p>Мы храним выборку из Open Food Facts: продукты, которые продаются в США, Канаде, Казахстане и России и имеют пригодные данные о пищевой ценности, с единым написанием брендов и добавленными категориями. Эта адаптированная база доступна по лицензии ODbL 1.0. Чтобы бесплатно получить копию в машиночитаемом виде, напишите на <a href="mailto:deniska.petruk@icloud.com">deniska.petruk@icloud.com</a>.</p>
+              </div>
+            </section>
+
+            <h2 id="storage-ru">4. Как мы их защищаем и сколько храним</h2>
+            <section class="sheet">
+              <div class="sheet-head"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#lock"/></svg><h3 id="part-41-ru">4.1 Где хранятся данные</h3></div>
+              <div class="sheet-body">
+            <ul>
+              <li><strong>PostgreSQL.</strong> Мы разграничиваем доступ к записям аккаунтов и передаём данные по зашифрованным соединениям.</li>
+              <li><strong>Amazon S3.</strong> Приватные корзины для фотографий прогресса и приёмов пищи, доступ только по краткоживущим авторизованным ссылкам.</li>
+              <li><strong>Пароли.</strong> Хранятся как современные хеши и никогда в читаемом виде.</li>
+              <li><strong>Ваше устройство.</strong> Зашифрованный кэш, который стирается при выходе из аккаунта.</li>
+            </ul>
+              </div>
+            </section>
+
+            <section class="sheet">
+              <div class="sheet-head"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#clock"/></svg><h3 id="part-42-ru">4.2 Сколько мы храним</h3></div>
+              <div class="sheet-body">
+            <p>Активные записи хранятся, пока существует аккаунт. При удалении аккаунта учётные данные, профиль, записи цикла, история тренировок и питание сразу исчезают из активного хранилища, токены Apple отзываются, все фотографии ставятся в очередь на окончательное удаление, а кэш на устройстве стирается.</p>
+            <p>Автоматические резервные копии базы перезаписываются по установленному циклу. Письма поддержки хранятся только до закрытия обращения.</p>
+              </div>
+            </section>
+
+            <section class="sheet">
+              <div class="sheet-head"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#globe"/></svg><h3 id="part-43-ru">4.3 Этот сайт</h3></div>
+              <div class="sheet-body">
+            <p>Когда вы выбираете язык, сайт сохраняет выбор в локальном хранилище браузера. Чтобы удалить его, очистите данные сайта. В примере тренировки используются демонстрационные записи, ваш аккаунт не меняется. Cloudflare Web Analytics собирает сводную статистику посещений без рекламных cookie.</p>
+              </div>
+            </section>
+
+            <section class="sheet">
+              <div class="sheet-head"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#stop"/></svg><h3 id="part-44-ru">4.4 Никакой продажи и рекламы</h3></div>
+              <div class="sheet-body">
+            <p>Мы не продаём персональные данные, не передаём сведения о здоровье рекламным или аналитическим сетям, и в приложении нет сторонних маркетинговых трекеров.</p>
+              </div>
+            </section>
+
+            <h2 id="rights-ru">5. Ваши права и как ими пользоваться</h2>
+            <div class="rows">
+              <div><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#eye"/></svg><div><h3 id="part-51-ru">5.1 Посмотреть свои данные</h3><p>В приложении доступны профиль, журнал, записи и фотографии. Если чего-то не хватает, напишите нам — проверим вместе.</p></div></div>
+              <div><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#pencil"/></svg><div><h3 id="part-52-ru">5.2 Исправить данные</h3><p>Профиль и любую запись можно изменить самостоятельно в любой момент. Если что-то не редактируется, мы исправим это по запросу.</p></div></div>
+              <div><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#copy"/></svg><div><h3 id="part-53-ru">5.3 Получить копию</h3><p>Попросите копию — мы отправим записи в структурированном машиночитаемом формате. Ответ на письменный запрос приходит в электронном виде.</p></div></div>
+              <div><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#trash"/></svg><div><h3 id="part-54-ru">5.4 Удалить данные</h3><p>Откройте <em>Профиль / Удалить аккаунт и данные</em>. Восстановить аккаунт нельзя. Фотографии удаляются по очереди, а резервные копии перезаписываются отдельно, как описано в разделе 4.2.</p></div></div>
+              <div><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#flag"/></svg><div><h3 id="part-55-ru">5.5 Возразить или пожаловаться</h3><p>Если вы не согласны с обработкой данных, сначала напишите нам. Вы также можете обратиться к регулятору в своей стране, в том числе к Управлению комиссара по вопросам приватности Канады.</p></div></div>
+            </div>
+<h2 id="part-6-ru">6. Как воспользоваться правами</h2>
+            <p>Напишите нам через контакты в подвале сайта с адреса, указанного в аккаунте, или свяжитесь с нами в приложении. Обычно отвечаем в течение 1&ndash;2 рабочих дней, с понедельника по пятницу, с 9:00 до 17:00 EST.</p>
+
+            <h2 id="contact-ru">7. Изменения и контакты</h2>
+            <p>Существенные изменения мы публикуем здесь с новой датой. Если для новой цели обработки данных нужно ваше согласие, мы запросим его заранее.</p>
+            <div class="meta-box">
+              <p><strong>Денис Петрук (Denis Petruk)</strong> &mdash; 191 Sherbourne Street, Toronto, ON M5A 3X1, Canada</p>
+              <p>Ответы на обращения обычно предоставляются в течение 1&ndash;2 рабочих дней (с понедельника по пятницу с 9:00 до 17:00 EST).</p>
+            </div>
+            <p>См. также <a href="/terms">Условия использования</a> и <a href="/health">Отказ от медицинской ответственности</a>.</p>
+          </div>
+        </div>
       </div>
-
-      <div class="highlight-card">
-        <p><strong>Cloud health records &amp; privacy architecture:</strong> MuscleCuties is architected with strict privacy air-gapping. Authoritative user account and health records reside in first-party PostgreSQL (encrypted with AES-256 at rest and TLS 1.3 in transit). Progress and meal photos are stored in private Amazon S3 accessible strictly via short-lived authenticated presigned URLs. Transactional verification emails are delivered through Amazon SES from our own verified domain. MuscleCuties never sells your data and never shares personal health records with third-party advertising or analytics networks.</p>
-      </div>
-
-      <h2 id="scope-en">1. Scope &amp; Age Eligibility</h2>
-      <p>MuscleCuties is intended strictly for individuals aged <strong>18 and older</strong>. During profile setup, the application requires and validates a date of birth confirming you are at least 18 years old. Accounts may not be created by anyone under 18. All fitness and wellness guidance provided in the app is for general informational purposes only and does not diagnose, treat, or rehabilitate any medical conditions.</p>
-
-      <h2 id="storage-en">2. What Is Stored and How It Is Protected</h2>
-      <p>The service processes your account profile, cycle history, symptoms, workouts, meals, and progress photos. Data is managed exclusively across secure first-party and authorized infrastructure:</p>
-      <ul>
-        <li><strong>PostgreSQL:</strong> Account credentials and personal health records are stored in first-party PostgreSQL with strict row-level security boundaries. All database storage is encrypted at rest using AES-256 and encrypted in transit via TLS 1.3.</li>
-        <li><strong>Account Authentication:</strong> Passwords are secured using modern cryptographic hashing (PBKDF2/Argon2). Sign in with Apple is supported as a privacy-preserving authentication alternative.</li>
-        <li><strong>Photos:</strong> Progress and meal photos are stored in private Amazon S3 buckets. Photos are never public and can only be accessed via short-lived, authenticated presigned URLs generated on demand for authorized sessions.</li>
-        <li><strong>Local Caching:</strong> For offline workout tracking at the gym, the app maintains an optional, AES-encrypted local snapshot cache on your device. Local cached data is invalidated and completely wiped upon account logout or account deletion. Zero SQLite is used.</li>
-        <li><strong>Health Ecosystems:</strong> Apple Health integration is strictly optional and limited to read-only acquisition of daily step counts upon your explicit permission. MuscleCuties never writes back to HealthKit and never transmits HealthKit data to third parties. Health Connect and Whoop are not connected in this release.</li>
-      </ul>
-
-      <h2 id="processors-en">3. Limited External Requests &amp; Processor Inventory</h2>
-      <p>The app interacts with a minimal set of external service providers for necessary transactional and catalog functionality. Personal health records are never transmitted to external catalog providers:</p>
-      <ul>
-        <li><strong>Amazon SES (Email OTP Delivery):</strong> When you register or request password recovery, your email address and a temporary 6-digit challenge code are handed to Amazon Simple Email Service, operating inside our own AWS account, for email delivery. Amazon SES never receives passwords or health records. Challenge records expire after 5 minutes; temporary challenge records are purged after a 1-hour lookback window, and aggregate counters are purged after 24 hours.</li>
-        <li><strong>Apple Sign In:</strong> If you use Sign in with Apple, Apple manages authentication credentials and provides a secure user identifier to authenticate your account. Apple operates under its own privacy policy.</li>
-        <li><strong>USDA FoodData Central:</strong> When searching for foods online, only generic food search strings (e.g., &ldquo;chicken breast&rdquo;) are queried. Your diet logs, user profile, and personal stats are never transmitted. Offline food search is available without network access.</li>
-        <li><strong>Exercise Catalogs (Wger / ExerciseDB):</strong> The app queries generic exercise names and demonstration media. These requests carry zero user identity, cycle data, or workout performance logs.</li>
-        <li><strong>Zero Third-Party Trackers:</strong> MuscleCuties contains no third-party marketing trackers, no advertising SDKs, and no external user-profiling services.</li>
-      </ul>
-
-      <h2 id="rights-en">4. Choices, In-App Account Deletion &amp; Rights</h2>
-      <p>You have full autonomy over your data:</p>
-      <ul>
-        <li><strong>In-App Account Deletion:</strong> You can permanently delete your account directly at any time inside the app by navigating to <em>Profile &rarr; Privacy &rarr; Delete Account</em>. Executing deletion immediately and irreversibly removes your user credentials, profile, cycle logs, workout history, and nutrition logs from active PostgreSQL storage, revokes Apple authentication tokens, and stages all private S3 photos for permanent deletion. Device local caches are cleared immediately.</li>
-        <li><strong>Data Retention &amp; Backup Expiration:</strong> Active data is removed immediately upon deletion. Automated database backup snapshots are rotated and permanently overwritten according to standard retention lifecycles.</li>
-        <li><strong>Support &amp; Inquiries:</strong> To submit inquiries or request confirmation regarding your data, contact Denis Petruk at <a href="mailto:support@example.org">support@example.org</a>.</li>
-      </ul>
-
-      <h2 id="retention-en">5. Retention, Governance &amp; Contact</h2>
-      <p>Active account records are maintained while your account exists. Support correspondence is retained only as needed to resolve support inquiries. If you have questions regarding this Privacy Policy or wish to exercise privacy rights under Canadian or international law, please contact:</p>
-      <div class="meta-box">
-        <p><strong>Denis Petruk</strong> &mdash; 191 Sherbourne Street, Toronto, ON M5A 3X1, Canada</p>
-        <p><strong>Email:</strong> <a href="mailto:support@example.org">support@example.org</a> &bull; <strong>Phone:</strong> +1 437-779-3693</p>
-        <p>Support inquiries are typically answered within 1&ndash;2 business days (Monday through Friday, 9:00 AM &ndash; 5:00 PM EST).</p>
-      </div>
-      <a class="back-link" href="#page-top">Back to top</a>
     </main>
 
-    <!-- RUSSIAN CONTENT -->
-    <main tabindex="-1" lang="ru" id="content-ru" class="document privacy hidden">
-      <div class="document-opening">
-        <h1>Политика конфиденциальности MuscleCuties</h1>
-        <img class="pose pose-journal" src="assets/pose-journal.jpg" width="265" height="314" alt="" decoding="async">
-      </div>
-      <p>Настоящая Политика конфиденциальности описывает, как MuscleCuties обрабатывает, хранит и защищает вашу информацию, а также как вы можете полностью управлять своими персональными данными.</p>
-
-      <details class="contents">
-        <summary>Содержание</summary>
-        <ol>
-          <li><a href="#scope-ru">Применимость и возрастные ограничения</a></li>
-          <li><a href="#storage-ru">Хранение и защита данных</a></li>
-          <li><a href="#processors-ru">Ограниченные внешние сетевые запросы и реестр обработчиков</a></li>
-          <li><a href="#rights-ru">Управление данными, удаление аккаунта в приложении и права</a></li>
-          <li><a href="#retention-ru">Хранение данных, управление и контакты</a></li>
-        </ol>
-      </details>
-
-      <div class="meta-box">
-        <p><strong>Дата вступления в силу:</strong> 24 октября 2026 г.</p>
-        <p><strong>Оператор:</strong> Денис Петрук (Denis Petruk), Онтарио, Канада</p>
-        <p><strong>Почтовый адрес:</strong> 191 Sherbourne Street, Toronto, ON M5A 3X1, Canada</p>
-        <p><strong>Email поддержки и конфиденциальности:</strong> <a href="mailto:support@example.org">support@example.org</a></p>
-        <p><strong>Телефон:</strong> +1 437-779-3693</p>
-      </div>
-
-      <div class="highlight-card">
-        <p><strong>Архитектура конфиденциальности и данные о здоровье:</strong> MuscleCuties разработан с соблюдением строгой изоляции данных. Основные данные аккаунта и тренировочные записи хранятся в защищённой собственной базе PostgreSQL (шифрование AES-256 в состоянии покоя, TLS 1.3 при передаче). Фотографии прогресса хранятся в приватном хранилище Amazon S3 и доступны исключительно по временным авторизованным ссылкам. Отправка проверочных писем выполняется через Amazon SES с нашего собственного подтверждённого домена. MuscleCuties никогда не продаёт ваши данные и не передаёт сведения о здоровье сторонним рекламным или аналитическим сетям.</p>
-      </div>
-
-      <h2 id="scope-ru">1. Применимость и возрастные ограничения</h2>
-      <p>MuscleCuties предназначено исключительно для совершеннолетних пользователей (<strong>18 лет и старше</strong>). При настройке профиля приложение запрашивает и проверяет дату рождения, подтверждающую достижение 18 лет. Регистрация лиц младше 18 лет запрещена. Все фитнес-рекомендации в приложении носят исключительно общий информационно-оздоровительный характер и не являются медицинской диагностикой или лечением.</p>
-
-      <h2 id="storage-ru">2. Хранение и защита данных</h2>
-      <p>Сервис обрабатывает ваш профиль, историю циклов, симптомы, тренировки, питание и фотографии прогресса. Данные хранятся исключительно в защищённой инфраструктуре:</p>
-      <ul>
-        <li><strong>PostgreSQL:</strong> Учётные данные и персональные записи хранятся в собственной базе данных PostgreSQL с изоляцией на уровне строк. Все данные шифруются в покое с использованием AES-256 и при передаче по протоколу TLS 1.3.</li>
-        <li><strong>Безопасность аутентификации:</strong> Пароли защищены современными алгоритмами криптографического хеширования (PBKDF2/Argon2). Для входа также поддерживается приватный механизм Sign in with Apple.</li>
-        <li><strong>Фотографии:</strong> Фотографии прогресса и приёмов пищи сохраняются в приватных корзинах Amazon S3. Фотографии никогда не доступны публично; доступ осуществляется только по временным подписанным URL-ссылкам для авторизованных сессий.</li>
-        <li><strong>Локальное кэширование:</strong> Для автономной работы в зале приложение использует зашифрованный локальный кэш (AES) на устройстве с ключами в SecureStorage. При выходе из аккаунта или его удалении локальный кэш полностью уничтожается. Базы данных SQLite не используются.</li>
-        <li><strong>Внешние системы здоровья:</strong> Интеграция с Apple Health является исключительно опциональной и ограничена чтением количества шагов при явном согласии пользователя. MuscleCuties ничего не записывает в HealthKit и не передаёт данные HealthKit третьим лицам. Health Connect и Whoop в данной версии не подключены.</li>
-      </ul>
-
-      <h2 id="processors-ru">3. Ограниченные внешние сетевые запросы и реестр обработчиков</h2>
-      <p>Приложение взаимодействует с минимальным набором внешних провайдеров для выполнения базовых транзакционных операций и загрузки справочников. Личные данные о здоровье сторонним каталогам никогда не передаются:</p>
-      <ul>
-        <li><strong>Amazon SES (доставка одноразовых кодов OTP):</strong> При регистрации или сбросе пароля ваш email и 6-значный проверочный код передаются сервису Amazon Simple Email Service внутри нашей собственной учётной записи AWS. Amazon SES не получает паролей или медицинских записей. Код действует 5 минут; временные записи удаляются через 1 час, а агрегированные счётчики &mdash; через 24 часа.</li>
-        <li><strong>Sign in with Apple:</strong> При использовании Apple Sign In компания Apple обрабатывает аутентификацию и передаёт приложению безопасный идентификатор пользователя в рамках своей политики конфиденциальности.</li>
-        <li><strong>USDA FoodData Central:</strong> При поиске продуктов передаются только общие текстовые запросы (например, «куриная грудка»). Дневники питания и профиль пользователя не передаются. Доступен автономный поиск без интернета.</li>
-        <li><strong>Каталоги упражнений (Wger / ExerciseDB):</strong> Запрашиваются общие описания и демонстрации упражнений без передачи сведений о пользователе.</li>
-        <li><strong>Отсутствие трекеров:</strong> В MuscleCuties нет сторонних рекламных трекеров, маркетинговых аналитических библиотек или систем профилирования пользователей.</li>
-      </ul>
-
-      <h2 id="rights-ru">4. Управление данными, удаление аккаунта в приложении и права</h2>
-      <p>Вы имеете полный контроль над своей информацией:</p>
-      <ul>
-        <li><strong>Удаление аккаунта в приложении:</strong> Вы можете безвозвратно удалить свой аккаунт в любое время непосредственно в приложении через раздел <em>Профиль &rarr; Приватность &rarr; Удалить аккаунт</em>. Удаление немедленно стирает учётные данные, профиль, записи цикла, историю тренировок и питание из базы PostgreSQL, отзывает токены Apple и ставит все фотографии в S3 в очередь на окончательное удаление. Локальный кэш на устройстве стирается немедленно.</li>
-        <li><strong>Хранение данных и резервные копии:</strong> Активные данные удаляются мгновенно. Автоматические снимки резервных копий перезаписываются и уничтожаются в соответствии со стандартным циклом ротации.</li>
-        <li><strong>Поддержка и запросы:</strong> По любым вопросам удаления данных пишите Денису Петруку на <a href="mailto:support@example.org">support@example.org</a>.</li>
-      </ul>
-
-      <h2 id="retention-ru">5. Хранение данных, управление и контакты</h2>
-      <p>Активные данные хранятся на протяжении существования вашего аккаунта. Переписка службы поддержки хранится только для решения обращений. По любым вопросам настоящей Политики конфиденциальности обращайтесь:</p>
-      <div class="meta-box">
-        <p><strong>Денис Петрук (Denis Petruk)</strong> &mdash; 191 Sherbourne Street, Toronto, ON M5A 3X1, Canada</p>
-        <p><strong>Email:</strong> <a href="mailto:support@example.org">support@example.org</a> &bull; <strong>Телефон:</strong> +1 437-779-3693</p>
-        <p>Ответы на обращения обычно предоставляются в течение 1&ndash;2 рабочих дней (с понедельника по пятницу с 9:00 до 17:00 EST).</p>
-      </div>
-      <a class="back-link" href="#page-top">В начало страницы</a>
-    </main>
-
-    <footer>&copy; 2026 MuscleCuties. <span class="ui-en" lang="en">All rights reserved.</span> <span class="ui-ru" lang="ru">Все права защищены.</span></footer>
+    <footer>
+      <nav class="footer-nav" aria-label="Footer">
+        <a href="/privacy"><span class="ui-en" lang="en">Privacy</span> <span class="ui-ru" lang="ru">Конфиденциальность</span></a>
+        <a href="/terms"><span class="ui-en" lang="en">Terms</span> <span class="ui-ru" lang="ru">Условия</span></a>
+        <a href="/health"><span class="ui-en" lang="en">Health</span> <span class="ui-ru" lang="ru">Здоровье</span></a>
+        <a href="/support"><span class="ui-en" lang="en">Support</span> <span class="ui-ru" lang="ru">Поддержка</span></a>
+      </nav>
+      <p class="footer-contact">
+        <span class="ui-en" lang="en">Contact:</span>
+        <span class="ui-ru" lang="ru">Контакты:</span>
+        <a href="mailto:deniska.petruk@icloud.com">deniska.petruk@icloud.com</a>
+      </p>
+      <p>&copy; 2026 MuscleCuties. <span class="ui-en" lang="en">All rights reserved.</span> <span class="ui-ru" lang="ru">Все права защищены.</span></p>
+    </footer>
   </div>
 </body>
 </html>

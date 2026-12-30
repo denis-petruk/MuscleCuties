@@ -1,0 +1,200 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<ContentView
+    x:Class="MuscleCuties.UI.Controls.Workout.WorkoutActivityCard"
+    x:Name="Root"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:MuscleCuties.UI.ViewModels.Workout"
+    xmlns:workoutControls="clr-namespace:MuscleCuties.UI.Controls.Workout"
+    xmlns:workoutModels="clr-namespace:MuscleCuties.UI.Models.UI.Workout"
+    xmlns:loc="clr-namespace:MuscleCuties.UI.Services.Localization"
+    xmlns:sharedControls="clr-namespace:MuscleCuties.UI.Controls.Shared"
+    xmlns:mi="http://www.aathifmahir.com/dotnet/2022/maui/icons"
+    x:DataType="workoutModels:WorkoutItem">
+
+    <ContentView.Resources>
+        <!-- Each action keeps the shared secondary button's surface, border and press state so it reads as
+             tappable, one type step below the session title. -->
+        <Style x:Key="CardActionPill" TargetType="Button" BasedOn="{StaticResource ButtonSecondary}">
+            <!-- A secondary action stays visibly tappable but stays a chip: two type steps under the
+                 session title, with the touch target still carrying the 44 pt minimum. 12 pt and 6 pt
+                 side padding keep the optional and easier-alternative chips on one line at standard
+                 text on iPhones down to 375 pt; accessibility text wraps the row. -->
+            <Setter Property="FontSize" Value="{StaticResource UiFontSize12}" />
+            <Setter Property="Padding" Value="6,6" />
+            <Setter Property="HorizontalOptions" Value="Start" />
+            <Setter Property="MinimumHeightRequest" Value="{StaticResource PresentationMinimumTouchSize}" />
+            <!-- Chips wrap onto the next line instead of scrolling sideways: a chip that ran past the card's
+                 edge was clipped, so its label read as cut off. The label itself never wraps: a two-line
+                 label inside a 44 pt capsule reads as a squeezed pill. -->
+            <Setter Property="LineBreakMode" Value="NoWrap" />
+            <!-- The 4 pt right margin sets the inline rhythm (the button frame adds the visible
+                 gap); the 8 pt bottom margin gives a wrapped row its own breathing space, because
+                 FlexLayout has no row gap and stacked chips otherwise touch. -->
+            <Setter Property="Margin" Value="0,0,4,8" />
+        </Style>
+    </ContentView.Resources>
+
+    <!-- One session inside a weekday card. The day header already names the weekday, so this
+         row spends its width on the activity, its detail and its state instead of repeating the
+         day badge and a second full-card header. The summary and the action buttons are separate
+         accessibility elements; a single label on the whole row would hide the buttons from
+         VoiceOver. -->
+    <Border Padding="{StaticResource UiInsets12_8}"
+            BackgroundColor="{AppThemeBinding Light={StaticResource CardSurfaceSecondary},
+                                              Dark={StaticResource CardSurfaceSecondaryDark}}"
+            Stroke="{AppThemeBinding Light={StaticResource CardHairlineLight},
+                                      Dark={StaticResource CardHairlineDark}}"
+            StrokeThickness="{StaticResource UiStrokeWidth1}"
+            StrokeShape="{StaticResource UiRoundRectangleRadius16}">
+        <Border.Triggers>
+            <DataTrigger TargetType="Border" Binding="{Binding ShowSummary, Source={x:Reference Root}, x:DataType=workoutControls:WorkoutActivityCard}" Value="False">
+                <Setter Property="Padding" Value="{StaticResource UiInsets0}" />
+                <Setter Property="BackgroundColor" Value="{StaticResource Transparent}" />
+                <Setter Property="StrokeThickness" Value="{StaticResource UiStrokeWidth0}" />
+            </DataTrigger>
+        </Border.Triggers>
+        <Grid RowDefinitions="Auto,Auto,Auto"
+              RowSpacing="{StaticResource UiSpaceTight}">
+
+            <Grid ColumnDefinitions="Auto,*"
+                  RowDefinitions="Auto,Auto,Auto"
+                  MinimumHeightRequest="{StaticResource PresentationMinimumTouchSize}"
+                  IsVisible="{Binding ShowSummary, Source={x:Reference Root}, x:DataType=workoutControls:WorkoutActivityCard}"
+                  ColumnSpacing="{StaticResource UiSpaceTight}"
+                  RowSpacing="{StaticResource UiSpaceMicro}"
+                  SemanticProperties.Description="{Binding Title, Converter={StaticResource LocalizedFormatConverter}, ConverterParameter=Workout_Activity_OpenWorkoutFormat}"
+                  SemanticProperties.Hint="{Binding SessionProgressText, Converter={StaticResource LocalizedStringConverter}}">
+                <Grid.GestureRecognizers>
+                    <TapGestureRecognizer
+                        Command="{Binding OpenCommand, Source={x:Reference Root}, x:DataType=workoutControls:WorkoutActivityCard}"
+                        CommandParameter="{Binding CommandParameter, Source={x:Reference Root}, x:DataType=workoutControls:WorkoutActivityCard}" />
+                </Grid.GestureRecognizers>
+
+                <Border Grid.RowSpan="2"
+                        WidthRequest="{StaticResource UiDimension40}"
+                        HeightRequest="{StaticResource UiDimension40}"
+                        StrokeShape="{StaticResource UiRoundRectangleRadius12}"
+                        StrokeThickness="{StaticResource UiStrokeWidth0}"
+                        BackgroundColor="{Binding ActivityBackground}"
+                        VerticalOptions="Start">
+                    <Image Source="{Binding IconGlyph, Converter={StaticResource StringToFluentIconImageSourceConverter}, ConverterParameter=Accent}"
+                           WidthRequest="{StaticResource UiDimension20}"
+                           HeightRequest="{StaticResource UiDimension20}"
+                           Aspect="AspectFit"
+                           HorizontalOptions="Center"
+                           VerticalOptions="Center"
+                           InputTransparent="True" />
+                </Border>
+
+                <Label Grid.Column="1"
+                       Text="{Binding Title, Converter={StaticResource LocalizedStringConverter}}"
+                       Style="{StaticResource BodyStrong}"
+                       LineBreakMode="WordWrap"
+                       VerticalOptions="Center" />
+
+                <Label Grid.Row="1"
+                       Grid.Column="1"
+                       Text="{Binding DetailsText, Converter={StaticResource LocalizedStringConverter}}"
+                       Style="{StaticResource MutedLabel}"
+                       LineBreakMode="WordWrap"
+                       IsVisible="{Binding HasDetails}" />
+
+                <!-- Reading sizes keep the one-line duration · status row. At AX the Russian status
+                     could not fit after the duration; the constrained row split it mid-word ("Заверше-"
+                     "но"), so the AX layout puts the status on its own full-width line. -->
+                <HorizontalStackLayout Grid.Row="2"
+                                       Grid.ColumnSpan="2"
+                                       Spacing="{StaticResource UiSpaceTight}"
+                                       VerticalOptions="Center"
+                                       sharedControls:AccessibilityDecoration.HideAtAccessibilitySize="True">
+                    <Label Text="{Binding Duration}"
+                           Style="{StaticResource CaptionLabel}"
+                           TextColor="{AppThemeBinding Light={StaticResource TextSecondary},
+                                                       Dark={StaticResource TextSecondaryDark}}"
+                           IsVisible="{Binding HasDuration}" />
+                    <Label Text="·"
+                           Style="{StaticResource CaptionLabel}"
+                           TextColor="{AppThemeBinding Light={StaticResource TextSecondary},
+                                                       Dark={StaticResource TextSecondaryDark}}"
+                           IsVisible="{Binding HasDuration}" />
+                    <Label Text="{Binding SessionProgressText, Converter={StaticResource LocalizedStringConverter}}"
+                           Style="{StaticResource CaptionSmallStrong}"
+                           TextColor="{AppThemeBinding Light={StaticResource TextSecondary},
+                                                       Dark={StaticResource TextSecondaryDark}}">
+                        <Label.Triggers>
+                            <DataTrigger TargetType="Label" Binding="{Binding IsCompleted}" Value="True">
+                                <Setter Property="TextColor" Value="{Binding ActivityTextColor}" />
+                            </DataTrigger>
+                        </Label.Triggers>
+                    </Label>
+                </HorizontalStackLayout>
+                <VerticalStackLayout Grid.Row="2"
+                                     Grid.ColumnSpan="2"
+                                     Spacing="{StaticResource UiSpaceMicro}"
+                                     VerticalOptions="Center"
+                                     sharedControls:AccessibilityDecoration.ShowAtAccessibilitySize="True">
+                    <HorizontalStackLayout Spacing="{StaticResource UiSpaceTight}">
+                        <Label Text="{Binding Duration}"
+                               Style="{StaticResource CaptionLabel}"
+                               TextColor="{AppThemeBinding Light={StaticResource TextSecondary},
+                                                           Dark={StaticResource TextSecondaryDark}}"
+                               IsVisible="{Binding HasDuration}" />
+                    </HorizontalStackLayout>
+                    <Label Text="{Binding SessionProgressText, Converter={StaticResource LocalizedStringConverter}}"
+                           Style="{StaticResource CaptionSmallStrong}"
+                           LineBreakMode="WordWrap"
+                           TextColor="{AppThemeBinding Light={StaticResource TextSecondary},
+                                                       Dark={StaticResource TextSecondaryDark}}">
+                        <Label.Triggers>
+                            <DataTrigger TargetType="Label" Binding="{Binding IsCompleted}" Value="True">
+                                <Setter Property="TextColor" Value="{Binding ActivityTextColor}" />
+                            </DataTrigger>
+                        </Label.Triggers>
+                    </Label>
+                </VerticalStackLayout>
+            </Grid>
+
+            <!-- Inline actions wrap onto as many lines as the labels need, so every chip is shown whole. A
+                 horizontal scroller kept them on one line but cut the last chip at the card's edge, which read
+                 as a broken label rather than as something to swipe. -->
+            <FlexLayout Grid.Row="1" Direction="Row" Wrap="Wrap" AlignItems="Center" JustifyContent="Start"
+                        Margin="{StaticResource UiInsets0_12_0_0}">
+                <FlexLayout.Triggers>
+                    <DataTrigger TargetType="FlexLayout" Binding="{Binding ShowSummary, Source={x:Reference Root}, x:DataType=workoutControls:WorkoutActivityCard}" Value="False">
+                        <Setter Property="Margin" Value="{StaticResource UiInsets0}" />
+                    </DataTrigger>
+                </FlexLayout.Triggers>
+                <Button Style="{StaticResource CardActionPill}"
+                        Text="{Binding InspectionActionKey, Converter={StaticResource LocalizedStringConverter}}"
+                        IsVisible="{Binding CanMarkOptional}"
+                        Command="{Binding InspectWorkoutCommand, Source={RelativeSource AncestorType={x:Type vm:WorkoutViewModel}}, x:DataType=vm:WorkoutViewModel}"
+                        CommandParameter="{Binding .}" />
+                <Button Style="{StaticResource CardActionPill}"
+                        IsVisible="{Binding CanMarkOptional}"
+                        Text="{Binding OptionalStatusText, Converter={StaticResource LocalizedStringConverter}}"
+                        Command="{Binding ToggleOptionalCommand, Source={x:Reference Root}, x:DataType=workoutControls:WorkoutActivityCard}"
+                        CommandParameter="{Binding CommandParameter, Source={x:Reference Root}, x:DataType=workoutControls:WorkoutActivityCard}"
+                        SemanticProperties.Description="{Binding OptionalStatusText, Converter={StaticResource LocalizedStringConverter}}"
+                        SemanticProperties.Hint="{loc:LocalizedText Workout_Readiness_OptionalSessionHint}" />
+                <Button Style="{StaticResource CardActionPill}"
+                        IsVisible="{Binding IsOptional}"
+                        Text="{Binding EasierAlternativeStatusText, Converter={StaticResource LocalizedStringConverter}}"
+                        Command="{Binding ToggleEasierAlternativeCommand, Source={x:Reference Root}, x:DataType=workoutControls:WorkoutActivityCard}"
+                        CommandParameter="{Binding CommandParameter, Source={x:Reference Root}, x:DataType=workoutControls:WorkoutActivityCard}"
+                        SemanticProperties.Description="{Binding EasierAlternativeStatusText, Converter={StaticResource LocalizedStringConverter}}"
+                        SemanticProperties.Hint="{loc:LocalizedText Workout_Readiness_EasierAlternativeHint}" />
+                <Button Style="{StaticResource CardActionPill}"
+                        IsVisible="{Binding CanReschedule}"
+                        Text="{loc:LocalizedText Workout_Overview_RescheduleButton}"
+                        Command="{Binding RescheduleCommand, Source={x:Reference Root}, x:DataType=workoutControls:WorkoutActivityCard}"
+                        CommandParameter="{Binding CommandParameter, Source={x:Reference Root}, x:DataType=workoutControls:WorkoutActivityCard}"
+                        SemanticProperties.Description="{loc:LocalizedText Workout_Overview_RescheduleButton}"
+                        SemanticProperties.Hint="{loc:LocalizedText Workout_Reschedule_ButtonHint}" />
+            </FlexLayout>
+            <Label Grid.Row="2" Text="{Binding InspectionText}" IsVisible="{Binding InspectionOpen}"
+                   Style="{StaticResource MutedLabel}" LineBreakMode="WordWrap" />
+        </Grid>
+    </Border>
+</ContentView>

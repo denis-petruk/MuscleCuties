@@ -11,7 +11,9 @@ public sealed record WorkoutExerciseSetDto(
     int RepsCompleted,
     double? Rpe,
     bool IsWarmup,
-    int RestTimeSeconds);
+    int RestTimeSeconds,
+    // Additive: the public catalog id proven from the stored id and its recorded name; null when it cannot be proven.
+    int? PublicExerciseId = null);
 
 /// <summary>A finished session as the archive list shows it.</summary>
 public sealed record WorkoutArchiveSummaryDto(
@@ -34,6 +36,10 @@ public sealed record WorkoutArchiveSummaryDto(
         : DetailKind == "noSetDetails"
             ? "Set details unavailable"
             : string.Empty;
+
+    /// <summary>Whether the card shows volume and set count; a session that recorded no sets (a timed or
+    /// cardio session) has neither, so the card shows its duration alone instead of a zero and a dash.</summary>
+    public bool HasSetMetrics => DetailKind != "noSetDetails";
 
     /// <summary>The duration as the list shows it, with a dash under a minute.</summary>
     public string DurationLabel => TotalDurationSeconds <= 0

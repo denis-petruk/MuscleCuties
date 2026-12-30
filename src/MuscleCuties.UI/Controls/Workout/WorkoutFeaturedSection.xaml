@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ContentView
+    x:Class="MuscleCuties.UI.Controls.Workout.WorkoutFeaturedSection"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:loc="clr-namespace:MuscleCuties.UI.Services.Localization"
+    xmlns:workoutControls="clr-namespace:MuscleCuties.UI.Controls.Workout"
+    xmlns:sharedControls="clr-namespace:MuscleCuties.UI.Controls.Shared"
+    xmlns:vm="clr-namespace:MuscleCuties.UI.ViewModels.Workout"
+    x:DataType="vm:WorkoutViewModel">
+    <VerticalStackLayout Spacing="{StaticResource UiSpaceTight}">
+        <!-- B09 hero: today's ready session with duration and exercises. -->
+        <Border Style="{StaticResource CardSecondary}" Padding="0" IsVisible="{Binding IsTrainReadyHero}">
+            <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource UiSpaceTight}">
+                <VerticalStackLayout Spacing="{StaticResource UiSpaceMicro}" Padding="20,18,0,16" VerticalOptions="Center">
+                    <!-- A started workout says so with the one filled badge of the card. -->
+                    <Border Style="{StaticResource PillBadge}"
+                            BackgroundColor="{DynamicResource AdaptiveAccent}"
+                            StrokeThickness="{StaticResource UiStrokeWidth0}"
+                            IsVisible="{Binding IsTrainInProgress}">
+                        <Label Text="{loc:LocalizedText Workout_Ready_InProgress}"
+                               Style="{StaticResource AccentLabel}"
+                               TextColor="{DynamicResource AdaptiveOnAccent}" />
+                    </Border>
+                    <Label Text="{Binding TrainEyebrow}"
+                           IsVisible="{Binding IsTrainInProgress, Converter={StaticResource InvertedBoolConverter}}"
+                           Style="{StaticResource AccentLabel}"
+                           LineBreakMode="WordWrap" />
+                    <Label Text="{Binding TrainHeroTitle, Converter={StaticResource LocalizedStringConverter}}"
+                           Style="{StaticResource SectionTitle}"
+                           LineBreakMode="WordWrap"
+                           SemanticProperties.HeadingLevel="Level2" />
+                    <HorizontalStackLayout Spacing="6" IsVisible="{Binding HasTrainDuration}">
+                        <Label Text="{Binding TrainDurationValue}"
+                               Style="{StaticResource BloomHeroNumber}"
+                               HorizontalTextAlignment="Start"
+                               VerticalOptions="End" />
+                        <Label Text="{Binding TrainDurationUnit}"
+                               Style="{StaticResource BodyStrong}"
+                               VerticalOptions="End"
+                               Margin="0,0,0,8" />
+                    </HorizontalStackLayout>
+                    <Label Text="{Binding TrainHeroDetails, Converter={StaticResource LocalizedStringConverter}}"
+                           Style="{StaticResource CaptionLabel}"
+                           LineBreakMode="WordWrap" />
+                </VerticalStackLayout>
+                <sharedControls:AdaptiveKittenArt Grid.Column="1"
+                                                  sharedControls:AccessibilityDecoration.HideAtAccessibilitySize="True"
+                                                  Pose="Strength"
+                                                  WidthRequest="150"
+                                                  HeightRequest="150" Margin="0,0,0,-6"
+                                                  VerticalOptions="End"
+                                                  HorizontalOptions="End" />
+                <Label Grid.Row="1"
+                       Grid.ColumnSpan="2"
+                       Text="{loc:LocalizedText Workout_Ready_SymptomNotice}"
+                       IsVisible="{Binding ShowTrainSymptomNotice}"
+                       Style="{StaticResource BodyLabel}"
+                       BackgroundColor="{DynamicResource AdaptiveCanvas}"
+                       Padding="20,12,20,18"
+                       LineBreakMode="WordWrap"
+                       AutomationId="TrainSymptomNotice" />
+            </Grid>
+        </Border>
+
+        <!-- S46: a workout on hold keeps its state line and the single Resume action. -->
+        <Border Style="{StaticResource CardPrimary}" Padding="16,12,12,0" IsVisible="{Binding IsTrainOnHold}">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource UiSpaceCompact}">
+                <VerticalStackLayout Spacing="{StaticResource UiSpaceMicro}" Padding="0,4,0,16" VerticalOptions="Center">
+                    <Label Text="{loc:LocalizedText Workout_Bloom_HoldTitle}"
+                           Style="{StaticResource AccentLabel}"
+                           LineBreakMode="WordWrap" />
+                    <Label Text="{Binding ReadySessionTitle, Converter={StaticResource LocalizedStringConverter}}"
+                           Style="{StaticResource SectionTitle}"
+                           LineBreakMode="WordWrap"
+                           SemanticProperties.HeadingLevel="Level2" />
+                    <Label Text="{Binding TrainHoldMeta}"
+                           Style="{StaticResource MutedLabel}"
+                           LineBreakMode="WordWrap" />
+                </VerticalStackLayout>
+                <sharedControls:AdaptiveKittenArt Grid.Column="1"
+                                                  Pose="Strength"
+                                                  WidthRequest="110"
+                                                  HeightRequest="110" Margin="0,0,0,-6"
+                                                  VerticalOptions="End"
+                                                  HorizontalOptions="End" />
+            </Grid>
+        </Border>
+
+        <!-- Today's training is finished: what was done and what comes next. -->
+        <Border Style="{StaticResource CardSecondary}" Padding="0" IsVisible="{Binding IsTrainDoneToday}">
+            <Grid Padding="0,0,10,0" ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource UiSpaceTight}">
+                <VerticalStackLayout Spacing="{StaticResource UiSpaceMicro}" Padding="20,18,0,18" VerticalOptions="Center">
+                    <Label Text="{loc:LocalizedText Workout_Train_DoneToday}"
+                           Style="{StaticResource AccentLabel}" LineBreakMode="WordWrap" />
+                    <Label Text="{Binding TrainDoneTitle, Converter={StaticResource LocalizedStringConverter}}"
+                           Style="{StaticResource SectionTitle}" LineBreakMode="WordWrap"
+                           SemanticProperties.HeadingLevel="Level2" />
+                    <Label Text="{Binding TrainDoneDetails}" Style="{StaticResource CaptionLabel}" LineBreakMode="WordWrap" />
+                    <Label Text="{Binding TrainDoneNext}" Style="{StaticResource CaptionLabel}" LineBreakMode="WordWrap" />
+                </VerticalStackLayout>
+                <sharedControls:AdaptiveKittenArt Grid.Column="1" Pose="Trophy"
+                                                  WidthRequest="132" HeightRequest="132"
+                                                  VerticalOptions="End" HorizontalOptions="End" />
+            </Grid>
+        </Border>
+
+        <!-- Safe states: retry, review, rest, completed or no fit never shows an unsafe Start. -->
+        <Border Style="{StaticResource CardSecondary}" Padding="16,12,12,0" IsVisible="{Binding IsTrainSafeState}">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource UiSpaceTight}">
+            <VerticalStackLayout Spacing="{StaticResource UiSpaceTight}" Padding="0,4,0,16" VerticalOptions="Center">
+                <Label Text="{Binding ReadyStatusText}"
+                       IsVisible="{Binding HasTrainSafeStatus}"
+                       Style="{StaticResource AccentLabel}"
+                       LineBreakMode="WordWrap" />
+                <Label Text="{Binding TrainSafeTitle, Converter={StaticResource LocalizedStringConverter}}"
+                       Style="{StaticResource SectionTitle}"
+                       LineBreakMode="WordWrap"
+                       SemanticProperties.HeadingLevel="Level2" />
+                <Label Text="{Binding TrainSafeBody, Converter={StaticResource LocalizedStringConverter}}"
+                       IsVisible="{Binding HasTrainSafeBody}"
+                       Style="{StaticResource MutedLabel}"
+                       LineBreakMode="WordWrap" />
+            </VerticalStackLayout>
+                <sharedControls:AdaptiveKittenArt Grid.Column="1"
+                                                  Pose="Comfort"
+                                                  WidthRequest="112"
+                                                  HeightRequest="112"
+                                                  VerticalOptions="End" />
+            </Grid>
+        </Border>
+
+        <!-- The one action for a hold or a safe state; the hero keeps its action in the pinned footer. -->
+        <Button Style="{StaticResource ButtonPrimary}"
+                Text="{Binding ReadyPrimaryActionText}"
+                Command="{Binding ReadyPrimaryCommand}"
+                IsVisible="{Binding ShowFeaturedPrimaryAction}"
+                SemanticProperties.Description="{Binding ReadyPrimaryActionText}" />
+        <Button Style="{StaticResource ButtonSecondary}"
+                Text="{Binding ReadyPrimaryActionText}"
+                Command="{Binding ReadyPrimaryCommand}"
+                IsVisible="{Binding ShowsSafetyHoldAction}"
+                SemanticProperties.Description="{Binding ReadyPrimaryActionText}" />
+        <Button Style="{StaticResource ButtonSecondary}"
+                Text="{Binding TrainHoldSecondaryText}"
+                Command="{Binding ResumeInProgressWorkoutCommand}"
+                IsVisible="{Binding CanEndHold}" />
+
+        <workoutControls:FeaturedWorkoutCard
+            IsVisible="{Binding ShowLegacyFeaturedCard}"
+            BadgeText="{Binding FeaturedWorkoutBadgeText}"
+            WorkoutTitle="{Binding FeaturedWorkoutTitle}"
+            Subtitle="{Binding FeaturedWorkoutSubtitle}"
+            DurationText="{Binding FeaturedWorkoutDurationText}"
+            ExercisesCount="{Binding FeaturedWorkoutExercisesCount}"
+            Intensity="{Binding FeaturedWorkoutIntensity}"
+            ActionText="{Binding FeaturedWorkoutActionText}"
+            IsActionVisible="{Binding FeaturedWorkoutHasAction}"
+            IsEditAction="{Binding FeaturedWorkoutIsEditAction}"
+            IsRestDay="{Binding FeaturedWorkoutIsRestDay}"
+            AccentColor="{Binding FeaturedWorkoutActivityBackground}"
+            AccentTextColor="{Binding FeaturedWorkoutActivityTextColor}"
+            ActivitySections="{Binding FeaturedWorkoutActivitySections}"
+            HasMultipleActivities="{Binding FeaturedWorkoutHasMultipleActivities}"
+            StartCommand="{Binding StartFeaturedWorkoutCommand}" />
+    </VerticalStackLayout>
+</ContentView>

@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<sharedControls:AnimatedModalView
+    x:Class="MuscleCuties.UI.Controls.Injury.InjuryLogModal"
+    x:Name="Root"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:loc="clr-namespace:MuscleCuties.UI.Services.Localization"
+    xmlns:sharedControls="clr-namespace:MuscleCuties.UI.Controls.Shared"
+    xmlns:injuryControls="clr-namespace:MuscleCuties.UI.Controls.Injury"
+    xmlns:vm="clr-namespace:MuscleCuties.UI.ViewModels.Workout"
+    x:DataType="vm:InjuryLogViewModel">
+    <Grid>
+        <BoxView Style="{StaticResource ModalBackdrop}">
+            <BoxView.GestureRecognizers>
+                <TapGestureRecognizer
+                    Command="{Binding CloseCommand, Source={x:Reference Root}, x:DataType=injuryControls:InjuryLogModal}" />
+            </BoxView.GestureRecognizers>
+        </BoxView>
+        <Border x:Name="SheetSurface" Style="{StaticResource ModalSurface}" VerticalOptions="End"
+                MaximumHeightRequest="{StaticResource ModalSheetMaximumHeight}">
+            <Grid RowDefinitions="Auto,Auto,*,Auto">
+                <VerticalStackLayout Padding="{DynamicResource PresentationModalHeaderPadding}"
+                                     Spacing="{StaticResource UiSpaceTight}">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource UiSpaceTight}">
+                        <Label LineBreakMode="WordWrap" Text="{Binding SheetTitle}" Style="{StaticResource ModalTitle}"
+                               VerticalOptions="Center" />
+                        <Border Grid.Column="1" Style="{StaticResource ModalIconButton}"
+                                SemanticProperties.Description="{loc:LocalizedText Injury_Modal_CloseInjuryLog}">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer
+                                    Command="{Binding CloseCommand, Source={x:Reference Root}, x:DataType=injuryControls:InjuryLogModal}" />
+                            </Border.GestureRecognizers>
+                            <Path Style="{StaticResource ModalCloseIcon}" />
+                        </Border>
+                    </Grid>
+                </VerticalStackLayout>
+                <Label Grid.Row="1" LineBreakMode="WordWrap" Margin="20,0,20,12"
+                       Text="{loc:LocalizedText Injury_LogContent_ActiveInjuriesMayRestrictPlannedMovements}"
+                       Style="{StaticResource MutedLabel}"
+                       IsVisible="{Binding ShowsRestrictionNote}" />
+                <injuryControls:InjuryLogContent Grid.Row="2" />
+                <sharedControls:ScrollEdgeFade Grid.Row="2" />
+                <!-- Form actions stay on the sheet edge instead of riding the end of a long scroll. -->
+                <VerticalStackLayout Grid.Row="3"
+                                     BackgroundColor="{DynamicResource AdaptiveCanvas}"
+                                     IsVisible="{Binding ShowAddForm}">
+                    <VerticalStackLayout Padding="{DynamicResource PresentationActionFooterPadding}"
+                                         Spacing="{StaticResource UiSpaceTight}">
+                        <Label Text="{Binding SaveInjuryPrerequisiteHint}"
+                               Style="{StaticResource CaptionCentered}"
+                               LineBreakMode="WordWrap"
+                               IsVisible="{Binding ShowSaveInjuryPrerequisiteHint}" />
+                        <sharedControls:AdaptiveRow Columns="2"
+                              ColumnSpacing="{StaticResource UiSpaceControl}"
+                              RowSpacing="{StaticResource UiSpaceTight}">
+                            <Button Text="{loc:LocalizedText Common_Cancel}"
+                                    Command="{Binding CancelEditCommand}"
+                                    Style="{StaticResource ButtonSecondary}" />
+                            <Button Text="{loc:LocalizedText Injury_LogContent_SaveInjury}"
+                                    AutomationId="InjurySaveButton" Command="{Binding SaveInjuryCommand}"
+                                    Shadow="{x:Null}"
+                                    SemanticProperties.Hint="{Binding SaveInjuryPrerequisiteHint}"
+                                    Style="{StaticResource ButtonPrimary}">
+                                <Button.Triggers>
+                                    <DataTrigger TargetType="Button" Binding="{Binding SaveInjuryCommand.IsRunning}" Value="True">
+                                        <Setter Property="Text" Value="{loc:LocalizedText Workout_Session_ButtonSaving}" />
+                                    </DataTrigger>
+                                </Button.Triggers>
+                            </Button>
+                        </sharedControls:AdaptiveRow>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+                <!-- The list keeps its one action in the same place. -->
+                <Grid Grid.Row="3" BackgroundColor="{DynamicResource AdaptiveCanvas}"
+                      Padding="{DynamicResource PresentationActionFooterPadding}"
+                      IsVisible="{Binding ShowAddForm, Converter={StaticResource InvertedBoolConverter}}">
+                    <Button Text="{loc:LocalizedText Injury_AddAnInjury}"
+                            AutomationId="InjuryAddButton"
+                            Command="{Binding ToggleAddFormCommand}"
+                            Style="{StaticResource ButtonSecondary}"
+                            SemanticProperties.Description="{loc:LocalizedText Injury_AddAnInjury}" />
+                </Grid>
+            </Grid>
+        </Border>
+    </Grid>
+</sharedControls:AnimatedModalView>

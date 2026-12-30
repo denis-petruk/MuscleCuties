@@ -18,7 +18,7 @@ public sealed class CyclePredictionDomainRule
         IReadOnlyCollection<CycleObservation>? history,
         int? profileCycleLength,
         DateTime today,
-        CyclePhaseObservation? manualPhaseLog = null)
+        IReadOnlyCollection<CyclePhaseObservation>? phaseLogs = null)
     {
         var validToday = IsValidDate(today);
         var (cycleLength, source) = PredictCycleLength(history, profileCycleLength, validToday ? today.Date : null);
@@ -36,7 +36,7 @@ public sealed class CyclePredictionDomainRule
                 CurrentPhase = CyclePhase.Unknown,
                 DaysUntilPeriod = 0,
                 PredictionSource = source
-            }, manualPhaseLog, today);
+            }, phaseLogs, today);
 
         var startDate = latestCycle.StartDate.Date;
         var safeToday = today.Date;
@@ -60,16 +60,16 @@ public sealed class CyclePredictionDomainRule
             FertileWindowStartDate = SafeAddDays(ovulationDate, -5),
             FertileWindowEndDate = SafeAddDays(ovulationDate, 1),
             PredictionSource = source
-        }, manualPhaseLog, today);
+        }, phaseLogs, today);
     }
 
-    /// <summary>Overrides the projected phase with a manual phase log when that log is usable for today.</summary>
+    /// <summary>Overrides the projected phase with the phase log that today counts from, when there is a usable one.</summary>
     private static CyclePredictionEstimate ApplyManualPhase(
-        CyclePredictionEstimate prediction, CyclePhaseObservation? manualPhaseLog, DateTime today)
+        CyclePredictionEstimate prediction, IReadOnlyCollection<CyclePhaseObservation>? phaseLogs, DateTime today)
     {
-        if (manualPhaseLog is not { } log || !IsValidDate(log.LoggedAt) ||
-            log.LoggedAt.Date > today.Date || log.LoggedAt == default ||
-            log.Phase == CyclePhase.Unknown || !Enum.IsDefined(log.Phase))
+        if (CyclePhaseAnchorRule.Select(phaseLogs, prediction.CurrentCycleStartDate, today,
+                prediction.PredictedCycleLength) is not { } log ||
+            !IsValidDate(log.LoggedAt))
             return prediction;
 
         var normalizedLength = CyclePhaseRule.NormalizeCycleLength(prediction.PredictedCycleLength);
@@ -115,7 +115,7 @@ public sealed class CyclePredictionDomainRule
                 .ToList();
 
             if (measuredLengths.Count > 0)
-                return (ClampCycleLength((int)Math.Round(measuredLengths.Average())), "recent cycles");
+                return (CyclePhaseRule.NormalizeCycleLength((int)Math.Round(measuredLengths.Average())), "recent cycles");
 
             var startDateLengths = CalculateStartDateLengths(history, today.Value)
                 .Where(IsUsableCycleLength)
@@ -123,7 +123,7 @@ public sealed class CyclePredictionDomainRule
                 .ToList();
 
             if (startDateLengths.Count > 0)
-                return (ClampCycleLength((int)Math.Round(startDateLengths.Average())), "cycle start history");
+                return (CyclePhaseRule.NormalizeCycleLength((int)Math.Round(startDateLengths.Average())), "cycle start history");
         }
 
         if (profileCycleLength is not null && IsUsableCycleLength(profileCycleLength.Value))
@@ -137,12 +137,6 @@ public sealed class CyclePredictionDomainRule
     private static bool IsUsableCycleLength(int cycleLength)
     {
         return cycleLength is >= CycleLengthLimits.Minimum and <= CycleLengthLimits.Maximum;
-    }
-
-    /// <summary>Clamps a length into the supported range before it is averaged.</summary>
-    private static int ClampCycleLength(int cycleLength)
-    {
-        return CyclePhaseRule.NormalizeCycleLength(cycleLength);
     }
 
     /// <summary>Whether a date is inside the range the prediction may produce.</summary>

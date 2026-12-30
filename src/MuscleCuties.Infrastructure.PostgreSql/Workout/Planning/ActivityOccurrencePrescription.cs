@@ -25,6 +25,14 @@ internal static class ActivityOccurrencePrescription
         }
     }
 
+    /// <summary>The stored form of a domain prescription.</summary>
+    internal static ActivitySessionPrescriptionOutputV020 FromDomain(ActivitySessionPrescription value) => new(
+        (int)value.Activity, value.Purpose.ToString(), value.Modality.ToString(), value.Intensity.ToString(),
+        value.TrainingStyle.ToString(), value.FrequencyPerWeek, value.WarmupMinutes, value.MainMinutes,
+        value.CooldownMinutes, value.Sets, value.MinimumRepetitions, value.MaximumRepetitions,
+        value.RepetitionsInReserve, value.RestSeconds, value.IntervalWorkCount, value.IntervalWorkSeconds,
+        value.IntervalRecoveryCount, value.IntervalRecoverySeconds, value.RequiresUserConfirmation, value.Reasons);
+
     /// <summary>One occurrence's prescription as the domain type, carrying the duration and intensity actually chosen.</summary>
     internal static ActivitySessionPrescription? ToDomain(ActivitySessionPrescriptionOutputV020? value)
     {

@@ -1,0 +1,402 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<ContentPage
+    x:Class="MuscleCuties.UI.Pages.Cycle.CyclePage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:loc="clr-namespace:MuscleCuties.UI.Services.Localization"
+    xmlns:cycleControls="clr-namespace:MuscleCuties.UI.Controls.Cycle"
+    xmlns:cycleModels="clr-namespace:MuscleCuties.UI.Models.UI.Cycle"
+    xmlns:sharedControls="clr-namespace:MuscleCuties.UI.Controls.Shared"
+    xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+    xmlns:vm="clr-namespace:MuscleCuties.UI.ViewModels.Cycle"
+    x:DataType="vm:CycleViewModel"
+    Shell.NavBarIsVisible="False"
+    BackgroundColor="{DynamicResource AdaptiveCanvas}">
+
+    <!-- B13 Cycle. Row 0 headline, Privacy and the log action, row 1 scrollable orbit / key / rows, the
+         empty state or the hidden state, row 2 a short save note. Hide swaps content through bindings only. -->
+    <Grid x:Name="PageRoot" RowDefinitions="Auto, *, Auto">
+
+        <!-- Header: title and the Privacy pill that turns Hide on. While hidden the pill is gone so the
+             hidden card holds the only reveal action. -->
+        <Grid Padding="20,12,20,0" ColumnDefinitions="*, Auto">
+            <Label
+                Text="{loc:LocalizedText Cycle_Page_Title}"
+                Style="{StaticResource PageTitle}"
+                TextColor="{DynamicResource AdaptiveInk}"
+                VerticalOptions="Center"
+                LineBreakMode="WordWrap" />
+            <!-- One stack for both: a hidden button leaves no gap, so Privacy ends on the content edge like Train and Nutrition. -->
+            <HorizontalStackLayout Grid.Column="1" Spacing="{StaticResource UiSpaceTight}" HorizontalOptions="End" VerticalOptions="Center">
+                <Button
+                    AutomationId="CyclePrivacy"
+                    Text="{loc:LocalizedText Cycle_Bloom_Privacy}"
+                    Style="{StaticResource HeaderPill}"
+                    IsVisible="{Binding IsPhaseVisible}"
+                    Command="{Binding HideCycleDetailsCommand}"
+                    SemanticProperties.Description="{loc:LocalizedText Cycle_Bloom_Privacy}"
+                    SemanticProperties.Hint="{loc:LocalizedText Cycle_Bloom_PrivacyAccessibility}" />
+                <!-- Logs symptoms and flow: always in reach, over no row. The empty page has its own first action. -->
+                <Button
+                    AutomationId="CycleLogToday"
+                    Style="{StaticResource HeaderAddButton}"
+                    IsVisible="{Binding ShowsOrbit}"
+                    InputTransparent="{Binding IsPageLoading}"
+                    Command="{Binding OpenQuickLogCommand}"
+                    SemanticProperties.Description="{loc:LocalizedText Cycle_Bloom_LogAction}" />
+            </HorizontalStackLayout>
+        </Grid>
+
+        <RefreshView
+            Grid.Row="1"
+            Command="{Binding RefreshCommand}"
+            IsRefreshing="{Binding IsRefreshing}"
+            RefreshColor="{DynamicResource AdaptiveAccentBrush}">
+            <ScrollView x:Name="CycleScroll">
+                <VerticalStackLayout
+                    Padding="20,8,20,20"
+                    Spacing="16"
+                    HorizontalOptions="Fill">
+
+                    <!-- Visible state: orbit, next period, labelled phase key and the two rows. -->
+                    <VerticalStackLayout IsVisible="{Binding IsPhaseVisible}" Spacing="16">
+
+                        <!-- No cycle yet: one sentence and the one action that starts it, with no phase drawn. -->
+                        <VerticalStackLayout IsVisible="{Binding IsCycleEmpty}" Spacing="16" Padding="0,16,0,8">
+                            <Border
+                                WidthRequest="220"
+                                HeightRequest="200"
+                                HorizontalOptions="Center"
+                                StrokeThickness="0"
+                                StrokeShape="RoundRectangle 110,110,24,24"
+                                BackgroundColor="{DynamicResource AdaptivePetal}">
+                                <sharedControls:AdaptiveKittenArt
+                                    Pose="Calendar"
+                                    WidthRequest="188"
+                                    HeightRequest="188"
+                                    HorizontalOptions="Center"
+                                    VerticalOptions="End" />
+                            </Border>
+                            <Label
+                                Text="{loc:LocalizedText Cycle_Empty_Sentence}"
+                                Style="{StaticResource BodyLabel}"
+                                HorizontalTextAlignment="Center"
+                                LineBreakMode="WordWrap" />
+                            <Button
+                                AutomationId="CycleLogFirstPeriod"
+                                Text="{loc:LocalizedText Cycle_Empty_Action}"
+                                Style="{StaticResource ButtonPrimary}"
+                                Command="{Binding OpenPastCyclesCommand}" />
+                        </VerticalStackLayout>
+
+                        <Grid
+                            IsVisible="{Binding ShowsOrbit}"
+                            WidthRequest="272"
+                            HeightRequest="272"
+                            HorizontalOptions="Center"
+                            SemanticProperties.Description="{Binding OrbitAccessibilityText}">
+                            <cycleControls:CyclePhaseOrbitView
+                                Days="{Binding OrbitDays}"
+                                HasDay="{Binding HasOrbitDay}"
+                                DayAnswer="{Binding DayAnswer}" />
+                            <VerticalStackLayout
+                                VerticalOptions="Center"
+                                HorizontalOptions="Center"
+                                Spacing="2"
+                                MaximumWidthRequest="190">
+                                <Image
+                                    Source="{Binding CurrentPhaseIconSource}"
+                                    IsVisible="{Binding HasOrbitDay}"
+                                    WidthRequest="64"
+                                    HeightRequest="64"
+                                    Aspect="AspectFit"
+                                    HorizontalOptions="Center"
+                                    AutomationProperties.IsInAccessibleTree="False" />
+                                <Label
+                                    Text="{Binding OrbitPhaseLabel}"
+                                    IsVisible="{Binding HasOrbitDay}"
+                                    Style="{StaticResource AccentLabel}"
+                                    HorizontalTextAlignment="Center" />
+                                <Label
+                                    Text="{Binding OrbitDayText}"
+                                    IsVisible="{Binding HasOrbitDay}"
+                                    Style="{StaticResource BloomHeroNumber}"
+                                    HorizontalTextAlignment="Center" />
+                                <Label
+                                    Text="{Binding OrbitCaptionText}"
+                                    IsVisible="{Binding HasOrbitDay}"
+                                    Style="{StaticResource MutedLabel}"
+                                    HorizontalTextAlignment="Center" />
+                            </VerticalStackLayout>
+                        </Grid>
+
+                        <Label
+                            Text="{Binding NextPeriodLine}"
+                            IsVisible="{Binding ShowsOrbit}"
+                            Style="{StaticResource BodyLabel}"
+                            HorizontalTextAlignment="Center" />
+
+                        <!-- Phase key: the only place the four phase fills appear, always with names and days. -->
+                        <Grid
+                            IsVisible="{Binding ShowsOrbit}"
+                            ColumnDefinitions="*, 1.14*, *, *"
+                            ColumnSpacing="0">
+                            <cycleControls:CyclePhaseKeyCell Grid.Column="0" BindingContext="{Binding KeyMenstrual}" />
+                            <cycleControls:CyclePhaseKeyCell Grid.Column="1" BindingContext="{Binding KeyFollicular}" />
+                            <cycleControls:CyclePhaseKeyCell Grid.Column="2" BindingContext="{Binding KeyOvulatory}" />
+                            <cycleControls:CyclePhaseKeyCell Grid.Column="3" BindingContext="{Binding KeyLuteal}" />
+                        </Grid>
+
+                        <!-- Logged today, About this phase and Past cycles rows. The first row is always there, so a
+                             saved entry changes its text and moves nothing. -->
+                        <Border Style="{StaticResource CardPrimary}" Padding="16,2">
+                            <VerticalStackLayout Spacing="0">
+                                <Grid
+                                    ColumnDefinitions="Auto, *, Auto"
+                                    ColumnSpacing="12"
+                                    MinimumHeightRequest="56"
+                                    Padding="0,8">
+                                    <Border
+                                        WidthRequest="38"
+                                        HeightRequest="38"
+                                        BackgroundColor="{DynamicResource AdaptivePetal}"
+                                        StrokeThickness="0"
+                                        VerticalOptions="Center">
+                                        <Border.StrokeShape>
+                                            <RoundRectangle CornerRadius="13" />
+                                        </Border.StrokeShape>
+                                        <Path
+                                            Data="M5 12l5 5L20 7"
+                                            Stroke="{DynamicResource AdaptiveAccentBrush}"
+                                            StrokeThickness="{StaticResource UiStrokeWidth2}"
+                                            StrokeLineCap="Round"
+                                            StrokeLineJoin="Round"
+                                            Aspect="Uniform"
+                                            WidthRequest="20"
+                                            HeightRequest="20"
+                                            HorizontalOptions="Center"
+                                            VerticalOptions="Center" />
+                                    </Border>
+                                    <VerticalStackLayout Grid.Column="1" Spacing="1" VerticalOptions="Center">
+                                        <Label Text="{loc:LocalizedText Cycle_Today_LoggedTitle}" Style="{StaticResource BodyStrong}" />
+                                        <Label Text="{Binding LoggedTodayRowText}" IsVisible="{Binding ShowsRowDetails}" Style="{StaticResource MutedLabel}" LineBreakMode="WordWrap" MaxLines="2" />
+                                    </VerticalStackLayout>
+                                    <Path Grid.Column="2" Style="{StaticResource RowChevron}" />
+                                    <sharedControls:CardTapTarget
+                                        Grid.Column="0"
+                                        Grid.ColumnSpan="3"
+                                        Command="{Binding OpenQuickLogCommand}"
+                                        SemanticProperties.Description="{loc:LocalizedText Cycle_Today_LoggedTitle}"
+                                        SemanticProperties.Hint="{Binding LoggedTodayRowText}" />
+                                </Grid>
+
+                                <BoxView HeightRequest="1" IsVisible="{Binding ShowsPastCyclesRow}" Color="{DynamicResource AdaptiveHairline}" />
+
+                                <Grid
+                                    IsVisible="{Binding ShowsAboutPhaseRow}"
+                                    ColumnDefinitions="Auto, *, Auto"
+                                    ColumnSpacing="12"
+                                    MinimumHeightRequest="56"
+                                    Padding="0,8">
+                                    <Border
+                                        WidthRequest="38"
+                                        HeightRequest="38"
+                                        BackgroundColor="{DynamicResource AdaptivePetal}"
+                                        StrokeThickness="0"
+                                        VerticalOptions="Center">
+                                        <Border.StrokeShape>
+                                            <RoundRectangle CornerRadius="13" />
+                                        </Border.StrokeShape>
+                                        <Path
+                                            Data="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z M4 19V5"
+                                            Stroke="{DynamicResource AdaptiveAccentBrush}"
+                                            StrokeThickness="{StaticResource UiStrokeWidth2}"
+                                            StrokeLineCap="Round"
+                                            StrokeLineJoin="Round"
+                                            Aspect="Uniform"
+                                            WidthRequest="20"
+                                            HeightRequest="20"
+                                            HorizontalOptions="Center"
+                                            VerticalOptions="Center" />
+                                    </Border>
+                                    <VerticalStackLayout Grid.Column="1" Spacing="1" VerticalOptions="Center">
+                                        <Label Text="{loc:LocalizedText Cycle_Bloom_AboutPhase}" Style="{StaticResource BodyStrong}" />
+                                        <Label Text="{Binding AboutPhaseSupportText}" Style="{StaticResource MutedLabel}" />
+                                    </VerticalStackLayout>
+                                    <Path Grid.Column="2" Style="{StaticResource RowChevron}" />
+                                    <sharedControls:CardTapTarget
+                                        Grid.Column="0"
+                                        Grid.ColumnSpan="3"
+                                        Command="{Binding OpenAboutPhaseCommand}"
+                                        SemanticProperties.Description="{loc:LocalizedText Cycle_Bloom_AboutPhase}"
+                                        SemanticProperties.Hint="{loc:LocalizedText Cycle_Bloom_AboutPhaseSupport}" />
+                                </Grid>
+
+                                <BoxView HeightRequest="1" IsVisible="{Binding ShowsAboutPhaseRow}" Color="{DynamicResource AdaptiveHairline}" />
+
+                                <Grid
+                                    IsVisible="{Binding ShowsPastCyclesRow}"
+                                    ColumnDefinitions="Auto, *, Auto"
+                                    ColumnSpacing="12"
+                                    MinimumHeightRequest="56"
+                                    Padding="0,8">
+                                    <Border
+                                        WidthRequest="38"
+                                        HeightRequest="38"
+                                        BackgroundColor="{DynamicResource AdaptivePetal}"
+                                        StrokeThickness="0"
+                                        VerticalOptions="Center">
+                                        <Border.StrokeShape>
+                                            <RoundRectangle CornerRadius="13" />
+                                        </Border.StrokeShape>
+                                        <Path
+                                            Data="M3 5h18v16H3z M3 10h18 M8 3v4 M16 3v4"
+                                            Stroke="{DynamicResource AdaptiveAccentBrush}"
+                                            StrokeThickness="{StaticResource UiStrokeWidth2}"
+                                            StrokeLineCap="Round"
+                                            StrokeLineJoin="Round"
+                                            Aspect="Uniform"
+                                            WidthRequest="20"
+                                            HeightRequest="20"
+                                            HorizontalOptions="Center"
+                                            VerticalOptions="Center" />
+                                    </Border>
+                                    <VerticalStackLayout Grid.Column="1" Spacing="1" VerticalOptions="Center">
+                                        <Label Text="{loc:LocalizedText Cycle_Bloom_PastCycles}" Style="{StaticResource BodyStrong}" />
+                                        <Label Text="{Binding PastCyclesRowText}" IsVisible="{Binding ShowsRowDetails}" Style="{StaticResource MutedLabel}" />
+                                    </VerticalStackLayout>
+                                    <Path Grid.Column="2" Style="{StaticResource RowChevron}" />
+                                    <sharedControls:CardTapTarget
+                                        Grid.Column="0"
+                                        Grid.ColumnSpan="3"
+                                        Command="{Binding OpenPastCyclesCommand}"
+                                        SemanticProperties.Description="{loc:LocalizedText Cycle_Bloom_PastCycles}"
+                                        SemanticProperties.Hint="{Binding PastCyclesSupportText}" />
+                                </Grid>
+                            </VerticalStackLayout>
+                        </Border>
+                    </VerticalStackLayout>
+
+                    <!-- Hidden state: neutral card with one reveal action, then the logged flow and symptoms. -->
+                    <VerticalStackLayout IsVisible="{Binding IsPhaseHidden}" Spacing="16">
+                        <Border Style="{StaticResource CardPrimary}" Padding="20">
+                            <VerticalStackLayout Spacing="10" HorizontalOptions="Fill">
+                                <Path
+                                    Data="M3 3l18 18 M10.6 10.6a2 2 0 0 0 2.8 2.8 M9.9 5.2A9.8 9.8 0 0 1 12 5c6 0 10 7 10 7a17 17 0 0 1-3.2 4 M6.2 6.2A16.5 16.5 0 0 0 2 12s4 7 10 7a9.7 9.7 0 0 0 4.2-.9"
+                                    Stroke="{DynamicResource AdaptiveAccentBrush}"
+                                    StrokeThickness="{StaticResource UiStrokeWidth2}"
+                                    StrokeLineCap="Round"
+                                    StrokeLineJoin="Round"
+                                    Aspect="Uniform"
+                                    WidthRequest="28"
+                                    HeightRequest="28"
+                                    HorizontalOptions="Center" />
+                                <Label
+                                    Text="{loc:LocalizedText Cycle_Bloom_HiddenTitle}"
+                                    Style="{StaticResource SectionTitle}"
+                                    HorizontalTextAlignment="Center"
+                                    LineBreakMode="WordWrap" />
+                                <Label
+                                    Text="{loc:LocalizedText Cycle_Bloom_HiddenBody}"
+                                    Style="{StaticResource MutedLabel}"
+                                    HorizontalTextAlignment="Center"
+                                    LineBreakMode="WordWrap" />
+                                <Button
+                                    Style="{StaticResource ButtonSecondary}"
+                                    Text="{loc:LocalizedText Cycle_Bloom_RevealAction}"
+                                    Command="{Binding RevealCycleDetailsCommand}" />
+                            </VerticalStackLayout>
+                        </Border>
+
+                        <Label
+                            Text="{loc:LocalizedText Cycle_Bloom_LoggedTitle}"
+                            Style="{StaticResource SectionTitle}"
+                            LineBreakMode="WordWrap" />
+                        <Label
+                            Text="{loc:LocalizedText Cycle_Bloom_LoggedEmpty}"
+                            IsVisible="{Binding HasLoggedEntries, Converter={StaticResource InvertedBoolConverter}}"
+                            Style="{StaticResource MutedLabel}" />
+                        <Border
+                            IsVisible="{Binding HasLoggedEntries}"
+                            Style="{StaticResource CardPrimary}"
+                            Padding="16,4">
+                            <VerticalStackLayout
+                                Spacing="0"
+                                BindableLayout.ItemsSource="{Binding LoggedEntries}">
+                                <BindableLayout.ItemTemplate>
+                                    <DataTemplate x:DataType="cycleModels:CycleLoggedEntryItem">
+                                        <VerticalStackLayout
+                                            Padding="0,10"
+                                            Spacing="2"
+                                            SemanticProperties.Description="{Binding AccessibilityText}">
+                                            <Label Text="{Binding DateText}" Style="{StaticResource BodyStrong}" />
+                                            <Label Text="{Binding DetailText}" Style="{StaticResource MutedLabel}" />
+                                        </VerticalStackLayout>
+                                    </DataTemplate>
+                                </BindableLayout.ItemTemplate>
+                            </VerticalStackLayout>
+                        </Border>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </ScrollView>
+        </RefreshView>
+        <sharedControls:ScrollEdgeFade Grid.Row="1" IsAtTop="True" Scroller="{x:Reference CycleScroll}" />
+
+        <!-- Short confirmation after a save. It has its own row under the page, so it covers nothing; the calendar
+             sheet shows the same words above its own button. -->
+        <Border
+            Grid.Row="2"
+            Margin="20,8,20,12"
+            Style="{StaticResource StatusToastSurface}"
+            IsVisible="{Binding HasSaveConfirmation}"
+            HorizontalOptions="Center">
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{StaticResource UiSpaceTight}">
+                <sharedControls:LogMark Note="{Binding SaveConfirmationText}" VerticalOptions="Center"
+                                        WidthRequest="{StaticResource UiDimension18}" HeightRequest="{StaticResource UiDimension18}" />
+                <Label
+                    Grid.Column="1"
+                    Text="{Binding SaveConfirmationText}"
+                    Style="{StaticResource BodyStrong}"
+                    LineBreakMode="WordWrap">
+                    <Label.Behaviors>
+                        <sharedControls:ScreenReaderStatusAnnouncementBehavior />
+                    </Label.Behaviors>
+                </Label>
+            </Grid>
+        </Border>
+
+        <!-- Past cycles: month calendar, completed cycles and the corrections for today. Every sheet here is built
+             when it first opens: one built hidden with the page never drew its dimmed backdrop. -->
+        <toolkit:LazyView
+            x:Name="PastCyclesSheet"
+            Grid.RowSpan="3"
+            x:TypeArguments="cycleControls:CyclePastCyclesSheet"
+            InputTransparent="{Binding IsPastCyclesSheetVisible, Converter={StaticResource InvertedBoolConverter}}" />
+
+        <toolkit:LazyView
+            x:Name="DatePhaseModal"
+            Grid.RowSpan="3"
+            x:TypeArguments="cycleControls:CycleDatePhaseModal"
+            InputTransparent="{Binding IsDatePhaseModalVisible, Converter={StaticResource InvertedBoolConverter}}" />
+        <toolkit:LazyView
+            x:Name="AdvanceConfirmPopup"
+            Grid.RowSpan="3"
+            x:TypeArguments="cycleControls:CycleAdvanceConfirmPopup"
+            InputTransparent="{Binding IsAdvanceConfirmPopupVisible, Converter={StaticResource InvertedBoolConverter}}" />
+        <toolkit:LazyView
+            x:Name="WarningPopup"
+            Grid.RowSpan="3"
+            x:TypeArguments="cycleControls:CycleWarningPopup"
+            InputTransparent="{Binding IsCycleWarningPopupVisible, Converter={StaticResource InvertedBoolConverter}}" />
+        <toolkit:LazyView
+            x:Name="QuickLogSheet"
+            Grid.RowSpan="3"
+            x:TypeArguments="cycleControls:CycleQuickLogBottomSheet"
+            InputTransparent="{Binding IsQuickLogSheetVisible, Converter={StaticResource InvertedBoolConverter}}" />
+        <sharedControls:PageLoadingOverlay
+            Grid.RowSpan="3"
+            MessageText="{Binding LoadErrorMessage}"
+            RetryCommand="{Binding RetryLoadCommand}" />
+    </Grid>
+</ContentPage>

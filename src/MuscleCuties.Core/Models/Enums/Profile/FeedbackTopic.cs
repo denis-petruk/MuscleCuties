@@ -9,5 +9,6 @@ public enum FeedbackTopic
     Workout,
     CycleTracking,
     Onboarding,
-    NewIdea
+    NewIdea,
+    Other
 }

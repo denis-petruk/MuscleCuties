@@ -403,14 +403,19 @@ public sealed class PostgresPhotoVaultStore(
                 return false;
             }
 
+            // A committed photo owns two objects: the upload key and the immutable published key
+            // the vault serves. Queue both, so the maintenance job removes what the app created.
             var notBeforeUtc = (intent.ExpiresAtUtc > nowUtc ? intent.ExpiresAtUtc : nowUtc) + UploadGrantClockSkewMargin;
+            var publishedKey = PhotoObjectKeys.Published(userId, photoId);
             await dbContext.Database.ExecuteSqlInterpolatedAsync($"""
                 INSERT INTO app.photo_object_cleanups
                     (id, user_id, photo_id, s3_key, reason, not_before_utc, state, attempt_count,
                      lease_generation, created_at_utc)
                 VALUES ({Guid.NewGuid()}, {userId}, {photoId}, {intent.S3Key}, 'CommittedPhoto',
+                        {notBeforeUtc}, 'Pending', 0, 0, {nowUtc}),
+                       ({Guid.NewGuid()}, {userId}, {photoId}, {publishedKey}, 'CommittedPhoto',
                         {notBeforeUtc}, 'Pending', 0, 0, {nowUtc})
-                ON CONFLICT (user_id, photo_id, reason) DO NOTHING
+                ON CONFLICT (user_id, photo_id, s3_key) DO NOTHING
                 """, cancellationToken).ConfigureAwait(false);
 
             // This transition immediately removes metadata from history and new URL issuance.

@@ -52,9 +52,9 @@ public static class DashboardOverviewEndpointMappings
                     .ConfigureAwait(false);
                 return Results.Ok(calendar);
             }
-            catch (ArgumentOutOfRangeException ex)
+            catch (ArgumentOutOfRangeException)
             {
-                return Results.BadRequest(ex.Message);
+                return Results.BadRequest();
             }
         });
 

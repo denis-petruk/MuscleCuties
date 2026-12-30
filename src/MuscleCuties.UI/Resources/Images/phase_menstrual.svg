@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Shared phase set: 48 grid, 2.4 outline, flat fill, one shade, one highlight. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+    <path d="M21 7C21 7 9.5 19.4 9.5 29.5a11.5 11.5 0 0 0 23 0C32.5 19.4 21 7 21 7z" fill="#EB8FA0"/>
+    <path d="M30.6 22.6C31.2 33 25.6 38.4 14.2 38.8A11.5 11.5 0 0 0 32.5 29.5C32.5 27.2 31.8 24.8 30.6 22.6z" fill="#D96B80"/>
+    <path d="M21 7C21 7 9.5 19.4 9.5 29.5a11.5 11.5 0 0 0 23 0C32.5 19.4 21 7 21 7z" fill="none" stroke="#C0506A" stroke-width="2.4" stroke-linejoin="round"/>
+    <path d="M14.6 29.2C14.7 26.2 16 23 18 20" fill="none" stroke="#FCE3E5" stroke-width="2.6" stroke-linecap="round"/>
+    <path d="M37 8.5C37 8.5 32.8 13.2 32.8 16.6a4.2 4.2 0 0 0 8.4 0C41.2 13.2 37 8.5 37 8.5z" fill="#EB8FA0" stroke="#C0506A" stroke-width="2.2" stroke-linejoin="round"/>
+</svg>

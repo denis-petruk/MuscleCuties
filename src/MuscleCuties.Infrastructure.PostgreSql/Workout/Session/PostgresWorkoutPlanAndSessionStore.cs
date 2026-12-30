@@ -1,11 +1,14 @@
+using System.Text.Json;
 using MuscleCuties.Core.Domain.Cycle;
 using MuscleCuties.Core.Domain.Health;
 using MuscleCuties.Core.Domain.Workout;
+using MuscleCuties.Core.Domain.Workout.Planning;
 using MuscleCuties.Core.Domain.Workout.Planning.V2;
 using MuscleCuties.Core.Models.Enums.Cycle;
 using MuscleCuties.Core.Models.Enums.Users;
 using MuscleCuties.Core.Models.Workout.Planning;
 using MuscleCuties.Infrastructure.PostgreSql.Models.Catalog;
+using MuscleCuties.Infrastructure.PostgreSql.Models.App;
 using MuscleCuties.Infrastructure.PostgreSql.Workout.ActiveSession;
 using MuscleCuties.Infrastructure.PostgreSql.Workout.Planning;
 using MuscleCuties.UseCases.Features.Workout.ActiveSession;
@@ -16,8 +19,11 @@ using MuscleCuties.UseCases.Features.Workout.Session.Contracts;
 namespace MuscleCuties.Infrastructure.PostgreSql.Workout.Session;
 
 /// <summary>Plans, days and session logs on PostgreSQL: the read that serves a session and the writes that record what was performed.</summary>
-public sealed class PostgresWorkoutPlanAndSessionStore(PostgresDbContext dbContext)
+public sealed class PostgresWorkoutPlanAndSessionStore(PostgresDbContext dbContext, TimeProvider? clock = null)
 {
+    /// <summary>The clock every date this store samples comes from, so a test can pin the account's day.</summary>
+    private readonly TimeProvider timeProvider = clock ?? TimeProvider.System;
+    private static readonly JsonSerializerOptions WebJson = PostgresRollingPlanSource.WebJson;
     private const int OverviewScheduleWeeks = 4;
     private const int CompletedWorkoutPercent = 100;
     private const int DaysPerWeek = 7;
@@ -34,7 +40,7 @@ public sealed class PostgresWorkoutPlanAndSessionStore(PostgresDbContext dbConte
     // Older day rows use public catalog IDs. The two database sequences overlap.
     /// <summary>True when the row stores a definition id rather than an exercise id.</summary>
     private static bool UsesDefinitionId(WorkoutDayExerciseRecord row) =>
-        row.PlanningTemplateId == "MC-V2" || row.PlanningSlotId?.StartsWith("v2-", StringComparison.Ordinal) == true;
+        WorkoutDayExerciseIdSpace.UsesDefinitionId(row.PlanningTemplateId, row.PlanningSlotId);
 
     /// <summary>Loads the catalog exercises the stored ids refer to.</summary>
     private async Task<Dictionary<int, Exercise>> LoadCatalogAsync(IEnumerable<int> storedIds,
@@ -77,16 +83,7 @@ public sealed class PostgresWorkoutPlanAndSessionStore(PostgresDbContext dbConte
     }
 
     /// <summary>A stable positive int for a GUID, because DTOs that predate the GUID keys still need an id.</summary>
-    public static int ToStableWorkoutIntId(Guid id)
-    {
-        var bytes = id.ToByteArray();
-        var raw = BitConverter.ToInt32(bytes, 0) ^
-                  BitConverter.ToInt32(bytes, 4) ^
-                  BitConverter.ToInt32(bytes, 8) ^
-                  BitConverter.ToInt32(bytes, 12);
-        var positive = raw & 0x7FFF_FFFF;
-        return positive == 0 ? 1 : positive;
-    }
+    public static int ToStableWorkoutIntId(Guid id) => WorkoutSessionActionRule.ToLegacyIdentifier(id);
 
     /// <summary>Loads the workout overview.</summary>
     public async Task<WorkoutOverviewResponse> LoadOverviewAsync(
@@ -105,17 +102,25 @@ public sealed class PostgresWorkoutPlanAndSessionStore(PostgresDbContext dbConte
 
             await WorkoutSessionAccountLock.AcquireAsync(dbContext, userId, cancellationToken).ConfigureAwait(false);
             var cycleReadinessCurrent = await PostgresCycleReadinessReconciler.ReconcileAsync(
-                dbContext, userId, DateTimeOffset.UtcNow, cancellationToken).ConfigureAwait(false);
+                dbContext, userId, timeProvider.GetUtcNow(), cancellationToken).ConfigureAwait(false);
 
             var planningState = await dbContext.WorkoutAccountPlanningStates.AsNoTracking()
                 .SingleOrDefaultAsync(row => row.UserId == userId, cancellationToken).ConfigureAwait(false);
-            var today = PlanningSafetyInputs.AccountToday(planningState?.TimeZoneId)
-                ?? DateOnly.FromDateTime(DateTime.UtcNow);
+            var nowUtc = timeProvider.GetUtcNow();
+            var today = PlanningSafetyInputs.AccountToday(planningState?.TimeZoneId, nowUtc)
+                ?? DateOnly.FromDateTime(nowUtc.UtcDateTime);
             var phase = await ResolveCyclePhaseAsync(userId, today, cancellationToken).ConfigureAwait(false);
             var activePlan = await dbContext.WorkoutPlans.AsNoTracking()
                 .Where(plan => plan.UserId == userId && plan.IsActive)
                 .OrderByDescending(plan => plan.CreatedAt)
                 .FirstOrDefaultAsync(cancellationToken).ConfigureAwait(false);
+            var rollingOverview = await TryLoadRollingOverviewAsync(userId, activePlan, request, today,
+                phase.ToString(), cancellationToken).ConfigureAwait(false);
+            if (rollingOverview is not null)
+            {
+                await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
+                return rollingOverview;
+            }
 
             var workoutDays = activePlan is null
                 ? []
@@ -151,6 +156,7 @@ public sealed class PostgresWorkoutPlanAndSessionStore(PostgresDbContext dbConte
                     .ToListAsync(cancellationToken)
                     .ConfigureAwait(false);
 
+            var storedExercises = dayExercises.Select(InjuredExercises.Copy).ToArray();
             if (cycleReadinessCurrent && dayIds.Count > 0)
             {
                 var overlays = await dbContext.WorkoutCycleReadinessOccurrences.AsNoTracking()
@@ -172,6 +178,14 @@ public sealed class PostgresWorkoutPlanAndSessionStore(PostgresDbContext dbConte
                         { exercise.Sets = dose.Sets; exercise.OptionalSets = dose.OptionalSets; }
                 }
             }
+
+            // Exercises that load an injured area are not part of the day today. The stored plan keeps them.
+            var injured = await InjuredExercises.LoadAsync(dbContext, userId, timeProvider, cancellationToken).ConfigureAwait(false);
+            var planned = dayExercises.Select(row => row.WorkoutDayId).ToHashSet();
+            dayExercises = await injured.TrainableAsync(workoutDays, dayExercises, cancellationToken, storedExercises).ConfigureAwait(false);
+            foreach (var day in workoutDays.Where(day => planned.Contains(day.Id) &&
+                         day.WorkoutType == nameof(WorkoutType.Strength) && dayExercises.All(row => row.WorkoutDayId != day.Id)))
+                injured.ToLightDay(day);
 
             var canonicalRows = dayExercises.Where(UsesDefinitionId).ToArray();
             var mirrored = await LoadCatalogAsync(canonicalRows.Select(row => row.ExerciseId), true, cancellationToken);
@@ -199,6 +213,11 @@ public sealed class PostgresWorkoutPlanAndSessionStore(PostgresDbContext dbConte
                 .ThenByDescending(l => l.CreatedAt)
                 .ToListAsync(cancellationToken)
                 .ConfigureAwait(false);
+
+            var names = await SessionDisplayNames.LoadAsync(dbContext, userId,
+                workoutDays.Where(day => day.Name == SessionNameRule.PlaceholderName).Select(day => day.Id).ToArray(),
+                cancellationToken).ConfigureAwait(false);
+            foreach (var day in workoutDays) day.Name = SessionDisplayNames.Resolve(day.Name, day.Id, names);
 
             await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
 
@@ -229,6 +248,15 @@ public sealed class PostgresWorkoutPlanAndSessionStore(PostgresDbContext dbConte
             Guid? inProgressDayId)
         {
             exercisesById ??= new Dictionary<int, Exercise>();
+            // Only active-plan days can become agenda cards. A retired in-progress day is
+            // kept separately for resume; it must never suppress the active plan's card.
+            var duplicateStrengthIds = FindDuplicateStrengthDayIds(scheduledDays, startMonday,
+                workoutLogs, inProgressDayId, exercisesByDayId, exercisesById);
+            if (duplicateStrengthIds.Count > 0)
+            {
+                workoutDays = workoutDays.Where(day => !duplicateStrengthIds.Contains(day.Id)).ToArray();
+                scheduledDays = scheduledDays.Where(day => !duplicateStrengthIds.Contains(day.Id)).ToArray();
+            }
             var workouts = BuildWorkoutListEntries(scheduledDays, exercisesByDayId, exercisesById, workoutLogs);
             var schedule = BuildScheduleEntries(startMonday, today, scheduledDays, exercisesByDayId, exercisesById, workoutLogs);
             var previews = workoutDays.Select(day =>
@@ -246,7 +274,8 @@ public sealed class PostgresWorkoutPlanAndSessionStore(PostgresDbContext dbConte
                         BuildSectionTitle(tag),
                         exList.Count(e => ClassifyExerciseTag(e, day.WorkoutType, exercisesById.GetValueOrDefault(e.ExerciseId)) == tag)))
                     .ToArray();
-                return new WorkoutDayExercisePreview(ToStableWorkoutIntId(day.Id), names, tags);
+                return new WorkoutDayExercisePreview(ToStableWorkoutIntId(day.Id), names, tags,
+                    exList.Select(e => e.ExerciseId).ToArray());
             }).ToArray();
 
             var inProgressWorkout = inProgressDayId is { } currentId
@@ -259,6 +288,235 @@ public sealed class PostgresWorkoutPlanAndSessionStore(PostgresDbContext dbConte
                 InProgressWorkout = inProgressWorkout is null ? null : inProgressWorkout with { IsInProgress = true }
             };
         }
+
+        /// <summary>
+        ///     A date holds at most one strength session. Older stored plans can still carry a
+        ///     second one, so the overview keeps the session that matters most: the one open now,
+        ///     then a completed one, then one the plan still schedules.
+        /// </summary>
+        private static HashSet<Guid> FindDuplicateStrengthDayIds(
+            IReadOnlyList<WorkoutDayRecord> scheduledDays,
+            DateOnly startMonday,
+            IReadOnlyList<WorkoutLogRecord> workoutLogs,
+            Guid? inProgressDayId,
+            IReadOnlyDictionary<Guid, IReadOnlyList<WorkoutDayExerciseRecord>> exercisesByDayId,
+            IReadOnlyDictionary<int, Exercise> exercisesById)
+        {
+            var completedIds = workoutLogs
+                .Where(log => log.CompletionPercent >= 100)
+                .Select(log => log.WorkoutDayId)
+                .ToHashSet();
+            return scheduledDays
+                .GroupBy(day => AgendaDate(day, startMonday))
+                .Where(group => group.Count() > 1)
+                .SelectMany(group =>
+                {
+                    var strength = group
+                        .Where(day => IsStrengthCard(day, exercisesByDayId, exercisesById))
+                        .ToArray();
+                    if (strength.Length <= 1) return Enumerable.Empty<Guid>();
+                    return strength
+                        .OrderBy(day => day.Id == inProgressDayId ? 0
+                            : completedIds.Contains(day.Id) ? 1
+                            : 2)
+                        .ThenBy(day => day.DayOrder ?? int.MaxValue)
+                        .ThenBy(day => day.Id)
+                        .Skip(1)
+                        .Select(day => day.Id);
+                })
+                .ToHashSet();
+        }
+
+        /// <summary>True when the card this day renders carries the strength tag, including legacy rows.</summary>
+        private static bool IsStrengthCard(WorkoutDayRecord day,
+            IReadOnlyDictionary<Guid, IReadOnlyList<WorkoutDayExerciseRecord>> exercisesByDayId,
+            IReadOnlyDictionary<int, Exercise> exercisesById)
+        {
+            var exercises = exercisesByDayId.GetValueOrDefault(day.Id, Array.Empty<WorkoutDayExerciseRecord>());
+            return string.Equals(BuildPrimaryTag(day, exercises, exercisesById), StrengthTag,
+                StringComparison.Ordinal);
+        }
+
+        /// <summary>The agenda date of a day, including a legacy row without its own date.</summary>
+        private static DateOnly AgendaDate(WorkoutDayRecord day, DateOnly startMonday)
+        {
+            if (day.Date is { } date) return date;
+            var offset = day.DayOfWeek == (int)DayOfWeek.Sunday
+                ? 6
+                : Math.Clamp(day.DayOfWeek - (int)DayOfWeek.Monday, 0, 6);
+            return startMonday.AddDays(day.WeekIndex * DaysPerWeek + offset);
+        }
+    }
+
+    private async Task<WorkoutOverviewResponse?> TryLoadRollingOverviewAsync(Guid userId,
+        WorkoutPlanRecord? activePlan, WorkoutOverviewRequest request, DateOnly today, string phaseName,
+        CancellationToken cancellationToken)
+    {
+        if (activePlan is null) return null;
+        var latestSnapshot = await dbContext.WorkoutPlanSnapshots.AsNoTracking()
+            .Where(row => row.UserId == userId && row.PlanId == activePlan.Id &&
+                row.DecisionJson != null && row.DecisionJson != "")
+            .OrderByDescending(row => row.CreatedAtUtc).ThenByDescending(row => row.Version).ThenByDescending(row => row.Id)
+            .FirstOrDefaultAsync(cancellationToken).ConfigureAwait(false);
+        if (latestSnapshot?.DecisionJson is null) return null;
+        RollingPlanDecision? decision;
+        try { decision = JsonSerializer.Deserialize<RollingPlanDecision>(latestSnapshot.DecisionJson, WebJson); }
+        catch (JsonException) { return null; }
+        if (decision is null) return null;
+        var days = await dbContext.WorkoutDays.AsNoTracking()
+            .Where(day => day.UserId == userId && day.WorkoutPlanId == activePlan.Id && !day.IsRemovedBySafety &&
+                !day.IsRemovedByReadiness && !day.IsRemovedByUserAdjustment && day.Date != null)
+            .OrderBy(day => day.Date).ThenBy(day => day.DayOrder).ThenBy(day => day.Id)
+            .ToListAsync(cancellationToken).ConfigureAwait(false);
+        var dayIds = days.Select(day => day.Id).ToArray();
+        var completedIds = dayIds.Length == 0 ? new HashSet<Guid>() : (await dbContext.WorkoutSessionLogs.AsNoTracking()
+            .Where(session => session.UserId == userId && !session.IsDeleted && session.CompletedAt != null &&
+                session.PlannedWorkoutDayId != null && dayIds.Contains(session.PlannedWorkoutDayId.Value))
+            .Select(session => session.PlannedWorkoutDayId!.Value)
+            .ToListAsync(cancellationToken).ConfigureAwait(false)).ToHashSet();
+        var inProgressDayId = await dbContext.WorkoutSessionLogs.AsNoTracking()
+            .Where(session => session.UserId == userId && !session.IsDeleted && session.CompletedAt == null &&
+                session.PlannedWorkoutDayId != null)
+            .OrderByDescending(session => session.StartedAt)
+            .Select(session => session.PlannedWorkoutDayId).FirstOrDefaultAsync(cancellationToken).ConfigureAwait(false);
+        var safeStart = WorkoutScheduleMathRule.ClampSafeDate(request.StartDate.ToDateTime(TimeOnly.MinValue));
+        var startMonday = DateOnly.FromDateTime(WorkoutScheduleMathRule.GetSafeWeekStart(safeStart));
+        var endDate = startMonday.AddDays(OverviewScheduleWeeks * DaysPerWeek - 1);
+        var occurrences = decision.Occurrences.Where(item => item.OccurrenceId is not null)
+            .ToDictionary(item => item.OccurrenceId!.Value);
+        var visibleDays = days.Where(day => day.Date is { } date && date >= startMonday && date <= endDate &&
+            occurrences.ContainsKey(day.Id)).ToArray();
+        var names = await SessionDisplayNames.LoadAsync(dbContext, userId,
+            visibleDays.Select(day => day.Id).ToArray(), cancellationToken).ConfigureAwait(false);
+        foreach (var day in visibleDays) day.Name = SessionDisplayNames.Resolve(day.Name, day.Id, names);
+        var trainable = await LoadTrainableRowsAsync(userId, visibleDays, cancellationToken).ConfigureAwait(false);
+        // A strength day whose every exercise loads an injured area reads as the light day that opening it shows.
+        static bool IsLight(WorkoutDayRecord day) => day.WorkoutType is nameof(WorkoutType.Cardio) or nameof(WorkoutType.Recovery);
+        var workouts = visibleDays.Select(day =>
+        {
+            var exerciseCount = trainable.Count(row => row.WorkoutDayId == day.Id);
+            var isRest = occurrences[day.Id].IsRest || string.Equals(day.WorkoutType, RestWorkoutType,
+                StringComparison.OrdinalIgnoreCase);
+            return new WorkoutListEntry(ToStableWorkoutIntId(day.Id),
+                isRest ? "Recovery" : IsLight(day) ? day.WorkoutType : StrengthTag,
+                day.Date!.Value.ToString("ddd"),
+                isRest ? "Recovery day" : string.IsNullOrWhiteSpace(day.Name) ? "Strength" : day.Name,
+                isRest ? "0 min" : $"{(day.PlannedMainDurationMinutes ?? 30m).ToString(PlannedDurationMinuteFormat, CultureInfo.CurrentCulture)} min",
+                isRest ? "Rest day" : exerciseCount > 0 ? WorkoutCountText.Of(exerciseCount, "exercise") : "Saved session",
+                isRest,
+                completedIds.Contains(day.Id),
+                isRest ? 0 : exerciseCount,
+                0)
+            {
+                IsOptional = day.IsOptional,
+                IsInProgress = inProgressDayId == day.Id,
+                DayOrder = day.DayOrder
+            };
+        }).ToArray();
+        var schedule = visibleDays.Select(day =>
+        {
+            var isRest = occurrences[day.Id].IsRest || string.Equals(day.WorkoutType, RestWorkoutType,
+                StringComparison.OrdinalIgnoreCase);
+            return new WorkoutScheduleEntry(day.Date!.Value, day.WeekIndex, day.Date.Value.ToString("ddd"),
+                isRest ? "Recovery" : IsLight(day) ? day.WorkoutType : StrengthTag,
+                isRest ? "Recovery day" : string.IsNullOrWhiteSpace(day.Name) ? "Strength" : day.Name,
+                ToStableWorkoutIntId(day.Id), day.Date == today, completedIds.Contains(day.Id), isRest)
+            {
+                IsOptional = day.IsOptional
+            };
+        }).ToArray();
+        var inProgress = workouts.FirstOrDefault(item => item.IsInProgress);
+        var previews = await LoadRollingPreviewsAsync(trainable, cancellationToken).ConfigureAwait(false);
+        return new WorkoutOverviewResponse(activePlan.Name, phaseName, workouts, schedule, previews)
+        {
+            InProgressWorkout = inProgress
+        };
+    }
+
+    /// <summary>The planned rows of these days without the exercises an injury leaves out today.</summary>
+    private async Task<List<WorkoutDayExerciseRecord>> LoadTrainableRowsAsync(Guid userId,
+        IReadOnlyCollection<WorkoutDayRecord> days, CancellationToken cancellationToken)
+    {
+        var dayIds = days.Select(day => day.Id).ToArray();
+        if (dayIds.Length == 0) return [];
+        var rows = await dbContext.WorkoutDayExercises.AsNoTracking()
+            .Where(row => row.UserId == userId && dayIds.Contains(row.WorkoutDayId) && !row.IsRemovedByReadiness)
+            .OrderBy(row => row.Id)
+            .ToListAsync(cancellationToken).ConfigureAwait(false);
+        var injured = await InjuredExercises.LoadAsync(dbContext, userId, timeProvider, cancellationToken).ConfigureAwait(false);
+        var trainable = await injured.TrainableAsync(days, rows, cancellationToken).ConfigureAwait(false);
+        foreach (var day in days.Where(day => day.WorkoutType == nameof(WorkoutType.Strength) &&
+                     rows.Any(row => row.WorkoutDayId == day.Id) && trainable.All(row => row.WorkoutDayId != day.Id)))
+            injured.ToLightDay(day);
+        return trainable;
+    }
+
+    /// <summary>What each planned session holds, so two sessions with one name can be told apart, on hold or not.
+    /// The names are only shown: a start is still decided by the safety rules.</summary>
+    private async Task<WorkoutDayExercisePreview[]> LoadRollingPreviewsAsync(
+        List<WorkoutDayExerciseRecord> rows, CancellationToken cancellationToken)
+    {
+        Dictionary<int, Exercise> catalog;
+        try { catalog = await LoadSessionCatalogAsync(rows, cancellationToken).ConfigureAwait(false); }
+        // An unmapped exercise costs the names, never the week.
+        catch (InvalidOperationException) { return []; }
+        return rows.GroupBy(row => row.WorkoutDayId).Select(group =>
+        {
+            var exercises = group.Select(row => catalog.GetValueOrDefault(row.ExerciseId))
+                .OfType<Exercise>().Where(exercise => !string.IsNullOrWhiteSpace(exercise.Name)).ToArray();
+            return new WorkoutDayExercisePreview(ToStableWorkoutIntId(group.Key),
+                exercises.Select(exercise => exercise.Name).ToArray(), [],
+                exercises.Select(exercise => exercise.Id).ToArray());
+        }).ToArray();
+    }
+
+    internal static bool InspectionIdentifiesDay(string json, Guid dayId, int stableDayId)
+    {
+        try
+        {
+            var decision = JsonSerializer.Deserialize<RollingPlanDecision>(json, WebJson);
+            var matches = decision?.Occurrences?.Where(row => row?.OccurrenceId is { } id &&
+                ToStableWorkoutIntId(id) == stableDayId).Take(2).ToArray();
+            return matches is { Length: 1 } && matches[0].OccurrenceId == dayId;
+        }
+        catch (JsonException) { return false; }
+    }
+
+    private async Task<WorkoutSessionDetailDto?> TryLoadRollingDetailAsync(Guid userId, WorkoutDayRecord day,
+        int stableDayId, CancellationToken cancellationToken)
+    {
+        var latestSnapshot = await dbContext.WorkoutPlanSnapshots.AsNoTracking()
+            .Where(row => row.UserId == userId && row.PlanId == day.WorkoutPlanId &&
+                row.DecisionJson != null && row.DecisionJson != "")
+            .OrderByDescending(row => row.CreatedAtUtc).ThenByDescending(row => row.Version).ThenByDescending(row => row.Id)
+            .FirstOrDefaultAsync(cancellationToken).ConfigureAwait(false);
+        if (latestSnapshot?.DecisionJson is null) return null;
+        RollingPlanDecision? decision;
+        try { decision = JsonSerializer.Deserialize<RollingPlanDecision>(latestSnapshot.DecisionJson, WebJson); }
+        catch (JsonException) { return null; }
+        var occurrence = decision?.Occurrences.FirstOrDefault(item => item.OccurrenceId == day.Id);
+        if (occurrence is null) return null;
+        // Rows with real prescriptions use the legacy detail path so exercises, sets and history stay intact.
+        if (await dbContext.WorkoutDayExercises.AsNoTracking().AnyAsync(row => row.UserId == userId &&
+                row.WorkoutDayId == day.Id && !row.IsRemovedByReadiness, cancellationToken).ConfigureAwait(false))
+            return null;
+        var isRest = occurrence.IsRest || string.Equals(day.WorkoutType, nameof(WorkoutType.Rest),
+            StringComparison.OrdinalIgnoreCase);
+        IReadOnlyList<WorkoutActivityDetailDto> light = [];
+        if (!isRest && string.Equals(day.WorkoutType, nameof(WorkoutType.Strength), StringComparison.OrdinalIgnoreCase))
+        {
+            // Saved while every exercise loaded an injured area: the day carries light activity instead.
+            (await InjuredExercises.LoadAsync(dbContext, userId, timeProvider, cancellationToken).ConfigureAwait(false)).ToLightDay(day);
+            light = BuildActivityDetails(day, SessionNameRule.Display(day.Name, []), [], new Dictionary<int, Exercise>(), []);
+        }
+        return new WorkoutSessionDetailDto(stableDayId,
+            isRest ? "Recovery day" : string.IsNullOrWhiteSpace(day.Name) ? "Strength" : SessionNameRule.Display(day.Name, []),
+            isRest ? "A full day away from training." : "Saved session",
+            isRest ? "Log the rest if you actually took it." : "Prescribed from the saved rolling snapshot.",
+            isRest, [], light)
+        {
+            IsOptional = day.IsOptional
+        };
     }
 
     /// <summary>Reschedules a workout day.</summary>
@@ -348,7 +606,8 @@ public sealed class PostgresWorkoutPlanAndSessionStore(PostgresDbContext dbConte
     public async Task<WorkoutSessionDetailDto> GetDetailAsync(
         Guid userId,
         int workoutDayId,
-        CancellationToken cancellationToken = default) =>
+        CancellationToken cancellationToken = default,
+        (Guid Plan, Guid Revision)? inspection = null) =>
         await dbContext.Database.CreateExecutionStrategy().ExecuteAsync(async () =>
         {
             if (workoutDayId <= 0)
@@ -357,19 +616,44 @@ public sealed class PostgresWorkoutPlanAndSessionStore(PostgresDbContext dbConte
             dbContext.ChangeTracker.Clear();
             await using var transaction = await dbContext.Database.BeginTransactionAsync(cancellationToken)
                 .ConfigureAwait(false);
+            if (inspection.HasValue)
+                await dbContext.Database.ExecuteSqlRawAsync("SET TRANSACTION READ ONLY", cancellationToken).ConfigureAwait(false);
             await PostgresTenantContext.SetForCurrentTransactionAsync(dbContext, userId, cancellationToken)
                 .ConfigureAwait(false);
             await WorkoutSessionAccountLock.AcquireAsync(dbContext, userId, cancellationToken).ConfigureAwait(false);
 
             var planningState = await dbContext.WorkoutAccountPlanningStates.AsNoTracking()
                 .SingleOrDefaultAsync(row => row.UserId == userId, cancellationToken).ConfigureAwait(false);
-            var today = PlanningSafetyInputs.AccountToday(planningState?.TimeZoneId)
-                ?? DateOnly.FromDateTime(DateTime.UtcNow);
+            var nowUtc = timeProvider.GetUtcNow();
+            var today = PlanningSafetyInputs.AccountToday(planningState?.TimeZoneId, nowUtc)
+                ?? DateOnly.FromDateTime(nowUtc.UtcDateTime);
             var phase = await ResolveCyclePhaseAsync(userId, today, cancellationToken).ConfigureAwait(false);
             var day = await ResolveWorkoutDayAsync(userId, workoutDayId, cancellationToken).ConfigureAwait(false)
                 ?? throw new KeyNotFoundException("Workout session was not found.");
 
             var stableDayId = ToStableWorkoutIntId(day.Id);
+            if (inspection is { } expected)
+            {
+                if (day.WorkoutPlanId != expected.Plan || stableDayId != workoutDayId ||
+                    !await dbContext.WorkoutPlans.AsNoTracking().AnyAsync(plan => plan.Id == expected.Plan &&
+                        plan.UserId == userId && plan.IsActive, cancellationToken).ConfigureAwait(false))
+                    throw new KeyNotFoundException("This rolling workout is no longer available.");
+
+                var snapshot = await dbContext.WorkoutPlanSnapshots.AsNoTracking()
+                    .Where(row => row.UserId == userId && row.PlanId == expected.Plan)
+                    .OrderByDescending(row => row.CreatedAtUtc).ThenByDescending(row => row.Version).ThenByDescending(row => row.Id)
+                    .Select(row => new { row.RevisionId, row.DecisionJson }).FirstOrDefaultAsync(cancellationToken).ConfigureAwait(false);
+                if (snapshot?.RevisionId != expected.Revision ||
+                    !InspectionIdentifiesDay(snapshot.DecisionJson, day.Id, workoutDayId))
+                    throw new KeyNotFoundException("This rolling workout is no longer available.");
+            }
+            var rollingDetail = await TryLoadRollingDetailAsync(userId, day, stableDayId, cancellationToken)
+                .ConfigureAwait(false);
+            if (rollingDetail is not null)
+            {
+                await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
+                return rollingDetail;
+            }
             if (string.Equals(day.WorkoutType, nameof(WorkoutType.Rest), StringComparison.OrdinalIgnoreCase))
             {
                 await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
@@ -398,11 +682,11 @@ public sealed class PostgresWorkoutPlanAndSessionStore(PostgresDbContext dbConte
             var generationV2 = prescription?.GenerationV2;
             if (generationV2 is null)
             {
-                var acceptedGenerationV2 = await AcceptedGenerationPlanV2.LoadSessionAsync(
+                var loadedGenerationV2 = await AcceptedGenerationPlanV2.LoadSessionAsync(
                     dbContext, userId, day, cancellationToken).ConfigureAwait(false);
-                if (recordedSession is not null && acceptedGenerationV2 is not null)
+                if (recordedSession is not null && loadedGenerationV2 is not null)
                     throw new InvalidOperationException("The active V2 workout prescription is unavailable.");
-                generationV2 = acceptedGenerationV2;
+                generationV2 = loadedGenerationV2;
             }
             if (prescription is not null)
             {
@@ -423,9 +707,10 @@ public sealed class PostgresWorkoutPlanAndSessionStore(PostgresDbContext dbConte
                 orderedExercises.Any(item => !generationExercises.ContainsKey(item.ExerciseId))))
                 throw new InvalidOperationException("The accepted V2 exercise prescription does not match this workout.");
 
-            if (recordedSession is null)
+            var storedExercises = orderedExercises;
+            if (recordedSession is null && inspection is null)
             {
-                if (await PostgresCycleReadinessReconciler.ReconcileAsync(dbContext, userId, DateTimeOffset.UtcNow, cancellationToken).ConfigureAwait(false))
+                if (await PostgresCycleReadinessReconciler.ReconcileAsync(dbContext, userId, timeProvider.GetUtcNow(), cancellationToken).ConfigureAwait(false))
                 {
                     var overlay = await dbContext.WorkoutCycleReadinessOccurrences.AsNoTracking()
                         .SingleOrDefaultAsync(row => row.UserId == userId && row.WorkoutDayId == day.Id && row.LocalDate == day.Date,
@@ -434,14 +719,47 @@ public sealed class PostgresWorkoutPlanAndSessionStore(PostgresDbContext dbConte
                     var baseline = new PlannedPrescriptionSnapshot(day.Id, day.Name, day.WorkoutType, day.ActivityTypeId,
                         day.PlannedMainDurationMinutes, orderedExercises.Select(PlannedExerciseSnapshot.FromRecord).ToArray())
                     { ActivityPrescriptionJson = day.PlannedActivityPrescriptionJson };
-                    if (PostgresCycleReadinessReconciler.MatchesBaseline(baseline, saved))
+                    if (PostgresCycleReadinessReconciler.MatchesBaseline(baseline, saved) &&
+                        // A hold stored by an earlier rule no longer stops the day.
+                        saved!.DoseAdjustmentReasonCode != CycleReadinessPrescriptionRule.SafetyReviewRequired)
                     {
                         prescription = saved;
-                        orderedExercises = saved!.Exercises.Select(exercise => exercise.ToRecord(userId, day.Id)).ToList();
+                        var templates = storedExercises.ToDictionary(row => row.Id);
+                        orderedExercises = saved!.Exercises.Select(exercise =>
+                        {
+                            // The template says which catalog the exercise id belongs to; the overlay does not keep it.
+                            var row = exercise.ToRecord(userId, day.Id);
+                            row.PlanningTemplateId = templates[row.Id].PlanningTemplateId;
+                            row.PlanningTemplateVersion = templates[row.Id].PlanningTemplateVersion;
+                            row.PlanningSessionIndex = templates[row.Id].PlanningSessionIndex;
+                            return row;
+                        }).ToList();
                     }
                 }
             }
 
+            if (recordedSession is null)
+            {
+                // The same answer the start gives: an exercise that loads an injured area is swapped or left out today.
+                var injured = await InjuredExercises.LoadAsync(dbContext, userId, timeProvider, cancellationToken).ConfigureAwait(false);
+                await injured.ApplyActivityAsync(day, cancellationToken).ConfigureAwait(false);
+                if (injured.Any)
+                {
+                    var trainable = await injured.TrainableAsync(day, orderedExercises, cancellationToken, storedExercises).ConfigureAwait(false);
+                    if (trainable.Count == 0 && orderedExercises.Count > 0 && day.WorkoutType == nameof(WorkoutType.Strength))
+                    {
+                        injured.ToLightDay(day);
+                        generationV2 = null;
+                    }
+                    else generationV2 = InjuredExercises.Only(generationV2, trainable.Select(item => item.ExerciseId));
+                    orderedExercises = trainable;
+                }
+            }
+
+            // A frozen session keeps its rows in recipe order; show them as they were offered before the start.
+            orderedExercises = [.. orderedExercises.OrderBy(item => item.Id)];
+
+            var acceptedGenerationV2 = generationV2;
             generationV2 = AcceptedGenerationPlanV2.ApplyOccurrenceDose(generationV2,
                 orderedExercises.Select(PlannedExerciseSnapshot.FromRecord).ToArray());
             generationExercises = generationV2?.Exercises.ToDictionary(item => item.ExerciseId)
@@ -465,6 +783,7 @@ public sealed class PostgresWorkoutPlanAndSessionStore(PostgresDbContext dbConte
                     .Select(d => new { d.Id, d.SourceExerciseId, d.Required })
                     .ToListAsync(cancellationToken)
                     .ConfigureAwait(false);
+            var equipmentByExercise = new Dictionary<int, string>();
             var bodyweightExerciseIds = new HashSet<int>();
             var bandResistanceExerciseIds = new HashSet<int>();
             foreach (var exerciseId in exerciseIds)
@@ -475,6 +794,7 @@ public sealed class PostgresWorkoutPlanAndSessionStore(PostgresDbContext dbConte
                 if (def is null)
                     continue;
 
+                equipmentByExercise[exerciseId] = def.Required.ToString();
                 if ((def.Required & ~EquipmentSet.Sliders) == EquipmentSet.None)
                     bodyweightExerciseIds.Add(exerciseId);
 
@@ -536,6 +856,17 @@ public sealed class PostgresWorkoutPlanAndSessionStore(PostgresDbContext dbConte
                 dbContext, userId, exerciseIds, recordedSession?.Id, cancellationToken,
                 generationV2?.Exercises.Where(item => item.IsUnilateral).Select(item => item.ExerciseId).ToHashSet())
                 .ConfigureAwait(false);
+            var responseHistory = await PostgresSnapshotProgressionHistory.LoadResponseAsync(
+                dbContext, userId, exerciseIds, recordedSession?.Id, cancellationToken)
+                .ConfigureAwait(false);
+            var responseSessionDecision = BuildResponseSessionDecision(
+                acceptedGenerationV2, orderedExercises, responseHistory, bodyweightExerciseIds,
+                bandResistanceExerciseIds, prescription, day.Date ?? today,
+                string.Equals(userProfile?.TrainingExperienceLevel, nameof(TrainingExperienceLevel.Beginner),
+                    StringComparison.OrdinalIgnoreCase), recordedSession is not null);
+            var responseByExerciseId = responseSessionDecision?.Decision.Exercises
+                .GroupBy(item => item.ExerciseId).ToDictionary(group => group.Key, group => group.First())
+                ?? new Dictionary<int, TrainingResponseDecision>();
 
             var publicExerciseIds = exercisesById.Values.Select(exercise => exercise.Id).Distinct().ToArray();
             var notesByExerciseId = publicExerciseIds.Length == 0
@@ -561,15 +892,40 @@ public sealed class PostgresWorkoutPlanAndSessionStore(PostgresDbContext dbConte
                     generationExercise = generationExercise with { SupersetGroupId = null };
                 var actualSets = currentObservedSets.Where(set => set.ExerciseId == dayEx.ExerciseId.ToString(CultureInfo.InvariantCulture))
                     .ToArray();
+                var responseDecision = responseByExerciseId.GetValueOrDefault(dayEx.ExerciseId);
+                var policyOverlayBefore = prescription is { DoseAdjustmentPolicyVersion: TrainingResponsePolicy.PolicyVersion }
+                    ? prescription.Exercises?.FirstOrDefault(exercise => exercise.ExerciseId == dayEx.ExerciseId)
+                        ?.ResponseBeforeWorkingSets
+                    : null;
+                var responseBefore = responseSessionDecision is null
+                    ? (int?)null
+                    : policyOverlayBefore ?? responseSessionDecision.PrescribedByExerciseId.GetValueOrDefault(dayEx.ExerciseId,
+                        generationExercise?.WorkingSets ?? dayEx.Sets);
+                var responseExplanation = responseDecision is null ? null : responseSessionDecision?.OverrideExplanationCode;
                 return BuildExerciseDetailDto(dayEx, day.WorkoutType, catalogEx, prevLog, currLog, movementNote,
                     progressionTier, observedWeeks, bodyweightExerciseIds.Contains(dayEx.ExerciseId),
-                    generationExercise, actualSets, bandResistanceExerciseIds.Contains(dayEx.ExerciseId));
+                    generationExercise, actualSets, bandResistanceExerciseIds.Contains(dayEx.ExerciseId),
+                    responseDecision, responseBefore, responseDecision?.WorkingSets, responseExplanation,
+                    responseDecision?.TargetRir, responseDecision?.MaxRir) with
+                {
+                    // The client keys pictures and cues by the public id. A definition row sends its proven
+                    // public mirror, or 0 (plain figure) when there is none, never the definition id.
+                    ExerciseId = UsesDefinitionId(dayEx) ? catalogEx?.Id ?? 0 : dayEx.ExerciseId,
+                    InspectionMuscle = catalogEx?.PrimaryMuscle.ToString(),
+                    InspectionEquipment = equipmentByExercise.GetValueOrDefault(dayEx.ExerciseId),
+                    InspectionHasComparableProgression = responseDecision is
+                        { Action: TrainingResponseAction.IncreaseLoad or TrainingResponseAction.DecreaseLoad } &&
+                        observedWeeks is { Count: > 0 }
+                };
             }).ToArray();
 
-            var activities = BuildActivityDetails(day, orderedExercises, exercisesById, exerciseDtos);
+            var sessionName = SessionNameRule.Display(day.Name, orderedExercises
+                .Where(row => exercisesById.ContainsKey(row.ExerciseId))
+                .Select(row => exercisesById[row.ExerciseId].PrimaryMuscle));
+            var activities = BuildActivityDetails(day, sessionName, orderedExercises, exercisesById, exerciseDtos);
             return new WorkoutSessionDetailDto(
                 stableDayId,
-                day.Name,
+                sessionName,
                 BuildWorkoutDaySubtitle(day, orderedExercises, exercisesById),
                 BuildWorkoutDaySummary(day, orderedExercises),
                 false,
@@ -577,7 +933,10 @@ public sealed class PostgresWorkoutPlanAndSessionStore(PostgresDbContext dbConte
                 activities)
             {
                 GeneralWarmupMinutes = generationV2?.GeneralWarmupMinutes,
-                EstimatedTotalMinutes = generationV2?.EstimatedTotalMinutes,
+                EstimatedTotalMinutes = generationV2?.EstimatedTotalMinutes ??
+                    (day.PlannedMainDurationMinutes is > 0m and var planned
+                        ? (int)Math.Round(planned, MidpointRounding.AwayFromZero)
+                        : null),
                 AttachedFinisher = generationV2?.AttachedFinisher,
                 IsOptional = day.IsOptional,
                 IsEasierAlternative = day.IsEasierAlternative,
@@ -587,11 +946,21 @@ public sealed class PostgresWorkoutPlanAndSessionStore(PostgresDbContext dbConte
                     CycleReadinessPrescriptionRule.ProvisionalPhaseAdjustment => WorkoutDoseAdjustmentReason.ProvisionalPhaseFeeling,
                     CycleReadinessPrescriptionRule.RepeatedPhaseAdjustment => WorkoutDoseAdjustmentReason.RepeatedPhasePattern,
                     CycleReadinessPrescriptionRule.SafetyReviewRequired => WorkoutDoseAdjustmentReason.SafetyReview,
+                    TrainingResponsePolicy.ReturnReduceExplanationCode => WorkoutDoseAdjustmentReason.ReturnAfterAbsence,
+                    TrainingResponsePolicy.RecoveryReduceExplanationCode or TrainingResponsePolicy.SystemicRecoveryExplanationCode =>
+                        WorkoutDoseAdjustmentReason.RecoveryReduction,
                     _ => null
                 },
                 DoseAdjustmentConfidence = Enum.TryParse<WorkoutDoseAdjustmentConfidence>(prescription?.DoseAdjustmentConfidence, out var confidence)
                     && Enum.IsDefined(confidence) ? confidence : null,
-                DoseAdjustmentPolicyVersion = prescription?.DoseAdjustmentPolicyVersion
+                DoseAdjustmentPolicyVersion = prescription?.DoseAdjustmentPolicyVersion,
+                DoseAdjustmentExplanationCode = prescription?.DoseAdjustmentExplanationCode ??
+                    (responseSessionDecision is { AppliedSetChange: true }
+                        ? responseSessionDecision.Decision.SetPlan.ExplanationCode : null),
+                DoseAdjustmentBeforeWorkingSets = prescription?.DoseAdjustmentBeforeWorkingSets ??
+                    (responseSessionDecision is { AppliedSetChange: true } ? responseSessionDecision.Decision.SetPlan.BeforeWorkingSets : null),
+                DoseAdjustmentAfterWorkingSets = prescription?.DoseAdjustmentAfterWorkingSets ??
+                    (responseSessionDecision is { AppliedSetChange: true } ? responseSessionDecision.Decision.SetPlan.AfterWorkingSets : null)
             };
         }).ConfigureAwait(false);
 
@@ -739,7 +1108,7 @@ public sealed class PostgresWorkoutPlanAndSessionStore(PostgresDbContext dbConte
             if (day is null) throw new KeyNotFoundException("Workout session was not found.");
             if (day.IsRemovedBySafety) throw new WorkoutActivityNoLongerSafeException();
 
-            var nowUtc = DateTime.UtcNow;
+            var nowUtc = timeProvider.GetUtcNow().UtcDateTime;
             if (string.Equals(day.WorkoutType, nameof(WorkoutType.Rest), StringComparison.OrdinalIgnoreCase))
             {
                 var existingRestLog = await dbContext.WorkoutLogs
@@ -778,7 +1147,12 @@ public sealed class PostgresWorkoutPlanAndSessionStore(PostgresDbContext dbConte
                     .ToListAsync(cancellationToken).ConfigureAwait(false);
 
             var byStableId = dayExercises.ToDictionary(e => ToStableWorkoutIntId(e.Id));
-            var byExerciseId = dayExercises.GroupBy(e => e.ExerciseId).ToDictionary(g => g.Key, g => g.First());
+            // The app knows an exercise by its public id, and a V2 row stores its definition id.
+            var logIdentity = await ExerciseIdentityLoader.LoadAsync(dbContext, cancellationToken).ConfigureAwait(false);
+            var byExerciseId = dayExercises
+                .Select(e => (Row: e, PublicId: UsesDefinitionId(e) ? logIdentity.PublicIdForDefinition(e.ExerciseId) : e.ExerciseId))
+                .Where(item => item.PublicId is not null)
+                .GroupBy(item => item.PublicId!.Value).ToDictionary(g => g.Key, g => g.First().Row);
 
             var validInputs = new List<(WorkoutDayExerciseRecord DayExercise, WorkoutExerciseLogDto Input)>();
             foreach (var input in request.Exercises ?? [])
@@ -917,11 +1291,82 @@ public sealed class PostgresWorkoutPlanAndSessionStore(PostgresDbContext dbConte
                 catalogExercises,
                 request.PlannedSessionId,
                 observedByDayExerciseId,
+                dayExercises.Where(UsesDefinitionId).Select(exercise => exercise.Id).ToHashSet(),
+                logIdentity,
                 cancellationToken).ConfigureAwait(false);
 
             await dbContext.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
             await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
         }).ConfigureAwait(false);
+
+    /// <summary>Typed reason: the exercise already has a logged set in the open session, so it cannot be swapped.</summary>
+    internal const string SwapAfterLoggedSetCode = "SwapAfterLoggedSet";
+
+    /// <summary>
+    ///     The open session of the day and the typed reason a swap of this exercise is refused in it, or null when it
+    ///     is allowed. An exercise with a logged set keeps its identity in history.
+    /// </summary>
+    private async Task<(WorkoutSessionLogRecord? Session, string? Refusal)> OpenSessionSwapStateAsync(Guid userId,
+        WorkoutDayExerciseRecord dayExercise, int originalDefinitionId, ExerciseIdentityMap identity,
+        CancellationToken cancellationToken)
+    {
+        // An edited workout keeps its own prescription, so a swap would change what she agreed to. It is refused, in
+        // or before a session, and offers nothing.
+        if (await dbContext.Set<OccurrencePrescriptionAdjustmentRecord>().AnyAsync(row => row.UserId == userId &&
+                row.WorkoutDayId == dayExercise.WorkoutDayId && row.Status == "Active", cancellationToken)
+            .ConfigureAwait(false))
+            return (null, WorkoutSwapRefusedException.AfterOccurrenceEditCode);
+        var session = await dbContext.WorkoutSessionLogs
+            .Where(row => row.UserId == userId && row.PlannedWorkoutDayId == dayExercise.WorkoutDayId &&
+                !row.IsDeleted && row.CompletedAt == null)
+            .OrderByDescending(row => row.StartedAt)
+            .FirstOrDefaultAsync(cancellationToken).ConfigureAwait(false);
+        if (session is null) return (null, null);
+        var texts = new List<string> { dayExercise.ExerciseId.ToString(CultureInfo.InvariantCulture) };
+        var publicId = identity.PublicIdForDefinition(originalDefinitionId);
+        if (publicId is { } known) texts.Add(known.ToString(CultureInfo.InvariantCulture));
+        var sets = await dbContext.ExerciseSetLogs.AsNoTracking().Where(row => row.UserId == userId &&
+                row.WorkoutSessionLogId == session.Id && !row.IsDeleted && row.ExerciseId != null &&
+                texts.Contains(row.ExerciseId)).ToListAsync(cancellationToken).ConfigureAwait(false);
+        // One number can name two exercises in a V2 session, so there the recorded name decides.
+        var logged = UsesDefinitionId(dayExercise)
+            ? sets.Any(set => PostgresSnapshotProgressionHistory.RecordsExercise(identity, set, originalDefinitionId, publicId))
+            : sets.Count > 0;
+        return logged ? (session, SwapAfterLoggedSetCode) : (session, null);
+    }
+
+    /// <summary>The day row, its rows and the rolling check, or a null check when the day is not rolling.</summary>
+    private async Task<(RollingDayCheck? Check, List<WorkoutDayExerciseRecord> Rows)> RollingDayAsync(Guid userId,
+        Guid dayId, CancellationToken cancellationToken)
+    {
+        var day = await dbContext.WorkoutDays.AsNoTracking()
+            .SingleOrDefaultAsync(row => row.UserId == userId && row.Id == dayId, cancellationToken).ConfigureAwait(false);
+        var rows = await dbContext.WorkoutDayExercises.AsNoTracking()
+            .Where(row => row.UserId == userId && row.WorkoutDayId == dayId && !row.IsRemovedByReadiness)
+            .ToListAsync(cancellationToken).ConfigureAwait(false);
+        if (day?.WorkoutPlanId is not { } planId || day.Date is not { } date) return (null, rows);
+        var check = await RollingDayCheck.LoadAsync(dbContext, userId, planId, dayId, date, rows, clock, cancellationToken)
+            .ConfigureAwait(false);
+        return (check, rows);
+    }
+
+    /// <summary>
+    ///     The candidates a rolling day keeps, or null when the day is not rolling. Each is checked with its public id in
+    ///     the swapped row, through the same resolve check as the recheck.
+    /// </summary>
+    private async Task<HashSet<int>?> RollingSubstitutesKeptAsync(Guid userId, WorkoutDayExerciseRecord dayExercise,
+        IReadOnlyList<int> candidateIds, ExerciseIdentityMap identity, CancellationToken cancellationToken)
+    {
+        var (check, rows) = await RollingDayAsync(userId, dayExercise.WorkoutDayId, cancellationToken).ConfigureAwait(false);
+        if (check is null) return null;
+        var kept = new HashSet<int>();
+        if (!rows.Any(row => row.Id == dayExercise.Id)) return kept;
+        foreach (var candidateId in candidateIds)
+            if (identity.PublicIdForDefinition(candidateId) is { } publicId &&
+                await check.KeepsWithAsync(rows, dayExercise.Id, publicId, cancellationToken).ConfigureAwait(false))
+                kept.Add(candidateId);
+        return kept;
+    }
 
     /// <summary>The swap candidates for one exercise.</summary>
     public async Task<IReadOnlyList<WorkoutSwapCandidateDto>> GetSwapCandidatesAsync(
@@ -947,25 +1392,27 @@ public sealed class PostgresWorkoutPlanAndSessionStore(PostgresDbContext dbConte
                 return [];
             }
 
-            var catalogExercise = await dbContext.Exercises.AsNoTracking()
-                .SingleOrDefaultAsync(e => e.Id == dayExercise.ExerciseId, cancellationToken)
+            var allDefinitions = await dbContext.WorkoutExerciseDefinitions.AsNoTracking()
+                .Include(d => d.MuscleContributions)
+                .ToListAsync(cancellationToken)
                 .ConfigureAwait(false);
-            var currentPlanningId = ExtractPlanningId(catalogExercise?.Code);
-            if (currentPlanningId is null)
+            var swapIdentity = await ExerciseIdentityLoader.LoadAsync(dbContext, cancellationToken).ConfigureAwait(false);
+
+            // A V2 row holds its definition id. A legacy row holds a public id, resolved by the shared map.
+            var currentDef = UsesDefinitionId(dayExercise)
+                ? allDefinitions.FirstOrDefault(d => d.Id == dayExercise.ExerciseId)
+                : swapIdentity.DefinitionIdForPublic(dayExercise.ExerciseId) is { } linkedId
+                    ? allDefinitions.FirstOrDefault(d => d.Id == linkedId) : null;
+            if (currentDef is null || currentDef.MuscleContributions.Count == 0)
             {
                 await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
                 return [];
             }
 
-            var allDefinitions = await dbContext.WorkoutExerciseDefinitions.AsNoTracking()
-                .Include(d => d.MuscleContributions)
-                .ToListAsync(cancellationToken)
-                .ConfigureAwait(false);
-
-            // The day exercise's catalog code carries the planning id; definition rows keep that
-            // identity in their own column because their ids are assigned by the database.
-            var currentDef = allDefinitions.FirstOrDefault(d => d.SourceExerciseId == currentPlanningId.Value);
-            if (currentDef is null || currentDef.MuscleContributions.Count == 0)
+            // A refused swap in the open session offers no candidates, so the app never shows a swap that cannot happen.
+            var (_, swapRefusal) = await OpenSessionSwapStateAsync(userId, dayExercise, currentDef.Id, swapIdentity,
+                cancellationToken).ConfigureAwait(false);
+            if (swapRefusal is not null)
             {
                 await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
                 return [];
@@ -989,11 +1436,18 @@ public sealed class PostgresWorkoutPlanAndSessionStore(PostgresDbContext dbConte
             var muscleGroups = await dbContext.WorkoutMuscleGroups.AsNoTracking()
                 .ToDictionaryAsync(mg => mg.Id, mg => mg.Name, cancellationToken)
                 .ConfigureAwait(false);
+            var identity = await ExerciseIdentityLoader.LoadAsync(dbContext, cancellationToken).ConfigureAwait(false);
+
+            // A rolling day offers only the substitutes with which the same resolve check still passes.
+            var rollingKept = await RollingSubstitutesKeptAsync(userId, dayExercise, allDefinitions.Where(e =>
+                e.Id != currentDef.Id && e.SourceExerciseId is not null && eligibleIds.Contains(e.Id)).Select(e => e.Id).ToArray(),
+                identity, cancellationToken).ConfigureAwait(false);
 
             await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
 
             return allDefinitions
-                .Where(e => e.Id != currentDef.Id && e.SourceExerciseId is not null && eligibleIds.Contains(e.Id))
+                .Where(e => e.Id != currentDef.Id && e.SourceExerciseId is not null && eligibleIds.Contains(e.Id) &&
+                    (rollingKept is null || rollingKept.Contains(e.Id)))
                 .Select(e =>
                 {
                     var matchScore = ComputeMuscleMatchScore(
@@ -1016,7 +1470,8 @@ public sealed class PostgresWorkoutPlanAndSessionStore(PostgresDbContext dbConte
                         .OrderByDescending(c => c.Fraction)
                         .Take(3)
                         .Select(c => muscleGroups.GetValueOrDefault(c.MuscleGroupId, string.Empty))
-                        .Where(n => !string.IsNullOrWhiteSpace(n)))))
+                        .Where(n => !string.IsNullOrWhiteSpace(n))),
+                    identity.PublicIdForDefinition(x.Exercise.Id)))
                 .ToArray();
         }).ConfigureAwait(false);
 
@@ -1043,10 +1498,7 @@ public sealed class PostgresWorkoutPlanAndSessionStore(PostgresDbContext dbConte
                 .ConfigureAwait(false)
                 ?? throw new KeyNotFoundException("Workout exercise was not found.");
 
-            var currentCatalogExercise = await dbContext.Exercises.AsNoTracking()
-                .SingleOrDefaultAsync(e => e.Id == dayExercise.ExerciseId, cancellationToken)
-                .ConfigureAwait(false);
-            var originalPlanningId = ExtractPlanningId(currentCatalogExercise?.Code);
+            var identity = await ExerciseIdentityLoader.LoadAsync(dbContext, cancellationToken).ConfigureAwait(false);
 
             var newExerciseDef = await dbContext.WorkoutExerciseDefinitions.AsNoTracking()
                 .SingleOrDefaultAsync(e => e.Id == request.NewExerciseId, cancellationToken)
@@ -1055,13 +1507,25 @@ public sealed class PostgresWorkoutPlanAndSessionStore(PostgresDbContext dbConte
 
             // The selected exercise must be one the candidate list could have offered: a reviewed close
             // alternative to the planned exercise that passes the planner's eligibility filters.
-            if (originalPlanningId is null)
-                throw new InvalidOperationException(ExerciseSwapEligibilityRule.OriginalExerciseNotReviewedCode);
             var allDefinitions = await dbContext.WorkoutExerciseDefinitions.AsNoTracking()
                 .ToListAsync(cancellationToken)
                 .ConfigureAwait(false);
-            var originalDef = allDefinitions.FirstOrDefault(d => d.SourceExerciseId == originalPlanningId.Value)
+            // A V2 row holds its definition id. A legacy row holds a public id, resolved by the shared map.
+            var originalDef = (UsesDefinitionId(dayExercise)
+                    ? allDefinitions.FirstOrDefault(d => d.Id == dayExercise.ExerciseId)
+                    : identity.DefinitionIdForPublic(dayExercise.ExerciseId) is { } linkedId
+                        ? allDefinitions.FirstOrDefault(d => d.Id == linkedId) : null)
                 ?? throw new InvalidOperationException(ExerciseSwapEligibilityRule.OriginalExerciseNotReviewedCode);
+            // Choosing the exercise the row already holds is a replay of a completed swap and changes nothing.
+            if (originalDef.Id == newExerciseDef.Id)
+            {
+                await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
+                return;
+            }
+            var (openSession, swapRefusal) = await OpenSessionSwapStateAsync(userId, dayExercise, originalDef.Id, identity,
+                cancellationToken).ConfigureAwait(false);
+            if (swapRefusal is not null)
+                throw new InvalidOperationException(swapRefusal);
             var eligibility = await ExerciseSwapEligibilitySource.EvaluateAsync(dbContext, userId,
                 originalDef.Id, allDefinitions,
                 await LoadWorkoutActivityTypeIdAsync(userId, dayExercise.WorkoutDayId, cancellationToken)
@@ -1081,7 +1545,55 @@ public sealed class PostgresWorkoutPlanAndSessionStore(PostgresDbContext dbConte
                 .ConfigureAwait(false)
                 ?? throw new InvalidOperationException($"Catalog exercise for planning ID {targetPlanningId} was not found.");
 
-            dayExercise.ExerciseId = catalogExercise.Id;
+            var storedId = UsesDefinitionId(dayExercise) ? newExerciseDef.Id : catalogExercise.Id;
+            // A rolling day takes the swap only when the same resolve check still passes with the new exercise in the row.
+            var (rollingCheck, rollingRows) = await RollingDayAsync(userId, dayExercise.WorkoutDayId, cancellationToken)
+                .ConfigureAwait(false);
+            if (rollingCheck is not null && !await rollingCheck.KeepsWithAsync(rollingRows, dayExercise.Id, storedId,
+                    cancellationToken).ConfigureAwait(false))
+                throw new InvalidOperationException(ExerciseSwapEligibilityRule.SubstituteNotEligibleCode);
+            if (openSession is not null &&
+                PlannedPrescriptionSnapshot.Deserialize(openSession.PlannedPrescriptionSnapshotJson) is { Exercises: { } exercises } snapshot)
+            {
+                // The open session runs from its frozen snapshot, so the same row is rewritten there. Load and
+                // response figures belong to the old exercise and are cleared. Row id, sets, reps, rest and slot stay.
+                // The generated exercise of the same slot is rewritten too, matched by slot and the old exercise.
+                var generation = snapshot.GenerationV2;
+                if (generation is not null)
+                {
+                    var matches = generation.Exercises.Count(item => item.SlotId == dayExercise.PlanningSlotId &&
+                        item.ExerciseId == originalDef.Id);
+                    if (matches != 1)
+                        throw new InvalidOperationException("The generated session does not match this exercise.");
+                    generation = generation with
+                    {
+                        Exercises = generation.Exercises.Select(item => item.SlotId == dayExercise.PlanningSlotId &&
+                            item.ExerciseId == originalDef.Id
+                                ? AcceptedGenerationPlanV2.SwapExercise(item, newExerciseDef.Id, newExerciseDef.Name,
+                                    newExerciseDef.UnilateralDoublesTime)
+                                : item).ToArray()
+                    };
+                }
+                openSession.PlannedPrescriptionSnapshotJson = (snapshot with
+                {
+                    GenerationV2 = generation,
+                    Exercises = exercises.Select(item => item.Id == dayExercise.Id
+                        ? (item with
+                        {
+                            ExerciseId = storedId,
+                            PrescribedLoadKg = null,
+                            LoadStatus = "CalibrationRequired",
+                            ResponseBeforeWorkingSets = null,
+                            ResponseAfterWorkingSets = null,
+                            ResponseExplanationCode = null,
+                            ResponseTargetRir = null,
+                            ResponseMaxRir = null,
+                            IsUnilateral = newExerciseDef.UnilateralDoublesTime
+                        })
+                        : item).ToArray()
+                }).Serialize();
+            }
+            dayExercise.ExerciseId = storedId;
 
             if (request.SavePreference)
             {
@@ -1092,7 +1604,7 @@ public sealed class PostgresWorkoutPlanAndSessionStore(PostgresDbContext dbConte
                 if (existingPref is not null)
                 {
                     existingPref.PreferredExerciseId = newExerciseDef.Id;
-                    existingPref.CreatedAt = DateTime.UtcNow;
+                    existingPref.CreatedAt = timeProvider.GetUtcNow().UtcDateTime;
                 }
                 else
                 {
@@ -1102,7 +1614,7 @@ public sealed class PostgresWorkoutPlanAndSessionStore(PostgresDbContext dbConte
                         UserId = userId,
                         OriginalExerciseId = originalDef.Id,
                         PreferredExerciseId = newExerciseDef.Id,
-                        CreatedAt = DateTime.UtcNow
+                        CreatedAt = timeProvider.GetUtcNow().UtcDateTime
                     });
                 }
             }
@@ -1173,7 +1685,7 @@ public sealed class PostgresWorkoutPlanAndSessionStore(PostgresDbContext dbConte
                 .ConfigureAwait(false);
 
             var trimmed = request.Notes?.Trim() ?? string.Empty;
-            var nowUtc = DateTime.UtcNow;
+            var nowUtc = timeProvider.GetUtcNow().UtcDateTime;
             if (string.IsNullOrWhiteSpace(trimmed))
             {
                 if (existing is not null)
@@ -1301,6 +1813,8 @@ public sealed class PostgresWorkoutPlanAndSessionStore(PostgresDbContext dbConte
         IReadOnlyDictionary<int, Exercise> catalogExercises,
         Guid? plannedSessionId,
         IReadOnlyDictionary<Guid, IReadOnlyList<ObservedSetRecord>> observedByDayExerciseId,
+        IReadOnlySet<Guid> definitionRowIds,
+        ExerciseIdentityMap identity,
         CancellationToken cancellationToken)
     {
         var dayStartUtc = date.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
@@ -1348,13 +1862,15 @@ public sealed class PostgresWorkoutPlanAndSessionStore(PostgresDbContext dbConte
             .ToListAsync(cancellationToken)
             .ConfigureAwait(false);
         var updatedLogs = exerciseLogs.Where(log => updatedDayExerciseIds.Contains(log.WorkoutDayExerciseId)).ToArray();
-        var updatedExerciseIds = updatedLogs.Select(log => log.ExerciseId.ToString(CultureInfo.InvariantCulture))
-            .ToHashSet(StringComparer.Ordinal);
-        dbContext.ExerciseSetLogs.RemoveRange(existingSets.Where(set =>
-            set.ExerciseId is { } exerciseId && updatedExerciseIds.Contains(exerciseId)));
+        // The new sets replace those of the same exercise. In a V2 session one number can name two exercises, so there the
+        // recorded name decides and the sets of the other exercise stay.
+        var replaced = existingSets.Where(set => updatedLogs.Any(log => definitionRowIds.Contains(log.WorkoutDayExerciseId)
+            ? PostgresSnapshotProgressionHistory.RecordsExercise(identity, set, log.ExerciseId,
+                identity.PublicIdForDefinition(log.ExerciseId))
+            : set.ExerciseId == log.ExerciseId.ToString(CultureInfo.InvariantCulture))).ToHashSet();
+        dbContext.ExerciseSetLogs.RemoveRange(replaced);
 
-        var totalVolume = existingSets.Where(set => !set.IsWarmup &&
-                (set.ExerciseId is null || !updatedExerciseIds.Contains(set.ExerciseId)))
+        var totalVolume = existingSets.Where(set => !set.IsWarmup && !replaced.Contains(set))
             .Sum(set => set.WeightKg * set.RepsCompleted);
         foreach (var exLog in updatedLogs)
         {
@@ -1691,13 +2207,123 @@ public sealed class PostgresWorkoutPlanAndSessionStore(PostgresDbContext dbConte
         int weekIndex,
         int dayOfWeek)
     {
-        var exactMatches = workoutDays.Where(day =>
-                day.Date == date || (day.WeekIndex == weekIndex && day.DayOfWeek == dayOfWeek))
-            .ToArray();
-        if (exactMatches.Length > 0)
-            return exactMatches;
+        // A dated row belongs only to its own date. Only when the date has no dated row do
+        // legacy rows without a date fall back to their own week and weekday. Falling back
+        // to every day with the same weekday would put later weeks' sessions under this date
+        // and show several sessions on one day.
+        var dated = workoutDays.Where(day => day.Date == date).ToArray();
+        return dated.Length > 0
+            ? dated
+            : workoutDays.Where(day => day.Date is null && day.WeekIndex == weekIndex &&
+                                       day.DayOfWeek == dayOfWeek).ToArray();
+    }
 
-        return workoutDays.Where(day => day.DayOfWeek == dayOfWeek).ToArray();
+    private sealed record ResponseSessionDecisionResult(
+        TrainingResponseSessionDecision Decision,
+        IReadOnlyDictionary<int, int> PrescribedByExerciseId,
+        string? OverrideExplanationCode,
+        bool AppliedSetChange);
+
+    private static ResponseSessionDecisionResult? BuildResponseSessionDecision(
+        GenerationSessionV2? acceptedGeneration,
+        IReadOnlyList<WorkoutDayExerciseRecord> currentExercises,
+        IReadOnlyDictionary<int, IReadOnlyList<TrainingResponseExposure>> responseHistory,
+        IReadOnlySet<int> bodyweightExerciseIds,
+        IReadOnlySet<int> bandResistanceExerciseIds,
+        PlannedPrescriptionSnapshot? overlay,
+        DateOnly targetDate,
+        bool isBeginner,
+        bool isFrozenSnapshot)
+    {
+        if (acceptedGeneration is null || acceptedGeneration.Exercises.Count == 0) return null;
+        var currentById = currentExercises.GroupBy(item => item.ExerciseId)
+            .ToDictionary(group => group.Key, group => group.First());
+        var overlayById = overlay?.Exercises.GroupBy(item => item.ExerciseId)
+            .ToDictionary(group => group.Key, group => group.First()) ?? [];
+        var latestCompleted = responseHistory.Values.SelectMany(list => list)
+            .Where(exposure => exposure.Sets is { Count: > 0 })
+            .Select(exposure => (DateOnly?)exposure.LocalDate).Max();
+        var returning = !isFrozenSnapshot && latestCompleted is { } last &&
+            targetDate.DayNumber - last.DayNumber > WorkoutPolicyV2.DetrainingGapDays;
+        var recoveryAdequate = isFrozenSnapshot || overlay?.DoseAdjustmentReasonCode is not
+            (TrainingResponsePolicy.RecoveryReduceExplanationCode or CycleReadinessPrescriptionRule.DailyReadinessAdjustment);
+        var safetyHold = overlay?.DoseAdjustmentReasonCode == CycleReadinessPrescriptionRule.SafetyReviewRequired;
+        var inputs = new List<TrainingResponseExerciseInput>(acceptedGeneration.Exercises.Count);
+        var prescribed = new Dictionary<int, int>();
+        foreach (var item in acceptedGeneration.Exercises)
+        {
+            currentById.TryGetValue(item.ExerciseId, out var current);
+            overlayById.TryGetValue(item.ExerciseId, out var overlayExercise);
+            // A stored policy has already reduced the day's sets. Start from the sets it saw before, or each read
+            // would apply the same reduction again.
+            var policyBeforeSets = overlay is { DoseAdjustmentPolicyVersion: TrainingResponsePolicy.PolicyVersion }
+                ? overlayExercise?.ResponseBeforeWorkingSets : null;
+            var currentSets = policyBeforeSets is > 0 ? policyBeforeSets.Value
+                : current?.Sets > 0 ? current.Sets : item.WorkingSets;
+            var prescriptionSets = isFrozenSnapshot
+                ? overlayExercise?.ResponseAfterWorkingSets ?? item.WorkingSets
+                : returning || !recoveryAdequate ? item.WorkingSets : currentSets;
+            if (prescriptionSets <= 0) prescriptionSets = item.WorkingSets > 0 ? item.WorkingSets : 1;
+            var baselineSets = isFrozenSnapshot ? prescriptionSets
+                : item.WorkingSets > 0 ? item.WorkingSets : prescriptionSets;
+            prescribed[item.ExerciseId] = prescriptionSets;
+            var bodyweight = bodyweightExerciseIds.Contains(item.ExerciseId) ||
+                string.Equals(item.LoadStatus, nameof(SessionLoadStatusV2.BodyweightZeroAddedLoad), StringComparison.Ordinal);
+            var band = bandResistanceExerciseIds.Contains(item.ExerciseId) || item.EquipmentCodes.Any(code =>
+                code.Contains("Band", StringComparison.OrdinalIgnoreCase));
+            var minReps = item.MinRepetitions > 0 ? item.MinRepetitions : current?.Reps ?? 0;
+            var maxReps = item.MaxRepetitions >= minReps && item.MaxRepetitions > 0
+                ? item.MaxRepetitions : Math.Max(minReps, current?.Reps ?? 0);
+            var rest = item.RestSeconds > 0 ? item.RestSeconds : 90;
+            var optional = current?.IsOptional == true || item.IsOptional;
+            var exposures = responseHistory.GetValueOrDefault(item.ExerciseId) ?? [];
+            inputs.Add(new TrainingResponseExerciseInput(
+                new TrainingResponseExercise(item.ExerciseId, item.Pattern, !item.IsOptional, item.IsUnilateral,
+                    bodyweight, bodyweight || band ? null : 2.5m, item.EquipmentCodes,
+                    item.Pattern.Contains("HipThrust", StringComparison.OrdinalIgnoreCase)),
+                new TrainingResponsePrescription(prescriptionSets, minReps, maxReps, item.TargetRir, rest,
+                    item.OrderIndex, item.SlotId, optional, baselineSets),
+                LatestResponseLoad(exposures), exposures));
+        }
+        if (inputs.Count == 0) return null;
+        var decision = TrainingResponsePolicy.EvaluateSession(new TrainingResponseSessionInput(
+            inputs, returning, recoveryAdequate, HasUnresolvedPainOrSafetyStop: safetyHold, IsBeginner: isBeginner));
+        var plan = decision.SetPlan;
+        var overlayPolicyExplanation = overlay is { DoseAdjustmentPolicyVersion: TrainingResponsePolicy.PolicyVersion }
+            ? overlay.DoseAdjustmentExplanationCode
+            : null;
+        var overrideExplanation = isFrozenSnapshot
+            ? overlay?.DoseAdjustmentExplanationCode
+            : plan.ExplanationCode is TrainingResponsePolicy.ReturnReduceExplanationCode or
+                TrainingResponsePolicy.SystemicRecoveryExplanationCode or TrainingResponsePolicy.RestoreExplanationCode
+                ? plan.ExplanationCode
+                : overlayPolicyExplanation is TrainingResponsePolicy.ReturnReduceExplanationCode or
+                    TrainingResponsePolicy.SystemicRecoveryExplanationCode or
+                    TrainingResponsePolicy.RecoveryReduceExplanationCode or
+                    TrainingResponsePolicy.RestoreExplanationCode ? overlayPolicyExplanation : null;
+        return new ResponseSessionDecisionResult(decision, prescribed, overrideExplanation,
+            !isFrozenSnapshot && plan.AfterWorkingSets != plan.BeforeWorkingSets &&
+            plan.ExplanationCode is TrainingResponsePolicy.ReturnReduceExplanationCode or
+                TrainingResponsePolicy.SystemicRecoveryExplanationCode or
+                TrainingResponsePolicy.RecoveryReduceExplanationCode or
+                TrainingResponsePolicy.RestoreExplanationCode or
+                TrainingResponsePolicy.AddSetExplanationCode);
+    }
+
+    private static decimal? LatestResponseLoad(IReadOnlyList<TrainingResponseExposure> exposures)
+    {
+        foreach (var exposure in exposures)
+        {
+            if (exposure.Sets is null || exposure.Sets.Count == 0 || !exposure.PrescriptionComplete) continue;
+            var load = exposure.Sets.OrderBy(set => set.Number).FirstOrDefault(set => set.LoadKg > 0m)?.LoadKg;
+            if (load is > 0m) return load;
+        }
+        foreach (var exposure in exposures)
+        {
+            var load = exposure.Sets?.OrderBy(set => set.Number).FirstOrDefault(set => set.LoadKg > 0m)?.LoadKg;
+            if (load is > 0m) return load;
+        }
+        return null;
     }
 
     /// <summary>Builds one exercise's detail payload.</summary>
@@ -1713,7 +2339,13 @@ public sealed class PostgresWorkoutPlanAndSessionStore(PostgresDbContext dbConte
         bool isBodyweight = false,
         GenerationExerciseV2? generationExercise = null,
         IReadOnlyList<ExerciseSetLogRecord>? observedSets = null,
-        bool usesBandResistanceOnly = false)
+        bool usesBandResistanceOnly = false,
+        TrainingResponseDecision? responseDecision = null,
+        int? responseBeforeSets = null,
+        int? responseAfterSets = null,
+        string? responseExplanation = null,
+        int? responseTargetRir = null,
+        int? responseMaxRir = null)
     {
         var name = exercise?.Name ?? "Exercise";
         var usesEndurance = UsesEnduranceMetrics(dayExercise, name);
@@ -1744,10 +2376,14 @@ public sealed class PostgresWorkoutPlanAndSessionStore(PostgresDbContext dbConte
                 ? (previousLog is null
                     ? StrengthProgressionAdviceRule.BandStartingTension()
                     : StrengthProgressionAdviceRule.BandProgressReps())
-                : previousLog?.WeightKg is > 0m
-                    ? BuildStrengthProgressionRecommendation(dayExercise, exercise, previousLog, observedWeeks,
-                        progressionTier, isUnilateral, generationExercise?.MaxRepetitions)
-                    : StrengthProgressionAdviceRule.StartingWeight();
+                : responseDecision is not null && generationExercise is not null
+                    ? new StrengthProgressionAdvice(responseExplanation ?? responseDecision.ExplanationCode,
+                        responseDecision.PrescribedLoadKg,
+                        responseDecision.Action == TrainingResponseAction.IncreaseLoad)
+                    : previousLog?.WeightKg is > 0m
+                        ? BuildStrengthProgressionRecommendation(dayExercise, exercise, previousLog, observedWeeks,
+                            progressionTier, isUnilateral, generationExercise?.MaxRepetitions)
+                        : StrengthProgressionAdviceRule.StartingWeight();
         if (!usesEndurance && !usesBandResistanceOnly && string.Equals(generationExercise?.LoadStatus,
                 SessionLoadStatusV2.ConservativeReturnLoad.ToString(), StringComparison.Ordinal) && plannedLoad is { } cap)
         {
@@ -1761,6 +2397,7 @@ public sealed class PostgresWorkoutPlanAndSessionStore(PostgresDbContext dbConte
                     : recommendation.RecommendationCode
             };
         }
+        recommendation = StrengthProgressionAdviceRule.ForAddedWeight(recommendation, isBodyweight && !usesEndurance);
         var progressedLoad = !usesBandResistanceOnly && recommendation.LoadIncreased ? recommendation.PrescribedLoad : null;
 
         var setsCount = currentLog?.CompletedSets ?? (plannedSets > 0 ? plannedSets : 3);
@@ -1827,6 +2464,13 @@ public sealed class PostgresWorkoutPlanAndSessionStore(PostgresDbContext dbConte
             PreviousText = previousText,
             RecommendationText = recommendation.RecommendationCode,
             RecommendationCode = recommendation.RecommendationCode,
+            RecommendationSets = responseDecision is not null
+                ? responseAfterSets ?? responseDecision.WorkingSets : null,
+            RecommendationBeforeSets = responseDecision is not null ? responseBeforeSets : null,
+            RecommendationAfterSets = responseDecision is not null
+                ? responseAfterSets ?? responseDecision.WorkingSets : null,
+            RecommendationTargetRir = responseDecision?.TargetRir ?? responseTargetRir,
+            RecommendationMaxRir = responseDecision?.MaxRir ?? responseMaxRir,
             RecommendationLoadKg = usesBandResistanceOnly ? null : recommendation.PrescribedLoad ?? plannedLoad,
             MovementNotes = movementNotes,
             LoggedSetsText = currentLog is not null ? currentLog.CompletedSets.ToString(CultureInfo.InvariantCulture) :
@@ -1959,6 +2603,7 @@ public sealed class PostgresWorkoutPlanAndSessionStore(PostgresDbContext dbConte
     /// <summary>Builds the activity details of a day.</summary>
     private static IReadOnlyList<WorkoutActivityDetailDto> BuildActivityDetails(
         WorkoutDayRecord day,
+        string sessionName,
         IReadOnlyList<WorkoutDayExerciseRecord> orderedExercises,
         IReadOnlyDictionary<int, Exercise> exercisesById,
         IReadOnlyList<WorkoutExerciseDetailDto> exerciseDtos)
@@ -1972,7 +2617,7 @@ public sealed class PostgresWorkoutPlanAndSessionStore(PostgresDbContext dbConte
         if (exerciseDtos.Count == 0 && !string.Equals(day.WorkoutType, nameof(WorkoutType.Rest), StringComparison.OrdinalIgnoreCase))
         {
             var tag = BuildPrimaryTag(day, orderedExercises, exercisesById);
-            return [new WorkoutActivityDetailDto(1, 1, tag, day.Name, BuildSectionSubtitle(tag),
+            return [new WorkoutActivityDetailDto(1, 1, tag, sessionName, BuildSectionSubtitle(tag),
                 day.PlannedMainDurationMinutes is { } duration ? $"{duration:0.#} min" : string.Empty,
                 string.Empty, [])
             {
@@ -1997,7 +2642,8 @@ public sealed class PostgresWorkoutPlanAndSessionStore(PostgresDbContext dbConte
                 index + 1,
                 tags.Count,
                 tag,
-                BuildSectionTitle(tag),
+                // A lone strength block is the session itself, so a derived session name heads it too.
+                tags.Count == 1 && tag == StrengthTag ? sessionName : BuildSectionTitle(tag),
                 BuildSectionSubtitle(tag),
                 metric,
                 summary,
@@ -2090,7 +2736,7 @@ public sealed class PostgresWorkoutPlanAndSessionStore(PostgresDbContext dbConte
         CardioTag => "Cardio & Conditioning",
         RecoveryTag => "Mobility & Recovery",
         RestTag => "Rest & Recovery",
-        _ => "Strength & Sculpt"
+        _ => "General strength training"
     };
 
     /// <summary>The section subtitle for a tag.</summary>
@@ -2101,11 +2747,13 @@ public sealed class PostgresWorkoutPlanAndSessionStore(PostgresDbContext dbConte
         _ => "Progressive sets and reps."
     };
 
-    /// <summary>The human duration shown for a day, built from the planned minutes.</summary>
-    private static string BuildDurationText(WorkoutDayRecord day, IReadOnlyList<WorkoutDayExerciseRecord> exercises)
+    /// <summary>Today and Train share the planned time. Only Train loads doses for a fallback estimate.</summary>
+    internal static string BuildDurationText(WorkoutDayRecord day, IReadOnlyList<WorkoutDayExerciseRecord>? exercises = null)
     {
         if (day.PlannedMainDurationMinutes is > 0m)
             return $"{day.PlannedMainDurationMinutes.Value.ToString(PlannedDurationMinuteFormat, CultureInfo.CurrentCulture)} min";
+        if (exercises is not { Count: > 0 })
+            return "Flexible";
 
         var seconds = exercises.Sum(e => e.DurationSeconds ?? 0);
         var doses = exercises.Where(e => e.Sets > 0 && e.Reps > 0)
@@ -2117,7 +2765,7 @@ public sealed class PostgresWorkoutPlanAndSessionStore(PostgresDbContext dbConte
             return $"{Math.Max(1, (int)Math.Ceiling(seconds / 60d))} min";
         if (string.Equals(day.WorkoutType, nameof(WorkoutType.Strength), StringComparison.OrdinalIgnoreCase) && doses.Length > 0)
             return $"{WorkoutDurationRule.EstimateStrengthMinutes(doses)} min";
-        return exercises.Count == 0 ? "Flexible" : $"{Math.Max(20, exercises.Count * FallbackMinutesPerExercise)} min";
+        return $"{Math.Max(20, exercises.Count * FallbackMinutesPerExercise)} min";
     }
 
     /// <summary>The details text shown under an exercise.</summary>

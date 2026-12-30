@@ -1,0 +1,196 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<!-- Recipe builder: name and servings, then ingredients found in the catalog and weighed, the live per-serving line,
+     then the one filled action. Optional fields (cooked weight) stay behind one quiet row until they are used. -->
+<ContentView
+    x:Class="MuscleCuties.UI.Controls.Nutrition.FoodLogRecipeBuilderView"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:loc="clr-namespace:MuscleCuties.UI.Services.Localization"
+    xmlns:sharedControls="clr-namespace:MuscleCuties.UI.Controls.Shared"
+    xmlns:uiModels="clr-namespace:MuscleCuties.UI.Models.UI.Nutrition"
+    xmlns:vm="clr-namespace:MuscleCuties.UI.ViewModels.Nutrition"
+    x:DataType="vm:FoodLogViewModel">
+
+    <VerticalStackLayout
+                         IsEnabled="{Binding IsWriting, Converter={StaticResource InvertedBoolConverter}}"
+                         Spacing="{StaticResource UiSpacing14}">
+
+        <!-- 1. Name and servings -->
+        <VerticalStackLayout Spacing="{StaticResource PresentationFieldSpacing}">
+            <Label Text="{loc:LocalizedText Nutrition_Recipe_Name}" Style="{StaticResource FormFieldLabel}" />
+            <Border Style="{StaticResource InputContainer}">
+                <Entry Text="{Binding RecipeName}" Keyboard="Default"
+                       SemanticProperties.Description="{loc:LocalizedText Nutrition_Recipe_Name}" />
+            </Border>
+        </VerticalStackLayout>
+        <VerticalStackLayout Spacing="{StaticResource PresentationFieldSpacing}">
+            <Label Text="{loc:LocalizedText Nutrition_Recipe_Servings}" Style="{StaticResource FormFieldLabel}" />
+            <Border Style="{StaticResource InputContainer}">
+                <Entry Text="{Binding RecipeServingsText}" Keyboard="Numeric"
+                       SemanticProperties.Description="{loc:LocalizedText Nutrition_Recipe_Servings}" />
+            </Border>
+        </VerticalStackLayout>
+
+        <!-- 2. Ingredients: search the catalog, tap a result to add it, then set its weight. -->
+        <VerticalStackLayout Spacing="{StaticResource PresentationFieldSpacing}">
+            <Label Text="{loc:LocalizedText Nutrition_Recipe_IngredientsHeading}" Style="{StaticResource FormFieldLabel}"
+                   SemanticProperties.HeadingLevel="Level2" />
+            <Label Text="{loc:LocalizedText Nutrition_Recipe_TotalNutrientsHint}" Style="{StaticResource MutedLabel}" LineBreakMode="WordWrap" />
+            <Border Style="{StaticResource InputContainer}" Padding="16,0,4,0">
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{StaticResource UiSpaceTight}">
+                    <Path Style="{StaticResource NutritionLineIcon}" WidthRequest="18" HeightRequest="18"
+                          Data="M11 4A7 7 0 1 1 11 18A7 7 0 1 1 11 4M16 16L21 21"
+                          AutomationProperties.IsInAccessibleTree="False" />
+                    <Entry Grid.Column="1" Text="{Binding RecipeIngredientQuery}" Keyboard="Default"
+                           Placeholder="{loc:LocalizedText Nutrition_FoodSearch_Placeholder}"
+                           SemanticProperties.Description="{loc:LocalizedText Nutrition_FoodSearch_Placeholder}"
+                           IsSpellCheckEnabled="False" IsTextPredictionEnabled="False" VerticalOptions="Center" />
+                </Grid>
+            </Border>
+            <VerticalStackLayout BindableLayout.ItemsSource="{Binding RecipeIngredientResults}" IsVisible="{Binding HasRecipeIngredientResults}"
+                                 Spacing="{StaticResource UiSpaceMicro}">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="uiModels:QuickFoodItemUiModel">
+                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="{StaticResource UiSpaceTight}"
+                              MinimumHeightRequest="{StaticResource PresentationMinimumTouchSize}">
+                            <sharedControls:TileArtView Art="{Binding Picture}" WidthRequest="{StaticResource UiDimension48}"
+                                                        HeightRequest="{StaticResource UiDimension48}" VerticalOptions="Center"
+                                                        AutomationProperties.IsInAccessibleTree="False" />
+                            <Label Grid.Column="1" Text="{Binding DisplayName}" Style="{StaticResource BodyStrong}"
+                                   LineBreakMode="WordWrap" VerticalOptions="Center" AutomationProperties.IsInAccessibleTree="False" />
+                            <Label Grid.Column="2" Text="{Binding CaloriesText}" Style="{StaticResource MutedLabel}"
+                                   VerticalOptions="Center" AutomationProperties.IsInAccessibleTree="False" />
+                            <sharedControls:CardTapTarget Grid.ColumnSpan="3"
+                                                          Command="{Binding PickRecipeFoodCommand, Source={RelativeSource AncestorType={x:Type vm:FoodLogViewModel}}, x:DataType=vm:FoodLogViewModel}"
+                                                          CommandParameter="{Binding .}"
+                                                          SemanticProperties.Description="{Binding RowAccessibilityText}" />
+                        </Grid>
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </VerticalStackLayout>
+        </VerticalStackLayout>
+
+        <!-- Added ingredients: a catalog food shows its picture, name, weight and calories; a typed one shows every field. -->
+        <VerticalStackLayout BindableLayout.ItemsSource="{Binding RecipeEditorIngredients}" Spacing="{StaticResource UiSpaceTight}">
+            <BindableLayout.ItemTemplate>
+                <DataTemplate x:DataType="uiModels:RecipeIngredientEditor">
+                    <Border Style="{StaticResource CardPrimary}" Padding="12,10">
+                      <!-- A border shows one child, so both shapes of a row share this grid. -->
+                      <Grid>
+                        <!-- Catalog food: the weight drives the calories; its other nutrients are worked out from the catalog. -->
+                        <Grid ColumnDefinitions="Auto,*,84,Auto" ColumnSpacing="{StaticResource UiSpaceTight}"
+                              IsVisible="{Binding IsCatalogBacked}">
+                            <sharedControls:TileArtView Art="{Binding Picture}" WidthRequest="{StaticResource UiDimension48}"
+                                                        HeightRequest="{StaticResource UiDimension48}" VerticalOptions="Center"
+                                                        AutomationProperties.IsInAccessibleTree="False" />
+                            <VerticalStackLayout Grid.Column="1" Spacing="{StaticResource UiSpaceMicro}" VerticalOptions="Center">
+                                <Label Text="{Binding Name}" Style="{StaticResource BodyStrong}" LineBreakMode="WordWrap" />
+                                <Label Text="{Binding CaloriesSummary}" Style="{StaticResource MutedLabel}" />
+                            </VerticalStackLayout>
+                            <Border Grid.Column="2" Style="{StaticResource InputContainer}" Padding="10,0" VerticalOptions="Center">
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="4">
+                                    <Entry Text="{Binding Grams}" Keyboard="Numeric" HorizontalTextAlignment="End"
+                                           SemanticProperties.Description="{loc:LocalizedText Nutrition_Recipe_ManualWeight}" />
+                                    <Label Grid.Column="1" Text="{loc:LocalizedText Common_Unit_G}" Style="{StaticResource MutedLabel}"
+                                           VerticalOptions="Center" AutomationProperties.IsInAccessibleTree="False" />
+                                </Grid>
+                            </Border>
+                            <Grid Grid.Column="3" WidthRequest="{StaticResource PresentationMinimumTouchSize}"
+                                  HeightRequest="{StaticResource PresentationMinimumTouchSize}" VerticalOptions="Center">
+                                <Path Data="M6 6L18 18M18 6L6 18" Stroke="{DynamicResource AdaptiveMuted}"
+                                      StrokeThickness="{StaticResource UiStrokeWidth1_8}" StrokeLineCap="Round" Aspect="Uniform"
+                                      WidthRequest="14" HeightRequest="14" HorizontalOptions="Center" VerticalOptions="Center"
+                                      AutomationProperties.IsInAccessibleTree="False" />
+                                <sharedControls:CardTapTarget
+                                    Command="{Binding RemoveRecipeIngredientCommand, Source={RelativeSource AncestorType={x:Type vm:FoodLogViewModel}}, x:DataType=vm:FoodLogViewModel}"
+                                    CommandParameter="{Binding .}"
+                                    SemanticProperties.Description="{loc:LocalizedText Nutrition_Recipe_RemoveIngredient}" />
+                            </Grid>
+                        </Grid>
+
+                        <!-- Typed food: name, then weight and calories, then the three macros; both rows stack at large text. -->
+                        <VerticalStackLayout Spacing="{StaticResource UiSpaceTight}" IsVisible="{Binding IsCatalogBacked, Converter={StaticResource InvertedBoolConverter}}">
+                            <Label Text="{loc:LocalizedText Nutrition_Recipe_IngredientName}" Style="{StaticResource FormFieldLabel}" />
+                            <Border Style="{StaticResource InputContainer}">
+                                <Entry Text="{Binding Name}" Keyboard="Default"
+                                       SemanticProperties.Description="{loc:LocalizedText Nutrition_Recipe_IngredientName}" />
+                            </Border>
+                            <sharedControls:AdaptiveRow Columns="2" StackAtXXL="True"
+                                                        ColumnSpacing="{StaticResource UiSpaceTight}" RowSpacing="{StaticResource UiSpaceTight}">
+                                <VerticalStackLayout Spacing="{StaticResource PresentationFieldSpacing}">
+                                    <Label Text="{loc:LocalizedText Nutrition_Recipe_ManualWeight}" Style="{StaticResource FormFieldLabel}" LineBreakMode="WordWrap" />
+                                    <Border Style="{StaticResource InputContainer}">
+                                        <Entry Text="{Binding Grams}" Keyboard="Numeric"
+                                               SemanticProperties.Description="{loc:LocalizedText Nutrition_Recipe_ManualWeight}" />
+                                    </Border>
+                                </VerticalStackLayout>
+                                <VerticalStackLayout Spacing="{StaticResource PresentationFieldSpacing}">
+                                    <Label Text="{loc:LocalizedText Nutrition_Recipe_ManualCalories}" Style="{StaticResource FormFieldLabel}" LineBreakMode="WordWrap" />
+                                    <Border Style="{StaticResource InputContainer}">
+                                        <Entry Text="{Binding Calories}" Keyboard="Numeric"
+                                               SemanticProperties.Description="{loc:LocalizedText Nutrition_Recipe_ManualCalories}" />
+                                    </Border>
+                                </VerticalStackLayout>
+                            </sharedControls:AdaptiveRow>
+                            <sharedControls:AdaptiveRow Columns="3" StackAtXXL="True"
+                                                        ColumnSpacing="{StaticResource UiSpaceTight}" RowSpacing="{StaticResource UiSpaceTight}">
+                                <VerticalStackLayout Spacing="{StaticResource PresentationFieldSpacing}">
+                                    <Label Text="{loc:LocalizedText Nutrition_Recipe_ManualProtein}" Style="{StaticResource FormFieldLabel}" LineBreakMode="WordWrap" />
+                                    <Border Style="{StaticResource InputContainer}">
+                                        <Entry Text="{Binding Protein}" Keyboard="Numeric"
+                                               SemanticProperties.Description="{loc:LocalizedText Nutrition_Recipe_ManualProtein}" />
+                                    </Border>
+                                </VerticalStackLayout>
+                                <VerticalStackLayout Spacing="{StaticResource PresentationFieldSpacing}">
+                                    <Label Text="{loc:LocalizedText Nutrition_Recipe_ManualCarbs}" Style="{StaticResource FormFieldLabel}" LineBreakMode="WordWrap" />
+                                    <Border Style="{StaticResource InputContainer}">
+                                        <Entry Text="{Binding Carbs}" Keyboard="Numeric"
+                                               SemanticProperties.Description="{loc:LocalizedText Nutrition_Recipe_ManualCarbs}" />
+                                    </Border>
+                                </VerticalStackLayout>
+                                <VerticalStackLayout Spacing="{StaticResource PresentationFieldSpacing}">
+                                    <Label Text="{loc:LocalizedText Nutrition_Recipe_ManualFat}" Style="{StaticResource FormFieldLabel}" LineBreakMode="WordWrap" />
+                                    <Border Style="{StaticResource InputContainer}">
+                                        <Entry Text="{Binding Fats}" Keyboard="Numeric"
+                                               SemanticProperties.Description="{loc:LocalizedText Nutrition_Recipe_ManualFat}" />
+                                    </Border>
+                                </VerticalStackLayout>
+                            </sharedControls:AdaptiveRow>
+                            <Button HorizontalOptions="Start" Style="{StaticResource ButtonLink}"
+                                    Text="{loc:LocalizedText Nutrition_Recipe_RemoveIngredient}"
+                                    Command="{Binding RemoveRecipeIngredientCommand, Source={RelativeSource AncestorType={x:Type vm:FoodLogViewModel}}, x:DataType=vm:FoodLogViewModel}"
+                                    CommandParameter="{Binding .}" />
+                        </VerticalStackLayout>
+                      </Grid>
+                    </Border>
+                </DataTemplate>
+            </BindableLayout.ItemTemplate>
+        </VerticalStackLayout>
+        <Button HorizontalOptions="Start" Style="{StaticResource ButtonLink}"
+                Text="{loc:LocalizedText Nutrition_Recipe_EnterIngredientYourself}"
+                Command="{Binding EnterRecipeIngredientByHandCommand}" />
+
+        <!-- Optional: cooked weight, behind one quiet row -->
+        <Button Style="{StaticResource ButtonLink}" HorizontalOptions="Start"
+                Text="{loc:LocalizedText Nutrition_Recipe_AddCookedWeight}" Command="{Binding OpenCookedWeightCommand}"
+                IsVisible="{Binding IsCookedWeightOpen, Converter={StaticResource InvertedBoolConverter}}" />
+        <VerticalStackLayout Spacing="{StaticResource PresentationFieldSpacing}"
+                             IsVisible="{Binding IsCookedWeightOpen}">
+            <Label Text="{loc:LocalizedText Nutrition_Recipe_CookedWeightOptional}" Style="{StaticResource FormFieldLabel}" />
+            <Border Style="{StaticResource InputContainer}">
+                <Entry Text="{Binding RecipeCookedWeightText}" Keyboard="Numeric"
+                       SemanticProperties.Description="{loc:LocalizedText Nutrition_Recipe_CookedWeightOptional}" />
+            </Border>
+        </VerticalStackLayout>
+
+        <!-- 3. The live per-serving line, the status, then the one filled action. -->
+        <Label Text="{Binding RecipePreviewSummary}" Style="{StaticResource BodyLabel}" LineBreakMode="WordWrap"
+               IsVisible="{Binding HasRecipePreview}" />
+        <Label Text="{Binding RecipeEditorStatus, Converter={StaticResource LocalizedStringConverter}}"
+               Style="{StaticResource CaptionLabel}" LineBreakMode="WordWrap"
+               SemanticProperties.Description="{Binding RecipeEditorStatus, Converter={StaticResource LocalizedStringConverter}}" />
+        <Button Style="{StaticResource ButtonPrimary}" Text="{loc:LocalizedText Nutrition_Recipe_Save}"
+                Command="{Binding SaveRecipeCommand}" />
+    </VerticalStackLayout>
+</ContentView>

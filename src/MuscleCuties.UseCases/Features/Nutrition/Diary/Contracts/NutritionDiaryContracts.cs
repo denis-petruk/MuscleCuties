@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace MuscleCuties.UseCases.Features.Nutrition.Diary.Contracts;
 
 /// <summary>Which meal of the day an entry belongs to.</summary>
@@ -9,7 +11,8 @@ public enum MealType
     Snack
 }
 
-/// <summary>One diary entry with its nutrients for the amount eaten.</summary>
+/// <summary>One diary entry with its nutrients for the amount eaten. CatalogFoodSeedCode is set only when the entry is
+/// exactly one shared catalog food, and is absent for typed, custom and combined entries.</summary>
 public sealed record NutritionDiaryEntry(
     string Identity,
     DateOnly Date,
@@ -26,7 +29,8 @@ public sealed record NutritionDiaryEntry(
     bool IsEditable,
     string? AcceptedSuggestionName = null,
     string? AcceptedSuggestionPhase = null,
-    int? LoggedMealId = null);
+    int? LoggedMealId = null,
+    string? CatalogFoodSeedCode = null);
 
 /// <summary>One day's entries and totals.</summary>
 public sealed record NutritionDiaryDay(
@@ -58,7 +62,8 @@ public sealed record NutritionDiaryHistoryDay(
     int WaterIntakeMl,
     int ItemsCount);
 
-/// <summary>An entry to store, idempotent on its key.</summary>
+/// <summary>An entry to store, idempotent on its key. CatalogFoodSeedCode is optional: the server keeps it only when it
+/// names a shared catalog food, and it is left out of the JSON when absent so older request ids and hashes stay the same.</summary>
 public sealed record SaveNutritionDiaryEntry(
     string? Identity,
     DateOnly Date,
@@ -73,7 +78,8 @@ public sealed record SaveNutritionDiaryEntry(
     decimal Fat,
     DateTime LoggedAtUtc,
     bool IsDeleted = false,
-    bool RequireExisting = true);
+    bool RequireExisting = true,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? CatalogFoodSeedCode = null);
 
 /// <summary>A change to a day's notes or water.</summary>
 public sealed record UpdateNutritionDiaryMetadata(
@@ -115,7 +121,8 @@ public sealed record QuickAddNutritionDiaryEntry(
     decimal? Fat = null,
     decimal? ServingSize = null,
     string? ServingUnit = null,
-    decimal? ServingsCount = null);
+    decimal? ServingsCount = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? CatalogFoodSeedCode = null);
 
 /// <summary>The stored quick add and the day's totals.</summary>
 public sealed record QuickAddNutritionDiaryResponse(

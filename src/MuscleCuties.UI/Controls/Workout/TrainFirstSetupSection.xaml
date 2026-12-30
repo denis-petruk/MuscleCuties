@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ContentView
+    x:Class="MuscleCuties.UI.Controls.Workout.TrainFirstSetupSection"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:loc="clr-namespace:MuscleCuties.UI.Services.Localization"
+    xmlns:sharedControls="clr-namespace:MuscleCuties.UI.Controls.Shared"
+    xmlns:workoutVm="clr-namespace:MuscleCuties.UI.ViewModels.Workout"
+    x:DataType="workoutVm:WorkoutViewModel">
+    <VerticalStackLayout Spacing="{StaticResource UiSpaceCompact}">
+        <Border Style="{StaticResource CardSecondary}" Padding="20,12,12,0">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource UiSpaceTight}">
+                <VerticalStackLayout Spacing="{StaticResource UiSpaceTight}"
+                                     Padding="0,4,0,16"
+                                     VerticalOptions="Center">
+                    <Label Text="{Binding ReadySessionTitle}"
+                           Style="{StaticResource SectionTitle}"
+                           LineBreakMode="WordWrap"
+                           SemanticProperties.HeadingLevel="Level2" />
+                    <Label Text="{Binding ReadyStatusText}"
+                           Style="{StaticResource BodyLabel}"
+                           LineBreakMode="WordWrap" />
+                </VerticalStackLayout>
+                <sharedControls:AdaptiveKittenArt Grid.Column="1"
+                                                  Pose="Calendar"
+                                                  WidthRequest="132"
+                                                  HeightRequest="132"
+                                                  VerticalOptions="End" />
+            </Grid>
+        </Border>
+
+        <Button Style="{StaticResource ButtonPrimary}"
+                AutomationId="TrainFirstSetupButton"
+                Text="{Binding ReadyPrimaryActionText}"
+                Command="{Binding ReadyPrimaryCommand}"
+                SemanticProperties.Description="{Binding ReadyPrimaryActionText}" />
+
+        <VerticalStackLayout Spacing="{StaticResource UiSpaceCompact}"
+                             Margin="0,8,0,0"
+                             IsVisible="{Binding HasFirstSetupDays}">
+            <Label Text="{loc:LocalizedText Workout_FirstSetup_DaysTitle}"
+                   Style="{StaticResource SectionTitle}"
+                   LineBreakMode="WordWrap"
+                   SemanticProperties.HeadingLevel="Level2" />
+            <Border Style="{StaticResource CardPrimary}" Padding="16,4">
+                <VerticalStackLayout BindableLayout.ItemsSource="{Binding FirstSetupDays}">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="workoutVm:FirstSetupDay">
+                            <Grid ColumnDefinitions="*,Auto"
+                                  ColumnSpacing="{StaticResource UiSpaceCompact}"
+                                  MinimumHeightRequest="{StaticResource BloomTargetSize}">
+                                <Label Text="{Binding Day}"
+                                       Style="{StaticResource BodyLabel}"
+                                       LineBreakMode="WordWrap"
+                                       VerticalOptions="Center" />
+                                <Label Grid.Column="1"
+                                       Text="{Binding Detail}"
+                                       Style="{StaticResource MutedLabel}"
+                                       VerticalOptions="Center" />
+                            </Grid>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+            </Border>
+        </VerticalStackLayout>
+    </VerticalStackLayout>
+</ContentView>

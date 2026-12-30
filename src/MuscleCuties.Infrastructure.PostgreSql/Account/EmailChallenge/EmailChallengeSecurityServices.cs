@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
@@ -34,14 +35,18 @@ public sealed class FirstPartyEmailChallengeDelivery(
         {
             using var response = await httpClient.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellationToken)
                 .ConfigureAwait(false);
+            if (!response.IsSuccessStatusCode)
+                Trace.WriteLine($"[FirstPartyEmailChallengeDelivery] Relay returned HTTP {(int)response.StatusCode}.");
             return response.IsSuccessStatusCode;
         }
-        catch (HttpRequestException)
+        catch (HttpRequestException exception)
         {
+            Trace.WriteLine($"[FirstPartyEmailChallengeDelivery] Relay request failed ({exception.GetType().Name}).");
             return false;
         }
         catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
         {
+            Trace.WriteLine("[FirstPartyEmailChallengeDelivery] Relay request timed out.");
             return false;
         }
     }

@@ -24,19 +24,24 @@ public static class WorkoutGenerationV2Service
         int? distinctCompletedWorkoutDays = null,
         bool? isReturningAfterDetraining = null,
         DailyReadinessInputV2? dailyReadiness = null,
-        CycleContextInputV2? cycleContext = null)
+        CycleContextInputV2? cycleContext = null,
+        IReadOnlyList<WeeklyCompanionSlotV2>? companionSessions = null)
     {
         ArgumentNullException.ThrowIfNull(request);
         ArgumentNullException.ThrowIfNull(source);
 
-        var selectedActivities = (request.SelectedActivityTypes ?? source.SelectedActivityTypes ?? new HashSet<int>())
+        var activity = request.ExplicitStrengthStyleChoice ?? request.Activity;
+        var selected = request.SelectedActivityTypes ?? source.SelectedActivityTypes;
+        var selectedActivities = (selected ?? new HashSet<int> { (int)activity })
             .Select(value => (WorkoutActivityType)value)
             .Where(Enum.IsDefined)
             .ToHashSet();
 
-        if (selectedActivities.Count == 0)
-            selectedActivities.Add(WorkoutActivityContractMapper.ToCore(request.Activity));
         selectedActivities.RemoveWhere(activity => source.RestrictedActivityTypes?.Contains((int)activity) == true);
+
+        if (ResolveStrengthStyle(activity) is not { } style ||
+            !selectedActivities.Contains(WorkoutActivityContractMapper.ToCore(activity)))
+            return WorkoutGenerationEngineV2.NoSelectedStrengthFit();
 
         var availableWeekdays = (request.AvailableWeekdays ?? source.AvailableWeekdays ?? new HashSet<DayOfWeek>())
             .ToHashSet();
@@ -66,21 +71,10 @@ public static class WorkoutGenerationV2Service
         }
 
         var v2Catalog = MapCatalog(source);
-        var style = ResolveStrengthStyle(request, selectedActivities);
-        var history = request.ActivityHistory is { } reported ? new ActivityTrainingHistory(reported.ActivityId,
-            reported.ConsistentParticipationWeeks, reported.AverageSessionsPerWeekInRecentFourWeeks,
-            reported.LastCompletedSessionDate, reported.IsSelfReported) : null;
-        var effectiveExperience = WorkoutExperiencePromotionRule.Resolve(
-            source.ProfileTrainingExperience ?? TrainingExperienceLevel.Beginner,
-            distinctCompletedWorkoutDays ?? source.DistinctCompletedWorkoutDays);
-        var frequency = GeneralStrengthFrequencyResolver.Resolve(availableWeekdays.Count,
-            GeneralStrengthFrequencyResolver.IsEstablishedResistanceHistory(history, request.LocalDate),
-            source.ProfileTrainingExperience);
-        var requestedDays = TryGetPositiveInt(request.RequestedSessionsPerWeek, (int)style)
-            ?? TryGetPositiveInt(request.RequestedSessionsPerWeek, (int)request.Activity)
-            ?? TryGetPositiveInt(source.RequestedSessionsPerWeek, (int)style)
-            ?? TryGetPositiveInt(source.RequestedSessionsPerWeek, (int)request.Activity)
-            ?? (effectiveExperience == TrainingExperienceLevel.Beginner ? frequency.TargetSessionsPerWeek : (int?)null);
+        // Only an explicit count is passed on. Absent count keeps the engine's own conservative
+        // default instead of a legacy tier frequency that could veto a lawful week.
+        var requestedDays = TryGetPositiveInt(request.RequestedSessionsPerWeek, (int)activity)
+            ?? TryGetPositiveInt(source.RequestedSessionsPerWeek, (int)activity);
         var localDate = source.CurrentAccountLocalDate ?? request.LocalDate;
         var priorWeekSets = source.PriorObservedSets.Where(set => set.SetKind == SetKindV2.Working &&
             set.RepsCompleted > 0 && set.LocalDate >= localDate.AddDays(-WorkoutPolicyV2.RollingLoadWindowDays) &&
@@ -115,33 +109,28 @@ public static class WorkoutGenerationV2Service
             CycleContext: cycleContext,
             RequestedStrengthDaysPerWeek: requestedDays,
             PriorWeekExerciseIds: priorWeekSets.Select(set => set.ExerciseId).Distinct().Order().ToArray(),
-            PreviousWeekStrengthDays: priorWeekSets.Select(set => set.LocalDate).ToHashSet());
+            PreviousWeekStrengthDays: priorWeekSets.Select(set => set.LocalDate).ToHashSet(),
+            CompanionSessions: companionSessions)
+        {
+            PriorExerciseTimings = source.PriorExerciseTimings,
+            BaselineWorkingSetsByExerciseId = source.BaselineWorkingSetsByExerciseId,
+            CurrentWorkingSetsByExerciseId = source.CurrentWorkingSetsByExerciseId
+        };
 
         return WorkoutGenerationEngineV2.Generate(input);
     }
 
-    /// <summary>The strength style the weekly inputs imply.</summary>
-    private static StrengthStyleV2 ResolveStrengthStyle(
-        StrengthPlanPreviewRequestV020 request,
-        IReadOnlySet<WorkoutActivityType> selectedActivities)
+    // Activity is the evaluated style, not whichever selected activity enumerates first.
+    private static StrengthStyleV2? ResolveStrengthStyle(WorkoutActivityDto activity) => activity switch
     {
-        var chosen = request.ExplicitStrengthStyleChoice is { } explicitChoice
-            ? WorkoutActivityContractMapper.ToCore(explicitChoice)
-            : selectedActivities.FirstOrDefault(WorkoutPreferencesRule.IsStrengthStyle);
-
-        if (chosen == default)
-            chosen = WorkoutActivityContractMapper.ToCore(request.Activity);
-
-        return chosen switch
-        {
-            WorkoutActivityType.HighVolumeStrength => StrengthStyleV2.HighVolumeStrength,
-            WorkoutActivityType.StrengthHighIntensity => StrengthStyleV2.StrengthHighIntensity,
-            _ => StrengthStyleV2.GeneralStrength
-        };
-    }
+        WorkoutActivityDto.HighVolumeStrength => StrengthStyleV2.HighVolumeStrength,
+        WorkoutActivityDto.StrengthHighIntensity => StrengthStyleV2.StrengthHighIntensity,
+        WorkoutActivityDto.GeneralStrength => StrengthStyleV2.GeneralStrength,
+        _ => null
+    };
 
     /// <summary>Maps the catalog onto the generator's input, dropping entries the generator cannot use.</summary>
-    private static IReadOnlyList<ExerciseCatalogItemV2> MapCatalog(StrengthPlanPreviewSourceV020 source)
+    internal static IReadOnlyList<ExerciseCatalogItemV2> MapCatalog(StrengthPlanPreviewSourceV020 source)
     {
         var list = new List<ExerciseCatalogItemV2>(source.Catalog.Count);
         foreach (var entry in source.Catalog)
@@ -156,7 +145,7 @@ public static class WorkoutGenerationV2Service
                 .Where(exp => exp != TrainingExperienceLevel.Unknown)
                 .ToHashSet() ?? [TrainingExperienceLevel.Beginner, TrainingExperienceLevel.Intermediate, TrainingExperienceLevel.Advanced];
 
-            var muscles = MapMuscleContributions(candidate.ExerciseId, candidate.Pattern, source);
+            var muscles = MapMuscleContributions(candidate.ExerciseId, candidate.Pattern, source, out var reviewedContributions);
             var isCompound = candidate.Pattern is
                 MovementPattern.SquatPattern or
                 MovementPattern.HipHinge or
@@ -204,7 +193,7 @@ public static class WorkoutGenerationV2Service
                     : CatalogReviewStatusV2.PendingOwnerReview,
                 ReviewVersion: candidate.CatalogVersion,
                 IsGluteDominant: candidate.Pattern is MovementPattern.HipThrust or MovementPattern.HipAbduction,
-                SupportedTimingMethods: candidate.SupportedTimingMethods));
+                SupportedTimingMethods: candidate.SupportedTimingMethods) { HasReviewedMuscleContributions = reviewedContributions });
         }
 
         return list;
@@ -223,8 +212,10 @@ public static class WorkoutGenerationV2Service
     private static IReadOnlyList<ExerciseMuscleContributionV2> MapMuscleContributions(
         int exerciseId,
         MovementPattern pattern,
-        StrengthPlanPreviewSourceV020 source)
+        StrengthPlanPreviewSourceV020 source,
+        out bool reviewedContributions)
     {
+        reviewedContributions = false;
         if (source.MuscleContributionsByExerciseId is not null &&
             source.MuscleContributionsByExerciseId.TryGetValue(exerciseId, out var rows) &&
             rows.Count > 0)
@@ -243,6 +234,7 @@ public static class WorkoutGenerationV2Service
 
             if (collapsed.Count > 0)
             {
+                reviewedContributions = true;
                 return collapsed
                     .Select(pair => pair.Value >= 1.0m
                         ? ExerciseMuscleContributionV2.Direct(pair.Key)

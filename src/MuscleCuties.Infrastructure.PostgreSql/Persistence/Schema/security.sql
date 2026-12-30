@@ -95,6 +95,10 @@ AS $function$
         WHERE c.not_before_utc <= p_now_utc
           AND (c.state IN ('Pending', 'Retryable')
                OR (c.state = 'Leased' AND c.lease_expires_at_utc <= p_now_utc))
+        UNION
+        SELECT DISTINCT i.user_id
+        FROM app.photo_upload_intents AS i
+        WHERE i.state = 'Pending' AND i.expires_at_utc <= p_now_utc
     ),
     ordered AS (
         SELECT d.user_id, 0 AS segment
@@ -384,6 +388,12 @@ ALTER TABLE app.workout_plan_revisions_v02 ENABLE ROW LEVEL SECURITY;
 ALTER TABLE app.workout_plan_revisions_v02 FORCE ROW LEVEL SECURITY;
 ALTER TABLE app.workout_plans ENABLE ROW LEVEL SECURITY;
 ALTER TABLE app.workout_plans FORCE ROW LEVEL SECURITY;
+ALTER TABLE app.workout_plan_occurrence_overrides ENABLE ROW LEVEL SECURITY;
+ALTER TABLE app.workout_plan_occurrence_overrides FORCE ROW LEVEL SECURITY;
+ALTER TABLE app.workout_plan_resolve_commands ENABLE ROW LEVEL SECURITY;
+ALTER TABLE app.workout_plan_resolve_commands FORCE ROW LEVEL SECURITY;
+ALTER TABLE app.workout_plan_snapshots ENABLE ROW LEVEL SECURITY;
+ALTER TABLE app.workout_plan_snapshots FORCE ROW LEVEL SECURITY;
 ALTER TABLE app.workout_session_logs ENABLE ROW LEVEL SECURITY;
 ALTER TABLE app.workout_session_logs FORCE ROW LEVEL SECURITY;
 
@@ -418,6 +428,8 @@ DROP POLICY IF EXISTS tenant_isolation ON app.photo_journey_entries;
 CREATE POLICY tenant_isolation ON app.photo_journey_entries USING ((user_id = (NULLIF(current_setting('app.user_id'::text, true), ''::text))::uuid)) WITH CHECK ((user_id = (NULLIF(current_setting('app.user_id'::text, true), ''::text))::uuid));
 DROP POLICY IF EXISTS cleanup_due_owner_discovery ON app.photo_object_cleanups;
 CREATE POLICY cleanup_due_owner_discovery ON app.photo_object_cleanups FOR SELECT TO musclecuties_cleanup_discovery_owner USING (true);
+DROP POLICY IF EXISTS upload_intent_cleanup_discovery ON app.photo_upload_intents;
+CREATE POLICY upload_intent_cleanup_discovery ON app.photo_upload_intents FOR SELECT TO musclecuties_cleanup_discovery_owner USING (true);
 DROP POLICY IF EXISTS tenant_isolation ON app.photo_object_cleanups;
 CREATE POLICY tenant_isolation ON app.photo_object_cleanups USING ((user_id = (NULLIF(current_setting('app.user_id'::text, true), ''::text))::uuid)) WITH CHECK ((user_id = (NULLIF(current_setting('app.user_id'::text, true), ''::text))::uuid));
 DROP POLICY IF EXISTS photo_object_reconcile_maintenance ON app.photo_object_reconcile_targets;
@@ -488,6 +500,12 @@ DROP POLICY IF EXISTS tenant_isolation ON app.workout_plan_revisions_v02;
 CREATE POLICY tenant_isolation ON app.workout_plan_revisions_v02 USING ((user_id = (NULLIF(current_setting('app.user_id'::text, true), ''::text))::uuid)) WITH CHECK ((user_id = (NULLIF(current_setting('app.user_id'::text, true), ''::text))::uuid));
 DROP POLICY IF EXISTS tenant_isolation ON app.workout_plans;
 CREATE POLICY tenant_isolation ON app.workout_plans USING ((user_id = (NULLIF(current_setting('app.user_id'::text, true), ''::text))::uuid)) WITH CHECK ((user_id = (NULLIF(current_setting('app.user_id'::text, true), ''::text))::uuid));
+DROP POLICY IF EXISTS tenant_isolation ON app.workout_plan_occurrence_overrides;
+CREATE POLICY tenant_isolation ON app.workout_plan_occurrence_overrides USING ((user_id = (NULLIF(current_setting('app.user_id'::text, true), ''::text))::uuid)) WITH CHECK ((user_id = (NULLIF(current_setting('app.user_id'::text, true), ''::text))::uuid));
+DROP POLICY IF EXISTS tenant_isolation ON app.workout_plan_resolve_commands;
+CREATE POLICY tenant_isolation ON app.workout_plan_resolve_commands USING ((user_id = (NULLIF(current_setting('app.user_id'::text, true), ''::text))::uuid)) WITH CHECK ((user_id = (NULLIF(current_setting('app.user_id'::text, true), ''::text))::uuid));
+DROP POLICY IF EXISTS tenant_isolation ON app.workout_plan_snapshots;
+CREATE POLICY tenant_isolation ON app.workout_plan_snapshots USING ((user_id = (NULLIF(current_setting('app.user_id'::text, true), ''::text))::uuid)) WITH CHECK ((user_id = (NULLIF(current_setting('app.user_id'::text, true), ''::text))::uuid));
 DROP POLICY IF EXISTS tenant_isolation ON app.workout_session_logs;
 CREATE POLICY tenant_isolation ON app.workout_session_logs USING ((user_id = (NULLIF(current_setting('app.user_id'::text, true), ''::text))::uuid)) WITH CHECK ((user_id = (NULLIF(current_setting('app.user_id'::text, true), ''::text))::uuid));
 
@@ -521,10 +539,16 @@ GRANT SELECT(safety_regeneration_pending) ON TABLE app.workout_account_planning_
 GRANT SELECT(state) ON TABLE app.photo_object_cleanups TO musclecuties_cleanup_discovery_owner;
 GRANT SELECT(target_key),INSERT(target_key) ON TABLE app.photo_object_reconcile_targets TO musclecuties_photo_purge_stage_owner;
 GRANT SELECT(user_id) ON TABLE app.photo_object_cleanups TO musclecuties_cleanup_discovery_owner;
+GRANT SELECT(user_id) ON TABLE app.photo_upload_intents TO musclecuties_cleanup_discovery_owner;
+GRANT SELECT(state) ON TABLE app.photo_upload_intents TO musclecuties_cleanup_discovery_owner;
+GRANT SELECT(expires_at_utc) ON TABLE app.photo_upload_intents TO musclecuties_cleanup_discovery_owner;
 GRANT SELECT(user_id) ON TABLE app.workout_account_planning_states TO musclecuties_workout_discovery_owner;
 GRANT SELECT,INSERT,DELETE ON TABLE app.workout_injury_prescription_links TO musclecuties_app;
 GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE app.hiit_evidence_capture_challenges TO musclecuties_app;
 GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE app.strength_style_offers TO musclecuties_app;
+GRANT SELECT,INSERT,DELETE ON TABLE app.workout_plan_occurrence_overrides TO musclecuties_app;
+GRANT SELECT,INSERT,DELETE ON TABLE app.workout_plan_resolve_commands TO musclecuties_app;
+GRANT SELECT,INSERT,DELETE ON TABLE app.workout_plan_snapshots TO musclecuties_app;
 GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE app.workout_cycle_readiness_occurrences TO musclecuties_app;
 GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE app.workout_injury_episodes TO musclecuties_app;
 GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE app.workout_injury_omitted_slots TO musclecuties_app;
@@ -550,3 +574,11 @@ REVOKE ALL ON FUNCTION app.stage_account_photo_purge(p_user_id uuid, p_target_ke
 GRANT USAGE, CREATE ON SCHEMA catalog TO musclecuties_migrator;
 GRANT USAGE ON SCHEMA catalog TO musclecuties_app, musclecuties_auth;
 GRANT USAGE ON SCHEMA ops TO musclecuties_app, musclecuties_auth;
+
+ALTER TABLE app.workout_occurrence_prescription_adjustments ENABLE ROW LEVEL SECURITY;
+ALTER TABLE app.workout_occurrence_prescription_adjustments FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS tenant_isolation ON app.workout_occurrence_prescription_adjustments;
+CREATE POLICY tenant_isolation ON app.workout_occurrence_prescription_adjustments TO musclecuties_app
+    USING (user_id = NULLIF(current_setting('app.user_id', true), '')::uuid)
+    WITH CHECK (user_id = NULLIF(current_setting('app.user_id', true), '')::uuid);
+GRANT SELECT, INSERT, UPDATE ON TABLE app.workout_occurrence_prescription_adjustments TO musclecuties_app;

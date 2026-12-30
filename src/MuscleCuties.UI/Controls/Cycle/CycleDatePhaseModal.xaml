@@ -1,0 +1,250 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<sharedControls:AnimatedModalView
+    x:Class="MuscleCuties.UI.Controls.Cycle.CycleDatePhaseModal"
+    x:Name="Root"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:loc="clr-namespace:MuscleCuties.UI.Services.Localization"
+    xmlns:cycleModels="clr-namespace:MuscleCuties.UI.Models.UI.Cycle"
+    xmlns:sharedControls="clr-namespace:MuscleCuties.UI.Controls.Shared"
+    xmlns:vm="clr-namespace:MuscleCuties.UI.ViewModels.Cycle"
+    x:DataType="vm:CycleViewModel"
+    IsOpen="{Binding IsDatePhaseModalVisible}">
+
+    <Grid>
+        <BoxView Style="{StaticResource ModalBackdrop}">
+            <BoxView.GestureRecognizers>
+                <TapGestureRecognizer Command="{Binding CloseDatePhaseModalCommand}" />
+            </BoxView.GestureRecognizers>
+        </BoxView>
+        <Border
+            x:Name="SheetSurface"
+            Style="{StaticResource ModalSurface}" MaximumHeightRequest="{StaticResource ModalSheetMaximumHeight}" VerticalOptions="End">
+
+            <Grid RowDefinitions="Auto, Auto, *, Auto">
+                <!-- Header: flattened from 3-deep Grid nesting into single Grid -->
+                <Grid
+                    Grid.Row="0"
+                    RowDefinitions="Auto, Auto"
+                    ColumnDefinitions="*, Auto"
+                    ColumnSpacing="{StaticResource UiSpaceCompact}"
+                    RowSpacing="{StaticResource UiSpacing6}"
+                    Padding="{DynamicResource PresentationModalHeaderPadding}">
+
+                    <Label
+                        Text="{Binding SelectedCalendarDateText, Converter={StaticResource LocalizedStringConverter}}"
+                        Style="{StaticResource ModalTitle}"
+                        LineBreakMode="WordWrap" />
+
+                    <Label
+                        Grid.Row="1"
+                        Text="{Binding SelectedCalendarPhaseText, Converter={StaticResource LocalizedStringConverter}}"
+                        Style="{StaticResource MutedLabel}"
+                        LineBreakMode="WordWrap" />
+
+                    <Border
+                        Grid.Column="1"
+                        Grid.RowSpan="2"
+                        Style="{StaticResource ModalIconButton}"
+                        SemanticProperties.Description="{loc:LocalizedText Cycle_DatePhaseModal_CloseAccessibility}">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding CloseDatePhaseModalCommand}" />
+                        </Border.GestureRecognizers>
+                        <Path
+                            Style="{StaticResource ModalCloseIcon}"
+                            Aspect="Uniform"
+                            WidthRequest="{StaticResource UiDimension14}"
+                            HeightRequest="{StaticResource UiDimension14}"
+                            HorizontalOptions="Center"
+                            VerticalOptions="Center" />
+                    </Border>
+
+                </Grid>
+
+                <!-- Outside the header's padding, so the rule runs the full width like the other sheets. -->
+                <BoxView Grid.Row="1" Style="{StaticResource ModalDivider}" />
+
+                <ScrollView Grid.Row="2">
+                    <VerticalStackLayout Padding="{DynamicResource PresentationModalBodyPadding}" Spacing="{StaticResource UiSpaceCompact}">
+                        <!-- What the marks under the day stand for, and the way to change it. -->
+                        <Label
+                            Text="{Binding SelectedDayLoggedText}"
+                            Style="{StaticResource BodyLabel}"
+                            IsVisible="{Binding SelectedDayLoggedText, Converter={StaticResource StringToBoolConverter}}" />
+                        <Button
+                            Style="{StaticResource ButtonLink}"
+                            HorizontalOptions="Start"
+                            Text="{loc:LocalizedText Cycle_Day_LogAction}"
+                            Command="{Binding LogSelectedDayCommand}"
+                            IsVisible="{Binding CanLogSelectedDay}" />
+                        <Button
+                            Style="{StaticResource ButtonLink}"
+                            TextColor="{AppThemeBinding Light={StaticResource TextSecondary}, Dark={StaticResource TextSecondaryDark}}"
+                            HorizontalOptions="Start"
+                            Text="{loc:LocalizedText Cycle_RemoveStart_Action}"
+                            Command="{Binding RemovePeriodStartCommand}"
+                            IsVisible="{Binding CanRemoveSelectedDayStart}" />
+                        <!-- A day ahead has nothing to change yet, so it only says what it is. -->
+                        <Label
+                            Text="{loc:LocalizedText Cycle_PhaseEdit_FutureHint}"
+                            Style="{StaticResource BodyLabel}"
+                            IsVisible="{Binding CanLogSelectedDay, Converter={StaticResource InvertedBoolConverter}}" />
+                        <Label
+                            Text="{Binding PhaseEditStatusText, Converter={StaticResource LocalizedStringConverter}}"
+                            Style="{StaticResource ErrorLabel}"
+                            LineBreakMode="WordWrap"
+                            IsVisible="{Binding HasPhaseEditStatus}" />
+
+                        <Border
+                            IsVisible="{Binding HasPhaseJumpWarning}"
+                            BackgroundColor="{AppThemeBinding Light={StaticResource WarningSurfaceLight}, Dark={StaticResource WarningSurfaceDark}}"
+                            StrokeShape="{StaticResource UiRoundRectangleRadius14}"
+                            StrokeThickness="{StaticResource UiStrokeWidth0}"
+                            Padding="{StaticResource UiInsets16_14}">
+                            <VerticalStackLayout Spacing="{StaticResource UiSpacing10}">
+                                <Label
+                                    Text="{Binding PhaseJumpWarningTitle, Converter={StaticResource LocalizedStringConverter}}"
+                                    Style="{StaticResource CardTitle}"
+                                    LineBreakMode="WordWrap" />
+                                <Label
+                                    Text="{Binding PhaseJumpWarningText, Converter={StaticResource LocalizedStringConverter}}"
+                                    Style="{StaticResource MutedLabel}"
+                                    LineBreakMode="WordWrap" />
+                            </VerticalStackLayout>
+                        </Border>
+
+                        <!-- The first choice on a day that can be logged: this day is where the period started. -->
+                        <sharedControls:SelectionCell
+                            Style="{StaticResource CardSecondary}"
+                            MinimumHeightRequest="{StaticResource PresentationMinimumTouchSize}"
+                            IsVisible="{Binding CanMarkPeriodStartOnSelectedDay}"
+                            IsSelected="{Binding IsPeriodStartChoiceSelected}"
+                            SemanticProperties.Description="{loc:LocalizedText Cycle_Day_PeriodStartedThisDay}"
+                            SemanticProperties.Hint="{loc:LocalizedText Cycle_Day_PeriodStartedSupport}">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding SelectPeriodStartChoiceCommand}" />
+                            </Border.GestureRecognizers>
+                            <Grid ColumnDefinitions="*, Auto" ColumnSpacing="{StaticResource UiSpaceCompact}"
+                                  RowDefinitions="Auto, Auto" RowSpacing="{StaticResource UiSpacing3}">
+                                <Label
+                                    Text="{loc:LocalizedText Cycle_Day_PeriodStartedThisDay}"
+                                    Style="{StaticResource BodyStrong}"
+                                    LineBreakMode="WordWrap" />
+                                <Label
+                                    Grid.Row="1"
+                                    Text="{loc:LocalizedText Cycle_Day_PeriodStartedSupport}"
+                                    Style="{StaticResource MutedLabel}"
+                                    LineBreakMode="WordWrap" />
+                                <Border Style="{StaticResource SelectionCheckmark}"
+                                    Grid.Column="1"
+                                    Grid.RowSpan="2"
+                                    VerticalOptions="Center">
+                                    <Border.Triggers>
+                                        <DataTrigger TargetType="Border" Binding="{Binding IsPeriodStartChoiceSelected}" Value="True">
+                                            <Setter Property="BackgroundColor" Value="{DynamicResource AdaptiveAction}" />
+                                            <Setter Property="Stroke" Value="{DynamicResource AdaptiveAction}" />
+                                        </DataTrigger>
+                                    </Border.Triggers>
+                                    <Label
+                                        Text="{loc:LocalizedText Cycle_DatePhaseModal_Checkmark}"
+                                        Style="{StaticResource SelectionCheckmarkText}"
+                                        IsVisible="{Binding IsPeriodStartChoiceSelected}" />
+                                </Border>
+                            </Grid>
+                        </sharedControls:SelectionCell>
+
+                        <!-- No estimate for the day: there is no phase to correct, so the list does not appear. -->
+                        <Label
+                            Text="{loc:LocalizedText Cycle_Correct_Phase}"
+                            Style="{StaticResource BodyStrong}"
+                            Margin="0,8,0,0"
+                            IsVisible="{Binding ShowsPhaseCorrection}" />
+                        <VerticalStackLayout
+                            IsVisible="{Binding ShowsPhaseCorrection}"
+                            Spacing="{StaticResource UiSpaceCompact}"
+                            BindableLayout.ItemsSource="{Binding PhaseEditOptions}">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="cycleModels:CyclePhaseOptionItem">
+                                <sharedControls:SelectionCell Style="{StaticResource CardSecondary}"
+                                    MinimumHeightRequest="{StaticResource PresentationMinimumTouchSize}"
+                                    IsSelected="{Binding IsSelected}"
+                                    SemanticProperties.Description="{Binding Name, Converter={StaticResource LocalizedFormatConverter}, ConverterParameter=Cycle_DatePhaseModal_SelectPhaseFormat}">
+                                    <Border.GestureRecognizers>
+                                        <TapGestureRecognizer
+                                            Command="{Binding SelectPhaseOptionCommand, Source={RelativeSource AncestorType={x:Type vm:CycleViewModel}}, x:DataType=vm:CycleViewModel}"
+                                            CommandParameter="{Binding .}" />
+                                    </Border.GestureRecognizers>
+
+                                    <Grid RowDefinitions="Auto, Auto" ColumnDefinitions="Auto, *, Auto"
+                                          ColumnSpacing="{StaticResource UiSpaceCompact}" RowSpacing="{StaticResource UiSpacing3}">
+                                        <Image Aspect="AspectFit" InputTransparent="True"
+                                            Grid.RowSpan="2"
+                                            Source="{Binding IconSource}"
+                                            WidthRequest="{StaticResource UiDimension34}"
+                                            HeightRequest="{StaticResource UiDimension34}"
+                                            VerticalOptions="Center" />
+
+                                        <Label
+                                            Grid.Column="1"
+                                            Text="{Binding Name, Converter={StaticResource LocalizedStringConverter}}"
+                                            TextColor="{Binding TextColor}"
+                                            Style="{StaticResource BodyStrong}"
+                                            LineBreakMode="WordWrap" />
+                                        <Label
+                                            Grid.Row="1"
+                                            Grid.Column="1"
+                                            Text="{Binding Description, Converter={StaticResource LocalizedStringConverter}}"
+                                            TextColor="{AppThemeBinding Light={StaticResource TextSecondary}, Dark={StaticResource TextSecondaryDark}}"
+                                            Style="{StaticResource MutedLabel}"
+                                            LineBreakMode="WordWrap" />
+
+                                        <Border Style="{StaticResource SelectionCheckmark}"
+                                            Grid.Column="2"
+                                            Grid.RowSpan="2"
+                                            VerticalOptions="Center">
+                                            <Label
+                                                Text="{loc:LocalizedText Cycle_DatePhaseModal_Checkmark}"
+                                                Style="{StaticResource SelectionCheckmarkText}"
+                                                IsVisible="{Binding IsSelected}" />
+                                        </Border>
+                                    </Grid>
+                                </sharedControls:SelectionCell>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </VerticalStackLayout>
+
+                    </VerticalStackLayout>
+                </ScrollView>
+
+                <sharedControls:ScrollEdgeFade Grid.Row="2" />
+                <Grid
+                    Grid.Row="3"
+                    IsVisible="{Binding ShowsDayFooter}"
+                    Padding="{DynamicResource PresentationActionFooterPadding}">
+                    <VerticalStackLayout
+                        IsVisible="{Binding HasPhaseJumpWarning}"
+                        Spacing="{StaticResource UiSpacing10}">
+                        <Button Style="{StaticResource ButtonPrimary}"
+                            Text="{loc:LocalizedText Cycle_DatePhaseModal_UseNextPhaseButton}"
+                            Command="{Binding UseSuggestedPhaseCommand}"
+                            IsVisible="{Binding HasSuggestedPhase}" />
+                        <Button
+                            Style="{StaticResource ButtonSecondary}"
+                            Text="{loc:LocalizedText Cycle_DatePhaseModal_ForgotShift}"
+                            Command="{Binding ReviewEarlierPhaseRecordsCommand}" />
+                    </VerticalStackLayout>
+
+                    <Button Style="{StaticResource ButtonPrimary}"
+                        Text="{loc:LocalizedText Cycle_DatePhaseModal_SaveButton}"
+                        Command="{Binding SaveDatePhaseCommand}"
+                        IsVisible="{Binding ShowsPhaseSave}" />
+                    <Button Style="{StaticResource ButtonPrimary}"
+                        Text="{loc:LocalizedText Cycle_DatePhaseModal_SavePeriodButton}"
+                        Command="{Binding SaveDatePhaseCommand}"
+                        IsVisible="{Binding IsPeriodStartChoiceSelected}" />
+                </Grid>
+            </Grid>
+        </Border>
+    </Grid>
+</sharedControls:AnimatedModalView>

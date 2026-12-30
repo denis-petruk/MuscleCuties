@@ -1,0 +1,307 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<sharedControls:AnimatedModalView
+    x:Class="MuscleCuties.UI.Controls.Cycle.CyclePastCyclesSheet"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:loc="clr-namespace:MuscleCuties.UI.Services.Localization"
+    xmlns:cycleControls="clr-namespace:MuscleCuties.UI.Controls.Cycle"
+    xmlns:cycleModels="clr-namespace:MuscleCuties.UI.Models.UI.Cycle"
+    xmlns:sharedControls="clr-namespace:MuscleCuties.UI.Controls.Shared"
+    xmlns:vm="clr-namespace:MuscleCuties.UI.ViewModels.Cycle"
+    x:DataType="vm:CycleViewModel"
+    IsOpen="{Binding IsPastCyclesSheetVisible}">
+
+    <Grid>
+        <BoxView Style="{StaticResource ModalBackdrop}">
+            <BoxView.GestureRecognizers>
+                <TapGestureRecognizer Command="{Binding ClosePastCyclesCommand}" />
+            </BoxView.GestureRecognizers>
+        </BoxView>
+
+        <Border x:Name="SheetSurface" Style="{StaticResource ModalSurface}" VerticalOptions="End">
+            <Grid RowDefinitions="Auto, *, Auto" BackgroundColor="{DynamicResource AdaptiveCanvas}">
+
+                <!-- A first entry asks one question; with cycle data the sheet is the past cycles list. -->
+                <sharedControls:ModalSheetHeader
+                    CloseCommand="{Binding ClosePastCyclesCommand}"
+                    CloseDescription="{loc:LocalizedText Common_Close}">
+                    <sharedControls:ModalSheetHeader.Style>
+                        <Style TargetType="sharedControls:ModalSheetHeader">
+                            <Setter Property="Title" Value="{loc:LocalizedText Cycle_Bloom_PastCycles}" />
+                            <Style.Triggers>
+                                <DataTrigger TargetType="sharedControls:ModalSheetHeader" Binding="{Binding IsFirstPeriodEntry}" Value="True">
+                                    <Setter Property="Title" Value="{loc:LocalizedText Cycle_FirstStart_Title}" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </sharedControls:ModalSheetHeader.Style>
+                </sharedControls:ModalSheetHeader>
+
+                <ScrollView x:Name="PastCyclesScroll" Grid.Row="1">
+                    <VerticalStackLayout Padding="20,8,20,48" Spacing="22">
+
+                        <VerticalStackLayout Spacing="6">
+                            <Label Text="{loc:LocalizedText Cycle_FirstStart_Hint}"
+                                   IsVisible="{Binding IsFirstPeriodEntry}"
+                                   Style="{StaticResource MutedLabel}"
+                                   FontSize="{StaticResource UiFontSize15}" />
+                            <Label Text="{Binding PastCyclesRowText}"
+                                   IsVisible="{Binding HasCompletedCycles}"
+                                   Style="{StaticResource MutedLabel}"
+                                   FontSize="{StaticResource UiFontSize15}" />
+                        </VerticalStackLayout>
+
+                        <VerticalStackLayout Spacing="12">
+                            <Grid ColumnDefinitions="*, Auto, Auto, Auto" ColumnSpacing="8">
+                                <Label
+                                    Text="{Binding CurrentMonthLabel}"
+                                    Style="{StaticResource SectionTitle}"
+                                    VerticalOptions="Center"
+                                    LineBreakMode="WordWrap" />
+                                <Button
+                                    Grid.Column="1"
+                                    Style="{StaticResource ButtonLink}"
+                                    Text="{loc:LocalizedText Cycle_Calendar_TodayAccessibility}"
+                                    Command="{Binding ReturnToTodayCommand}"
+                                    IsVisible="{Binding IsViewingCurrentMonth, Converter={StaticResource InvertedBoolConverter}}"
+                                    SemanticProperties.Hint="{loc:LocalizedText Cycle_Calendar_ReturnCurrentMonthAccessibility}" />
+                                <Border
+                                    Grid.Column="2"
+                                    Style="{StaticResource HeaderIconButton}"
+                                    SemanticProperties.Description="{loc:LocalizedText Cycle_Calendar_PrevMonthAccessibility}">
+                                    <Path
+                                        Data="M15 5l-7 7 7 7"
+                                        Stroke="{DynamicResource AdaptiveInkBrush}"
+                                        StrokeThickness="{StaticResource UiStrokeWidth2}"
+                                        StrokeLineCap="Round"
+                                        StrokeLineJoin="Round"
+                                        Aspect="Uniform"
+                                        WidthRequest="18"
+                                        HeightRequest="18"
+                                        InputTransparent="True"
+                                        HorizontalOptions="Center"
+                                        VerticalOptions="Center" />
+                                    <Border.GestureRecognizers>
+                                        <TapGestureRecognizer Command="{Binding PreviousMonthCommand}" />
+                                    </Border.GestureRecognizers>
+                                </Border>
+                                <Border
+                                    Grid.Column="3"
+                                    Style="{StaticResource HeaderIconButton}"
+                                    SemanticProperties.Description="{loc:LocalizedText Cycle_Calendar_NextMonthAccessibility}">
+                                    <Path
+                                        Data="M9 5l7 7-7 7"
+                                        Stroke="{DynamicResource AdaptiveInkBrush}"
+                                        StrokeThickness="{StaticResource UiStrokeWidth2}"
+                                        StrokeLineCap="Round"
+                                        StrokeLineJoin="Round"
+                                        Aspect="Uniform"
+                                        WidthRequest="18"
+                                        HeightRequest="18"
+                                        InputTransparent="True"
+                                        HorizontalOptions="Center"
+                                        VerticalOptions="Center" />
+                                    <Border.GestureRecognizers>
+                                        <TapGestureRecognizer Command="{Binding NextMonthCommand}" />
+                                    </Border.GestureRecognizers>
+                                </Border>
+                            </Grid>
+
+                            <Label
+                                Text="{Binding CalendarNavigationStatusText}"
+                                IsVisible="{Binding HasCalendarNavigationStatus}"
+                                Style="{StaticResource MutedLabel}">
+                                <Label.Behaviors>
+                                    <sharedControls:ScreenReaderStatusAnnouncementBehavior />
+                                </Label.Behaviors>
+                            </Label>
+                            <Label
+                                Text="{Binding CalendarEditHintText}"
+                                IsVisible="{Binding HasCalendarEditHint}"
+                                Style="{StaticResource MutedLabel}">
+                                <Label.Behaviors>
+                                    <sharedControls:ScreenReaderStatusAnnouncementBehavior />
+                                </Label.Behaviors>
+                            </Label>
+
+                            <cycleControls:CycleMonthGrid
+                                ItemsSource="{Binding CalendarDays}"
+                                SelectedDate="{Binding SelectedDate}"
+                                IsPickingPastDay="{Binding IsFirstPeriodEntry}"
+                                PickedDate="{Binding FirstStartDate}"
+                                DayAnswer="{Binding DayAnswer}"
+                                DaySelectedCommand="{Binding SelectCalendarDayCommand}" />
+
+                            <!-- One legend for the month on screen: its phase colours by name, the two marks, and what is an
+                                 estimate. What the month does not show is not explained. -->
+                            <VerticalStackLayout
+                                x:DataType="cycleModels:CycleCalendarLegend"
+                                BindingContext="{Binding CalendarLegend, x:DataType=vm:CycleViewModel}"
+                                IsVisible="{Binding IsVisible}"
+                                Spacing="2">
+                                <FlexLayout Wrap="Wrap" Direction="Row" AlignItems="Center" AlignContent="Start">
+                                    <HorizontalStackLayout IsVisible="{Binding HasMenstrual}" Spacing="6" Margin="0,0,14,4">
+                                        <Ellipse WidthRequest="12" HeightRequest="12" Fill="{StaticResource CycleKeyMenstrualFill}" VerticalOptions="Center" />
+                                        <Label Text="{loc:LocalizedText Cycle_Phase_Menstrual_Name}" Style="{StaticResource CaptionLabel}" VerticalOptions="Center" />
+                                    </HorizontalStackLayout>
+                                    <HorizontalStackLayout IsVisible="{Binding HasFollicular}" Spacing="6" Margin="0,0,14,4">
+                                        <Ellipse WidthRequest="12" HeightRequest="12" Fill="{StaticResource CycleKeyFollicularFill}" VerticalOptions="Center" />
+                                        <Label Text="{loc:LocalizedText Cycle_Phase_Follicular_Name}" Style="{StaticResource CaptionLabel}" VerticalOptions="Center" />
+                                    </HorizontalStackLayout>
+                                    <HorizontalStackLayout IsVisible="{Binding HasOvulatory}" Spacing="6" Margin="0,0,14,4">
+                                        <Ellipse WidthRequest="12" HeightRequest="12" Fill="{StaticResource CycleKeyOvulatoryFill}" VerticalOptions="Center" />
+                                        <Label Text="{loc:LocalizedText Cycle_Phase_Ovulatory_Name}" Style="{StaticResource CaptionLabel}" VerticalOptions="Center" />
+                                    </HorizontalStackLayout>
+                                    <HorizontalStackLayout IsVisible="{Binding HasLuteal}" Spacing="6" Margin="0,0,14,4">
+                                        <Ellipse WidthRequest="12" HeightRequest="12" Fill="{StaticResource CycleKeyLutealFill}" VerticalOptions="Center" />
+                                        <Label Text="{loc:LocalizedText Cycle_Phase_Luteal_Name}" Style="{StaticResource CaptionLabel}" VerticalOptions="Center" />
+                                    </HorizontalStackLayout>
+                                    <HorizontalStackLayout IsVisible="{Binding HasFlow}" Spacing="6" Margin="0,0,14,4">
+                                        <Ellipse WidthRequest="6" HeightRequest="6" Fill="{DynamicResource AdaptiveAccentBrush}" VerticalOptions="Center" />
+                                        <Label Text="{loc:LocalizedText Cycle_Day_FlowLogged}" Style="{StaticResource CaptionLabel}" VerticalOptions="Center" />
+                                    </HorizontalStackLayout>
+                                    <HorizontalStackLayout IsVisible="{Binding HasSymptoms}" Spacing="6" Margin="0,0,14,4">
+                                        <Ellipse WidthRequest="7" HeightRequest="7" Stroke="{DynamicResource AdaptiveAccentBrush}" StrokeThickness="1.5" VerticalOptions="Center" />
+                                        <Label Text="{loc:LocalizedText Cycle_Day_SymptomsLogged}" Style="{StaticResource CaptionLabel}" VerticalOptions="Center" />
+                                    </HorizontalStackLayout>
+                                </FlexLayout>
+                                <Label
+                                    Text="{Binding Note}"
+                                    IsVisible="{Binding HasNote}"
+                                    Style="{StaticResource CaptionLabel}"
+                                    LineBreakMode="WordWrap" />
+                            </VerticalStackLayout>
+                        </VerticalStackLayout>
+
+                        <!-- First entry: closes the sheet without a save. The save action is pinned below. -->
+                        <Button
+                            Style="{StaticResource ButtonLink}"
+                            HorizontalOptions="Center"
+                            IsVisible="{Binding IsFirstPeriodEntry}"
+                            Text="{loc:LocalizedText Cycle_FirstStart_Skip}"
+                            Command="{Binding ClosePastCyclesCommand}" />
+
+                        <VerticalStackLayout Spacing="10" IsVisible="{Binding IsFirstPeriodEntry, Converter={StaticResource InvertedBoolConverter}}">
+                            <Label Text="{loc:LocalizedText Cycle_Past_CompletedTitle}" Style="{StaticResource SectionTitle}" LineBreakMode="WordWrap" />
+                            <Label
+                                Text="{Binding CompletedCyclesEmptyText}"
+                                IsVisible="{Binding HasCompletedCycles, Converter={StaticResource InvertedBoolConverter}}"
+                                Style="{StaticResource MutedLabel}" />
+                            <Border
+                                IsVisible="{Binding HasCompletedCycles}"
+                                Style="{StaticResource CardPrimary}"
+                                Padding="16,4">
+                                <VerticalStackLayout Spacing="0" BindableLayout.ItemsSource="{Binding CompletedCycles}">
+                                    <BindableLayout.ItemTemplate>
+                                        <DataTemplate x:DataType="cycleModels:CycleHistoryRowItem">
+                                            <Grid
+                                                ColumnDefinitions="*, Auto"
+                                                ColumnSpacing="12"
+                                                MinimumHeightRequest="{StaticResource BloomTargetSize}"
+                                                SemanticProperties.Description="{Binding AccessibilityText}">
+                                                <Label Text="{Binding StartText}" Style="{StaticResource BodyLabel}" VerticalOptions="Center" />
+                                                <Label Grid.Column="1" Text="{Binding LengthText}" Style="{StaticResource BodyStrong}" VerticalOptions="Center" />
+                                            </Grid>
+                                        </DataTemplate>
+                                    </BindableLayout.ItemTemplate>
+                                </VerticalStackLayout>
+                            </Border>
+                        </VerticalStackLayout>
+
+                        <!-- Corrections for today. Both ask first, in the same confirmation sheet. -->
+                        <VerticalStackLayout Spacing="10" IsVisible="{Binding IsFirstPeriodEntry, Converter={StaticResource InvertedBoolConverter}}">
+                            <Label Text="{loc:LocalizedText Cycle_Correct_Title}" Style="{StaticResource SectionTitle}" LineBreakMode="WordWrap" />
+                            <Label Text="{loc:LocalizedText Cycle_Correct_Body}" Style="{StaticResource MutedLabel}" />
+                            <Border Style="{StaticResource CardPrimary}" Padding="16,2">
+                                <VerticalStackLayout Spacing="0">
+                                <Grid
+                                    IsVisible="{Binding CanStartPeriodToday}"
+                                    ColumnDefinitions="*, Auto"
+                                    ColumnSpacing="12"
+                                    MinimumHeightRequest="56"
+                                    Padding="0,10">
+                                    <VerticalStackLayout Spacing="1" VerticalOptions="Center">
+                                        <Label Text="{loc:LocalizedText Cycle_Correct_PeriodStarted}" Style="{StaticResource BodyStrong}" LineBreakMode="WordWrap" />
+                                        <Label Text="{loc:LocalizedText Cycle_Correct_PeriodStartedSupport}" Style="{StaticResource MutedLabel}" />
+                                    </VerticalStackLayout>
+                                    <Path Grid.Column="1" Style="{StaticResource RowChevron}" />
+                                    <sharedControls:CardTapTarget
+                                        Grid.ColumnSpan="2"
+                                        Command="{Binding StartPeriodTodayCommand}"
+                                        SemanticProperties.Description="{loc:LocalizedText Cycle_Correct_PeriodStarted}"
+                                        SemanticProperties.Hint="{loc:LocalizedText Cycle_Correct_PeriodStartedSupport}" />
+                                </Grid>
+                                    <Label
+                                        Text="{loc:LocalizedText Cycle_Correct_PeriodAlreadyLogged}"
+                                        IsVisible="{Binding CanStartPeriodToday, Converter={StaticResource InvertedBoolConverter}}"
+                                        Style="{StaticResource MutedLabel}"
+                                        Padding="0,14" />
+                                    <BoxView HeightRequest="1" IsVisible="{Binding CanCorrectPhase}" Color="{DynamicResource AdaptiveHairline}" />
+                                <Grid
+                                    IsVisible="{Binding CanCorrectPhase}"
+                                    ColumnDefinitions="*, Auto"
+                                    ColumnSpacing="12"
+                                    MinimumHeightRequest="56"
+                                    Padding="0,10">
+                                    <VerticalStackLayout Spacing="1" VerticalOptions="Center">
+                                        <Label Text="{loc:LocalizedText Cycle_Correct_Phase}" Style="{StaticResource BodyStrong}" LineBreakMode="WordWrap" />
+                                        <Label Text="{Binding CorrectPhaseSupportText}" Style="{StaticResource MutedLabel}" />
+                                    </VerticalStackLayout>
+                                    <Path Grid.Column="1" Style="{StaticResource RowChevron}" />
+                                    <sharedControls:CardTapTarget
+                                        Grid.ColumnSpan="2"
+                                        Command="{Binding AdvancePhaseCommand}"
+                                        SemanticProperties.Description="{loc:LocalizedText Cycle_Correct_Phase}"
+                                        SemanticProperties.Hint="{Binding CorrectPhaseSupportText}" />
+                                </Grid>
+                                </VerticalStackLayout>
+                            </Border>
+                        </VerticalStackLayout>
+
+                    </VerticalStackLayout>
+                </ScrollView>
+
+                <sharedControls:ScrollEdgeFade Grid.Row="1" IsAtTop="True" Scroller="{x:Reference PastCyclesScroll}" />
+                <sharedControls:ScrollEdgeFade Grid.Row="1" />
+
+                <!-- First entry: pinned, so the chosen day's save button is in view on a small screen. -->
+                <VerticalStackLayout Grid.Row="2"
+                                     Spacing="12"
+                                     Padding="{DynamicResource PresentationActionFooterPadding}"
+                                     IsVisible="{Binding HasFirstStartSelection}">
+                    <Label
+                        Text="{Binding FirstStartStatusText}"
+                        IsVisible="{Binding FirstStartStatusText, Converter={StaticResource StringToBoolConverter}}"
+                        Style="{StaticResource ErrorLabel}"
+                        LineBreakMode="WordWrap">
+                        <Label.Behaviors>
+                            <sharedControls:ScreenReaderStatusAnnouncementBehavior />
+                        </Label.Behaviors>
+                    </Label>
+                    <Button
+                        Style="{StaticResource ButtonPrimary}"
+                        Shadow="{x:Null}"
+                        Text="{Binding FirstStartSaveText}"
+                        Command="{Binding SaveFirstStartCommand}" />
+                </VerticalStackLayout>
+
+                <!-- What a change made here came to; the page behind says it to the screen reader. The row is there only
+                     while it has something to say. -->
+                <Border Grid.Row="2"
+                        Style="{StaticResource StatusToastSurface}"
+                        IsVisible="{Binding HasSaveConfirmation}"
+                        Margin="20,4,20,24"
+                        HorizontalOptions="Center">
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{StaticResource UiSpaceTight}">
+                        <sharedControls:LogMark Note="{Binding SaveConfirmationText}" VerticalOptions="Center"
+                                                WidthRequest="{StaticResource UiDimension18}" HeightRequest="{StaticResource UiDimension18}" />
+                        <Label Grid.Column="1" Text="{Binding SaveConfirmationText}"
+                               Style="{StaticResource BodyStrong}"
+                               LineBreakMode="WordWrap" />
+                    </Grid>
+                </Border>
+            </Grid>
+        </Border>
+    </Grid>
+</sharedControls:AnimatedModalView>

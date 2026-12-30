@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">
+<g transform="rotate(9 27 9)"><path d="M10.4 10a16.6 6.8 0 1 0 33.2 0a16.6 6.8 0 1 0 -33.2 0z" fill="#D9D2E8" stroke="#CDC2E3" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M15.4 10a11.6 4 0 1 0 23.2 0a11.6 4 0 1 0 -23.2 0z" fill="#B6ABD0"/>
+<path d="M19.6 9.4a3.4 1.8 0 1 0 6.8 0a3.4 1.8 0 1 0 -6.8 0z" fill="#F8F5FC" stroke="#CDC2E3" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g><path d="M3.4 24V37C3.4 41.6 12.6 45 24 45S44.6 41.6 44.6 37V24z" fill="#B6ABD0"/>
+<path d="M3.4 24V37C3.4 41.6 12.6 45 24 45S44.6 41.6 44.6 37V24z" fill="#D9D2E8" transform="translate(1.2 2.4) scale(0.9)"/>
+<path d="M3.4 24V37C3.4 41.6 12.6 45 24 45S44.6 41.6 44.6 37V24z" fill="none" stroke="#CDC2E3" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M3.4 29.4C7 33.4 14 35.4 24 35.4S41 33.4 44.6 29.4V35.6C41 39.6 34 41.6 24 41.6S7 39.6 3.4 35.6z" fill="#ABC5E6" stroke="#AFC7E9" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M3.4 24V37C3.4 41.6 12.6 45 24 45S44.6 41.6 44.6 37V24z" fill="none" stroke="#CDC2E3" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M3.4 24a20.6 7.8 0 1 0 41.2 0a20.6 7.8 0 1 0 -41.2 0z" fill="#F8F5FC" stroke="#CDC2E3" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M8 24.2a16 5.3 0 1 0 32 0a16 5.3 0 1 0 -32 0z" fill="#EB8069" stroke="#FFC9B6" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M12 23.6C14 20.6 20 20 22 21.4C21 24 17 27 13.6 26.6zM24 20.4C28 19.8 33 20.6 35 22.4C32 24.6 27 24.4 24.4 23.4zM21 27.6C22 25.4 28 25.2 33 26C30 28.4 25 28.8 21 27.6z" fill="#FFE3D6"/>
+<g transform="translate(24 38.4) scale(.9)"><path d="M-7 0C-4 -3 1 -3 4 -.4L7 -2.4V2.4L4 .4C1 3 -4 3 -7 0z" fill="#EBF3FC"/>
+</g>
+</svg>

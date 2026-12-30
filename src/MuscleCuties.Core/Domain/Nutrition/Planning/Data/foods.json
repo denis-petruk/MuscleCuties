@@ -1,0 +1,7602 @@
+[
+  {
+    "slug": "carrot_raw",
+    "name": "Carrot, raw",
+    "nameRu": "Морковь, сырая",
+    "seedCode": "urn:musclecuties:seed:v1:13beb208-be92-4686-9ace-babebc89f014",
+    "fdcId": 170393,
+    "dataType": "SR Legacy",
+    "group": "Vegetable",
+    "diet": {
+      "meatOrFish": false,
+      "animal": false,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 41.0,
+      "protein": 0.93,
+      "carbs": 9.58,
+      "fats": 0.24,
+      "fiber": 2.8,
+      "iron": 0.3,
+      "vitaminB12": 0.0,
+      "vitaminC": 5.9,
+      "vitaminD": 0.0,
+      "vitaminA": 835.0,
+      "vitaminB6": 0.138,
+      "folate": 19.0,
+      "calcium": 33.0,
+      "magnesium": 12.0,
+      "zinc": 0.24,
+      "potassium": 320.0
+    },
+    "limits100g": {
+      "sodium": 69.0,
+      "selenium": 0.1,
+      "retinol": 0.0
+    }
+  },
+  {
+    "slug": "olive_oil",
+    "name": "Olive oil",
+    "nameRu": "Оливковое масло",
+    "seedCode": "urn:musclecuties:seed:v1:4230f26c-907e-4dd6-853e-6c59323b6045",
+    "fdcId": 171413,
+    "dataType": "SR Legacy",
+    "group": "Fat",
+    "diet": {
+      "meatOrFish": false,
+      "animal": false,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 884.0,
+      "protein": 0.0,
+      "carbs": 0.0,
+      "fats": 100.0,
+      "fiber": 0.0,
+      "iron": 0.56,
+      "vitaminB12": 0.0,
+      "vitaminC": 0.0,
+      "vitaminD": 0.0,
+      "vitaminA": 0.0,
+      "vitaminB6": 0.0,
+      "folate": 0.0,
+      "calcium": 1.0,
+      "magnesium": 0.0,
+      "zinc": 0.0,
+      "potassium": 1.0
+    },
+    "limits100g": {
+      "sodium": 2.0,
+      "selenium": 0.0,
+      "retinol": 0.0
+    }
+  },
+  {
+    "slug": "oats_rolled_dry",
+    "name": "Oats, rolled, dry",
+    "nameRu": "Овсяные хлопья, сухие",
+    "seedCode": "urn:musclecuties:seed:v1:93f9c92a-bc4d-47fc-9c1b-feb5fd2b5622",
+    "fdcId": 173904,
+    "dataType": "SR Legacy",
+    "group": "Grain",
+    "diet": {
+      "meatOrFish": false,
+      "animal": false,
+      "gluten": true,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 379.0,
+      "protein": 13.15,
+      "carbs": 67.7,
+      "fats": 6.52,
+      "fiber": 10.1,
+      "iron": 4.25,
+      "vitaminB12": 0.0,
+      "vitaminC": 0.0,
+      "vitaminD": 0.0,
+      "vitaminA": 0.0,
+      "vitaminB6": 0.1,
+      "folate": 32.0,
+      "calcium": 52.0,
+      "magnesium": 138.0,
+      "zinc": 3.64,
+      "potassium": 362.0
+    },
+    "limits100g": {
+      "sodium": 6.0,
+      "selenium": 28.9,
+      "retinol": 0.0
+    }
+  },
+  {
+    "slug": "certified_gluten_free_rolled_oats_dry",
+    "name": "Certified gluten-free rolled oats, dry",
+    "nameRu": "Овсяные хлопья без глютена, сухие",
+    "seedCode": "urn:musclecuties:seed:v1:c07b76c4-50e5-49e2-9587-951b40ab6b71",
+    "fdcId": null,
+    "dataType": "SR Legacy",
+    "group": "Grain",
+    "diet": {
+      "meatOrFish": false,
+      "animal": false,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 379.0,
+      "protein": 13.15,
+      "carbs": 67.7,
+      "fats": 6.52,
+      "fiber": 10.1,
+      "iron": 4.25,
+      "vitaminB12": 0.0,
+      "vitaminC": 0.0,
+      "vitaminD": 0.0,
+      "vitaminA": 0.0,
+      "vitaminB6": 0.1,
+      "folate": 32.0,
+      "calcium": 52.0,
+      "magnesium": 138.0,
+      "zinc": 3.64,
+      "potassium": 362.0
+    },
+    "limits100g": {
+      "sodium": 6.0,
+      "selenium": 28.9,
+      "retinol": 0.0
+    }
+  },
+  {
+    "slug": "eggs_whole_raw",
+    "name": "Eggs, whole, raw",
+    "nameRu": "Яйца куриные, сырые",
+    "seedCode": "urn:musclecuties:seed:v1:a7e826d7-997f-4f3c-b083-191294bc1a99",
+    "fdcId": 171287,
+    "dataType": "SR Legacy",
+    "group": "Egg",
+    "diet": {
+      "meatOrFish": false,
+      "animal": true,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 143.0,
+      "protein": 12.56,
+      "carbs": 0.72,
+      "fats": 9.51,
+      "fiber": 0.0,
+      "iron": 1.75,
+      "vitaminB12": 0.89,
+      "vitaminC": 0.0,
+      "vitaminD": 2.0,
+      "vitaminA": 160.0,
+      "vitaminB6": 0.17,
+      "folate": 47.0,
+      "calcium": 56.0,
+      "magnesium": 12.0,
+      "zinc": 1.29,
+      "potassium": 138.0
+    },
+    "limits100g": {
+      "sodium": 142.0,
+      "selenium": 30.7,
+      "retinol": 160.0
+    }
+  },
+  {
+    "slug": "chicken_breast_raw",
+    "name": "Chicken breast, raw",
+    "nameRu": "Куриная грудка, сырая",
+    "seedCode": "urn:musclecuties:seed:v1:1ed4c935-041a-4c46-ba51-a04f6bcfe0c3",
+    "fdcId": 171077,
+    "dataType": "SR Legacy",
+    "group": "Poultry",
+    "diet": {
+      "meatOrFish": true,
+      "animal": true,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 120.0,
+      "protein": 22.5,
+      "carbs": 0.0,
+      "fats": 2.62,
+      "fiber": 0.0,
+      "iron": 0.37,
+      "vitaminB12": 0.21,
+      "vitaminC": 0.0,
+      "vitaminD": 0.0,
+      "vitaminA": 9.0,
+      "vitaminB6": 0.811,
+      "folate": 9.0,
+      "calcium": 5.0,
+      "magnesium": 28.0,
+      "zinc": 0.68,
+      "potassium": 334.0
+    },
+    "limits100g": {
+      "sodium": 45.0,
+      "selenium": 22.8,
+      "retinol": 9.0
+    }
+  },
+  {
+    "slug": "spinach_raw",
+    "name": "Spinach, raw",
+    "nameRu": "Шпинат, сырой",
+    "seedCode": "urn:musclecuties:seed:v1:9cf0d559-2064-4110-84ea-c43614dfc532",
+    "fdcId": 168462,
+    "dataType": "SR Legacy",
+    "group": "Vegetable",
+    "diet": {
+      "meatOrFish": false,
+      "animal": false,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 23.0,
+      "protein": 2.86,
+      "carbs": 3.63,
+      "fats": 0.39,
+      "fiber": 2.2,
+      "iron": 2.71,
+      "vitaminB12": 0.0,
+      "vitaminC": 28.1,
+      "vitaminD": 0.0,
+      "vitaminA": 469.0,
+      "vitaminB6": 0.195,
+      "folate": 194.0,
+      "calcium": 99.0,
+      "magnesium": 79.0,
+      "zinc": 0.53,
+      "potassium": 558.0
+    },
+    "limits100g": {
+      "sodium": 79.0,
+      "selenium": 1.0,
+      "retinol": 0.0
+    }
+  },
+  {
+    "slug": "cannellini_beans_cooked",
+    "name": "Cannellini beans, cooked",
+    "nameRu": "Фасоль белая (канеллини), варёная",
+    "seedCode": "urn:musclecuties:seed:v1:a8af2ea8-5414-4314-81b2-e2a780ab6bf2",
+    "fdcId": 175203,
+    "dataType": "SR Legacy",
+    "group": "Legume",
+    "diet": {
+      "meatOrFish": false,
+      "animal": false,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 139.0,
+      "protein": 9.73,
+      "carbs": 25.09,
+      "fats": 0.35,
+      "fiber": 6.3,
+      "iron": 3.7,
+      "vitaminB12": 0.0,
+      "vitaminC": 0.0,
+      "vitaminD": 0.0,
+      "vitaminA": 0.0,
+      "vitaminB6": 0.093,
+      "folate": 81.0,
+      "calcium": 90.0,
+      "magnesium": 63.0,
+      "zinc": 1.38,
+      "potassium": 561.0
+    },
+    "limits100g": {
+      "sodium": 6.0,
+      "selenium": 1.3,
+      "retinol": 0.0
+    }
+  },
+  {
+    "slug": "black_beans_cooked",
+    "name": "Black beans, cooked",
+    "nameRu": "Чёрная фасоль, варёная",
+    "seedCode": "urn:musclecuties:seed:v1:65301017-3f0e-4801-93b1-b8bc7c93b1fa",
+    "fdcId": 173735,
+    "dataType": "SR Legacy",
+    "group": "Legume",
+    "diet": {
+      "meatOrFish": false,
+      "animal": false,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 132.0,
+      "protein": 8.86,
+      "carbs": 23.71,
+      "fats": 0.54,
+      "fiber": 8.7,
+      "iron": 2.1,
+      "vitaminB12": 0.0,
+      "vitaminC": 0.0,
+      "vitaminD": 0.0,
+      "vitaminA": 0.0,
+      "vitaminB6": 0.069,
+      "folate": 149.0,
+      "calcium": 27.0,
+      "magnesium": 70.0,
+      "zinc": 1.12,
+      "potassium": 355.0
+    },
+    "limits100g": {
+      "sodium": 1.0,
+      "selenium": 1.2,
+      "retinol": 0.0
+    }
+  },
+  {
+    "slug": "chickpeas_cooked",
+    "name": "Chickpeas, cooked",
+    "nameRu": "Нут, варёный",
+    "seedCode": "urn:musclecuties:seed:v1:7bbb7bbb-b5ac-422e-a558-50cf6563e592",
+    "fdcId": 173757,
+    "dataType": "SR Legacy",
+    "group": "Legume",
+    "diet": {
+      "meatOrFish": false,
+      "animal": false,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 164.0,
+      "protein": 8.86,
+      "carbs": 27.42,
+      "fats": 2.59,
+      "fiber": 7.6,
+      "iron": 2.89,
+      "vitaminB12": 0.0,
+      "vitaminC": 1.3,
+      "vitaminD": 0.0,
+      "vitaminA": 1.0,
+      "vitaminB6": 0.139,
+      "folate": 172.0,
+      "calcium": 49.0,
+      "magnesium": 48.0,
+      "zinc": 1.53,
+      "potassium": 291.0
+    },
+    "limits100g": {
+      "sodium": 7.0,
+      "selenium": 3.7,
+      "retinol": 0.0
+    }
+  },
+  {
+    "slug": "lentils_cooked",
+    "name": "Lentils, cooked",
+    "nameRu": "Чечевица, варёная",
+    "seedCode": "urn:musclecuties:seed:v1:6cf21d8e-f3dc-4ece-84bc-8359cdb48d0b",
+    "fdcId": 172421,
+    "dataType": "SR Legacy",
+    "group": "Legume",
+    "diet": {
+      "meatOrFish": false,
+      "animal": false,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 116.0,
+      "protein": 9.02,
+      "carbs": 20.13,
+      "fats": 0.38,
+      "fiber": 7.9,
+      "iron": 3.33,
+      "vitaminB12": 0.0,
+      "vitaminC": 1.5,
+      "vitaminD": 0.0,
+      "vitaminA": 0.0,
+      "vitaminB6": 0.178,
+      "folate": 181.0,
+      "calcium": 19.0,
+      "magnesium": 36.0,
+      "zinc": 1.27,
+      "potassium": 369.0
+    },
+    "limits100g": {
+      "sodium": 2.0,
+      "selenium": 2.8,
+      "retinol": 0.0
+    }
+  },
+  {
+    "slug": "quinoa_cooked",
+    "name": "Quinoa, cooked",
+    "nameRu": "Киноа, варёная",
+    "seedCode": "urn:musclecuties:seed:v1:175a2926-dc28-42ee-9e25-f66321260e5a",
+    "fdcId": 168917,
+    "dataType": "SR Legacy",
+    "group": "Grain",
+    "diet": {
+      "meatOrFish": false,
+      "animal": false,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 120.0,
+      "protein": 4.4,
+      "carbs": 21.3,
+      "fats": 1.92,
+      "fiber": 2.8,
+      "iron": 1.49,
+      "vitaminB12": 0.0,
+      "vitaminC": 0.0,
+      "vitaminD": 0.0,
+      "vitaminA": 0.0,
+      "vitaminB6": 0.123,
+      "folate": 42.0,
+      "calcium": 17.0,
+      "magnesium": 64.0,
+      "zinc": 1.09,
+      "potassium": 172.0
+    },
+    "limits100g": {
+      "sodium": 7.0,
+      "selenium": 2.8,
+      "retinol": 0.0
+    }
+  },
+  {
+    "slug": "marinara_sauce",
+    "name": "Marinara sauce",
+    "nameRu": "Соус маринара",
+    "seedCode": "urn:musclecuties:seed:v1:387f6576-d08e-49ee-acb1-692cd0c53ddc",
+    "fdcId": 171192,
+    "dataType": "SR Legacy",
+    "group": "Sauce",
+    "diet": {
+      "meatOrFish": false,
+      "animal": false,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 50.0,
+      "protein": 1.39,
+      "carbs": 7.43,
+      "fats": 1.61,
+      "fiber": 1.8,
+      "iron": 0.73,
+      "vitaminB12": 0.0,
+      "vitaminC": 2.0,
+      "vitaminD": 0.0,
+      "vitaminA": 31.0,
+      "vitaminB6": 0.173,
+      "folate": 13.0,
+      "calcium": 26.0,
+      "magnesium": 18.0,
+      "zinc": 0.2,
+      "potassium": 320.0
+    },
+    "limits100g": {
+      "sodium": 437.0,
+      "selenium": 1.4,
+      "retinol": 0.0
+    }
+  },
+  {
+    "slug": "tomato_paste",
+    "name": "Tomato paste",
+    "nameRu": "Томатная паста",
+    "seedCode": "urn:musclecuties:seed:v1:b40bc559-96ab-4ff0-90e9-c4ef81dabbce",
+    "fdcId": 170459,
+    "dataType": "SR Legacy",
+    "group": "Sauce",
+    "diet": {
+      "meatOrFish": false,
+      "animal": false,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 82.0,
+      "protein": 4.32,
+      "carbs": 18.91,
+      "fats": 0.47,
+      "fiber": 4.1,
+      "iron": 2.98,
+      "vitaminB12": 0.0,
+      "vitaminC": 21.9,
+      "vitaminD": 0.0,
+      "vitaminA": 76.0,
+      "vitaminB6": 0.216,
+      "folate": 12.0,
+      "calcium": 36.0,
+      "magnesium": 42.0,
+      "zinc": 0.63,
+      "potassium": 1014.0
+    },
+    "limits100g": {
+      "sodium": 59.0,
+      "selenium": 5.3,
+      "retinol": 0.0
+    }
+  },
+  {
+    "slug": "mozzarella_cheese_part_skim",
+    "name": "Mozzarella cheese, part-skim",
+    "nameRu": "Сыр моцарелла, полужирный",
+    "seedCode": "urn:musclecuties:seed:v1:a0ebd7cd-ad4a-4b7f-88b6-634dca9ceac4",
+    "fdcId": 170847,
+    "dataType": "SR Legacy",
+    "group": "Dairy",
+    "diet": {
+      "meatOrFish": false,
+      "animal": true,
+      "gluten": false,
+      "lactose": true
+    },
+    "per100g": {
+      "calories": 254.0,
+      "protein": 24.26,
+      "carbs": 2.77,
+      "fats": 15.92,
+      "fiber": 0.0,
+      "iron": 0.22,
+      "vitaminB12": 0.82,
+      "vitaminC": 0.0,
+      "vitaminD": 0.3,
+      "vitaminA": 127.0,
+      "vitaminB6": 0.07,
+      "folate": 9.0,
+      "calcium": 782.0,
+      "magnesium": 23.0,
+      "zinc": 2.76,
+      "potassium": 84.0
+    },
+    "limits100g": {
+      "sodium": 619.0,
+      "selenium": 14.4,
+      "retinol": 124.0
+    }
+  },
+  {
+    "slug": "parmesan_cheese",
+    "name": "Parmesan cheese",
+    "nameRu": "Сыр пармезан",
+    "seedCode": "urn:musclecuties:seed:v1:91fac2ba-c67b-44c4-bfc3-dd881bd9e773",
+    "fdcId": 170848,
+    "dataType": "SR Legacy",
+    "group": "Dairy",
+    "diet": {
+      "meatOrFish": false,
+      "animal": true,
+      "gluten": false,
+      "lactose": true
+    },
+    "per100g": {
+      "calories": 392.0,
+      "protein": 35.75,
+      "carbs": 3.22,
+      "fats": 25.0,
+      "fiber": 0.0,
+      "iron": 0.82,
+      "vitaminB12": 1.2,
+      "vitaminC": 0.0,
+      "vitaminD": 0.5,
+      "vitaminA": 207.0,
+      "vitaminB6": 0.091,
+      "folate": 7.0,
+      "calcium": 1184.0,
+      "magnesium": 44.0,
+      "zinc": 2.75,
+      "potassium": 92.0
+    },
+    "limits100g": {
+      "sodium": 1175.0,
+      "selenium": 22.5,
+      "retinol": 201.0
+    }
+  },
+  {
+    "slug": "turkey_pepperoni",
+    "name": "Turkey pepperoni",
+    "nameRu": "Индюшиная пепперони",
+    "seedCode": "urn:musclecuties:seed:v1:704007a4-7fb5-4f8b-ad2a-fe6b45386d2a",
+    "fdcId": 174593,
+    "dataType": "SR Legacy",
+    "group": "Meat",
+    "diet": {
+      "meatOrFish": true,
+      "animal": true,
+      "gluten": true,
+      "lactose": true
+    },
+    "per100g": {
+      "calories": 243.0,
+      "protein": 30.99,
+      "carbs": 3.78,
+      "fats": 11.52,
+      "fiber": 0.0,
+      "iron": 2.7,
+      "vitaminB12": null,
+      "vitaminC": 0.0,
+      "vitaminD": null,
+      "vitaminA": 15.0,
+      "vitaminB6": null,
+      "folate": 4.0,
+      "calcium": 26.0,
+      "magnesium": 41.0,
+      "zinc": 4.3,
+      "potassium": 449.0
+    },
+    "limits100g": {
+      "sodium": 1858.0,
+      "selenium": null,
+      "retinol": 15.0
+    }
+  },
+  {
+    "slug": "firm_tofu_calcium_set",
+    "name": "Firm tofu, calcium-set",
+    "nameRu": "Тофу плотный на кальции",
+    "seedCode": "urn:musclecuties:seed:v1:d6b5529b-7ec1-4b9b-8cca-994bbe3f0200",
+    "fdcId": 172475,
+    "dataType": "SR Legacy",
+    "group": "Plant protein",
+    "diet": {
+      "meatOrFish": false,
+      "animal": false,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 144.0,
+      "protein": 17.27,
+      "carbs": 2.78,
+      "fats": 8.72,
+      "fiber": 2.3,
+      "iron": 2.66,
+      "vitaminB12": 0.0,
+      "vitaminC": 0.2,
+      "vitaminD": 0.0,
+      "vitaminA": null,
+      "vitaminB6": 0.092,
+      "folate": 29.0,
+      "calcium": 683.0,
+      "magnesium": 58.0,
+      "zinc": 1.57,
+      "potassium": 237.0
+    },
+    "limits100g": {
+      "sodium": 14.0,
+      "selenium": 17.4,
+      "retinol": null
+    }
+  },
+  {
+    "slug": "nutritional_yeast_fortified",
+    "name": "Nutritional yeast, fortified",
+    "nameRu": "Пищевые дрожжи, обогащённые",
+    "seedCode": "urn:musclecuties:seed:v1:4e2aba62-9e7d-4830-b2b9-7d0f5b8f60fd",
+    "fdcId": 2608310,
+    "dataType": "Branded",
+    "group": "Condiment",
+    "diet": {
+      "meatOrFish": false,
+      "animal": false,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 389.0,
+      "protein": 55.56,
+      "carbs": 33.33,
+      "fats": 5.56,
+      "fiber": 22.2,
+      "iron": 5.56,
+      "vitaminB12": 155.56,
+      "vitaminC": null,
+      "vitaminD": 0.0,
+      "vitaminA": null,
+      "vitaminB6": 66.667,
+      "folate": 4500.0,
+      "calcium": 67.0,
+      "magnesium": null,
+      "zinc": null,
+      "potassium": 2000.0
+    },
+    "limits100g": {
+      "sodium": 0.0,
+      "selenium": null,
+      "retinol": null
+    }
+  },
+  {
+    "slug": "red_bell_pepper_raw",
+    "name": "Red bell pepper, raw",
+    "nameRu": "Красный болгарский перец, сырой",
+    "seedCode": "urn:musclecuties:seed:v1:960428bc-4469-445e-8858-403ee050e7ed",
+    "fdcId": 170108,
+    "dataType": "SR Legacy",
+    "group": "Vegetable",
+    "diet": {
+      "meatOrFish": false,
+      "animal": false,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 26.0,
+      "protein": 0.99,
+      "carbs": 6.03,
+      "fats": 0.3,
+      "fiber": 2.1,
+      "iron": 0.43,
+      "vitaminB12": 0.0,
+      "vitaminC": 127.7,
+      "vitaminD": 0.0,
+      "vitaminA": 157.0,
+      "vitaminB6": 0.291,
+      "folate": 46.0,
+      "calcium": 7.0,
+      "magnesium": 12.0,
+      "zinc": 0.25,
+      "potassium": 211.0
+    },
+    "limits100g": {
+      "sodium": 4.0,
+      "selenium": 0.1,
+      "retinol": 0.0
+    }
+  },
+  {
+    "slug": "kale_raw",
+    "name": "Kale, raw",
+    "nameRu": "Капуста кале, сырая",
+    "seedCode": "urn:musclecuties:seed:v1:43d1746e-a1cb-495f-9355-480b7abb8f1c",
+    "fdcId": 168421,
+    "dataType": "SR Legacy",
+    "group": "Vegetable",
+    "diet": {
+      "meatOrFish": false,
+      "animal": false,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 35.0,
+      "protein": 2.92,
+      "carbs": 4.42,
+      "fats": 1.49,
+      "fiber": 4.1,
+      "iron": 1.6,
+      "vitaminB12": 0.0,
+      "vitaminC": 93.4,
+      "vitaminD": 0.0,
+      "vitaminA": 241.0,
+      "vitaminB6": 0.147,
+      "folate": 62.0,
+      "calcium": 254.0,
+      "magnesium": 33.0,
+      "zinc": 0.39,
+      "potassium": 348.0
+    },
+    "limits100g": {
+      "sodium": 53.0,
+      "selenium": 0.9,
+      "retinol": 0.0
+    }
+  },
+  {
+    "slug": "sweet_potato_baked",
+    "name": "Sweet potato, baked",
+    "nameRu": "Батат, запечённый",
+    "seedCode": "urn:musclecuties:seed:v1:6e855b39-a762-474e-88eb-7d16369884b4",
+    "fdcId": 168483,
+    "dataType": "SR Legacy",
+    "group": "Starchy vegetable",
+    "diet": {
+      "meatOrFish": false,
+      "animal": false,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 90.0,
+      "protein": 2.01,
+      "carbs": 20.71,
+      "fats": 0.15,
+      "fiber": 3.3,
+      "iron": 0.69,
+      "vitaminB12": 0.0,
+      "vitaminC": 19.6,
+      "vitaminD": 0.0,
+      "vitaminA": 961.0,
+      "vitaminB6": 0.286,
+      "folate": 6.0,
+      "calcium": 38.0,
+      "magnesium": 27.0,
+      "zinc": 0.32,
+      "potassium": 475.0
+    },
+    "limits100g": {
+      "sodium": 36.0,
+      "selenium": 0.2,
+      "retinol": 0.0
+    }
+  },
+  {
+    "slug": "avocado_raw",
+    "name": "Avocado, raw",
+    "nameRu": "Авокадо, сырое",
+    "seedCode": "urn:musclecuties:seed:v1:320875bd-bf94-468d-b667-7f022ae56b02",
+    "fdcId": 171705,
+    "dataType": "SR Legacy",
+    "group": "Fruit",
+    "diet": {
+      "meatOrFish": false,
+      "animal": false,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 160.0,
+      "protein": 2.0,
+      "carbs": 8.53,
+      "fats": 14.66,
+      "fiber": 6.7,
+      "iron": 0.55,
+      "vitaminB12": 0.0,
+      "vitaminC": 10.0,
+      "vitaminD": 0.0,
+      "vitaminA": 7.0,
+      "vitaminB6": 0.257,
+      "folate": 81.0,
+      "calcium": 12.0,
+      "magnesium": 29.0,
+      "zinc": 0.64,
+      "potassium": 485.0
+    },
+    "limits100g": {
+      "sodium": 7.0,
+      "selenium": 0.4,
+      "retinol": 0.0
+    }
+  },
+  {
+    "slug": "greek_yogurt_plain_nonfat",
+    "name": "Greek yogurt, plain nonfat",
+    "nameRu": "Греческий йогурт натуральный, обезжиренный",
+    "seedCode": "urn:musclecuties:seed:v1:7cb28fd6-5aa1-4e50-a21e-bed96bc6882a",
+    "fdcId": 330137,
+    "dataType": "Foundation",
+    "group": "Dairy",
+    "diet": {
+      "meatOrFish": false,
+      "animal": true,
+      "gluten": false,
+      "lactose": true
+    },
+    "per100g": {
+      "calories": 61.0,
+      "protein": 10.3,
+      "carbs": 3.64,
+      "fats": 0.37,
+      "fiber": null,
+      "iron": 0.07,
+      "vitaminB12": 0.7,
+      "vitaminC": null,
+      "vitaminD": 0.0,
+      "vitaminA": 1.0,
+      "vitaminB6": 0.064,
+      "folate": null,
+      "calcium": 111.0,
+      "magnesium": 10.7,
+      "zinc": 0.53,
+      "potassium": 141.0
+    },
+    "limits100g": {
+      "sodium": 36.0,
+      "selenium": 9.9,
+      "retinol": 1.0
+    }
+  },
+  {
+    "slug": "cottage_cheese_low_fat",
+    "name": "Cottage cheese, low-fat",
+    "nameRu": "Творог обезжиренный",
+    "seedCode": "urn:musclecuties:seed:v1:654d9db4-07f9-4004-9435-9fd3ee2be3f6",
+    "fdcId": 172182,
+    "dataType": "SR Legacy",
+    "group": "Dairy",
+    "diet": {
+      "meatOrFish": false,
+      "animal": true,
+      "gluten": false,
+      "lactose": true
+    },
+    "per100g": {
+      "calories": 81.0,
+      "protein": 10.45,
+      "carbs": 4.76,
+      "fats": 2.27,
+      "fiber": 0.0,
+      "iron": 0.13,
+      "vitaminB12": 0.47,
+      "vitaminC": 0.0,
+      "vitaminD": 0.0,
+      "vitaminA": 68.0,
+      "vitaminB6": 0.057,
+      "folate": 8.0,
+      "calcium": 111.0,
+      "magnesium": 9.0,
+      "zinc": 0.51,
+      "potassium": 125.0
+    },
+    "limits100g": {
+      "sodium": 308.0,
+      "selenium": 11.9,
+      "retinol": 68.0
+    }
+  },
+  {
+    "slug": "blueberries_raw",
+    "name": "Blueberries, raw",
+    "nameRu": "Черника, сырая",
+    "seedCode": "urn:musclecuties:seed:v1:ab51e88a-f29d-4ad1-bfff-27b6314b9e73",
+    "fdcId": 171711,
+    "dataType": "SR Legacy",
+    "group": "Fruit",
+    "diet": {
+      "meatOrFish": false,
+      "animal": false,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 57.0,
+      "protein": 0.74,
+      "carbs": 14.49,
+      "fats": 0.33,
+      "fiber": 2.4,
+      "iron": 0.28,
+      "vitaminB12": 0.0,
+      "vitaminC": 9.7,
+      "vitaminD": 0.0,
+      "vitaminA": 3.0,
+      "vitaminB6": 0.052,
+      "folate": 6.0,
+      "calcium": 6.0,
+      "magnesium": 6.0,
+      "zinc": 0.16,
+      "potassium": 77.0
+    },
+    "limits100g": {
+      "sodium": 1.0,
+      "selenium": 0.1,
+      "retinol": 0.0
+    }
+  },
+  {
+    "slug": "pumpkin_seeds",
+    "name": "Pumpkin seeds",
+    "nameRu": "Семечки тыквенные",
+    "seedCode": "urn:musclecuties:seed:v1:267fc209-f4a8-457a-967a-adea6eb4318f",
+    "fdcId": 170556,
+    "dataType": "SR Legacy",
+    "group": "Nut/seed",
+    "diet": {
+      "meatOrFish": false,
+      "animal": false,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 559.0,
+      "protein": 30.23,
+      "carbs": 10.71,
+      "fats": 49.05,
+      "fiber": 6.0,
+      "iron": 8.82,
+      "vitaminB12": 0.0,
+      "vitaminC": 1.9,
+      "vitaminD": 0.0,
+      "vitaminA": 1.0,
+      "vitaminB6": 0.143,
+      "folate": 58.0,
+      "calcium": 46.0,
+      "magnesium": 592.0,
+      "zinc": 7.81,
+      "potassium": 809.0
+    },
+    "limits100g": {
+      "sodium": 7.0,
+      "selenium": 9.4,
+      "retinol": 0.0
+    }
+  },
+  {
+    "slug": "salmon_cooked",
+    "name": "Salmon, cooked",
+    "nameRu": "Лосось, варёный",
+    "seedCode": "urn:musclecuties:seed:v1:f7d86f48-cd1f-4eb2-b806-6062fad8938a",
+    "fdcId": 175168,
+    "dataType": "SR Legacy",
+    "group": "Fish",
+    "diet": {
+      "meatOrFish": true,
+      "animal": true,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 206.0,
+      "protein": 22.1,
+      "carbs": 0.0,
+      "fats": 12.35,
+      "fiber": 0.0,
+      "iron": 0.34,
+      "vitaminB12": 2.8,
+      "vitaminC": 3.7,
+      "vitaminD": 13.1,
+      "vitaminA": 69.0,
+      "vitaminB6": 0.647,
+      "folate": 34.0,
+      "calcium": 15.0,
+      "magnesium": 30.0,
+      "zinc": 0.43,
+      "potassium": 384.0
+    },
+    "limits100g": {
+      "sodium": 61.0,
+      "selenium": 41.4,
+      "retinol": 69.0
+    }
+  },
+  {
+    "slug": "tuna_canned_in_water",
+    "name": "Tuna, canned in water",
+    "nameRu": "Тунец консервированный в воде",
+    "seedCode": "urn:musclecuties:seed:v1:82b6d47f-5571-4b1c-a5fc-8ef5a96a874f",
+    "fdcId": 334194,
+    "dataType": "Foundation",
+    "group": "Fish",
+    "diet": {
+      "meatOrFish": true,
+      "animal": true,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 90.0,
+      "protein": 19.0,
+      "carbs": 0.08,
+      "fats": 0.94,
+      "fiber": null,
+      "iron": 1.67,
+      "vitaminB12": 2.57,
+      "vitaminC": null,
+      "vitaminD": 1.2,
+      "vitaminA": null,
+      "vitaminB6": 0.32,
+      "folate": null,
+      "calcium": 18.0,
+      "magnesium": 22.7,
+      "zinc": 0.66,
+      "potassium": 176.0
+    },
+    "limits100g": {
+      "sodium": 219.0,
+      "selenium": 67.8,
+      "retinol": null
+    }
+  },
+  {
+    "slug": "hummus",
+    "name": "Hummus",
+    "nameRu": "Хумус",
+    "seedCode": "urn:musclecuties:seed:v1:d98e925f-edf4-468b-92b9-278984145064",
+    "fdcId": 174289,
+    "dataType": "SR Legacy",
+    "group": "Legume",
+    "diet": {
+      "meatOrFish": false,
+      "animal": false,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 237.0,
+      "protein": 7.78,
+      "carbs": 15.0,
+      "fats": 17.82,
+      "fiber": 5.5,
+      "iron": 2.54,
+      "vitaminB12": 0.0,
+      "vitaminC": 0.0,
+      "vitaminD": 0.0,
+      "vitaminA": 1.0,
+      "vitaminB6": 0.146,
+      "folate": 48.0,
+      "calcium": 47.0,
+      "magnesium": 75.0,
+      "zinc": 1.44,
+      "potassium": 312.0
+    },
+    "limits100g": {
+      "sodium": 426.0,
+      "selenium": 4.7,
+      "retinol": 0.0
+    }
+  },
+  {
+    "slug": "chia_seeds",
+    "name": "Chia seeds",
+    "nameRu": "Семена чиа",
+    "seedCode": "urn:musclecuties:seed:v1:0d142e9f-69ee-4a20-9315-594dacf90ed8",
+    "fdcId": 170554,
+    "dataType": "SR Legacy",
+    "group": "Nut/seed",
+    "diet": {
+      "meatOrFish": false,
+      "animal": false,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 486.0,
+      "protein": 16.54,
+      "carbs": 42.12,
+      "fats": 30.74,
+      "fiber": 34.4,
+      "iron": 7.72,
+      "vitaminB12": 0.0,
+      "vitaminC": 1.6,
+      "vitaminD": null,
+      "vitaminA": null,
+      "vitaminB6": null,
+      "folate": 49.0,
+      "calcium": 631.0,
+      "magnesium": 335.0,
+      "zinc": 4.58,
+      "potassium": 407.0
+    },
+    "limits100g": {
+      "sodium": 16.0,
+      "selenium": 55.2,
+      "retinol": null
+    }
+  },
+  {
+    "slug": "fortified_soy_milk_unsweetened",
+    "name": "Fortified soy milk, unsweetened",
+    "nameRu": "Соевое молоко обогащённое, без сахара",
+    "seedCode": "urn:musclecuties:seed:v1:eb57c10c-1db3-406b-86fe-bf554e7b653b",
+    "fdcId": 175215,
+    "dataType": "SR Legacy",
+    "group": "Plant milk",
+    "diet": {
+      "meatOrFish": false,
+      "animal": false,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 33.0,
+      "protein": 2.86,
+      "carbs": 1.74,
+      "fats": 1.61,
+      "fiber": 0.5,
+      "iron": 0.46,
+      "vitaminB12": 1.11,
+      "vitaminC": 0.0,
+      "vitaminD": 1.2,
+      "vitaminA": null,
+      "vitaminB6": 0.049,
+      "folate": null,
+      "calcium": 124.0,
+      "magnesium": 16.0,
+      "zinc": null,
+      "potassium": 120.0
+    },
+    "limits100g": {
+      "sodium": 37.0,
+      "selenium": null,
+      "retinol": null
+    }
+  },
+  {
+    "slug": "white_potato_baked",
+    "name": "White potato, baked",
+    "nameRu": "Картофель белый, запечённый",
+    "seedCode": "urn:musclecuties:seed:v1:aa27bdf9-47ca-4dea-b75d-441e2a9047a3",
+    "fdcId": 170434,
+    "dataType": "SR Legacy",
+    "group": "Starchy vegetable",
+    "diet": {
+      "meatOrFish": false,
+      "animal": false,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 92.0,
+      "protein": 2.1,
+      "carbs": 21.08,
+      "fats": 0.15,
+      "fiber": 2.1,
+      "iron": 0.64,
+      "vitaminB12": 0.0,
+      "vitaminC": 12.6,
+      "vitaminD": 0.0,
+      "vitaminA": 1.0,
+      "vitaminB6": 0.211,
+      "folate": 38.0,
+      "calcium": 10.0,
+      "magnesium": 27.0,
+      "zinc": 0.35,
+      "potassium": 544.0
+    },
+    "limits100g": {
+      "sodium": 7.0,
+      "selenium": 0.5,
+      "retinol": 0.0
+    }
+  },
+  {
+    "slug": "whole_wheat_bread",
+    "name": "Whole wheat bread",
+    "nameRu": "Хлеб цельнозерновой",
+    "seedCode": "urn:musclecuties:seed:v1:86f87bf4-eab3-4331-903c-fc70e77a48f4",
+    "fdcId": 172688,
+    "dataType": "SR Legacy",
+    "group": "Grain",
+    "diet": {
+      "meatOrFish": false,
+      "animal": true,
+      "gluten": true,
+      "lactose": true
+    },
+    "per100g": {
+      "calories": 252.0,
+      "protein": 12.45,
+      "carbs": 42.71,
+      "fats": 3.5,
+      "fiber": 6.0,
+      "iron": 2.47,
+      "vitaminB12": 0.0,
+      "vitaminC": 0.0,
+      "vitaminD": 0.0,
+      "vitaminA": 0.0,
+      "vitaminB6": 0.215,
+      "folate": 42.0,
+      "calcium": 161.0,
+      "magnesium": 75.0,
+      "zinc": 1.77,
+      "potassium": 254.0
+    },
+    "limits100g": {
+      "sodium": 455.0,
+      "selenium": 25.7,
+      "retinol": 0.0
+    }
+  },
+  {
+    "slug": "flour_tortilla_whole_wheat",
+    "name": "Flour tortilla, whole wheat",
+    "nameRu": "Тортилья цельнозерновая",
+    "seedCode": "urn:musclecuties:seed:v1:55b0cc42-6876-4f00-8ff0-d7bd53b269ee",
+    "fdcId": 174081,
+    "dataType": "SR Legacy",
+    "group": "Grain",
+    "diet": {
+      "meatOrFish": true,
+      "animal": true,
+      "gluten": true,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 310.0,
+      "protein": 9.76,
+      "carbs": 45.89,
+      "fats": 9.76,
+      "fiber": 9.8,
+      "iron": 2.63,
+      "vitaminB12": 0.0,
+      "vitaminC": 0.0,
+      "vitaminD": 0.0,
+      "vitaminA": 0.0,
+      "vitaminB6": 0.312,
+      "folate": 138.0,
+      "calcium": 244.0,
+      "magnesium": 85.0,
+      "zinc": 1.92,
+      "potassium": 262.0
+    },
+    "limits100g": {
+      "sodium": 617.0,
+      "selenium": 37.0,
+      "retinol": 0.0
+    }
+  },
+  {
+    "slug": "hamburger_bun_whole_wheat",
+    "name": "Hamburger bun, whole wheat",
+    "nameRu": "Булочка для бургера цельнозерновая",
+    "seedCode": "urn:musclecuties:seed:v1:151986ec-e325-498b-8e6d-9806e6e724f2",
+    "fdcId": 174090,
+    "dataType": "SR Legacy",
+    "group": "Grain",
+    "diet": {
+      "meatOrFish": false,
+      "animal": true,
+      "gluten": true,
+      "lactose": true
+    },
+    "per100g": {
+      "calories": 269.0,
+      "protein": 12.38,
+      "carbs": 44.93,
+      "fats": 4.38,
+      "fiber": 6.1,
+      "iron": 2.42,
+      "vitaminB12": 0.19,
+      "vitaminC": 1.3,
+      "vitaminD": 0.0,
+      "vitaminA": 33.0,
+      "vitaminB6": 0.194,
+      "folate": 42.0,
+      "calcium": 198.0,
+      "magnesium": 81.0,
+      "zinc": 1.71,
+      "potassium": 242.0
+    },
+    "limits100g": {
+      "sodium": 477.0,
+      "selenium": 32.9,
+      "retinol": 32.0
+    }
+  },
+  {
+    "slug": "pinto_beans_cooked",
+    "name": "Pinto beans, cooked",
+    "nameRu": "Фасоль пинто, варёная",
+    "seedCode": "urn:musclecuties:seed:v1:b19c54d8-3a06-4e66-97f1-d95172aea6a2",
+    "fdcId": 175200,
+    "dataType": "SR Legacy",
+    "group": "Legume",
+    "diet": {
+      "meatOrFish": false,
+      "animal": false,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 143.0,
+      "protein": 9.01,
+      "carbs": 26.22,
+      "fats": 0.65,
+      "fiber": 9.0,
+      "iron": 2.09,
+      "vitaminB12": 0.0,
+      "vitaminC": 0.8,
+      "vitaminD": 0.0,
+      "vitaminA": 0.0,
+      "vitaminB6": 0.229,
+      "folate": 172.0,
+      "calcium": 46.0,
+      "magnesium": 50.0,
+      "zinc": 0.98,
+      "potassium": 436.0
+    },
+    "limits100g": {
+      "sodium": 1.0,
+      "selenium": 6.2,
+      "retinol": 0.0
+    }
+  },
+  {
+    "slug": "brown_rice_cooked",
+    "name": "Brown rice, cooked",
+    "nameRu": "Рис бурый, варёный",
+    "seedCode": "urn:musclecuties:seed:v1:d348ddc0-a066-4e57-9508-dfe33e5d20f0",
+    "fdcId": 169704,
+    "dataType": "SR Legacy",
+    "group": "Grain",
+    "diet": {
+      "meatOrFish": false,
+      "animal": false,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 123.0,
+      "protein": 2.74,
+      "carbs": 25.58,
+      "fats": 0.97,
+      "fiber": 1.6,
+      "iron": 0.56,
+      "vitaminB12": 0.0,
+      "vitaminC": 0.0,
+      "vitaminD": 0.0,
+      "vitaminA": 0.0,
+      "vitaminB6": 0.123,
+      "folate": 9.0,
+      "calcium": 3.0,
+      "magnesium": 39.0,
+      "zinc": 0.71,
+      "potassium": 86.0
+    },
+    "limits100g": {
+      "sodium": 4.0,
+      "selenium": 5.8,
+      "retinol": 0.0
+    }
+  },
+  {
+    "slug": "turkey_ham_sliced",
+    "name": "Turkey ham, sliced",
+    "nameRu": "Индюшиная ветчина, нарезка",
+    "seedCode": "urn:musclecuties:seed:v1:3edc5a43-5cfd-4e5a-a5cb-9f8cf1810a8c",
+    "fdcId": 168092,
+    "dataType": "SR Legacy",
+    "group": "Meat",
+    "diet": {
+      "meatOrFish": true,
+      "animal": true,
+      "gluten": true,
+      "lactose": true
+    },
+    "per100g": {
+      "calories": 134.0,
+      "protein": 19.6,
+      "carbs": 0.93,
+      "fats": 5.8,
+      "fiber": 0.0,
+      "iron": 1.35,
+      "vitaminB12": 0.26,
+      "vitaminC": 0.0,
+      "vitaminD": 0.0,
+      "vitaminA": 0.0,
+      "vitaminB6": 0.23,
+      "folate": 6.0,
+      "calcium": 5.0,
+      "magnesium": 20.0,
+      "zinc": 2.36,
+      "potassium": 299.0
+    },
+    "limits100g": {
+      "sodium": 1038.0,
+      "selenium": 37.0,
+      "retinol": 0.0
+    }
+  },
+  {
+    "slug": "turkey_sausage",
+    "name": "Turkey sausage",
+    "nameRu": "Индюшиные колбаски",
+    "seedCode": "urn:musclecuties:seed:v1:95dd65e6-9ba7-42f2-8bd0-4daabc447001",
+    "fdcId": 173871,
+    "dataType": "SR Legacy",
+    "group": "Meat",
+    "diet": {
+      "meatOrFish": true,
+      "animal": true,
+      "gluten": true,
+      "lactose": true
+    },
+    "per100g": {
+      "calories": 196.0,
+      "protein": 23.89,
+      "carbs": 0.0,
+      "fats": 10.44,
+      "fiber": 0.0,
+      "iron": 1.49,
+      "vitaminB12": 1.23,
+      "vitaminC": 0.7,
+      "vitaminD": null,
+      "vitaminA": 13.0,
+      "vitaminB6": 0.322,
+      "folate": 6.0,
+      "calcium": 22.0,
+      "magnesium": 21.0,
+      "zinc": 3.88,
+      "potassium": 298.0
+    },
+    "limits100g": {
+      "sodium": 665.0,
+      "selenium": 0.0,
+      "retinol": 11.0
+    }
+  },
+  {
+    "slug": "ground_turkey_raw",
+    "name": "Ground turkey, raw",
+    "nameRu": "Индюшиный фарш, сырой",
+    "seedCode": "urn:musclecuties:seed:v1:25893a74-41e8-4011-b535-b43c52ad75a3",
+    "fdcId": 171505,
+    "dataType": "SR Legacy",
+    "group": "Meat",
+    "diet": {
+      "meatOrFish": true,
+      "animal": true,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 148.0,
+      "protein": 19.66,
+      "carbs": 0.0,
+      "fats": 7.66,
+      "fiber": 0.0,
+      "iron": 1.09,
+      "vitaminB12": 1.0,
+      "vitaminC": 0.0,
+      "vitaminD": 0.4,
+      "vitaminA": 20.0,
+      "vitaminB6": 0.564,
+      "folate": 7.0,
+      "calcium": 19.0,
+      "magnesium": 23.0,
+      "zinc": 2.35,
+      "potassium": 237.0
+    },
+    "limits100g": {
+      "sodium": 58.0,
+      "selenium": 21.9,
+      "retinol": 20.0
+    }
+  },
+  {
+    "slug": "ground_beef_90_lean",
+    "name": "Ground beef, 90% lean",
+    "nameRu": "Говяжий фарш 90% постный",
+    "seedCode": "urn:musclecuties:seed:v1:b2cd1ac6-dc7c-4428-8842-eab46580b3a5",
+    "fdcId": 174030,
+    "dataType": "SR Legacy",
+    "group": "Meat",
+    "diet": {
+      "meatOrFish": true,
+      "animal": true,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 176.0,
+      "protein": 20.0,
+      "carbs": 0.0,
+      "fats": 10.0,
+      "fiber": 0.0,
+      "iron": 2.24,
+      "vitaminB12": 2.21,
+      "vitaminC": 0.0,
+      "vitaminD": 0.1,
+      "vitaminA": 4.0,
+      "vitaminB6": 0.369,
+      "folate": 6.0,
+      "calcium": 12.0,
+      "magnesium": 20.0,
+      "zinc": 4.79,
+      "potassium": 321.0
+    },
+    "limits100g": {
+      "sodium": 66.0,
+      "selenium": 16.6,
+      "retinol": 4.0
+    }
+  },
+  {
+    "slug": "ground_chicken_raw",
+    "name": "Ground chicken, raw",
+    "nameRu": "Куриный фарш, сырой",
+    "seedCode": "urn:musclecuties:seed:v1:428a4296-b6b4-4345-a0ba-bc5d36d8835a",
+    "fdcId": 171116,
+    "dataType": "SR Legacy",
+    "group": "Poultry",
+    "diet": {
+      "meatOrFish": true,
+      "animal": true,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 143.0,
+      "protein": 17.44,
+      "carbs": 0.04,
+      "fats": 8.1,
+      "fiber": 0.0,
+      "iron": 0.82,
+      "vitaminB12": 0.56,
+      "vitaminC": 0.0,
+      "vitaminD": null,
+      "vitaminA": 0.0,
+      "vitaminB6": 0.512,
+      "folate": 1.0,
+      "calcium": 6.0,
+      "magnesium": 21.0,
+      "zinc": 1.47,
+      "potassium": 522.0
+    },
+    "limits100g": {
+      "sodium": 60.0,
+      "selenium": 10.2,
+      "retinol": 0.0
+    }
+  },
+  {
+    "slug": "lettuce_romaine",
+    "name": "Lettuce, romaine",
+    "nameRu": "Салат ромэн",
+    "seedCode": "urn:musclecuties:seed:v1:60941ad8-f714-4879-a865-32e0e409549a",
+    "fdcId": 169247,
+    "dataType": "SR Legacy",
+    "group": "Vegetable",
+    "diet": {
+      "meatOrFish": false,
+      "animal": false,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 17.0,
+      "protein": 1.23,
+      "carbs": 3.29,
+      "fats": 0.3,
+      "fiber": 2.1,
+      "iron": 0.97,
+      "vitaminB12": 0.0,
+      "vitaminC": 4.0,
+      "vitaminD": 0.0,
+      "vitaminA": 436.0,
+      "vitaminB6": 0.074,
+      "folate": 136.0,
+      "calcium": 33.0,
+      "magnesium": 14.0,
+      "zinc": 0.23,
+      "potassium": 247.0
+    },
+    "limits100g": {
+      "sodium": 8.0,
+      "selenium": 0.4,
+      "retinol": 0.0
+    }
+  },
+  {
+    "slug": "onion_raw",
+    "name": "Onion, raw",
+    "nameRu": "Лук репчатый, сырой",
+    "seedCode": "urn:musclecuties:seed:v1:70001df4-c692-4ae1-8a4c-4d28ef9312c9",
+    "fdcId": 170000,
+    "dataType": "SR Legacy",
+    "group": "Vegetable",
+    "diet": {
+      "meatOrFish": false,
+      "animal": false,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 40.0,
+      "protein": 1.1,
+      "carbs": 9.34,
+      "fats": 0.1,
+      "fiber": 1.7,
+      "iron": 0.21,
+      "vitaminB12": 0.0,
+      "vitaminC": 7.4,
+      "vitaminD": 0.0,
+      "vitaminA": 0.0,
+      "vitaminB6": 0.12,
+      "folate": 19.0,
+      "calcium": 23.0,
+      "magnesium": 10.0,
+      "zinc": 0.17,
+      "potassium": 146.0
+    },
+    "limits100g": {
+      "sodium": 4.0,
+      "selenium": 0.5,
+      "retinol": 0.0
+    }
+  },
+  {
+    "slug": "tomato_raw",
+    "name": "Tomato, raw",
+    "nameRu": "Помидор, сырой",
+    "seedCode": "urn:musclecuties:seed:v1:46c23102-ab19-47ea-8a94-0d9e4f3023eb",
+    "fdcId": 170457,
+    "dataType": "SR Legacy",
+    "group": "Vegetable",
+    "diet": {
+      "meatOrFish": false,
+      "animal": false,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 18.0,
+      "protein": 0.88,
+      "carbs": 3.89,
+      "fats": 0.2,
+      "fiber": 1.2,
+      "iron": 0.27,
+      "vitaminB12": 0.0,
+      "vitaminC": 13.7,
+      "vitaminD": 0.0,
+      "vitaminA": 42.0,
+      "vitaminB6": 0.08,
+      "folate": 15.0,
+      "calcium": 10.0,
+      "magnesium": 11.0,
+      "zinc": 0.17,
+      "potassium": 237.0
+    },
+    "limits100g": {
+      "sodium": 5.0,
+      "selenium": 0.0,
+      "retinol": 0.0
+    }
+  },
+  {
+    "slug": "strawberries_raw",
+    "name": "Strawberries, raw",
+    "nameRu": "Клубника, сырая",
+    "seedCode": "urn:musclecuties:seed:v1:1e5697d3-9401-4e33-bb32-421cb7a54ee8",
+    "fdcId": 167762,
+    "dataType": "SR Legacy",
+    "group": "Fruit",
+    "diet": {
+      "meatOrFish": false,
+      "animal": false,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 32.0,
+      "protein": 0.67,
+      "carbs": 7.68,
+      "fats": 0.3,
+      "fiber": 2.0,
+      "iron": 0.41,
+      "vitaminB12": 0.0,
+      "vitaminC": 58.8,
+      "vitaminD": 0.0,
+      "vitaminA": 1.0,
+      "vitaminB6": 0.047,
+      "folate": 24.0,
+      "calcium": 16.0,
+      "magnesium": 13.0,
+      "zinc": 0.14,
+      "potassium": 153.0
+    },
+    "limits100g": {
+      "sodium": 1.0,
+      "selenium": 0.4,
+      "retinol": 0.0
+    }
+  },
+  {
+    "slug": "raspberries_raw",
+    "name": "Raspberries, raw",
+    "nameRu": "Малина, сырая",
+    "seedCode": "urn:musclecuties:seed:v1:b9b0f408-04d2-4dee-bac8-a25672f1c945",
+    "fdcId": 167755,
+    "dataType": "SR Legacy",
+    "group": "Fruit",
+    "diet": {
+      "meatOrFish": false,
+      "animal": false,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 52.0,
+      "protein": 1.2,
+      "carbs": 11.94,
+      "fats": 0.65,
+      "fiber": 6.5,
+      "iron": 0.69,
+      "vitaminB12": 0.0,
+      "vitaminC": 26.2,
+      "vitaminD": 0.0,
+      "vitaminA": 2.0,
+      "vitaminB6": 0.055,
+      "folate": 21.0,
+      "calcium": 25.0,
+      "magnesium": 22.0,
+      "zinc": 0.42,
+      "potassium": 151.0
+    },
+    "limits100g": {
+      "sodium": 1.0,
+      "selenium": 0.2,
+      "retinol": 0.0
+    }
+  },
+  {
+    "slug": "banana_raw",
+    "name": "Banana, raw",
+    "nameRu": "Банан, сырой",
+    "seedCode": "urn:musclecuties:seed:v1:a3a6d650-fbc8-4d93-b08a-730fecadb1d1",
+    "fdcId": 173944,
+    "dataType": "SR Legacy",
+    "group": "Fruit",
+    "diet": {
+      "meatOrFish": false,
+      "animal": false,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 89.0,
+      "protein": 1.09,
+      "carbs": 22.84,
+      "fats": 0.33,
+      "fiber": 2.6,
+      "iron": 0.26,
+      "vitaminB12": 0.0,
+      "vitaminC": 8.7,
+      "vitaminD": 0.0,
+      "vitaminA": 3.0,
+      "vitaminB6": 0.367,
+      "folate": 20.0,
+      "calcium": 5.0,
+      "magnesium": 27.0,
+      "zinc": 0.15,
+      "potassium": 358.0
+    },
+    "limits100g": {
+      "sodium": 1.0,
+      "selenium": 1.0,
+      "retinol": 0.0
+    }
+  },
+  {
+    "slug": "crushed_tomatoes_canned",
+    "name": "Crushed tomatoes, canned",
+    "nameRu": "Измельчённые томаты консервированные",
+    "seedCode": "urn:musclecuties:seed:v1:a1cb51b9-30ff-4953-9e19-4caa72abdca1",
+    "fdcId": 170501,
+    "dataType": "SR Legacy",
+    "group": "Sauce",
+    "diet": {
+      "meatOrFish": false,
+      "animal": false,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 32.0,
+      "protein": 1.64,
+      "carbs": 7.29,
+      "fats": 0.28,
+      "fiber": 1.9,
+      "iron": 1.3,
+      "vitaminB12": 0.0,
+      "vitaminC": 9.2,
+      "vitaminD": 0.0,
+      "vitaminA": 11.0,
+      "vitaminB6": 0.15,
+      "folate": 13.0,
+      "calcium": 34.0,
+      "magnesium": 20.0,
+      "zinc": 0.27,
+      "potassium": 293.0
+    },
+    "limits100g": {
+      "sodium": 186.0,
+      "selenium": 0.6,
+      "retinol": 0.0
+    }
+  },
+  {
+    "slug": "sriracha_sauce",
+    "name": "Sriracha sauce",
+    "nameRu": "Соус шрирача",
+    "seedCode": "urn:musclecuties:seed:v1:4dcbf919-f8ce-48ba-9582-e754a4d275c4",
+    "fdcId": 171186,
+    "dataType": "SR Legacy",
+    "group": "Condiment",
+    "diet": {
+      "meatOrFish": false,
+      "animal": false,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 93.0,
+      "protein": 1.93,
+      "carbs": 19.16,
+      "fats": 0.93,
+      "fiber": 2.2,
+      "iron": 1.64,
+      "vitaminB12": null,
+      "vitaminC": 26.9,
+      "vitaminD": null,
+      "vitaminA": 129.0,
+      "vitaminB6": 0.455,
+      "folate": 22.0,
+      "calcium": 18.0,
+      "magnesium": 16.0,
+      "zinc": 0.24,
+      "potassium": 321.0
+    },
+    "limits100g": {
+      "sodium": 2124.0,
+      "selenium": 0.4,
+      "retinol": null
+    }
+  },
+  {
+    "slug": "sour_cream_reduced_fat",
+    "name": "Sour cream, reduced fat",
+    "nameRu": "Сметана пониженной жирности",
+    "seedCode": "urn:musclecuties:seed:v1:30c4ad65-abc5-4038-81aa-37c9c8ce6705",
+    "fdcId": 173442,
+    "dataType": "SR Legacy",
+    "group": "Dairy",
+    "diet": {
+      "meatOrFish": false,
+      "animal": true,
+      "gluten": false,
+      "lactose": true
+    },
+    "per100g": {
+      "calories": 181.0,
+      "protein": 7.0,
+      "carbs": 7.0,
+      "fats": 14.1,
+      "fiber": 0.0,
+      "iron": 0.06,
+      "vitaminB12": 0.3,
+      "vitaminC": 0.9,
+      "vitaminD": 0.3,
+      "vitaminA": 119.0,
+      "vitaminB6": 0.02,
+      "folate": 11.0,
+      "calcium": 141.0,
+      "magnesium": 11.0,
+      "zinc": 0.27,
+      "potassium": 211.0
+    },
+    "limits100g": {
+      "sodium": 70.0,
+      "selenium": 4.1,
+      "retinol": 117.0
+    }
+  },
+  {
+    "slug": "yellow_mustard",
+    "name": "Yellow mustard",
+    "nameRu": "Жёлтая горчица",
+    "seedCode": "urn:musclecuties:seed:v1:58ba3d4c-32e2-4fa9-90e2-407da188872a",
+    "fdcId": 172234,
+    "dataType": "SR Legacy",
+    "group": "Condiment",
+    "diet": {
+      "meatOrFish": false,
+      "animal": false,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 60.0,
+      "protein": 3.74,
+      "carbs": 5.83,
+      "fats": 3.34,
+      "fiber": 4.0,
+      "iron": 1.61,
+      "vitaminB12": 0.0,
+      "vitaminC": 0.3,
+      "vitaminD": 0.0,
+      "vitaminA": 5.0,
+      "vitaminB6": 0.07,
+      "folate": 7.0,
+      "calcium": 63.0,
+      "magnesium": 48.0,
+      "zinc": 0.64,
+      "potassium": 152.0
+    },
+    "limits100g": {
+      "sodium": 1104.0,
+      "selenium": 33.5,
+      "retinol": 0.0
+    }
+  },
+  {
+    "slug": "ketchup_zero_sugar",
+    "name": "Ketchup, zero sugar",
+    "nameRu": "Кетчуп без сахара",
+    "seedCode": "urn:musclecuties:seed:v1:367d1f83-dfdb-4512-ba44-8dd059186c67",
+    "fdcId": 2551729,
+    "dataType": "Branded",
+    "group": "Condiment",
+    "diet": {
+      "meatOrFish": false,
+      "animal": false,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 62.0,
+      "protein": 0.0,
+      "carbs": 12.5,
+      "fats": 0.0,
+      "fiber": 0.0,
+      "iron": 0.0,
+      "vitaminB12": null,
+      "vitaminC": null,
+      "vitaminD": null,
+      "vitaminA": null,
+      "vitaminB6": null,
+      "folate": null,
+      "calcium": 0.0,
+      "magnesium": null,
+      "zinc": null,
+      "potassium": 438.0
+    },
+    "limits100g": {
+      "sodium": 1188.0,
+      "selenium": null,
+      "retinol": null
+    }
+  },
+  {
+    "slug": "hot_sauce_generic",
+    "name": "Hot sauce, generic",
+    "nameRu": "Острый соус",
+    "seedCode": "urn:musclecuties:seed:v1:e9a30a11-11c7-4434-bce2-efc008c92ed7",
+    "fdcId": 174527,
+    "dataType": "SR Legacy",
+    "group": "Condiment",
+    "diet": {
+      "meatOrFish": false,
+      "animal": false,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 11.0,
+      "protein": 0.51,
+      "carbs": 1.75,
+      "fats": 0.37,
+      "fiber": 0.3,
+      "iron": 0.48,
+      "vitaminB12": 0.0,
+      "vitaminC": 74.8,
+      "vitaminD": null,
+      "vitaminA": 8.0,
+      "vitaminB6": 0.157,
+      "folate": 6.0,
+      "calcium": 8.0,
+      "magnesium": 5.0,
+      "zinc": 0.11,
+      "potassium": 144.0
+    },
+    "limits100g": {
+      "sodium": 2643.0,
+      "selenium": 0.0,
+      "retinol": 0.0
+    }
+  },
+  {
+    "slug": "greek_yogurt_plain_2",
+    "name": "Greek yogurt, plain 2%",
+    "nameRu": "Греческий йогурт натуральный 2%",
+    "seedCode": "urn:musclecuties:seed:v1:7b455f18-8758-4045-b842-f80210e9b0c2",
+    "fdcId": 170903,
+    "dataType": "SR Legacy",
+    "group": "Dairy",
+    "diet": {
+      "meatOrFish": false,
+      "animal": true,
+      "gluten": false,
+      "lactose": true
+    },
+    "per100g": {
+      "calories": 73.0,
+      "protein": 9.95,
+      "carbs": 3.94,
+      "fats": 1.92,
+      "fiber": 0.0,
+      "iron": 0.04,
+      "vitaminB12": 0.52,
+      "vitaminC": 0.8,
+      "vitaminD": 0.0,
+      "vitaminA": 90.0,
+      "vitaminB6": 0.055,
+      "folate": 12.0,
+      "calcium": 115.0,
+      "magnesium": 11.0,
+      "zinc": 0.6,
+      "potassium": 141.0
+    },
+    "limits100g": {
+      "sodium": 34.0,
+      "selenium": 12.4,
+      "retinol": 90.0
+    }
+  },
+  {
+    "slug": "apple_cider_vinegar",
+    "name": "Apple cider vinegar",
+    "nameRu": "Яблочный уксус",
+    "seedCode": "urn:musclecuties:seed:v1:2d8dfda3-7eb4-4191-87df-f9e79c95121c",
+    "fdcId": 173469,
+    "dataType": "SR Legacy",
+    "group": "Condiment",
+    "diet": {
+      "meatOrFish": false,
+      "animal": false,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 21.0,
+      "protein": 0.0,
+      "carbs": 0.93,
+      "fats": 0.0,
+      "fiber": 0.0,
+      "iron": 0.2,
+      "vitaminB12": 0.0,
+      "vitaminC": 0.0,
+      "vitaminD": 0.0,
+      "vitaminA": 0.0,
+      "vitaminB6": 0.0,
+      "folate": 0.0,
+      "calcium": 7.0,
+      "magnesium": 5.0,
+      "zinc": 0.04,
+      "potassium": 73.0
+    },
+    "limits100g": {
+      "sodium": 5.0,
+      "selenium": 0.1,
+      "retinol": 0.0
+    }
+  },
+  {
+    "slug": "white_vinegar_distilled",
+    "name": "White vinegar, distilled",
+    "nameRu": "Уксус столовый белый",
+    "seedCode": "urn:musclecuties:seed:v1:5ee2a840-3a64-4e54-98af-ecdb6d79f4fc",
+    "fdcId": 172237,
+    "dataType": "SR Legacy",
+    "group": "Condiment",
+    "diet": {
+      "meatOrFish": false,
+      "animal": false,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 18.0,
+      "protein": 0.0,
+      "carbs": 0.04,
+      "fats": 0.0,
+      "fiber": 0.0,
+      "iron": 0.03,
+      "vitaminB12": 0.0,
+      "vitaminC": 0.0,
+      "vitaminD": 0.0,
+      "vitaminA": 0.0,
+      "vitaminB6": 0.0,
+      "folate": 0.0,
+      "calcium": 6.0,
+      "magnesium": 1.0,
+      "zinc": 0.01,
+      "potassium": 2.0
+    },
+    "limits100g": {
+      "sodium": 2.0,
+      "selenium": 0.5,
+      "retinol": 0.0
+    }
+  },
+  {
+    "slug": "salsa_no_sugar_added",
+    "name": "Salsa, no sugar added",
+    "nameRu": "Сальса без добавленного сахара",
+    "seedCode": "urn:musclecuties:seed:v1:7721bdf8-f962-46bc-a7f8-86b3e44fd9d1",
+    "fdcId": 174524,
+    "dataType": "SR Legacy",
+    "group": "Sauce",
+    "diet": {
+      "meatOrFish": false,
+      "animal": false,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 29.0,
+      "protein": 1.52,
+      "carbs": 6.64,
+      "fats": 0.17,
+      "fiber": 1.9,
+      "iron": 0.42,
+      "vitaminB12": 0.0,
+      "vitaminC": 1.9,
+      "vitaminD": 0.0,
+      "vitaminA": 23.0,
+      "vitaminB6": 0.172,
+      "folate": 4.0,
+      "calcium": 30.0,
+      "magnesium": 15.0,
+      "zinc": 0.18,
+      "potassium": 275.0
+    },
+    "limits100g": {
+      "sodium": 711.0,
+      "selenium": 0.9,
+      "retinol": 0.0
+    }
+  },
+  {
+    "slug": "honey",
+    "name": "Honey",
+    "nameRu": "Мёд",
+    "seedCode": "urn:musclecuties:seed:v1:43313937-eed2-4c02-9d9f-91be60ba92f1",
+    "fdcId": 169640,
+    "dataType": "SR Legacy",
+    "group": "Sweetener",
+    "diet": {
+      "meatOrFish": false,
+      "animal": true,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 304.0,
+      "protein": 0.3,
+      "carbs": 82.4,
+      "fats": 0.0,
+      "fiber": 0.2,
+      "iron": 0.42,
+      "vitaminB12": 0.0,
+      "vitaminC": 0.5,
+      "vitaminD": 0.0,
+      "vitaminA": 0.0,
+      "vitaminB6": 0.024,
+      "folate": 2.0,
+      "calcium": 6.0,
+      "magnesium": 2.0,
+      "zinc": 0.22,
+      "potassium": 52.0
+    },
+    "limits100g": {
+      "sodium": 4.0,
+      "selenium": 0.8,
+      "retinol": 0.0
+    }
+  },
+  {
+    "slug": "peanut_butter_natural",
+    "name": "Peanut butter, natural",
+    "nameRu": "Арахисовая паста натуральная",
+    "seedCode": "urn:musclecuties:seed:v1:7d2d7d38-7dee-416e-b07d-4a60796ff3db",
+    "fdcId": 172470,
+    "dataType": "SR Legacy",
+    "group": "Nut/seed",
+    "diet": {
+      "meatOrFish": false,
+      "animal": false,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 598.0,
+      "protein": 22.21,
+      "carbs": 22.31,
+      "fats": 51.36,
+      "fiber": 5.0,
+      "iron": 1.74,
+      "vitaminB12": 0.0,
+      "vitaminC": 0.0,
+      "vitaminD": 0.0,
+      "vitaminA": 0.0,
+      "vitaminB6": 0.441,
+      "folate": 87.0,
+      "calcium": 49.0,
+      "magnesium": 168.0,
+      "zinc": 2.51,
+      "potassium": 558.0
+    },
+    "limits100g": {
+      "sodium": 17.0,
+      "selenium": 4.1,
+      "retinol": 0.0
+    }
+  },
+  {
+    "slug": "dark_chocolate_70",
+    "name": "Dark chocolate, 70%",
+    "nameRu": "Горький шоколад 70%",
+    "seedCode": "urn:musclecuties:seed:v1:cbcbc046-08e7-4846-ba67-cd5975537ab6",
+    "fdcId": 170273,
+    "dataType": "SR Legacy",
+    "group": "Cocoa",
+    "diet": {
+      "meatOrFish": false,
+      "animal": true,
+      "gluten": false,
+      "lactose": true
+    },
+    "per100g": {
+      "calories": 598.0,
+      "protein": 7.79,
+      "carbs": 45.9,
+      "fats": 42.63,
+      "fiber": 10.9,
+      "iron": 11.9,
+      "vitaminB12": 0.28,
+      "vitaminC": null,
+      "vitaminD": null,
+      "vitaminA": 2.0,
+      "vitaminB6": 0.038,
+      "folate": null,
+      "calcium": 73.0,
+      "magnesium": 228.0,
+      "zinc": 3.31,
+      "potassium": 715.0
+    },
+    "limits100g": {
+      "sodium": 20.0,
+      "selenium": 6.8,
+      "retinol": null
+    }
+  },
+  {
+    "slug": "maple_syrup",
+    "name": "Maple syrup",
+    "nameRu": "Кленовый сироп",
+    "seedCode": "urn:musclecuties:seed:v1:58ca469a-d880-46b9-ba69-9e8c5e1b33db",
+    "fdcId": 169661,
+    "dataType": "SR Legacy",
+    "group": "Sweetener",
+    "diet": {
+      "meatOrFish": false,
+      "animal": false,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 260.0,
+      "protein": 0.04,
+      "carbs": 67.04,
+      "fats": 0.06,
+      "fiber": 0.0,
+      "iron": 0.11,
+      "vitaminB12": 0.0,
+      "vitaminC": 0.0,
+      "vitaminD": 0.0,
+      "vitaminA": 0.0,
+      "vitaminB6": 0.002,
+      "folate": 0.0,
+      "calcium": 102.0,
+      "magnesium": 21.0,
+      "zinc": 1.47,
+      "potassium": 212.0
+    },
+    "limits100g": {
+      "sodium": 12.0,
+      "selenium": 0.6,
+      "retinol": 0.0
+    }
+  },
+  {
+    "slug": "salmon_atlantic_farmed_raw",
+    "name": "Salmon, Atlantic, farmed, raw",
+    "nameRu": "Лосось атлантический фермерский, сырой",
+    "seedCode": "urn:musclecuties:seed:v1:8dec2b0a-76f0-49d3-b5fc-d8f5c3dad6c9",
+    "fdcId": 175167,
+    "dataType": "SR Legacy",
+    "group": "Fish",
+    "diet": {
+      "meatOrFish": true,
+      "animal": true,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 208.0,
+      "protein": 20.42,
+      "carbs": 0.0,
+      "fats": 13.42,
+      "fiber": 0.0,
+      "iron": 0.34,
+      "vitaminB12": 3.23,
+      "vitaminC": 3.9,
+      "vitaminD": 11.0,
+      "vitaminA": 58.0,
+      "vitaminB6": 0.636,
+      "folate": 26.0,
+      "calcium": 9.0,
+      "magnesium": 27.0,
+      "zinc": 0.36,
+      "potassium": 363.0
+    },
+    "limits100g": {
+      "sodium": 59.0,
+      "selenium": 24.0,
+      "retinol": 58.0
+    }
+  },
+  {
+    "slug": "trout_rainbow_cooked_dry_heat",
+    "name": "Trout, rainbow, cooked, dry heat",
+    "nameRu": "Форель радужная, варёная/запечённая",
+    "seedCode": "urn:musclecuties:seed:v1:61f3c978-c324-4416-830c-19d536dd132b",
+    "fdcId": 173718,
+    "dataType": "SR Legacy",
+    "group": "Fish",
+    "diet": {
+      "meatOrFish": true,
+      "animal": true,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 168.0,
+      "protein": 23.8,
+      "carbs": 0.0,
+      "fats": 7.38,
+      "fiber": 0.0,
+      "iron": 0.36,
+      "vitaminB12": 4.11,
+      "vitaminC": 2.9,
+      "vitaminD": 19.0,
+      "vitaminA": 100.0,
+      "vitaminB6": 0.386,
+      "folate": 12.0,
+      "calcium": 30.0,
+      "magnesium": 30.0,
+      "zinc": 0.54,
+      "potassium": 450.0
+    },
+    "limits100g": {
+      "sodium": 61.0,
+      "selenium": 28.1,
+      "retinol": 100.0
+    }
+  },
+  {
+    "slug": "sardines_atlantic_canned_in_oil_drained",
+    "name": "Sardines, Atlantic, canned in oil, drained",
+    "nameRu": "Сардины в масле, без жидкости",
+    "seedCode": "urn:musclecuties:seed:v1:6ee06b32-1768-4bfd-a7a0-56e534f19c6d",
+    "fdcId": 175139,
+    "dataType": "SR Legacy",
+    "group": "Fish",
+    "diet": {
+      "meatOrFish": true,
+      "animal": true,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 208.0,
+      "protein": 24.62,
+      "carbs": 0.0,
+      "fats": 11.45,
+      "fiber": 0.0,
+      "iron": 2.92,
+      "vitaminB12": 8.94,
+      "vitaminC": 0.0,
+      "vitaminD": 4.8,
+      "vitaminA": 32.0,
+      "vitaminB6": 0.167,
+      "folate": 10.0,
+      "calcium": 382.0,
+      "magnesium": 39.0,
+      "zinc": 1.31,
+      "potassium": 397.0
+    },
+    "limits100g": {
+      "sodium": 307.0,
+      "selenium": 52.7,
+      "retinol": 32.0
+    }
+  },
+  {
+    "slug": "tuna_yellowfin_raw",
+    "name": "Tuna, yellowfin, raw",
+    "nameRu": "Тунец желтопёрый, сырой",
+    "seedCode": "urn:musclecuties:seed:v1:b3b2973a-2dcc-4f3a-b284-213359fdbe23",
+    "fdcId": 175159,
+    "dataType": "SR Legacy",
+    "group": "Fish",
+    "diet": {
+      "meatOrFish": true,
+      "animal": true,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 109.0,
+      "protein": 24.4,
+      "carbs": 0.0,
+      "fats": 0.49,
+      "fiber": 0.0,
+      "iron": 0.77,
+      "vitaminB12": 2.08,
+      "vitaminC": 0.0,
+      "vitaminD": 1.7,
+      "vitaminA": 18.0,
+      "vitaminB6": 0.933,
+      "folate": 2.0,
+      "calcium": 4.0,
+      "magnesium": 35.0,
+      "zinc": 0.37,
+      "potassium": 441.0
+    },
+    "limits100g": {
+      "sodium": 45.0,
+      "selenium": 90.6,
+      "retinol": 18.0
+    }
+  },
+  {
+    "slug": "cod_atlantic_cooked_dry_heat",
+    "name": "Cod, Atlantic, cooked, dry heat",
+    "nameRu": "Треска, запечённая",
+    "seedCode": "urn:musclecuties:seed:v1:b18330dd-c4b7-4c87-83dc-7e844a244165",
+    "fdcId": 171956,
+    "dataType": "SR Legacy",
+    "group": "Fish",
+    "diet": {
+      "meatOrFish": true,
+      "animal": true,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 105.0,
+      "protein": 22.83,
+      "carbs": 0.0,
+      "fats": 0.86,
+      "fiber": 0.0,
+      "iron": 0.49,
+      "vitaminB12": 1.05,
+      "vitaminC": 1.0,
+      "vitaminD": 1.2,
+      "vitaminA": 14.0,
+      "vitaminB6": 0.283,
+      "folate": 8.0,
+      "calcium": 14.0,
+      "magnesium": 42.0,
+      "zinc": 0.58,
+      "potassium": 244.0
+    },
+    "limits100g": {
+      "sodium": 78.0,
+      "selenium": 37.6,
+      "retinol": 14.0
+    }
+  },
+  {
+    "slug": "cod_atlantic_raw",
+    "name": "Cod, Atlantic, raw",
+    "nameRu": "Треска, сырая",
+    "seedCode": "urn:musclecuties:seed:v1:1b877fbb-aa11-4d71-aaf2-23d3077ed3fa",
+    "fdcId": 171955,
+    "dataType": "SR Legacy",
+    "group": "Fish",
+    "diet": {
+      "meatOrFish": true,
+      "animal": true,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 82.0,
+      "protein": 17.81,
+      "carbs": 0.0,
+      "fats": 0.67,
+      "fiber": 0.0,
+      "iron": 0.38,
+      "vitaminB12": 0.91,
+      "vitaminC": 1.0,
+      "vitaminD": 0.9,
+      "vitaminA": 12.0,
+      "vitaminB6": 0.245,
+      "folate": 7.0,
+      "calcium": 16.0,
+      "magnesium": 32.0,
+      "zinc": 0.45,
+      "potassium": 413.0
+    },
+    "limits100g": {
+      "sodium": 54.0,
+      "selenium": 33.1,
+      "retinol": 12.0
+    }
+  },
+  {
+    "slug": "shrimp_cooked_moist_heat",
+    "name": "Shrimp, cooked, moist heat",
+    "nameRu": "Креветки, варёные",
+    "seedCode": "urn:musclecuties:seed:v1:d2d6fea7-c0c1-4365-9be2-972dc6772f20",
+    "fdcId": 175180,
+    "dataType": "SR Legacy",
+    "group": "Shellfish",
+    "diet": {
+      "meatOrFish": true,
+      "animal": true,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 99.0,
+      "protein": 23.98,
+      "carbs": 0.2,
+      "fats": 0.28,
+      "fiber": null,
+      "iron": 0.51,
+      "vitaminB12": null,
+      "vitaminC": null,
+      "vitaminD": null,
+      "vitaminA": null,
+      "vitaminB6": null,
+      "folate": null,
+      "calcium": 70.0,
+      "magnesium": 39.0,
+      "zinc": 1.64,
+      "potassium": 259.0
+    },
+    "limits100g": {
+      "sodium": 111.0,
+      "selenium": null,
+      "retinol": null
+    }
+  },
+  {
+    "slug": "shrimp_raw",
+    "name": "Shrimp, raw",
+    "nameRu": "Креветки, сырые",
+    "seedCode": "urn:musclecuties:seed:v1:7fd657b7-093a-4663-9d62-2324e6a3433f",
+    "fdcId": 175179,
+    "dataType": "SR Legacy",
+    "group": "Shellfish",
+    "diet": {
+      "meatOrFish": true,
+      "animal": true,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 85.0,
+      "protein": 20.1,
+      "carbs": 0.0,
+      "fats": 0.51,
+      "fiber": null,
+      "iron": 0.52,
+      "vitaminB12": null,
+      "vitaminC": null,
+      "vitaminD": null,
+      "vitaminA": null,
+      "vitaminB6": null,
+      "folate": null,
+      "calcium": 64.0,
+      "magnesium": 35.0,
+      "zinc": 1.34,
+      "potassium": 264.0
+    },
+    "limits100g": {
+      "sodium": 119.0,
+      "selenium": null,
+      "retinol": null
+    }
+  },
+  {
+    "slug": "mussels_blue_cooked_moist_heat",
+    "name": "Mussels, blue, cooked, moist heat",
+    "nameRu": "Мидии, варёные",
+    "seedCode": "urn:musclecuties:seed:v1:17ddeabf-f092-47e5-882a-430c7a3a78b7",
+    "fdcId": 174217,
+    "dataType": "SR Legacy",
+    "group": "Shellfish",
+    "diet": {
+      "meatOrFish": true,
+      "animal": true,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 172.0,
+      "protein": 23.8,
+      "carbs": 7.39,
+      "fats": 4.48,
+      "fiber": 0.0,
+      "iron": 6.72,
+      "vitaminB12": 24.0,
+      "vitaminC": 13.6,
+      "vitaminD": null,
+      "vitaminA": 91.0,
+      "vitaminB6": 0.1,
+      "folate": 76.0,
+      "calcium": 33.0,
+      "magnesium": 37.0,
+      "zinc": 2.67,
+      "potassium": 268.0
+    },
+    "limits100g": {
+      "sodium": 369.0,
+      "selenium": 89.6,
+      "retinol": 91.0
+    }
+  },
+  {
+    "slug": "clams_cooked_moist_heat",
+    "name": "Clams, cooked, moist heat",
+    "nameRu": "Моллюски (клэмы), варёные",
+    "seedCode": "urn:musclecuties:seed:v1:692562c0-fcac-4ee2-bb3a-481364b2cdb8",
+    "fdcId": 171975,
+    "dataType": "SR Legacy",
+    "group": "Shellfish",
+    "diet": {
+      "meatOrFish": true,
+      "animal": true,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 148.0,
+      "protein": 25.55,
+      "carbs": 5.13,
+      "fats": 1.95,
+      "fiber": 0.0,
+      "iron": 2.81,
+      "vitaminB12": 98.89,
+      "vitaminC": 22.1,
+      "vitaminD": null,
+      "vitaminA": 171.0,
+      "vitaminB6": 0.11,
+      "folate": 29.0,
+      "calcium": 92.0,
+      "magnesium": 18.0,
+      "zinc": 2.73,
+      "potassium": 628.0
+    },
+    "limits100g": {
+      "sodium": 1202.0,
+      "selenium": 64.0,
+      "retinol": null
+    }
+  },
+  {
+    "slug": "tilapia_cooked_dry_heat",
+    "name": "Tilapia, cooked, dry heat",
+    "nameRu": "Тилапия, запечённая",
+    "seedCode": "urn:musclecuties:seed:v1:20f35eda-ef7e-459a-b87a-d83ce1eceec3",
+    "fdcId": 175177,
+    "dataType": "SR Legacy",
+    "group": "Fish",
+    "diet": {
+      "meatOrFish": true,
+      "animal": true,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 128.0,
+      "protein": 26.15,
+      "carbs": 0.0,
+      "fats": 2.65,
+      "fiber": 0.0,
+      "iron": 0.69,
+      "vitaminB12": 1.86,
+      "vitaminC": 0.0,
+      "vitaminD": 3.7,
+      "vitaminA": 0.0,
+      "vitaminB6": 0.123,
+      "folate": 6.0,
+      "calcium": 14.0,
+      "magnesium": 34.0,
+      "zinc": 0.41,
+      "potassium": 380.0
+    },
+    "limits100g": {
+      "sodium": 56.0,
+      "selenium": 54.4,
+      "retinol": 0.0
+    }
+  },
+  {
+    "slug": "beef_top_sirloin_lean_only_cooked_broiled",
+    "name": "Beef, top sirloin, lean only, cooked, broiled",
+    "nameRu": "Говядина вырезка-верхняя постная, на гриле",
+    "seedCode": "urn:musclecuties:seed:v1:231b07fa-b301-4daa-a7e6-c225053e522d",
+    "fdcId": 168635,
+    "dataType": "SR Legacy",
+    "group": "Meat",
+    "diet": {
+      "meatOrFish": true,
+      "animal": true,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 188.0,
+      "protein": 30.29,
+      "carbs": 0.0,
+      "fats": 6.55,
+      "fiber": 0.0,
+      "iron": 2.07,
+      "vitaminB12": 1.89,
+      "vitaminC": 0.0,
+      "vitaminD": null,
+      "vitaminA": 0.0,
+      "vitaminB6": 0.63,
+      "folate": 10.0,
+      "calcium": 17.0,
+      "magnesium": 26.0,
+      "zinc": 5.75,
+      "potassium": 380.0
+    },
+    "limits100g": {
+      "sodium": 63.0,
+      "selenium": 35.1,
+      "retinol": 0.0
+    }
+  },
+  {
+    "slug": "beef_top_sirloin_lean_only_raw",
+    "name": "Beef, top sirloin, lean only, raw",
+    "nameRu": "Говядина верхняя вырезка постная, сырая",
+    "seedCode": "urn:musclecuties:seed:v1:d1cd3b25-93fc-4cae-9c0e-470585f9909d",
+    "fdcId": 174763,
+    "dataType": "SR Legacy",
+    "group": "Meat",
+    "diet": {
+      "meatOrFish": true,
+      "animal": true,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 135.0,
+      "protein": 21.91,
+      "carbs": 0.0,
+      "fats": 4.62,
+      "fiber": 0.0,
+      "iron": 1.63,
+      "vitaminB12": 1.19,
+      "vitaminC": 0.0,
+      "vitaminD": 0.1,
+      "vitaminA": 0.0,
+      "vitaminB6": 0.601,
+      "folate": 13.0,
+      "calcium": 28.0,
+      "magnesium": 23.0,
+      "zinc": 4.14,
+      "potassium": 342.0
+    },
+    "limits100g": {
+      "sodium": 57.0,
+      "selenium": 25.5,
+      "retinol": 0.0
+    }
+  },
+  {
+    "slug": "pork_loin_lean_only_cooked_roasted",
+    "name": "Pork, loin, lean only, cooked, roasted",
+    "nameRu": "Свиная корейка постная, запечённая",
+    "seedCode": "urn:musclecuties:seed:v1:6e6bf883-95ee-4564-a23d-b063d3e4fb6e",
+    "fdcId": 168254,
+    "dataType": "SR Legacy",
+    "group": "Meat",
+    "diet": {
+      "meatOrFish": true,
+      "animal": true,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 173.0,
+      "protein": 27.23,
+      "carbs": 0.0,
+      "fats": 6.28,
+      "fiber": 0.0,
+      "iron": 0.64,
+      "vitaminB12": 0.55,
+      "vitaminC": 0.0,
+      "vitaminD": 0.4,
+      "vitaminA": 0.0,
+      "vitaminB6": 0.713,
+      "folate": 0.0,
+      "calcium": 6.0,
+      "magnesium": 26.0,
+      "zinc": 2.16,
+      "potassium": 357.0
+    },
+    "limits100g": {
+      "sodium": 47.0,
+      "selenium": 35.8,
+      "retinol": 0.0
+    }
+  },
+  {
+    "slug": "pork_tenderloin_raw",
+    "name": "Pork, tenderloin, raw",
+    "nameRu": "Свиная вырезка, сырая",
+    "seedCode": "urn:musclecuties:seed:v1:7872b2f0-4d3a-4763-97dd-604a0234d33f",
+    "fdcId": 168249,
+    "dataType": "SR Legacy",
+    "group": "Meat",
+    "diet": {
+      "meatOrFish": true,
+      "animal": true,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 109.0,
+      "protein": 20.95,
+      "carbs": 0.0,
+      "fats": 2.17,
+      "fiber": 0.0,
+      "iron": 0.98,
+      "vitaminB12": 0.51,
+      "vitaminC": 0.0,
+      "vitaminD": 0.2,
+      "vitaminA": 0.0,
+      "vitaminB6": 0.777,
+      "folate": 0.0,
+      "calcium": 5.0,
+      "magnesium": 27.0,
+      "zinc": 1.89,
+      "potassium": 399.0
+    },
+    "limits100g": {
+      "sodium": 53.0,
+      "selenium": 30.8,
+      "retinol": 0.0
+    }
+  },
+  {
+    "slug": "lamb_leg_lean_only_cooked_roasted",
+    "name": "Lamb, leg, lean only, cooked, roasted",
+    "nameRu": "Баранина окорок постный, запечённый",
+    "seedCode": "urn:musclecuties:seed:v1:14cb41f6-a12e-4903-957f-9b89b0149b73",
+    "fdcId": 172487,
+    "dataType": "SR Legacy",
+    "group": "Meat",
+    "diet": {
+      "meatOrFish": true,
+      "animal": true,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 180.0,
+      "protein": 28.17,
+      "carbs": 0.0,
+      "fats": 6.67,
+      "fiber": 0.0,
+      "iron": 2.06,
+      "vitaminB12": 2.71,
+      "vitaminC": 0.0,
+      "vitaminD": null,
+      "vitaminA": 0.0,
+      "vitaminB6": 0.17,
+      "folate": 24.0,
+      "calcium": 8.0,
+      "magnesium": 26.0,
+      "zinc": 5.02,
+      "potassium": 342.0
+    },
+    "limits100g": {
+      "sodium": 66.0,
+      "selenium": 31.7,
+      "retinol": 0.0
+    }
+  },
+  {
+    "slug": "chicken_thigh_meat_only_cooked_roasted",
+    "name": "Chicken, thigh, meat only, cooked, roasted",
+    "nameRu": "Куриное бедро без кожи, запечённое",
+    "seedCode": "urn:musclecuties:seed:v1:f67c7911-8e55-40ef-b1ce-9ea2baa35abd",
+    "fdcId": 172388,
+    "dataType": "SR Legacy",
+    "group": "Poultry",
+    "diet": {
+      "meatOrFish": true,
+      "animal": true,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 179.0,
+      "protein": 24.76,
+      "carbs": 0.0,
+      "fats": 8.15,
+      "fiber": 0.0,
+      "iron": 1.13,
+      "vitaminB12": 0.42,
+      "vitaminC": 0.0,
+      "vitaminD": 0.2,
+      "vitaminA": 8.0,
+      "vitaminB6": 0.462,
+      "folate": 5.0,
+      "calcium": 9.0,
+      "magnesium": 24.0,
+      "zinc": 1.92,
+      "potassium": 269.0
+    },
+    "limits100g": {
+      "sodium": 106.0,
+      "selenium": 27.1,
+      "retinol": 8.0
+    }
+  },
+  {
+    "slug": "chicken_thigh_meat_only_raw",
+    "name": "Chicken, thigh, meat only, raw",
+    "nameRu": "Куриное бедро без кожи, сырое",
+    "seedCode": "urn:musclecuties:seed:v1:c0e80057-1afe-4c8c-a104-0f7b284c1414",
+    "fdcId": 173627,
+    "dataType": "SR Legacy",
+    "group": "Poultry",
+    "diet": {
+      "meatOrFish": true,
+      "animal": true,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 121.0,
+      "protein": 19.66,
+      "carbs": 0.0,
+      "fats": 4.12,
+      "fiber": 0.0,
+      "iron": 0.81,
+      "vitaminB12": 0.61,
+      "vitaminC": 0.0,
+      "vitaminD": 0.0,
+      "vitaminA": 7.0,
+      "vitaminB6": 0.451,
+      "folate": 4.0,
+      "calcium": 7.0,
+      "magnesium": 23.0,
+      "zinc": 1.58,
+      "potassium": 242.0
+    },
+    "limits100g": {
+      "sodium": 95.0,
+      "selenium": 22.9,
+      "retinol": 7.0
+    }
+  },
+  {
+    "slug": "chicken_breast_meat_only_cooked_roasted",
+    "name": "Chicken breast, meat only, cooked, roasted",
+    "nameRu": "Куриная грудка без кожи, запечённая",
+    "seedCode": "urn:musclecuties:seed:v1:8797f31e-3b13-4350-831a-c88e759ca9c3",
+    "fdcId": 171477,
+    "dataType": "SR Legacy",
+    "group": "Poultry",
+    "diet": {
+      "meatOrFish": true,
+      "animal": true,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 165.0,
+      "protein": 31.02,
+      "carbs": 0.0,
+      "fats": 3.57,
+      "fiber": 0.0,
+      "iron": 1.04,
+      "vitaminB12": 0.34,
+      "vitaminC": 0.0,
+      "vitaminD": 0.1,
+      "vitaminA": 6.0,
+      "vitaminB6": 0.6,
+      "folate": 4.0,
+      "calcium": 15.0,
+      "magnesium": 29.0,
+      "zinc": 1.0,
+      "potassium": 256.0
+    },
+    "limits100g": {
+      "sodium": 74.0,
+      "selenium": 27.6,
+      "retinol": 6.0
+    }
+  },
+  {
+    "slug": "turkey_breast_meat_only_cooked_roasted",
+    "name": "Turkey, breast, meat only, cooked, roasted",
+    "nameRu": "Индейка грудка, запечённая",
+    "seedCode": "urn:musclecuties:seed:v1:868699ae-a3b4-48c9-b6ed-ba68a0c29f24",
+    "fdcId": 171496,
+    "dataType": "SR Legacy",
+    "group": "Poultry",
+    "diet": {
+      "meatOrFish": true,
+      "animal": true,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 147.0,
+      "protein": 30.13,
+      "carbs": 0.0,
+      "fats": 2.08,
+      "fiber": 0.0,
+      "iron": 0.71,
+      "vitaminB12": 0.39,
+      "vitaminC": 0.0,
+      "vitaminD": 0.3,
+      "vitaminA": 3.0,
+      "vitaminB6": 0.807,
+      "folate": 9.0,
+      "calcium": 9.0,
+      "magnesium": 32.0,
+      "zinc": 1.72,
+      "potassium": 249.0
+    },
+    "limits100g": {
+      "sodium": 99.0,
+      "selenium": 30.2,
+      "retinol": 3.0
+    }
+  },
+  {
+    "slug": "turkey_breast_meat_only_raw",
+    "name": "Turkey, breast, meat only, raw",
+    "nameRu": "Индейка грудка, сырая",
+    "seedCode": "urn:musclecuties:seed:v1:f2d35417-1fa1-47a0-bed9-5facc13e69bf",
+    "fdcId": 171098,
+    "dataType": "SR Legacy",
+    "group": "Poultry",
+    "diet": {
+      "meatOrFish": true,
+      "animal": true,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 114.0,
+      "protein": 23.66,
+      "carbs": 0.14,
+      "fats": 1.48,
+      "fiber": 0.0,
+      "iron": 0.73,
+      "vitaminB12": 0.63,
+      "vitaminC": 0.0,
+      "vitaminD": 0.1,
+      "vitaminA": 6.0,
+      "vitaminB6": 0.813,
+      "folate": 7.0,
+      "calcium": 11.0,
+      "magnesium": 28.0,
+      "zinc": 1.28,
+      "potassium": 242.0
+    },
+    "limits100g": {
+      "sodium": 113.0,
+      "selenium": 22.7,
+      "retinol": 6.0
+    }
+  },
+  {
+    "slug": "chicken_liver_cooked_pan_fried",
+    "name": "Chicken liver, cooked, pan-fried",
+    "nameRu": "Куриная печень, обжаренная",
+    "seedCode": "urn:musclecuties:seed:v1:b74bdf76-68af-49f2-aa44-2cf8c291ffca",
+    "fdcId": 174491,
+    "dataType": "SR Legacy",
+    "group": "Meat",
+    "diet": {
+      "meatOrFish": true,
+      "animal": true,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 172.0,
+      "protein": 25.78,
+      "carbs": 1.11,
+      "fats": 6.43,
+      "fiber": 0.0,
+      "iron": 12.88,
+      "vitaminB12": 21.13,
+      "vitaminC": 2.7,
+      "vitaminD": null,
+      "vitaminA": 4296.0,
+      "vitaminB6": 0.84,
+      "folate": 560.0,
+      "calcium": 10.0,
+      "magnesium": 27.0,
+      "zinc": 4.01,
+      "potassium": 315.0
+    },
+    "limits100g": {
+      "sodium": 92.0,
+      "selenium": 88.2,
+      "retinol": 4293.0
+    }
+  },
+  {
+    "slug": "egg_whole_cooked_hard_boiled",
+    "name": "Egg, whole, cooked, hard-boiled",
+    "nameRu": "Яйцо варёное вкрутую",
+    "seedCode": "urn:musclecuties:seed:v1:c7ac0a5b-a2b6-4028-a1d4-b80971ed8b91",
+    "fdcId": 173424,
+    "dataType": "SR Legacy",
+    "group": "Egg",
+    "diet": {
+      "meatOrFish": false,
+      "animal": true,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 155.0,
+      "protein": 12.58,
+      "carbs": 1.12,
+      "fats": 10.61,
+      "fiber": 0.0,
+      "iron": 1.19,
+      "vitaminB12": 1.11,
+      "vitaminC": 0.0,
+      "vitaminD": 2.2,
+      "vitaminA": 149.0,
+      "vitaminB6": 0.121,
+      "folate": 44.0,
+      "calcium": 50.0,
+      "magnesium": 10.0,
+      "zinc": 1.05,
+      "potassium": 126.0
+    },
+    "limits100g": {
+      "sodium": 124.0,
+      "selenium": 30.8,
+      "retinol": 148.0
+    }
+  },
+  {
+    "slug": "egg_white_raw_fresh",
+    "name": "Egg, white, raw, fresh",
+    "nameRu": "Яичный белок, сырой",
+    "seedCode": "urn:musclecuties:seed:v1:cfa67cec-8b7e-4ab3-828a-8f380323c720",
+    "fdcId": 172183,
+    "dataType": "SR Legacy",
+    "group": "Egg",
+    "diet": {
+      "meatOrFish": false,
+      "animal": true,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 52.0,
+      "protein": 10.9,
+      "carbs": 0.73,
+      "fats": 0.17,
+      "fiber": 0.0,
+      "iron": 0.08,
+      "vitaminB12": 0.09,
+      "vitaminC": 0.0,
+      "vitaminD": 0.0,
+      "vitaminA": 0.0,
+      "vitaminB6": 0.005,
+      "folate": 4.0,
+      "calcium": 7.0,
+      "magnesium": 11.0,
+      "zinc": 0.03,
+      "potassium": 163.0
+    },
+    "limits100g": {
+      "sodium": 166.0,
+      "selenium": 20.0,
+      "retinol": 0.0
+    }
+  },
+  {
+    "slug": "portabella_mushrooms_uv_exposed_vitamin_d",
+    "name": "Portabella mushrooms, UV-exposed (vitamin D)",
+    "nameRu": "Портобелло, обработанные УФ (витамин D)",
+    "seedCode": "urn:musclecuties:seed:v1:9f7284f3-c161-4cc8-b6ae-513dd09dd02a",
+    "fdcId": 170143,
+    "dataType": "SR Legacy",
+    "group": "Mushroom",
+    "diet": {
+      "meatOrFish": false,
+      "animal": false,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 22.0,
+      "protein": 2.11,
+      "carbs": 3.87,
+      "fats": 0.35,
+      "fiber": 1.3,
+      "iron": 0.31,
+      "vitaminB12": 0.05,
+      "vitaminC": 0.0,
+      "vitaminD": 28.4,
+      "vitaminA": 0.0,
+      "vitaminB6": 0.148,
+      "folate": 28.0,
+      "calcium": 3.0,
+      "magnesium": 10.0,
+      "zinc": 0.53,
+      "potassium": 364.0
+    },
+    "limits100g": {
+      "sodium": 9.0,
+      "selenium": 18.6,
+      "retinol": null
+    }
+  },
+  {
+    "slug": "mushrooms_uv_exposed_vitamin_d",
+    "name": "Mushrooms, UV-exposed (vitamin D)",
+    "nameRu": "Шампиньоны, обработанные УФ (витамин D)",
+    "seedCode": "urn:musclecuties:seed:v1:7289e7ea-023a-4e08-a972-2dea9ddd56b8",
+    "fdcId": 169376,
+    "dataType": "SR Legacy",
+    "group": "Mushroom",
+    "diet": {
+      "meatOrFish": false,
+      "animal": false,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 22.0,
+      "protein": 3.09,
+      "carbs": 3.26,
+      "fats": 0.34,
+      "fiber": 1.0,
+      "iron": 0.5,
+      "vitaminB12": 0.0,
+      "vitaminC": 2.1,
+      "vitaminD": 26.2,
+      "vitaminA": null,
+      "vitaminB6": 0.104,
+      "folate": 17.0,
+      "calcium": 3.0,
+      "magnesium": 9.0,
+      "zinc": 0.52,
+      "potassium": 318.0
+    },
+    "limits100g": {
+      "sodium": 5.0,
+      "selenium": 9.3,
+      "retinol": 0.0
+    }
+  },
+  {
+    "slug": "milk_whole_3_25_milkfat_with_added_vitamin_d",
+    "name": "Milk, whole, 3.25% milkfat, with added vitamin D",
+    "nameRu": "Молоко цельное 3,2% с витамином D",
+    "seedCode": "urn:musclecuties:seed:v1:42e58671-dba9-4688-bd8b-e060df9b18e3",
+    "fdcId": 171265,
+    "dataType": "SR Legacy",
+    "group": "Dairy",
+    "diet": {
+      "meatOrFish": false,
+      "animal": true,
+      "gluten": false,
+      "lactose": true
+    },
+    "per100g": {
+      "calories": 61.0,
+      "protein": 3.15,
+      "carbs": 4.8,
+      "fats": 3.25,
+      "fiber": 0.0,
+      "iron": 0.03,
+      "vitaminB12": 0.45,
+      "vitaminC": 0.0,
+      "vitaminD": 1.3,
+      "vitaminA": 46.0,
+      "vitaminB6": 0.036,
+      "folate": 5.0,
+      "calcium": 113.0,
+      "magnesium": 10.0,
+      "zinc": 0.37,
+      "potassium": 132.0
+    },
+    "limits100g": {
+      "sodium": 43.0,
+      "selenium": 3.7,
+      "retinol": 45.0
+    }
+  },
+  {
+    "slug": "milk_reduced_fat_1_milkfat_with_added_vitamin_a_and_vitamin_d",
+    "name": "Milk, reduced fat, 1% milkfat, with added vitamin A and vitamin D",
+    "nameRu": "Молоко 1% с витаминами A и D",
+    "seedCode": "urn:musclecuties:seed:v1:2f141ecc-27b1-44a2-ab1d-680742f6c248",
+    "fdcId": 170872,
+    "dataType": "SR Legacy",
+    "group": "Dairy",
+    "diet": {
+      "meatOrFish": false,
+      "animal": true,
+      "gluten": false,
+      "lactose": true
+    },
+    "per100g": {
+      "calories": 42.0,
+      "protein": 3.37,
+      "carbs": 4.99,
+      "fats": 0.97,
+      "fiber": 0.0,
+      "iron": 0.03,
+      "vitaminB12": 0.47,
+      "vitaminC": 0.0,
+      "vitaminD": 1.2,
+      "vitaminA": 58.0,
+      "vitaminB6": 0.037,
+      "folate": 5.0,
+      "calcium": 125.0,
+      "magnesium": 11.0,
+      "zinc": 0.42,
+      "potassium": 150.0
+    },
+    "limits100g": {
+      "sodium": 44.0,
+      "selenium": 3.3,
+      "retinol": 58.0
+    }
+  },
+  {
+    "slug": "milk_lactose_free_reduced_fat_2",
+    "name": "Milk, lactose free, reduced fat (2%)",
+    "nameRu": "Молоко безлактозное 2%",
+    "seedCode": "urn:musclecuties:seed:v1:b6c7e088-2094-4347-82fb-5e37a7c63976",
+    "fdcId": 2705391,
+    "dataType": "Survey (FNDDS)",
+    "group": "Dairy",
+    "diet": {
+      "meatOrFish": false,
+      "animal": true,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 50.0,
+      "protein": 3.36,
+      "carbs": 4.9,
+      "fats": 1.9,
+      "fiber": 0.0,
+      "iron": 0.0,
+      "vitaminB12": 0.55,
+      "vitaminC": 0.2,
+      "vitaminD": 1.1,
+      "vitaminA": 83.0,
+      "vitaminB6": 0.061,
+      "folate": 2.0,
+      "calcium": 126.0,
+      "magnesium": 12.0,
+      "zinc": 0.43,
+      "potassium": 159.0
+    },
+    "limits100g": {
+      "sodium": 39.0,
+      "selenium": 1.8,
+      "retinol": 83.0
+    }
+  },
+  {
+    "slug": "almond_milk_unsweetened_shelf_stable",
+    "name": "Almond milk, unsweetened, shelf stable",
+    "nameRu": "Миндальное молоко без сахара",
+    "seedCode": "urn:musclecuties:seed:v1:8c6c01b1-6ba7-4eff-820e-c1d272ccee88",
+    "fdcId": 174832,
+    "dataType": "SR Legacy",
+    "group": "Plant milk",
+    "diet": {
+      "meatOrFish": false,
+      "animal": false,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 15.0,
+      "protein": 0.4,
+      "carbs": 1.31,
+      "fats": 0.96,
+      "fiber": 0.2,
+      "iron": 0.28,
+      "vitaminB12": 0.0,
+      "vitaminC": 0.0,
+      "vitaminD": 1.0,
+      "vitaminA": 0.0,
+      "vitaminB6": 0.0,
+      "folate": 1.0,
+      "calcium": 184.0,
+      "magnesium": 6.0,
+      "zinc": 0.06,
+      "potassium": 67.0
+    },
+    "limits100g": {
+      "sodium": 72.0,
+      "selenium": 0.1,
+      "retinol": 0.0
+    }
+  },
+  {
+    "slug": "kefir_low_fat_plain",
+    "name": "Kefir, low fat, plain",
+    "nameRu": "Кефир обезжиренный",
+    "seedCode": "urn:musclecuties:seed:v1:5d40db15-a817-475d-9f50-2f936045eb4f",
+    "fdcId": 170904,
+    "dataType": "SR Legacy",
+    "group": "Dairy",
+    "diet": {
+      "meatOrFish": false,
+      "animal": true,
+      "gluten": false,
+      "lactose": true
+    },
+    "per100g": {
+      "calories": 43.0,
+      "protein": 3.79,
+      "carbs": 4.77,
+      "fats": 1.02,
+      "fiber": 0.0,
+      "iron": 0.04,
+      "vitaminB12": 0.29,
+      "vitaminC": 0.2,
+      "vitaminD": 1.0,
+      "vitaminA": 171.0,
+      "vitaminB6": 0.058,
+      "folate": 13.0,
+      "calcium": 130.0,
+      "magnesium": 12.0,
+      "zinc": 0.46,
+      "potassium": 164.0
+    },
+    "limits100g": {
+      "sodium": 40.0,
+      "selenium": 3.6,
+      "retinol": 171.0
+    }
+  },
+  {
+    "slug": "yogurt_plain_nonfat_closest_usda_match_for_skyr",
+    "name": "Yogurt, plain, nonfat (closest USDA match for skyr)",
+    "nameRu": "Йогурт натуральный обезжиренный (аналог скыра)",
+    "seedCode": "urn:musclecuties:seed:v1:0789e27a-2705-4b29-8550-f7b30e5ab54b",
+    "fdcId": 170887,
+    "dataType": "SR Legacy",
+    "group": "Dairy",
+    "diet": {
+      "meatOrFish": false,
+      "animal": true,
+      "gluten": false,
+      "lactose": true
+    },
+    "per100g": {
+      "calories": 56.0,
+      "protein": 5.73,
+      "carbs": 7.68,
+      "fats": 0.18,
+      "fiber": 0.0,
+      "iron": 0.09,
+      "vitaminB12": 0.61,
+      "vitaminC": 0.9,
+      "vitaminD": 0.0,
+      "vitaminA": 2.0,
+      "vitaminB6": 0.053,
+      "folate": 12.0,
+      "calcium": 199.0,
+      "magnesium": 19.0,
+      "zinc": 0.97,
+      "potassium": 255.0
+    },
+    "limits100g": {
+      "sodium": 77.0,
+      "selenium": 3.6,
+      "retinol": 2.0
+    }
+  },
+  {
+    "slug": "cheese_feta",
+    "name": "Cheese, feta",
+    "nameRu": "Сыр фета",
+    "seedCode": "urn:musclecuties:seed:v1:5d7c07de-088e-4f28-8339-7589c7fbe254",
+    "fdcId": 173420,
+    "dataType": "SR Legacy",
+    "group": "Dairy",
+    "diet": {
+      "meatOrFish": false,
+      "animal": true,
+      "gluten": false,
+      "lactose": true
+    },
+    "per100g": {
+      "calories": 265.0,
+      "protein": 14.21,
+      "carbs": 3.88,
+      "fats": 21.49,
+      "fiber": 0.0,
+      "iron": 0.65,
+      "vitaminB12": 1.69,
+      "vitaminC": 0.0,
+      "vitaminD": 0.4,
+      "vitaminA": 125.0,
+      "vitaminB6": 0.424,
+      "folate": 32.0,
+      "calcium": 493.0,
+      "magnesium": 19.0,
+      "zinc": 2.88,
+      "potassium": 62.0
+    },
+    "limits100g": {
+      "sodium": 1139.0,
+      "selenium": 15.0,
+      "retinol": 125.0
+    }
+  },
+  {
+    "slug": "cheese_paneer",
+    "name": "Cheese, paneer",
+    "nameRu": "Сыр панир",
+    "seedCode": "urn:musclecuties:seed:v1:933e4d52-82a9-4f7e-87ea-512ee0b04c49",
+    "fdcId": 2705740,
+    "dataType": "Survey (FNDDS)",
+    "group": "Dairy",
+    "diet": {
+      "meatOrFish": false,
+      "animal": true,
+      "gluten": false,
+      "lactose": true
+    },
+    "per100g": {
+      "calories": 299.0,
+      "protein": 15.9,
+      "carbs": 22.5,
+      "fats": 15.5,
+      "fiber": 0.0,
+      "iron": 0.0,
+      "vitaminB12": 2.62,
+      "vitaminC": 0.0,
+      "vitaminD": 5.3,
+      "vitaminA": 155.0,
+      "vitaminB6": 0.296,
+      "folate": 0.0,
+      "calcium": 597.0,
+      "magnesium": 58.0,
+      "zinc": 2.04,
+      "potassium": 728.0
+    },
+    "limits100g": {
+      "sodium": 185.0,
+      "selenium": 9.3,
+      "retinol": 150.0
+    }
+  },
+  {
+    "slug": "cheese_cheddar_sharp",
+    "name": "Cheese, cheddar, sharp",
+    "nameRu": "Сыр чеддер",
+    "seedCode": "urn:musclecuties:seed:v1:d8aacd32-583b-49e2-816a-604295994a0e",
+    "fdcId": 170899,
+    "dataType": "SR Legacy",
+    "group": "Dairy",
+    "diet": {
+      "meatOrFish": false,
+      "animal": true,
+      "gluten": false,
+      "lactose": true
+    },
+    "per100g": {
+      "calories": 410.0,
+      "protein": 24.25,
+      "carbs": 2.13,
+      "fats": 33.82,
+      "fiber": 0.0,
+      "iron": 0.16,
+      "vitaminB12": 0.88,
+      "vitaminC": 0.0,
+      "vitaminD": 1.0,
+      "vitaminA": 263.0,
+      "vitaminB6": 0.075,
+      "folate": 27.0,
+      "calcium": 711.0,
+      "magnesium": 27.0,
+      "zinc": 3.74,
+      "potassium": 76.0
+    },
+    "limits100g": {
+      "sodium": 644.0,
+      "selenium": 28.3,
+      "retinol": 256.0
+    }
+  },
+  {
+    "slug": "cheese_ricotta_part_skim_milk",
+    "name": "Cheese, ricotta, part skim milk",
+    "nameRu": "Сыр рикотта полужирный",
+    "seedCode": "urn:musclecuties:seed:v1:a4993e9a-2466-44c5-89d5-0d3a2f290f3c",
+    "fdcId": 171248,
+    "dataType": "SR Legacy",
+    "group": "Dairy",
+    "diet": {
+      "meatOrFish": false,
+      "animal": true,
+      "gluten": false,
+      "lactose": true
+    },
+    "per100g": {
+      "calories": 138.0,
+      "protein": 11.39,
+      "carbs": 5.14,
+      "fats": 7.91,
+      "fiber": 0.0,
+      "iron": 0.44,
+      "vitaminB12": 0.29,
+      "vitaminC": 0.0,
+      "vitaminD": 0.1,
+      "vitaminA": 107.0,
+      "vitaminB6": 0.02,
+      "folate": 13.0,
+      "calcium": 272.0,
+      "magnesium": 15.0,
+      "zinc": 1.34,
+      "potassium": 125.0
+    },
+    "limits100g": {
+      "sodium": 99.0,
+      "selenium": 16.7,
+      "retinol": 105.0
+    }
+  },
+  {
+    "slug": "butter_without_salt",
+    "name": "Butter, without salt",
+    "nameRu": "Масло сливочное несолёное",
+    "seedCode": "urn:musclecuties:seed:v1:d2aa1d04-e775-44a7-a2f6-f1eeb8de9cd2",
+    "fdcId": 173430,
+    "dataType": "SR Legacy",
+    "group": "Fat",
+    "diet": {
+      "meatOrFish": false,
+      "animal": true,
+      "gluten": false,
+      "lactose": true
+    },
+    "per100g": {
+      "calories": 717.0,
+      "protein": 0.85,
+      "carbs": 0.06,
+      "fats": 81.11,
+      "fiber": 0.0,
+      "iron": 0.02,
+      "vitaminB12": 0.17,
+      "vitaminC": 0.0,
+      "vitaminD": 0.0,
+      "vitaminA": 684.0,
+      "vitaminB6": 0.003,
+      "folate": 3.0,
+      "calcium": 24.0,
+      "magnesium": 2.0,
+      "zinc": 0.09,
+      "potassium": 24.0
+    },
+    "limits100g": {
+      "sodium": 11.0,
+      "selenium": 1.0,
+      "retinol": 671.0
+    }
+  },
+  {
+    "slug": "tempeh",
+    "name": "Tempeh",
+    "nameRu": "Темпе",
+    "seedCode": "urn:musclecuties:seed:v1:2912e34f-c826-40bd-b645-4bb452f1ef89",
+    "fdcId": 174272,
+    "dataType": "SR Legacy",
+    "group": "Plant protein",
+    "diet": {
+      "meatOrFish": false,
+      "animal": false,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 192.0,
+      "protein": 20.29,
+      "carbs": 7.64,
+      "fats": 10.8,
+      "fiber": null,
+      "iron": 2.7,
+      "vitaminB12": 0.08,
+      "vitaminC": 0.0,
+      "vitaminD": 0.0,
+      "vitaminA": 0.0,
+      "vitaminB6": 0.215,
+      "folate": 24.0,
+      "calcium": 111.0,
+      "magnesium": 81.0,
+      "zinc": 1.14,
+      "potassium": 412.0
+    },
+    "limits100g": {
+      "sodium": 9.0,
+      "selenium": 0.0,
+      "retinol": 0.0
+    }
+  },
+  {
+    "slug": "edamame_frozen_prepared",
+    "name": "Edamame, frozen, prepared",
+    "nameRu": "Эдамаме, отварное",
+    "seedCode": "urn:musclecuties:seed:v1:c41786c2-fd42-4445-9057-7a40f0c7964a",
+    "fdcId": 168411,
+    "dataType": "SR Legacy",
+    "group": "Legume",
+    "diet": {
+      "meatOrFish": false,
+      "animal": false,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 121.0,
+      "protein": 11.91,
+      "carbs": 8.91,
+      "fats": 5.2,
+      "fiber": 5.2,
+      "iron": 2.27,
+      "vitaminB12": 0.0,
+      "vitaminC": 6.1,
+      "vitaminD": 0.0,
+      "vitaminA": 15.0,
+      "vitaminB6": 0.1,
+      "folate": 311.0,
+      "calcium": 63.0,
+      "magnesium": 64.0,
+      "zinc": 1.37,
+      "potassium": 436.0
+    },
+    "limits100g": {
+      "sodium": 6.0,
+      "selenium": 0.8,
+      "retinol": 0.0
+    }
+  },
+  {
+    "slug": "tofu_firm_prepared_with_calcium_sulfate_and_magnesium_chloride_nigari",
+    "name": "Tofu, firm, prepared with calcium sulfate and magnesium chloride (nigari)",
+    "nameRu": "Тофу плотный (нигари)",
+    "seedCode": "urn:musclecuties:seed:v1:bfd6f19a-3815-45f3-896f-ba762714c0db",
+    "fdcId": 172448,
+    "dataType": "SR Legacy",
+    "group": "Plant protein",
+    "diet": {
+      "meatOrFish": false,
+      "animal": false,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 78.0,
+      "protein": 9.04,
+      "carbs": 2.85,
+      "fats": 4.17,
+      "fiber": 0.9,
+      "iron": 1.61,
+      "vitaminB12": 0.0,
+      "vitaminC": 0.2,
+      "vitaminD": 0.0,
+      "vitaminA": 0.0,
+      "vitaminB6": 0.071,
+      "folate": 19.0,
+      "calcium": 201.0,
+      "magnesium": 37.0,
+      "zinc": 0.83,
+      "potassium": 148.0
+    },
+    "limits100g": {
+      "sodium": 12.0,
+      "selenium": 9.9,
+      "retinol": 0.0
+    }
+  },
+  {
+    "slug": "wheat_gluten_base_of_seitan",
+    "name": "Wheat gluten (base of seitan)",
+    "nameRu": "Пшеничная клейковина (основа сейтана)",
+    "seedCode": "urn:musclecuties:seed:v1:1d32cc85-8fb4-451d-836b-ffa215ebf1f9",
+    "fdcId": 168147,
+    "dataType": "SR Legacy",
+    "group": "Plant protein",
+    "diet": {
+      "meatOrFish": false,
+      "animal": false,
+      "gluten": true,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 370.0,
+      "protein": 75.16,
+      "carbs": 13.79,
+      "fats": 1.85,
+      "fiber": 0.6,
+      "iron": 5.2,
+      "vitaminB12": 0.0,
+      "vitaminC": 0.0,
+      "vitaminD": 0.0,
+      "vitaminA": 0.0,
+      "vitaminB6": 0.0,
+      "folate": 0.0,
+      "calcium": 142.0,
+      "magnesium": 25.0,
+      "zinc": 0.85,
+      "potassium": 100.0
+    },
+    "limits100g": {
+      "sodium": 29.0,
+      "selenium": 39.7,
+      "retinol": 0.0
+    }
+  },
+  {
+    "slug": "kidney_beans_red_mature_seeds_cooked_boiled",
+    "name": "Kidney beans, red, mature seeds, cooked, boiled",
+    "nameRu": "Красная фасоль, варёная",
+    "seedCode": "urn:musclecuties:seed:v1:a9d9cef6-d742-4257-891f-3b7e1839df3f",
+    "fdcId": 175194,
+    "dataType": "SR Legacy",
+    "group": "Legume",
+    "diet": {
+      "meatOrFish": false,
+      "animal": false,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 127.0,
+      "protein": 8.67,
+      "carbs": 22.8,
+      "fats": 0.5,
+      "fiber": 7.4,
+      "iron": 2.94,
+      "vitaminB12": 0.0,
+      "vitaminC": 1.2,
+      "vitaminD": 0.0,
+      "vitaminA": 0.0,
+      "vitaminB6": 0.12,
+      "folate": 130.0,
+      "calcium": 28.0,
+      "magnesium": 45.0,
+      "zinc": 1.07,
+      "potassium": 403.0
+    },
+    "limits100g": {
+      "sodium": 2.0,
+      "selenium": 1.2,
+      "retinol": 0.0
+    }
+  },
+  {
+    "slug": "beans_navy_mature_seeds_cooked_boiled",
+    "name": "Beans, navy, mature seeds, cooked, boiled",
+    "nameRu": "Фасоль белая мелкая (нейви), варёная",
+    "seedCode": "urn:musclecuties:seed:v1:1a6095b5-3801-48c4-a59d-dcbf3ab6b8de",
+    "fdcId": 173746,
+    "dataType": "SR Legacy",
+    "group": "Legume",
+    "diet": {
+      "meatOrFish": false,
+      "animal": false,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 140.0,
+      "protein": 8.23,
+      "carbs": 26.05,
+      "fats": 0.62,
+      "fiber": 10.5,
+      "iron": 2.36,
+      "vitaminB12": 0.0,
+      "vitaminC": 0.9,
+      "vitaminD": 0.0,
+      "vitaminA": 0.0,
+      "vitaminB6": 0.138,
+      "folate": 140.0,
+      "calcium": 69.0,
+      "magnesium": 53.0,
+      "zinc": 1.03,
+      "potassium": 389.0
+    },
+    "limits100g": {
+      "sodium": 0.0,
+      "selenium": 2.9,
+      "retinol": 0.0
+    }
+  },
+  {
+    "slug": "peas_green_cooked_boiled",
+    "name": "Peas, green, cooked, boiled",
+    "nameRu": "Горох зелёный, варёный",
+    "seedCode": "urn:musclecuties:seed:v1:db1fee45-2afa-4918-b1d3-b5a830c4b63a",
+    "fdcId": 170420,
+    "dataType": "SR Legacy",
+    "group": "Legume",
+    "diet": {
+      "meatOrFish": false,
+      "animal": false,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 84.0,
+      "protein": 5.36,
+      "carbs": 15.63,
+      "fats": 0.22,
+      "fiber": 5.5,
+      "iron": 1.54,
+      "vitaminB12": 0.0,
+      "vitaminC": 14.2,
+      "vitaminD": 0.0,
+      "vitaminA": 40.0,
+      "vitaminB6": 0.216,
+      "folate": 63.0,
+      "calcium": 27.0,
+      "magnesium": 39.0,
+      "zinc": 1.19,
+      "potassium": 271.0
+    },
+    "limits100g": {
+      "sodium": 3.0,
+      "selenium": 1.9,
+      "retinol": 0.0
+    }
+  },
+  {
+    "slug": "split_peas_green_mature_seeds_cooked_boiled",
+    "name": "Split peas, green, mature seeds, cooked, boiled",
+    "nameRu": "Горох колотый, варёный",
+    "seedCode": "urn:musclecuties:seed:v1:9ea76abc-06d7-48fa-8ae8-43c148ff10a6",
+    "fdcId": 172429,
+    "dataType": "SR Legacy",
+    "group": "Legume",
+    "diet": {
+      "meatOrFish": false,
+      "animal": false,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 118.0,
+      "protein": 8.34,
+      "carbs": 21.1,
+      "fats": 0.39,
+      "fiber": 8.3,
+      "iron": 1.29,
+      "vitaminB12": 0.0,
+      "vitaminC": 0.4,
+      "vitaminD": 0.0,
+      "vitaminA": 0.0,
+      "vitaminB6": 0.048,
+      "folate": 65.0,
+      "calcium": 14.0,
+      "magnesium": 36.0,
+      "zinc": 1.0,
+      "potassium": 362.0
+    },
+    "limits100g": {
+      "sodium": 2.0,
+      "selenium": 0.6,
+      "retinol": 0.0
+    }
+  },
+  {
+    "slug": "ready_to_eat_cereal_bran_flakes_fortified",
+    "name": "Ready-to-eat cereal, bran flakes, fortified",
+    "nameRu": "Готовые хлопья с отрубями, обогащённые",
+    "seedCode": "urn:musclecuties:seed:v1:95dfe6b0-87bc-43d1-8283-7e29c615eb22",
+    "fdcId": 173888,
+    "dataType": "SR Legacy",
+    "group": "Grain",
+    "diet": {
+      "meatOrFish": false,
+      "animal": true,
+      "gluten": true,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 328.0,
+      "protein": 9.9,
+      "carbs": 80.5,
+      "fats": 2.1,
+      "fiber": 18.3,
+      "iron": 28.0,
+      "vitaminB12": 5.0,
+      "vitaminC": 0.0,
+      "vitaminD": 3.3,
+      "vitaminA": 749.0,
+      "vitaminB6": 1.7,
+      "folate": 1120.0,
+      "calcium": 44.0,
+      "magnesium": 229.0,
+      "zinc": 5.0,
+      "potassium": 533.0
+    },
+    "limits100g": {
+      "sodium": 540.0,
+      "selenium": 52.5,
+      "retinol": 748.0
+    }
+  },
+  {
+    "slug": "bread_gluten_free_white",
+    "name": "Bread, gluten-free, white",
+    "nameRu": "Хлеб белый без глютена",
+    "seedCode": "urn:musclecuties:seed:v1:17c57009-ff52-46b1-b88e-b4e098405f37",
+    "fdcId": 174100,
+    "dataType": "SR Legacy",
+    "group": "Grain",
+    "diet": {
+      "meatOrFish": false,
+      "animal": false,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 248.0,
+      "protein": 4.31,
+      "carbs": 45.78,
+      "fats": 5.24,
+      "fiber": 4.3,
+      "iron": 2.63,
+      "vitaminB12": 0.0,
+      "vitaminC": 0.0,
+      "vitaminD": 0.0,
+      "vitaminA": 0.0,
+      "vitaminB6": 0.073,
+      "folate": 36.0,
+      "calcium": 138.0,
+      "magnesium": 12.0,
+      "zinc": 0.48,
+      "potassium": 75.0
+    },
+    "limits100g": {
+      "sodium": 447.0,
+      "selenium": 0.4,
+      "retinol": 0.0
+    }
+  },
+  {
+    "slug": "bread_french_or_vienna_includes_sourdough",
+    "name": "Bread, french or vienna (includes sourdough)",
+    "nameRu": "Хлеб пшеничный на закваске",
+    "seedCode": "urn:musclecuties:seed:v1:8e0bac11-e6c6-42bd-9bbd-e7cede4b95fc",
+    "fdcId": 172675,
+    "dataType": "SR Legacy",
+    "group": "Grain",
+    "diet": {
+      "meatOrFish": false,
+      "animal": false,
+      "gluten": true,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 272.0,
+      "protein": 10.75,
+      "carbs": 51.88,
+      "fats": 2.42,
+      "fiber": 2.2,
+      "iron": 3.91,
+      "vitaminB12": 0.0,
+      "vitaminC": 0.0,
+      "vitaminD": 0.0,
+      "vitaminA": 0.0,
+      "vitaminB6": 0.107,
+      "folate": 170.0,
+      "calcium": 52.0,
+      "magnesium": 32.0,
+      "zinc": 1.04,
+      "potassium": 117.0
+    },
+    "limits100g": {
+      "sodium": 602.0,
+      "selenium": 28.6,
+      "retinol": 0.0
+    }
+  },
+  {
+    "slug": "bread_multigrain_whole_grain",
+    "name": "Bread, multigrain, whole grain",
+    "nameRu": "Хлеб мультизерновой цельнозерновой",
+    "seedCode": "urn:musclecuties:seed:v1:1b6e8cfd-7cb0-4234-b38e-3f31ee51ab48",
+    "fdcId": 168013,
+    "dataType": "SR Legacy",
+    "group": "Grain",
+    "diet": {
+      "meatOrFish": false,
+      "animal": true,
+      "gluten": true,
+      "lactose": true
+    },
+    "per100g": {
+      "calories": 265.0,
+      "protein": 13.36,
+      "carbs": 43.34,
+      "fats": 4.23,
+      "fiber": 7.4,
+      "iron": 2.5,
+      "vitaminB12": 0.0,
+      "vitaminC": 0.1,
+      "vitaminD": 0.0,
+      "vitaminA": 0.0,
+      "vitaminB6": 0.263,
+      "folate": 75.0,
+      "calcium": 103.0,
+      "magnesium": 78.0,
+      "zinc": 1.7,
+      "potassium": 230.0
+    },
+    "limits100g": {
+      "sodium": 381.0,
+      "selenium": 32.9,
+      "retinol": 0.0
+    }
+  },
+  {
+    "slug": "pasta_cooked_enriched",
+    "name": "Pasta, cooked, enriched",
+    "nameRu": "Паста пшеничная, варёная",
+    "seedCode": "urn:musclecuties:seed:v1:c28e9b54-7950-4531-b869-145a6737ff42",
+    "fdcId": 169737,
+    "dataType": "SR Legacy",
+    "group": "Grain",
+    "diet": {
+      "meatOrFish": false,
+      "animal": false,
+      "gluten": true,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 158.0,
+      "protein": 5.8,
+      "carbs": 30.86,
+      "fats": 0.93,
+      "fiber": 1.8,
+      "iron": 1.28,
+      "vitaminB12": 0.0,
+      "vitaminC": 0.0,
+      "vitaminD": 0.0,
+      "vitaminA": 0.0,
+      "vitaminB6": 0.049,
+      "folate": 119.0,
+      "calcium": 7.0,
+      "magnesium": 18.0,
+      "zinc": 0.51,
+      "potassium": 44.0
+    },
+    "limits100g": {
+      "sodium": 1.0,
+      "selenium": 26.4,
+      "retinol": 0.0
+    }
+  },
+  {
+    "slug": "pasta_whole_wheat_cooked",
+    "name": "Pasta, whole-wheat, cooked",
+    "nameRu": "Паста цельнозерновая, варёная",
+    "seedCode": "urn:musclecuties:seed:v1:c3bfd1d9-fdf1-4a72-9776-8755ada56b66",
+    "fdcId": 168910,
+    "dataType": "SR Legacy",
+    "group": "Grain",
+    "diet": {
+      "meatOrFish": false,
+      "animal": false,
+      "gluten": true,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 149.0,
+      "protein": 5.99,
+      "carbs": 30.07,
+      "fats": 1.71,
+      "fiber": 3.9,
+      "iron": 1.72,
+      "vitaminB12": 0.0,
+      "vitaminC": 0.0,
+      "vitaminD": 0.0,
+      "vitaminA": 0.0,
+      "vitaminB6": 0.093,
+      "folate": 21.0,
+      "calcium": 13.0,
+      "magnesium": 54.0,
+      "zinc": 1.34,
+      "potassium": 96.0
+    },
+    "limits100g": {
+      "sodium": 4.0,
+      "selenium": 36.3,
+      "retinol": 0.0
+    }
+  },
+  {
+    "slug": "rice_white_long_grain_enriched_cooked",
+    "name": "Rice, white, long-grain, enriched, cooked",
+    "nameRu": "Рис белый длиннозёрный, варёный",
+    "seedCode": "urn:musclecuties:seed:v1:26beee99-d3e9-41a8-8c5e-c9dec01f4d05",
+    "fdcId": 168878,
+    "dataType": "SR Legacy",
+    "group": "Grain",
+    "diet": {
+      "meatOrFish": false,
+      "animal": false,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 130.0,
+      "protein": 2.69,
+      "carbs": 28.17,
+      "fats": 0.28,
+      "fiber": 0.4,
+      "iron": 1.2,
+      "vitaminB12": 0.0,
+      "vitaminC": 0.0,
+      "vitaminD": 0.0,
+      "vitaminA": 0.0,
+      "vitaminB6": 0.093,
+      "folate": 97.0,
+      "calcium": 10.0,
+      "magnesium": 12.0,
+      "zinc": 0.49,
+      "potassium": 35.0
+    },
+    "limits100g": {
+      "sodium": 1.0,
+      "selenium": 7.5,
+      "retinol": 0.0
+    }
+  },
+  {
+    "slug": "rice_wild_cooked",
+    "name": "Rice, wild, cooked",
+    "nameRu": "Рис дикий, варёный",
+    "seedCode": "urn:musclecuties:seed:v1:8c63e224-b417-484d-a442-c6ac91fde82f",
+    "fdcId": 168897,
+    "dataType": "SR Legacy",
+    "group": "Grain",
+    "diet": {
+      "meatOrFish": false,
+      "animal": false,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 101.0,
+      "protein": 3.99,
+      "carbs": 21.34,
+      "fats": 0.34,
+      "fiber": 1.8,
+      "iron": 0.6,
+      "vitaminB12": 0.0,
+      "vitaminC": 0.0,
+      "vitaminD": 0.0,
+      "vitaminA": 0.0,
+      "vitaminB6": 0.135,
+      "folate": 26.0,
+      "calcium": 3.0,
+      "magnesium": 32.0,
+      "zinc": 1.34,
+      "potassium": 101.0
+    },
+    "limits100g": {
+      "sodium": 3.0,
+      "selenium": 0.8,
+      "retinol": 0.0
+    }
+  },
+  {
+    "slug": "couscous_cooked",
+    "name": "Couscous, cooked",
+    "nameRu": "Кускус, варёный",
+    "seedCode": "urn:musclecuties:seed:v1:9d3c71c4-18a3-4e50-a031-732cf119cbc7",
+    "fdcId": 169700,
+    "dataType": "SR Legacy",
+    "group": "Grain",
+    "diet": {
+      "meatOrFish": false,
+      "animal": false,
+      "gluten": true,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 112.0,
+      "protein": 3.79,
+      "carbs": 23.22,
+      "fats": 0.16,
+      "fiber": 1.4,
+      "iron": 0.38,
+      "vitaminB12": 0.0,
+      "vitaminC": 0.0,
+      "vitaminD": 0.0,
+      "vitaminA": 0.0,
+      "vitaminB6": 0.051,
+      "folate": 15.0,
+      "calcium": 8.0,
+      "magnesium": 8.0,
+      "zinc": 0.26,
+      "potassium": 58.0
+    },
+    "limits100g": {
+      "sodium": 5.0,
+      "selenium": 27.5,
+      "retinol": 0.0
+    }
+  },
+  {
+    "slug": "bulgur_cooked",
+    "name": "Bulgur, cooked",
+    "nameRu": "Булгур, варёный",
+    "seedCode": "urn:musclecuties:seed:v1:7fefc0c0-19f2-445a-8f16-7dc07b020fab",
+    "fdcId": 170287,
+    "dataType": "SR Legacy",
+    "group": "Grain",
+    "diet": {
+      "meatOrFish": false,
+      "animal": false,
+      "gluten": true,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 83.0,
+      "protein": 3.08,
+      "carbs": 18.58,
+      "fats": 0.24,
+      "fiber": 4.5,
+      "iron": 0.96,
+      "vitaminB12": 0.0,
+      "vitaminC": 0.0,
+      "vitaminD": 0.0,
+      "vitaminA": 0.0,
+      "vitaminB6": 0.083,
+      "folate": 18.0,
+      "calcium": 10.0,
+      "magnesium": 32.0,
+      "zinc": 0.57,
+      "potassium": 68.0
+    },
+    "limits100g": {
+      "sodium": 5.0,
+      "selenium": 0.6,
+      "retinol": 0.0
+    }
+  },
+  {
+    "slug": "buckwheat_groats_cooked",
+    "name": "Buckwheat groats, cooked",
+    "nameRu": "Гречка, варёная",
+    "seedCode": "urn:musclecuties:seed:v1:475cd085-0d45-4ca6-8d45-31e22dfc7555",
+    "fdcId": 170686,
+    "dataType": "SR Legacy",
+    "group": "Grain",
+    "diet": {
+      "meatOrFish": false,
+      "animal": false,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 92.0,
+      "protein": 3.38,
+      "carbs": 19.94,
+      "fats": 0.62,
+      "fiber": 2.7,
+      "iron": 0.8,
+      "vitaminB12": 0.0,
+      "vitaminC": 0.0,
+      "vitaminD": 0.0,
+      "vitaminA": 0.0,
+      "vitaminB6": 0.077,
+      "folate": 14.0,
+      "calcium": 7.0,
+      "magnesium": 51.0,
+      "zinc": 0.61,
+      "potassium": 88.0
+    },
+    "limits100g": {
+      "sodium": 4.0,
+      "selenium": 2.2,
+      "retinol": 0.0
+    }
+  },
+  {
+    "slug": "polenta_cooked_corn_grits_yellow_regular_and_quick_enriched",
+    "name": "Polenta, cooked (corn grits, yellow, regular and quick, enriched)",
+    "nameRu": "Полента, варёная",
+    "seedCode": "urn:musclecuties:seed:v1:dd86792c-d5e8-47af-b434-ef08a9a234c8",
+    "fdcId": 171672,
+    "dataType": "SR Legacy",
+    "group": "Grain",
+    "diet": {
+      "meatOrFish": false,
+      "animal": false,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 65.0,
+      "protein": 1.23,
+      "carbs": 13.86,
+      "fats": 0.39,
+      "fiber": 0.7,
+      "iron": 0.57,
+      "vitaminB12": 0.0,
+      "vitaminC": 0.0,
+      "vitaminD": null,
+      "vitaminA": 0.0,
+      "vitaminB6": 0.035,
+      "folate": 37.0,
+      "calcium": 1.0,
+      "magnesium": 5.0,
+      "zinc": 0.14,
+      "potassium": 22.0
+    },
+    "limits100g": {
+      "sodium": 2.0,
+      "selenium": 2.7,
+      "retinol": 0.0
+    }
+  },
+  {
+    "slug": "quinoa_uncooked",
+    "name": "Quinoa, uncooked",
+    "nameRu": "Киноа, сырая",
+    "seedCode": "urn:musclecuties:seed:v1:5ecb79b1-e76f-4aaf-873c-fe337fb7a9a4",
+    "fdcId": 168874,
+    "dataType": "SR Legacy",
+    "group": "Grain",
+    "diet": {
+      "meatOrFish": false,
+      "animal": false,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 368.0,
+      "protein": 14.12,
+      "carbs": 64.16,
+      "fats": 6.07,
+      "fiber": 7.0,
+      "iron": 4.57,
+      "vitaminB12": 0.0,
+      "vitaminC": null,
+      "vitaminD": 0.0,
+      "vitaminA": 1.0,
+      "vitaminB6": 0.487,
+      "folate": 184.0,
+      "calcium": 47.0,
+      "magnesium": 197.0,
+      "zinc": 3.1,
+      "potassium": 563.0
+    },
+    "limits100g": {
+      "sodium": 5.0,
+      "selenium": 8.5,
+      "retinol": 0.0
+    }
+  },
+  {
+    "slug": "tortillas_ready_to_bake_or_fry_corn",
+    "name": "Tortillas, ready-to-bake or -fry, corn",
+    "nameRu": "Тортилья кукурузная",
+    "seedCode": "urn:musclecuties:seed:v1:a114ec9e-c371-4f27-95ec-ef6226cb7a85",
+    "fdcId": 175036,
+    "dataType": "SR Legacy",
+    "group": "Grain",
+    "diet": {
+      "meatOrFish": false,
+      "animal": false,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 218.0,
+      "protein": 5.7,
+      "carbs": 44.64,
+      "fats": 2.85,
+      "fiber": 6.3,
+      "iron": 1.23,
+      "vitaminB12": 0.0,
+      "vitaminC": 0.0,
+      "vitaminD": 0.0,
+      "vitaminA": 0.0,
+      "vitaminB6": 0.219,
+      "folate": 5.0,
+      "calcium": 81.0,
+      "magnesium": 72.0,
+      "zinc": 1.31,
+      "potassium": 186.0
+    },
+    "limits100g": {
+      "sodium": 45.0,
+      "selenium": 6.1,
+      "retinol": 0.0
+    }
+  },
+  {
+    "slug": "corn_sweet_yellow_cooked_boiled",
+    "name": "Corn, sweet, yellow, cooked, boiled",
+    "nameRu": "Кукуруза сладкая, варёная",
+    "seedCode": "urn:musclecuties:seed:v1:c934dbca-6065-41e9-b36d-8c29f83ebacd",
+    "fdcId": 169999,
+    "dataType": "SR Legacy",
+    "group": "Starchy vegetable",
+    "diet": {
+      "meatOrFish": false,
+      "animal": false,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 96.0,
+      "protein": 3.41,
+      "carbs": 20.98,
+      "fats": 1.5,
+      "fiber": 2.4,
+      "iron": 0.45,
+      "vitaminB12": 0.0,
+      "vitaminC": 5.5,
+      "vitaminD": 0.0,
+      "vitaminA": 13.0,
+      "vitaminB6": 0.139,
+      "folate": 23.0,
+      "calcium": 3.0,
+      "magnesium": 26.0,
+      "zinc": 0.62,
+      "potassium": 218.0
+    },
+    "limits100g": {
+      "sodium": 1.0,
+      "selenium": 0.2,
+      "retinol": 0.0
+    }
+  },
+  {
+    "slug": "potatoes_boiled_flesh_and_skin_without_salt",
+    "name": "Potatoes, boiled, flesh and skin, without salt",
+    "nameRu": "Картофель отварной в кожуре",
+    "seedCode": "urn:musclecuties:seed:v1:f1d6ed86-efc2-4e59-8571-296fb7d8ca61",
+    "fdcId": 170438,
+    "dataType": "SR Legacy",
+    "group": "Starchy vegetable",
+    "diet": {
+      "meatOrFish": false,
+      "animal": false,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 87.0,
+      "protein": 1.87,
+      "carbs": 20.13,
+      "fats": 0.1,
+      "fiber": 1.8,
+      "iron": 0.31,
+      "vitaminB12": 0.0,
+      "vitaminC": 13.0,
+      "vitaminD": 0.0,
+      "vitaminA": 0.0,
+      "vitaminB6": 0.299,
+      "folate": 10.0,
+      "calcium": 5.0,
+      "magnesium": 22.0,
+      "zinc": 0.3,
+      "potassium": 379.0
+    },
+    "limits100g": {
+      "sodium": 4.0,
+      "selenium": 0.3,
+      "retinol": 0.0
+    }
+  },
+  {
+    "slug": "sweet_potato_raw",
+    "name": "Sweet potato, raw",
+    "nameRu": "Батат, сырой",
+    "seedCode": "urn:musclecuties:seed:v1:9c46e781-558f-4596-98bf-1a9d1b5ff66f",
+    "fdcId": 168482,
+    "dataType": "SR Legacy",
+    "group": "Starchy vegetable",
+    "diet": {
+      "meatOrFish": false,
+      "animal": false,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 86.0,
+      "protein": 1.57,
+      "carbs": 20.12,
+      "fats": 0.05,
+      "fiber": 3.0,
+      "iron": 0.61,
+      "vitaminB12": 0.0,
+      "vitaminC": 2.4,
+      "vitaminD": 0.0,
+      "vitaminA": 709.0,
+      "vitaminB6": 0.209,
+      "folate": 11.0,
+      "calcium": 30.0,
+      "magnesium": 25.0,
+      "zinc": 0.3,
+      "potassium": 337.0
+    },
+    "limits100g": {
+      "sodium": 55.0,
+      "selenium": 0.6,
+      "retinol": 0.0
+    }
+  },
+  {
+    "slug": "squash_winter_butternut_cooked_baked",
+    "name": "Squash, winter, butternut, cooked, baked",
+    "nameRu": "Тыква баттернат, запечённая",
+    "seedCode": "urn:musclecuties:seed:v1:9a719bc2-7742-4cc6-a317-69bdc5827648",
+    "fdcId": 169296,
+    "dataType": "SR Legacy",
+    "group": "Starchy vegetable",
+    "diet": {
+      "meatOrFish": false,
+      "animal": false,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 40.0,
+      "protein": 0.9,
+      "carbs": 10.49,
+      "fats": 0.09,
+      "fiber": 3.2,
+      "iron": 0.6,
+      "vitaminB12": 0.0,
+      "vitaminC": 15.1,
+      "vitaminD": 0.0,
+      "vitaminA": 558.0,
+      "vitaminB6": 0.124,
+      "folate": 19.0,
+      "calcium": 41.0,
+      "magnesium": 29.0,
+      "zinc": 0.13,
+      "potassium": 284.0
+    },
+    "limits100g": {
+      "sodium": 4.0,
+      "selenium": 0.5,
+      "retinol": 0.0
+    }
+  },
+  {
+    "slug": "squash_summer_zucchini_includes_skin_raw",
+    "name": "Squash, summer, zucchini, includes skin, raw",
+    "nameRu": "Кабачок, сырой",
+    "seedCode": "urn:musclecuties:seed:v1:d6fb0376-54d9-4894-9bc0-669542dfbfaf",
+    "fdcId": 169291,
+    "dataType": "SR Legacy",
+    "group": "Vegetable",
+    "diet": {
+      "meatOrFish": false,
+      "animal": false,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 17.0,
+      "protein": 1.21,
+      "carbs": 3.11,
+      "fats": 0.32,
+      "fiber": 1.0,
+      "iron": 0.37,
+      "vitaminB12": 0.0,
+      "vitaminC": 17.9,
+      "vitaminD": 0.0,
+      "vitaminA": 10.0,
+      "vitaminB6": 0.163,
+      "folate": 24.0,
+      "calcium": 16.0,
+      "magnesium": 18.0,
+      "zinc": 0.32,
+      "potassium": 261.0
+    },
+    "limits100g": {
+      "sodium": 8.0,
+      "selenium": 0.2,
+      "retinol": 0.0
+    }
+  },
+  {
+    "slug": "tomatoes_sun_dried",
+    "name": "Tomatoes, sun-dried",
+    "nameRu": "Томаты вяленые",
+    "seedCode": "urn:musclecuties:seed:v1:e932fe3c-be1b-4e38-9918-ae1b615a0317",
+    "fdcId": 168567,
+    "dataType": "SR Legacy",
+    "group": "Vegetable",
+    "diet": {
+      "meatOrFish": false,
+      "animal": false,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 258.0,
+      "protein": 14.11,
+      "carbs": 55.76,
+      "fats": 2.97,
+      "fiber": 12.3,
+      "iron": 9.09,
+      "vitaminB12": 0.0,
+      "vitaminC": 39.2,
+      "vitaminD": 0.0,
+      "vitaminA": 44.0,
+      "vitaminB6": 0.332,
+      "folate": 68.0,
+      "calcium": 110.0,
+      "magnesium": 194.0,
+      "zinc": 1.99,
+      "potassium": 3427.0
+    },
+    "limits100g": {
+      "sodium": 107.0,
+      "selenium": 5.5,
+      "retinol": 0.0
+    }
+  },
+  {
+    "slug": "tomatoes_red_canned_whole_no_salt_added",
+    "name": "Tomatoes, red, canned, whole, no salt added",
+    "nameRu": "Помидоры консервированные целые, без соли",
+    "seedCode": "urn:musclecuties:seed:v1:e1d72a7e-8a3e-449c-8016-d19ab0274de1",
+    "fdcId": 170138,
+    "dataType": "SR Legacy",
+    "group": "Vegetable",
+    "diet": {
+      "meatOrFish": false,
+      "animal": false,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 16.0,
+      "protein": 0.79,
+      "carbs": 3.47,
+      "fats": 0.25,
+      "fiber": 1.9,
+      "iron": 0.57,
+      "vitaminB12": 0.0,
+      "vitaminC": 12.6,
+      "vitaminD": 0.0,
+      "vitaminA": 22.0,
+      "vitaminB6": 0.111,
+      "folate": 8.0,
+      "calcium": 33.0,
+      "magnesium": 10.0,
+      "zinc": 0.12,
+      "potassium": 191.0
+    },
+    "limits100g": {
+      "sodium": 10.0,
+      "selenium": 0.7,
+      "retinol": 0.0
+    }
+  },
+  {
+    "slug": "broccoli_raw",
+    "name": "Broccoli, raw",
+    "nameRu": "Брокколи, сырая",
+    "seedCode": "urn:musclecuties:seed:v1:7aaeb902-f281-4aaa-8506-666b786f3bef",
+    "fdcId": 170379,
+    "dataType": "SR Legacy",
+    "group": "Vegetable",
+    "diet": {
+      "meatOrFish": false,
+      "animal": false,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 34.0,
+      "protein": 2.82,
+      "carbs": 6.64,
+      "fats": 0.37,
+      "fiber": 2.6,
+      "iron": 0.73,
+      "vitaminB12": 0.0,
+      "vitaminC": 89.2,
+      "vitaminD": 0.0,
+      "vitaminA": 31.0,
+      "vitaminB6": 0.175,
+      "folate": 63.0,
+      "calcium": 47.0,
+      "magnesium": 21.0,
+      "zinc": 0.41,
+      "potassium": 316.0
+    },
+    "limits100g": {
+      "sodium": 33.0,
+      "selenium": 2.5,
+      "retinol": 0.0
+    }
+  },
+  {
+    "slug": "broccoli_cooked_boiled_drained",
+    "name": "Broccoli, cooked, boiled, drained",
+    "nameRu": "Брокколи, варёная",
+    "seedCode": "urn:musclecuties:seed:v1:39f2b63d-8691-445b-bafa-4ef6a21e7e5a",
+    "fdcId": 169967,
+    "dataType": "SR Legacy",
+    "group": "Vegetable",
+    "diet": {
+      "meatOrFish": false,
+      "animal": false,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 35.0,
+      "protein": 2.38,
+      "carbs": 7.18,
+      "fats": 0.41,
+      "fiber": 3.3,
+      "iron": 0.67,
+      "vitaminB12": 0.0,
+      "vitaminC": 64.9,
+      "vitaminD": 0.0,
+      "vitaminA": 77.0,
+      "vitaminB6": 0.2,
+      "folate": 108.0,
+      "calcium": 40.0,
+      "magnesium": 21.0,
+      "zinc": 0.45,
+      "potassium": 293.0
+    },
+    "limits100g": {
+      "sodium": 41.0,
+      "selenium": 1.6,
+      "retinol": 0.0
+    }
+  },
+  {
+    "slug": "cauliflower_raw",
+    "name": "Cauliflower, raw",
+    "nameRu": "Цветная капуста, сырая",
+    "seedCode": "urn:musclecuties:seed:v1:1c9e63c7-723f-44d2-9bee-a848f2f521a7",
+    "fdcId": 169986,
+    "dataType": "SR Legacy",
+    "group": "Vegetable",
+    "diet": {
+      "meatOrFish": false,
+      "animal": false,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 25.0,
+      "protein": 1.92,
+      "carbs": 4.97,
+      "fats": 0.28,
+      "fiber": 2.0,
+      "iron": 0.42,
+      "vitaminB12": 0.0,
+      "vitaminC": 48.2,
+      "vitaminD": 0.0,
+      "vitaminA": 0.0,
+      "vitaminB6": 0.184,
+      "folate": 57.0,
+      "calcium": 22.0,
+      "magnesium": 15.0,
+      "zinc": 0.27,
+      "potassium": 299.0
+    },
+    "limits100g": {
+      "sodium": 30.0,
+      "selenium": 0.6,
+      "retinol": 0.0
+    }
+  },
+  {
+    "slug": "cauliflower_cooked_boiled_drained",
+    "name": "Cauliflower, cooked, boiled, drained",
+    "nameRu": "Цветная капуста, варёная",
+    "seedCode": "urn:musclecuties:seed:v1:8ac14bb8-5f81-441f-b137-ea887a51a2e7",
+    "fdcId": 170397,
+    "dataType": "SR Legacy",
+    "group": "Vegetable",
+    "diet": {
+      "meatOrFish": false,
+      "animal": false,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 23.0,
+      "protein": 1.84,
+      "carbs": 4.11,
+      "fats": 0.45,
+      "fiber": 2.3,
+      "iron": 0.32,
+      "vitaminB12": 0.0,
+      "vitaminC": 44.3,
+      "vitaminD": 0.0,
+      "vitaminA": 1.0,
+      "vitaminB6": 0.173,
+      "folate": 44.0,
+      "calcium": 16.0,
+      "magnesium": 9.0,
+      "zinc": 0.17,
+      "potassium": 142.0
+    },
+    "limits100g": {
+      "sodium": 15.0,
+      "selenium": 0.6,
+      "retinol": 0.0
+    }
+  },
+  {
+    "slug": "asparagus_cooked_boiled_drained",
+    "name": "Asparagus, cooked, boiled, drained",
+    "nameRu": "Спаржа, варёная",
+    "seedCode": "urn:musclecuties:seed:v1:0673de4c-b0cc-4ad0-9d07-5ff89b7f3986",
+    "fdcId": 168390,
+    "dataType": "SR Legacy",
+    "group": "Vegetable",
+    "diet": {
+      "meatOrFish": false,
+      "animal": false,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 22.0,
+      "protein": 2.4,
+      "carbs": 4.11,
+      "fats": 0.22,
+      "fiber": 2.0,
+      "iron": 0.91,
+      "vitaminB12": 0.0,
+      "vitaminC": 7.7,
+      "vitaminD": 0.0,
+      "vitaminA": 50.0,
+      "vitaminB6": 0.079,
+      "folate": 149.0,
+      "calcium": 23.0,
+      "magnesium": 14.0,
+      "zinc": 0.6,
+      "potassium": 224.0
+    },
+    "limits100g": {
+      "sodium": 14.0,
+      "selenium": 6.1,
+      "retinol": 0.0
+    }
+  },
+  {
+    "slug": "beans_snap_green_cooked_boiled_drained",
+    "name": "Beans, snap, green, cooked, boiled, drained",
+    "nameRu": "Стручковая фасоль, варёная",
+    "seedCode": "urn:musclecuties:seed:v1:2eff2d01-fdbb-4b70-b439-5c2124ce1963",
+    "fdcId": 169141,
+    "dataType": "SR Legacy",
+    "group": "Vegetable",
+    "diet": {
+      "meatOrFish": false,
+      "animal": false,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 35.0,
+      "protein": 1.89,
+      "carbs": 7.88,
+      "fats": 0.28,
+      "fiber": 3.2,
+      "iron": 0.65,
+      "vitaminB12": 0.0,
+      "vitaminC": 9.7,
+      "vitaminD": 0.0,
+      "vitaminA": 32.0,
+      "vitaminB6": 0.056,
+      "folate": 33.0,
+      "calcium": 44.0,
+      "magnesium": 18.0,
+      "zinc": 0.25,
+      "potassium": 146.0
+    },
+    "limits100g": {
+      "sodium": 1.0,
+      "selenium": 0.2,
+      "retinol": 0.0
+    }
+  },
+  {
+    "slug": "cabbage_raw",
+    "name": "Cabbage, raw",
+    "nameRu": "Капуста белокочанная, сырая",
+    "seedCode": "urn:musclecuties:seed:v1:22a44ef1-6e16-48e4-b81d-729928d19208",
+    "fdcId": 169975,
+    "dataType": "SR Legacy",
+    "group": "Vegetable",
+    "diet": {
+      "meatOrFish": false,
+      "animal": false,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 25.0,
+      "protein": 1.28,
+      "carbs": 5.8,
+      "fats": 0.1,
+      "fiber": 2.5,
+      "iron": 0.47,
+      "vitaminB12": 0.0,
+      "vitaminC": 36.6,
+      "vitaminD": 0.0,
+      "vitaminA": 5.0,
+      "vitaminB6": 0.124,
+      "folate": 43.0,
+      "calcium": 40.0,
+      "magnesium": 12.0,
+      "zinc": 0.18,
+      "potassium": 170.0
+    },
+    "limits100g": {
+      "sodium": 18.0,
+      "selenium": 0.3,
+      "retinol": 0.0
+    }
+  },
+  {
+    "slug": "pak_choi_bok_choy_raw",
+    "name": "Pak-choi (bok choy), raw",
+    "nameRu": "Пак-чой, сырой",
+    "seedCode": "urn:musclecuties:seed:v1:bb6efa4f-007d-4c40-88f2-d68455095f8a",
+    "fdcId": 170390,
+    "dataType": "SR Legacy",
+    "group": "Vegetable",
+    "diet": {
+      "meatOrFish": false,
+      "animal": false,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 13.0,
+      "protein": 1.5,
+      "carbs": 2.18,
+      "fats": 0.2,
+      "fiber": 1.0,
+      "iron": 0.8,
+      "vitaminB12": 0.0,
+      "vitaminC": 45.0,
+      "vitaminD": 0.0,
+      "vitaminA": 223.0,
+      "vitaminB6": 0.194,
+      "folate": 66.0,
+      "calcium": 105.0,
+      "magnesium": 19.0,
+      "zinc": 0.19,
+      "potassium": 252.0
+    },
+    "limits100g": {
+      "sodium": 65.0,
+      "selenium": 0.5,
+      "retinol": 0.0
+    }
+  },
+  {
+    "slug": "arugula_rocket_raw",
+    "name": "Arugula (rocket), raw",
+    "nameRu": "Руккола, сырая",
+    "seedCode": "urn:musclecuties:seed:v1:e5dd76b2-b2ce-4016-9073-a16ab09f26c0",
+    "fdcId": 169387,
+    "dataType": "SR Legacy",
+    "group": "Vegetable",
+    "diet": {
+      "meatOrFish": false,
+      "animal": false,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 25.0,
+      "protein": 2.58,
+      "carbs": 3.65,
+      "fats": 0.66,
+      "fiber": 1.6,
+      "iron": 1.46,
+      "vitaminB12": 0.0,
+      "vitaminC": 15.0,
+      "vitaminD": 0.0,
+      "vitaminA": 119.0,
+      "vitaminB6": 0.073,
+      "folate": 97.0,
+      "calcium": 160.0,
+      "magnesium": 47.0,
+      "zinc": 0.47,
+      "potassium": 369.0
+    },
+    "limits100g": {
+      "sodium": 27.0,
+      "selenium": 0.3,
+      "retinol": 0.0
+    }
+  },
+  {
+    "slug": "chard_swiss_cooked_boiled_drained",
+    "name": "Chard, Swiss, cooked, boiled, drained",
+    "nameRu": "Мангольд, варёный",
+    "seedCode": "urn:musclecuties:seed:v1:9e0dddeb-8a6e-4982-9b12-e0041566fd67",
+    "fdcId": 170401,
+    "dataType": "SR Legacy",
+    "group": "Vegetable",
+    "diet": {
+      "meatOrFish": false,
+      "animal": false,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 20.0,
+      "protein": 1.88,
+      "carbs": 4.13,
+      "fats": 0.08,
+      "fiber": 2.1,
+      "iron": 2.26,
+      "vitaminB12": 0.0,
+      "vitaminC": 18.0,
+      "vitaminD": 0.0,
+      "vitaminA": 306.0,
+      "vitaminB6": 0.085,
+      "folate": 9.0,
+      "calcium": 58.0,
+      "magnesium": 86.0,
+      "zinc": 0.33,
+      "potassium": 549.0
+    },
+    "limits100g": {
+      "sodium": 179.0,
+      "selenium": 0.9,
+      "retinol": 0.0
+    }
+  },
+  {
+    "slug": "beets_cooked_boiled_drained",
+    "name": "Beets, cooked, boiled, drained",
+    "nameRu": "Свёкла, варёная",
+    "seedCode": "urn:musclecuties:seed:v1:33ee0373-bb7e-4e7b-9ac7-996054a30cdb",
+    "fdcId": 169146,
+    "dataType": "SR Legacy",
+    "group": "Vegetable",
+    "diet": {
+      "meatOrFish": false,
+      "animal": false,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 44.0,
+      "protein": 1.68,
+      "carbs": 9.96,
+      "fats": 0.18,
+      "fiber": 2.0,
+      "iron": 0.79,
+      "vitaminB12": 0.0,
+      "vitaminC": 3.6,
+      "vitaminD": 0.0,
+      "vitaminA": 2.0,
+      "vitaminB6": 0.067,
+      "folate": 80.0,
+      "calcium": 16.0,
+      "magnesium": 23.0,
+      "zinc": 0.35,
+      "potassium": 305.0
+    },
+    "limits100g": {
+      "sodium": 77.0,
+      "selenium": 0.7,
+      "retinol": 0.0
+    }
+  },
+  {
+    "slug": "eggplant_cooked_boiled_drained",
+    "name": "Eggplant, cooked, boiled, drained",
+    "nameRu": "Баклажан, варёный",
+    "seedCode": "urn:musclecuties:seed:v1:d81c36cf-ce18-4239-96e2-5e97a1e1e746",
+    "fdcId": 169229,
+    "dataType": "SR Legacy",
+    "group": "Vegetable",
+    "diet": {
+      "meatOrFish": false,
+      "animal": false,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 35.0,
+      "protein": 0.83,
+      "carbs": 8.73,
+      "fats": 0.23,
+      "fiber": 2.5,
+      "iron": 0.25,
+      "vitaminB12": 0.0,
+      "vitaminC": 1.3,
+      "vitaminD": 0.0,
+      "vitaminA": 2.0,
+      "vitaminB6": 0.086,
+      "folate": 14.0,
+      "calcium": 6.0,
+      "magnesium": 11.0,
+      "zinc": 0.12,
+      "potassium": 123.0
+    },
+    "limits100g": {
+      "sodium": 1.0,
+      "selenium": 0.1,
+      "retinol": 0.0
+    }
+  },
+  {
+    "slug": "cucumber_with_peel_raw",
+    "name": "Cucumber, with peel, raw",
+    "nameRu": "Огурец, сырой",
+    "seedCode": "urn:musclecuties:seed:v1:dca57a5d-0b41-4405-80ba-61476f048e2b",
+    "fdcId": 168409,
+    "dataType": "SR Legacy",
+    "group": "Vegetable",
+    "diet": {
+      "meatOrFish": false,
+      "animal": false,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 15.0,
+      "protein": 0.65,
+      "carbs": 3.63,
+      "fats": 0.11,
+      "fiber": 0.5,
+      "iron": 0.28,
+      "vitaminB12": 0.0,
+      "vitaminC": 2.8,
+      "vitaminD": 0.0,
+      "vitaminA": 5.0,
+      "vitaminB6": 0.04,
+      "folate": 7.0,
+      "calcium": 16.0,
+      "magnesium": 13.0,
+      "zinc": 0.2,
+      "potassium": 147.0
+    },
+    "limits100g": {
+      "sodium": 2.0,
+      "selenium": 0.3,
+      "retinol": 0.0
+    }
+  },
+  {
+    "slug": "leeks_raw",
+    "name": "Leeks, raw",
+    "nameRu": "Лук-порей, сырой",
+    "seedCode": "urn:musclecuties:seed:v1:42c6b95c-79b9-4721-8e2f-e75a2bb81fe7",
+    "fdcId": 169246,
+    "dataType": "SR Legacy",
+    "group": "Vegetable",
+    "diet": {
+      "meatOrFish": false,
+      "animal": false,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 61.0,
+      "protein": 1.5,
+      "carbs": 14.15,
+      "fats": 0.3,
+      "fiber": 1.8,
+      "iron": 2.1,
+      "vitaminB12": 0.0,
+      "vitaminC": 12.0,
+      "vitaminD": 0.0,
+      "vitaminA": 83.0,
+      "vitaminB6": 0.233,
+      "folate": 64.0,
+      "calcium": 59.0,
+      "magnesium": 28.0,
+      "zinc": 0.12,
+      "potassium": 180.0
+    },
+    "limits100g": {
+      "sodium": 20.0,
+      "selenium": 1.0,
+      "retinol": 0.0
+    }
+  },
+  {
+    "slug": "garlic_raw",
+    "name": "Garlic, raw",
+    "nameRu": "Чеснок, сырой",
+    "seedCode": "urn:musclecuties:seed:v1:18894d40-4707-4524-887b-2eb5028c6eec",
+    "fdcId": 169230,
+    "dataType": "SR Legacy",
+    "group": "Vegetable",
+    "diet": {
+      "meatOrFish": false,
+      "animal": false,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 149.0,
+      "protein": 6.36,
+      "carbs": 33.06,
+      "fats": 0.5,
+      "fiber": 2.1,
+      "iron": 1.7,
+      "vitaminB12": 0.0,
+      "vitaminC": 31.2,
+      "vitaminD": 0.0,
+      "vitaminA": 0.0,
+      "vitaminB6": 1.235,
+      "folate": 3.0,
+      "calcium": 181.0,
+      "magnesium": 25.0,
+      "zinc": 1.16,
+      "potassium": 401.0
+    },
+    "limits100g": {
+      "sodium": 17.0,
+      "selenium": 14.2,
+      "retinol": 0.0
+    }
+  },
+  {
+    "slug": "ginger_root_raw",
+    "name": "Ginger root, raw",
+    "nameRu": "Имбирь, сырой",
+    "seedCode": "urn:musclecuties:seed:v1:e97bd270-c01b-486c-98d6-afffc57c09ec",
+    "fdcId": 169231,
+    "dataType": "SR Legacy",
+    "group": "Spice herb",
+    "diet": {
+      "meatOrFish": false,
+      "animal": false,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 80.0,
+      "protein": 1.82,
+      "carbs": 17.77,
+      "fats": 0.75,
+      "fiber": 2.0,
+      "iron": 0.6,
+      "vitaminB12": 0.0,
+      "vitaminC": 5.0,
+      "vitaminD": 0.0,
+      "vitaminA": 0.0,
+      "vitaminB6": 0.16,
+      "folate": 11.0,
+      "calcium": 16.0,
+      "magnesium": 43.0,
+      "zinc": 0.34,
+      "potassium": 415.0
+    },
+    "limits100g": {
+      "sodium": 13.0,
+      "selenium": 0.7,
+      "retinol": 0.0
+    }
+  },
+  {
+    "slug": "onions_cooked_boiled_drained",
+    "name": "Onions, cooked, boiled, drained",
+    "nameRu": "Лук, варёный",
+    "seedCode": "urn:musclecuties:seed:v1:e7f4d959-c6ab-428b-89df-01a1513c1736",
+    "fdcId": 170001,
+    "dataType": "SR Legacy",
+    "group": "Vegetable",
+    "diet": {
+      "meatOrFish": false,
+      "animal": false,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 44.0,
+      "protein": 1.36,
+      "carbs": 10.15,
+      "fats": 0.19,
+      "fiber": 1.4,
+      "iron": 0.24,
+      "vitaminB12": 0.0,
+      "vitaminC": 5.2,
+      "vitaminD": 0.0,
+      "vitaminA": 0.0,
+      "vitaminB6": 0.129,
+      "folate": 15.0,
+      "calcium": 22.0,
+      "magnesium": 11.0,
+      "zinc": 0.21,
+      "potassium": 166.0
+    },
+    "limits100g": {
+      "sodium": 3.0,
+      "selenium": 0.6,
+      "retinol": 0.0
+    }
+  },
+  {
+    "slug": "parsley_fresh",
+    "name": "Parsley, fresh",
+    "nameRu": "Петрушка свежая",
+    "seedCode": "urn:musclecuties:seed:v1:6fdcaf5e-0ecc-4c00-b8e5-75c609ae23d2",
+    "fdcId": 170416,
+    "dataType": "SR Legacy",
+    "group": "Spice herb",
+    "diet": {
+      "meatOrFish": false,
+      "animal": false,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 36.0,
+      "protein": 2.97,
+      "carbs": 6.33,
+      "fats": 0.79,
+      "fiber": 3.3,
+      "iron": 6.2,
+      "vitaminB12": 0.0,
+      "vitaminC": 133.0,
+      "vitaminD": 0.0,
+      "vitaminA": 421.0,
+      "vitaminB6": 0.09,
+      "folate": 152.0,
+      "calcium": 138.0,
+      "magnesium": 50.0,
+      "zinc": 1.07,
+      "potassium": 554.0
+    },
+    "limits100g": {
+      "sodium": 56.0,
+      "selenium": 0.1,
+      "retinol": 0.0
+    }
+  },
+  {
+    "slug": "coriander_cilantro_leaves_raw",
+    "name": "Coriander (cilantro) leaves, raw",
+    "nameRu": "Кинза, свежая",
+    "seedCode": "urn:musclecuties:seed:v1:bb9a1003-f6d8-4a88-ad89-7f5a20fe43f1",
+    "fdcId": 169997,
+    "dataType": "SR Legacy",
+    "group": "Spice herb",
+    "diet": {
+      "meatOrFish": false,
+      "animal": false,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 23.0,
+      "protein": 2.13,
+      "carbs": 3.67,
+      "fats": 0.52,
+      "fiber": 2.8,
+      "iron": 1.77,
+      "vitaminB12": 0.0,
+      "vitaminC": 27.0,
+      "vitaminD": 0.0,
+      "vitaminA": 337.0,
+      "vitaminB6": 0.149,
+      "folate": 62.0,
+      "calcium": 67.0,
+      "magnesium": 26.0,
+      "zinc": 0.5,
+      "potassium": 521.0
+    },
+    "limits100g": {
+      "sodium": 46.0,
+      "selenium": 0.9,
+      "retinol": 0.0
+    }
+  },
+  {
+    "slug": "basil_fresh",
+    "name": "Basil, fresh",
+    "nameRu": "Базилик свежий",
+    "seedCode": "urn:musclecuties:seed:v1:ef04997e-1bb7-413a-a05c-875afe998184",
+    "fdcId": 172232,
+    "dataType": "SR Legacy",
+    "group": "Spice herb",
+    "diet": {
+      "meatOrFish": false,
+      "animal": false,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 23.0,
+      "protein": 3.15,
+      "carbs": 2.65,
+      "fats": 0.64,
+      "fiber": 1.6,
+      "iron": 3.17,
+      "vitaminB12": 0.0,
+      "vitaminC": 18.0,
+      "vitaminD": 0.0,
+      "vitaminA": 264.0,
+      "vitaminB6": 0.155,
+      "folate": 68.0,
+      "calcium": 177.0,
+      "magnesium": 64.0,
+      "zinc": 0.81,
+      "potassium": 295.0
+    },
+    "limits100g": {
+      "sodium": 4.0,
+      "selenium": 0.3,
+      "retinol": 0.0
+    }
+  },
+  {
+    "slug": "carrots_cooked_boiled_drained",
+    "name": "Carrots, cooked, boiled, drained",
+    "nameRu": "Морковь, варёная",
+    "seedCode": "urn:musclecuties:seed:v1:07344704-7a20-4ebe-9515-25df1b4de97d",
+    "fdcId": 170394,
+    "dataType": "SR Legacy",
+    "group": "Vegetable",
+    "diet": {
+      "meatOrFish": false,
+      "animal": false,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 35.0,
+      "protein": 0.76,
+      "carbs": 8.22,
+      "fats": 0.18,
+      "fiber": 3.0,
+      "iron": 0.34,
+      "vitaminB12": 0.0,
+      "vitaminC": 3.6,
+      "vitaminD": 0.0,
+      "vitaminA": 852.0,
+      "vitaminB6": 0.153,
+      "folate": 14.0,
+      "calcium": 30.0,
+      "magnesium": 10.0,
+      "zinc": 0.2,
+      "potassium": 235.0
+    },
+    "limits100g": {
+      "sodium": 58.0,
+      "selenium": 0.7,
+      "retinol": 0.0
+    }
+  },
+  {
+    "slug": "spinach_cooked_boiled_drained",
+    "name": "Spinach, cooked, boiled, drained",
+    "nameRu": "Шпинат, варёный",
+    "seedCode": "urn:musclecuties:seed:v1:b8abcf6f-415d-47a6-8b5d-4f96dcbdf2c9",
+    "fdcId": 168463,
+    "dataType": "SR Legacy",
+    "group": "Vegetable",
+    "diet": {
+      "meatOrFish": false,
+      "animal": false,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 23.0,
+      "protein": 2.97,
+      "carbs": 3.75,
+      "fats": 0.26,
+      "fiber": 2.4,
+      "iron": 3.57,
+      "vitaminB12": 0.0,
+      "vitaminC": 9.8,
+      "vitaminD": 0.0,
+      "vitaminA": 524.0,
+      "vitaminB6": 0.242,
+      "folate": 146.0,
+      "calcium": 136.0,
+      "magnesium": 87.0,
+      "zinc": 0.76,
+      "potassium": 466.0
+    },
+    "limits100g": {
+      "sodium": 70.0,
+      "selenium": 1.5,
+      "retinol": 0.0
+    }
+  },
+  {
+    "slug": "kale_cooked_boiled_drained",
+    "name": "Kale, cooked, boiled, drained",
+    "nameRu": "Капуста кале, варёная",
+    "seedCode": "urn:musclecuties:seed:v1:9ed4de04-ead7-4dce-a2d6-0185d66101bb",
+    "fdcId": 169238,
+    "dataType": "SR Legacy",
+    "group": "Vegetable",
+    "diet": {
+      "meatOrFish": false,
+      "animal": false,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 36.0,
+      "protein": 2.94,
+      "carbs": 5.3,
+      "fats": 1.21,
+      "fiber": 4.0,
+      "iron": 0.84,
+      "vitaminB12": 0.0,
+      "vitaminC": 17.8,
+      "vitaminD": 0.0,
+      "vitaminA": 146.0,
+      "vitaminB6": 0.063,
+      "folate": 65.0,
+      "calcium": 150.0,
+      "magnesium": 25.0,
+      "zinc": 0.27,
+      "potassium": 144.0
+    },
+    "limits100g": {
+      "sodium": 16.0,
+      "selenium": 0.9,
+      "retinol": 0.0
+    }
+  },
+  {
+    "slug": "peppers_sweet_green_raw",
+    "name": "Peppers, sweet, green, raw",
+    "nameRu": "Зелёный болгарский перец, сырой",
+    "seedCode": "urn:musclecuties:seed:v1:215236b5-209f-44d9-9953-5ae6019274a3",
+    "fdcId": 170427,
+    "dataType": "SR Legacy",
+    "group": "Vegetable",
+    "diet": {
+      "meatOrFish": false,
+      "animal": false,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 20.0,
+      "protein": 0.86,
+      "carbs": 4.64,
+      "fats": 0.17,
+      "fiber": 1.7,
+      "iron": 0.34,
+      "vitaminB12": 0.0,
+      "vitaminC": 80.4,
+      "vitaminD": 0.0,
+      "vitaminA": 18.0,
+      "vitaminB6": 0.224,
+      "folate": 10.0,
+      "calcium": 10.0,
+      "magnesium": 10.0,
+      "zinc": 0.13,
+      "potassium": 175.0
+    },
+    "limits100g": {
+      "sodium": 3.0,
+      "selenium": 0.0,
+      "retinol": 0.0
+    }
+  },
+  {
+    "slug": "olives_ripe_canned",
+    "name": "Olives, ripe, canned",
+    "nameRu": "Маслины консервированные",
+    "seedCode": "urn:musclecuties:seed:v1:85b4d15d-9456-4450-97da-6b78265107b3",
+    "fdcId": 169094,
+    "dataType": "SR Legacy",
+    "group": "Fat",
+    "diet": {
+      "meatOrFish": false,
+      "animal": false,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 116.0,
+      "protein": 0.84,
+      "carbs": 6.04,
+      "fats": 10.9,
+      "fiber": 1.6,
+      "iron": 6.28,
+      "vitaminB12": 0.0,
+      "vitaminC": 0.9,
+      "vitaminD": 0.0,
+      "vitaminA": 17.0,
+      "vitaminB6": 0.009,
+      "folate": 0.0,
+      "calcium": 88.0,
+      "magnesium": 4.0,
+      "zinc": 0.22,
+      "potassium": 8.0
+    },
+    "limits100g": {
+      "sodium": 735.0,
+      "selenium": 0.9,
+      "retinol": 0.0
+    }
+  },
+  {
+    "slug": "oranges_raw_navel",
+    "name": "Oranges, raw, navel",
+    "nameRu": "Апельсин, сырой",
+    "seedCode": "urn:musclecuties:seed:v1:30945f73-e4d0-4ecf-abaf-2f14d7ed33b4",
+    "fdcId": 169917,
+    "dataType": "SR Legacy",
+    "group": "Fruit",
+    "diet": {
+      "meatOrFish": false,
+      "animal": false,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 49.0,
+      "protein": 0.91,
+      "carbs": 12.54,
+      "fats": 0.15,
+      "fiber": 2.2,
+      "iron": 0.13,
+      "vitaminB12": 0.0,
+      "vitaminC": 59.1,
+      "vitaminD": 0.0,
+      "vitaminA": 12.0,
+      "vitaminB6": 0.079,
+      "folate": 34.0,
+      "calcium": 43.0,
+      "magnesium": 11.0,
+      "zinc": 0.08,
+      "potassium": 166.0
+    },
+    "limits100g": {
+      "sodium": 1.0,
+      "selenium": 0.0,
+      "retinol": 0.0
+    }
+  },
+  {
+    "slug": "kiwifruit_green_raw",
+    "name": "Kiwifruit, green, raw",
+    "nameRu": "Киви, сырой",
+    "seedCode": "urn:musclecuties:seed:v1:3feb266e-fe1d-42c4-8a5f-2bc14bc661da",
+    "fdcId": 168153,
+    "dataType": "SR Legacy",
+    "group": "Fruit",
+    "diet": {
+      "meatOrFish": false,
+      "animal": false,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 61.0,
+      "protein": 1.14,
+      "carbs": 14.66,
+      "fats": 0.52,
+      "fiber": 3.0,
+      "iron": 0.31,
+      "vitaminB12": 0.0,
+      "vitaminC": 92.7,
+      "vitaminD": 0.0,
+      "vitaminA": 4.0,
+      "vitaminB6": 0.063,
+      "folate": 25.0,
+      "calcium": 34.0,
+      "magnesium": 17.0,
+      "zinc": 0.14,
+      "potassium": 312.0
+    },
+    "limits100g": {
+      "sodium": 3.0,
+      "selenium": 0.2,
+      "retinol": 0.0
+    }
+  },
+  {
+    "slug": "mangos_raw",
+    "name": "Mangos, raw",
+    "nameRu": "Манго, сырое",
+    "seedCode": "urn:musclecuties:seed:v1:630b7ec5-128f-4d8c-8cc9-26b8c6361fec",
+    "fdcId": 169910,
+    "dataType": "SR Legacy",
+    "group": "Fruit",
+    "diet": {
+      "meatOrFish": false,
+      "animal": false,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 60.0,
+      "protein": 0.82,
+      "carbs": 14.98,
+      "fats": 0.38,
+      "fiber": 1.6,
+      "iron": 0.16,
+      "vitaminB12": 0.0,
+      "vitaminC": 36.4,
+      "vitaminD": 0.0,
+      "vitaminA": 54.0,
+      "vitaminB6": 0.119,
+      "folate": 43.0,
+      "calcium": 11.0,
+      "magnesium": 10.0,
+      "zinc": 0.09,
+      "potassium": 168.0
+    },
+    "limits100g": {
+      "sodium": 1.0,
+      "selenium": 0.6,
+      "retinol": 0.0
+    }
+  },
+  {
+    "slug": "pineapple_raw_all_varieties",
+    "name": "Pineapple, raw, all varieties",
+    "nameRu": "Ананас, сырой",
+    "seedCode": "urn:musclecuties:seed:v1:79e91540-bbf0-46d2-b9d4-9bf5e9232410",
+    "fdcId": 169124,
+    "dataType": "SR Legacy",
+    "group": "Fruit",
+    "diet": {
+      "meatOrFish": false,
+      "animal": false,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 50.0,
+      "protein": 0.54,
+      "carbs": 13.12,
+      "fats": 0.12,
+      "fiber": 1.4,
+      "iron": 0.29,
+      "vitaminB12": 0.0,
+      "vitaminC": 47.8,
+      "vitaminD": 0.0,
+      "vitaminA": 3.0,
+      "vitaminB6": 0.112,
+      "folate": 18.0,
+      "calcium": 13.0,
+      "magnesium": 12.0,
+      "zinc": 0.12,
+      "potassium": 109.0
+    },
+    "limits100g": {
+      "sodium": 1.0,
+      "selenium": 0.1,
+      "retinol": 0.0
+    }
+  },
+  {
+    "slug": "apples_raw_without_skin",
+    "name": "Apples, raw, without skin",
+    "nameRu": "Яблоко, сырое, без кожуры",
+    "seedCode": "urn:musclecuties:seed:v1:946d3705-185b-43de-a7d0-b39320b24023",
+    "fdcId": 171689,
+    "dataType": "SR Legacy",
+    "group": "Fruit",
+    "diet": {
+      "meatOrFish": false,
+      "animal": false,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 48.0,
+      "protein": 0.27,
+      "carbs": 12.76,
+      "fats": 0.13,
+      "fiber": 1.3,
+      "iron": 0.07,
+      "vitaminB12": 0.0,
+      "vitaminC": 4.0,
+      "vitaminD": 0.0,
+      "vitaminA": 2.0,
+      "vitaminB6": 0.037,
+      "folate": 0.0,
+      "calcium": 5.0,
+      "magnesium": 4.0,
+      "zinc": 0.05,
+      "potassium": 90.0
+    },
+    "limits100g": {
+      "sodium": 0.0,
+      "selenium": 0.0,
+      "retinol": 0.0
+    }
+  },
+  {
+    "slug": "pears_raw",
+    "name": "Pears, raw",
+    "nameRu": "Груша, сырая",
+    "seedCode": "urn:musclecuties:seed:v1:4737da4e-d4ca-43f4-90aa-9bedf70b441f",
+    "fdcId": 169118,
+    "dataType": "SR Legacy",
+    "group": "Fruit",
+    "diet": {
+      "meatOrFish": false,
+      "animal": false,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 57.0,
+      "protein": 0.36,
+      "carbs": 15.23,
+      "fats": 0.14,
+      "fiber": 3.1,
+      "iron": 0.18,
+      "vitaminB12": 0.0,
+      "vitaminC": 4.3,
+      "vitaminD": 0.0,
+      "vitaminA": 1.0,
+      "vitaminB6": 0.029,
+      "folate": 7.0,
+      "calcium": 9.0,
+      "magnesium": 7.0,
+      "zinc": 0.1,
+      "potassium": 116.0
+    },
+    "limits100g": {
+      "sodium": 1.0,
+      "selenium": 0.1,
+      "retinol": 0.0
+    }
+  },
+  {
+    "slug": "grapes_red_or_green_raw",
+    "name": "Grapes, red or green, raw",
+    "nameRu": "Виноград, сырой",
+    "seedCode": "urn:musclecuties:seed:v1:38bebb90-ba05-4ed2-b4be-73102b8e63a6",
+    "fdcId": 174683,
+    "dataType": "SR Legacy",
+    "group": "Fruit",
+    "diet": {
+      "meatOrFish": false,
+      "animal": false,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 69.0,
+      "protein": 0.72,
+      "carbs": 18.1,
+      "fats": 0.16,
+      "fiber": 0.9,
+      "iron": 0.36,
+      "vitaminB12": 0.0,
+      "vitaminC": 3.2,
+      "vitaminD": 0.0,
+      "vitaminA": 3.0,
+      "vitaminB6": 0.086,
+      "folate": 2.0,
+      "calcium": 10.0,
+      "magnesium": 7.0,
+      "zinc": 0.07,
+      "potassium": 191.0
+    },
+    "limits100g": {
+      "sodium": 2.0,
+      "selenium": 0.1,
+      "retinol": 0.0
+    }
+  },
+  {
+    "slug": "dates_medjool",
+    "name": "Dates, medjool",
+    "nameRu": "Финики Меджул",
+    "seedCode": "urn:musclecuties:seed:v1:c49dc894-2146-4f3f-8f95-fe664a16fffd",
+    "fdcId": 168191,
+    "dataType": "SR Legacy",
+    "group": "Fruit",
+    "diet": {
+      "meatOrFish": false,
+      "animal": false,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 277.0,
+      "protein": 1.81,
+      "carbs": 74.97,
+      "fats": 0.15,
+      "fiber": 6.7,
+      "iron": 0.9,
+      "vitaminB12": null,
+      "vitaminC": 0.0,
+      "vitaminD": 0.0,
+      "vitaminA": 7.0,
+      "vitaminB6": 0.249,
+      "folate": 15.0,
+      "calcium": 64.0,
+      "magnesium": 54.0,
+      "zinc": 0.44,
+      "potassium": 696.0
+    },
+    "limits100g": {
+      "sodium": 1.0,
+      "selenium": null,
+      "retinol": null
+    }
+  },
+  {
+    "slug": "apricots_dried_sulfured_uncooked",
+    "name": "Apricots, dried, sulfured, uncooked",
+    "nameRu": "Курага",
+    "seedCode": "urn:musclecuties:seed:v1:095912ee-6885-41fe-916e-d4b4d3dc9ef6",
+    "fdcId": 173941,
+    "dataType": "SR Legacy",
+    "group": "Fruit",
+    "diet": {
+      "meatOrFish": false,
+      "animal": false,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 241.0,
+      "protein": 3.39,
+      "carbs": 62.64,
+      "fats": 0.51,
+      "fiber": 7.3,
+      "iron": 2.66,
+      "vitaminB12": 0.0,
+      "vitaminC": 1.0,
+      "vitaminD": 0.0,
+      "vitaminA": 180.0,
+      "vitaminB6": 0.143,
+      "folate": 10.0,
+      "calcium": 55.0,
+      "magnesium": 32.0,
+      "zinc": 0.39,
+      "potassium": 1162.0
+    },
+    "limits100g": {
+      "sodium": 10.0,
+      "selenium": 2.2,
+      "retinol": 0.0
+    }
+  },
+  {
+    "slug": "lemon_juice_raw",
+    "name": "Lemon juice, raw",
+    "nameRu": "Лимонный сок",
+    "seedCode": "urn:musclecuties:seed:v1:b7df2c16-297c-4428-b003-12d2b57c6c81",
+    "fdcId": 167747,
+    "dataType": "SR Legacy",
+    "group": "Condiment",
+    "diet": {
+      "meatOrFish": false,
+      "animal": false,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 22.0,
+      "protein": 0.35,
+      "carbs": 6.9,
+      "fats": 0.24,
+      "fiber": 0.3,
+      "iron": 0.08,
+      "vitaminB12": 0.0,
+      "vitaminC": 38.7,
+      "vitaminD": 0.0,
+      "vitaminA": 0.0,
+      "vitaminB6": 0.046,
+      "folate": 20.0,
+      "calcium": 6.0,
+      "magnesium": 6.0,
+      "zinc": 0.05,
+      "potassium": 103.0
+    },
+    "limits100g": {
+      "sodium": 1.0,
+      "selenium": 0.1,
+      "retinol": 0.0
+    }
+  },
+  {
+    "slug": "lime_juice_raw",
+    "name": "Lime juice, raw",
+    "nameRu": "Лаймовый сок",
+    "seedCode": "urn:musclecuties:seed:v1:753b00ac-9a07-4d06-bbe2-0a668f350310",
+    "fdcId": 168156,
+    "dataType": "SR Legacy",
+    "group": "Condiment",
+    "diet": {
+      "meatOrFish": false,
+      "animal": false,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 25.0,
+      "protein": 0.42,
+      "carbs": 8.42,
+      "fats": 0.07,
+      "fiber": 0.4,
+      "iron": 0.09,
+      "vitaminB12": 0.0,
+      "vitaminC": 30.0,
+      "vitaminD": 0.0,
+      "vitaminA": 2.0,
+      "vitaminB6": 0.038,
+      "folate": 10.0,
+      "calcium": 14.0,
+      "magnesium": 8.0,
+      "zinc": 0.08,
+      "potassium": 117.0
+    },
+    "limits100g": {
+      "sodium": 2.0,
+      "selenium": 0.1,
+      "retinol": 0.0
+    }
+  },
+  {
+    "slug": "nuts_almonds",
+    "name": "Nuts, almonds",
+    "nameRu": "Миндаль",
+    "seedCode": "urn:musclecuties:seed:v1:30f5100a-e6e9-407b-9fe3-7396b2b1536f",
+    "fdcId": 170567,
+    "dataType": "SR Legacy",
+    "group": "Nut/seed",
+    "diet": {
+      "meatOrFish": false,
+      "animal": false,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 579.0,
+      "protein": 21.15,
+      "carbs": 21.55,
+      "fats": 49.93,
+      "fiber": 12.5,
+      "iron": 3.71,
+      "vitaminB12": 0.0,
+      "vitaminC": 0.0,
+      "vitaminD": 0.0,
+      "vitaminA": 0.0,
+      "vitaminB6": 0.137,
+      "folate": 44.0,
+      "calcium": 269.0,
+      "magnesium": 270.0,
+      "zinc": 3.12,
+      "potassium": 733.0
+    },
+    "limits100g": {
+      "sodium": 1.0,
+      "selenium": 4.1,
+      "retinol": 0.0
+    }
+  },
+  {
+    "slug": "nuts_walnuts_english",
+    "name": "Nuts, walnuts, english",
+    "nameRu": "Грецкие орехи",
+    "seedCode": "urn:musclecuties:seed:v1:8449c343-a898-4d55-8cfb-d4d037098075",
+    "fdcId": 170187,
+    "dataType": "SR Legacy",
+    "group": "Nut/seed",
+    "diet": {
+      "meatOrFish": false,
+      "animal": false,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 654.0,
+      "protein": 15.23,
+      "carbs": 13.71,
+      "fats": 65.21,
+      "fiber": 6.7,
+      "iron": 2.91,
+      "vitaminB12": 0.0,
+      "vitaminC": 1.3,
+      "vitaminD": 0.0,
+      "vitaminA": 1.0,
+      "vitaminB6": 0.537,
+      "folate": 98.0,
+      "calcium": 98.0,
+      "magnesium": 158.0,
+      "zinc": 3.09,
+      "potassium": 441.0
+    },
+    "limits100g": {
+      "sodium": 2.0,
+      "selenium": 4.9,
+      "retinol": 0.0
+    }
+  },
+  {
+    "slug": "nuts_cashew_nuts_raw",
+    "name": "Nuts, cashew nuts, raw",
+    "nameRu": "Кешью, сырой",
+    "seedCode": "urn:musclecuties:seed:v1:3f4f7053-46d4-4caa-af79-50b25c82ac05",
+    "fdcId": 170162,
+    "dataType": "SR Legacy",
+    "group": "Nut/seed",
+    "diet": {
+      "meatOrFish": false,
+      "animal": false,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 553.0,
+      "protein": 18.22,
+      "carbs": 30.19,
+      "fats": 43.85,
+      "fiber": 3.3,
+      "iron": 6.68,
+      "vitaminB12": 0.0,
+      "vitaminC": 0.5,
+      "vitaminD": 0.0,
+      "vitaminA": 0.0,
+      "vitaminB6": 0.417,
+      "folate": 25.0,
+      "calcium": 37.0,
+      "magnesium": 292.0,
+      "zinc": 5.78,
+      "potassium": 660.0
+    },
+    "limits100g": {
+      "sodium": 12.0,
+      "selenium": 19.9,
+      "retinol": 0.0
+    }
+  },
+  {
+    "slug": "nuts_pistachio_nuts_raw",
+    "name": "Nuts, pistachio nuts, raw",
+    "nameRu": "Фисташки, сырые",
+    "seedCode": "urn:musclecuties:seed:v1:31ba0b08-b390-4f9a-9f5e-914f820d9396",
+    "fdcId": 170184,
+    "dataType": "SR Legacy",
+    "group": "Nut/seed",
+    "diet": {
+      "meatOrFish": false,
+      "animal": false,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 560.0,
+      "protein": 20.16,
+      "carbs": 27.17,
+      "fats": 45.32,
+      "fiber": 10.6,
+      "iron": 3.92,
+      "vitaminB12": 0.0,
+      "vitaminC": 5.6,
+      "vitaminD": 0.0,
+      "vitaminA": 26.0,
+      "vitaminB6": 1.7,
+      "folate": 51.0,
+      "calcium": 105.0,
+      "magnesium": 121.0,
+      "zinc": 2.2,
+      "potassium": 1025.0
+    },
+    "limits100g": {
+      "sodium": 1.0,
+      "selenium": 7.0,
+      "retinol": 0.0
+    }
+  },
+  {
+    "slug": "seeds_sesame_seeds_whole_dried",
+    "name": "Seeds, sesame seeds, whole, dried",
+    "nameRu": "Кунжут, сушёный",
+    "seedCode": "urn:musclecuties:seed:v1:5fc40d70-2ed6-4086-b73c-f58309dc8675",
+    "fdcId": 170150,
+    "dataType": "SR Legacy",
+    "group": "Nut/seed",
+    "diet": {
+      "meatOrFish": false,
+      "animal": false,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 573.0,
+      "protein": 17.73,
+      "carbs": 23.45,
+      "fats": 49.67,
+      "fiber": 11.8,
+      "iron": 14.55,
+      "vitaminB12": 0.0,
+      "vitaminC": 0.0,
+      "vitaminD": 0.0,
+      "vitaminA": 0.0,
+      "vitaminB6": 0.79,
+      "folate": 97.0,
+      "calcium": 975.0,
+      "magnesium": 351.0,
+      "zinc": 7.75,
+      "potassium": 468.0
+    },
+    "limits100g": {
+      "sodium": 11.0,
+      "selenium": 34.4,
+      "retinol": 0.0
+    }
+  },
+  {
+    "slug": "seeds_hemp_seed_hulled",
+    "name": "Seeds, hemp seed, hulled",
+    "nameRu": "Семена конопли очищенные",
+    "seedCode": "urn:musclecuties:seed:v1:99dea262-e962-4ea5-99fb-5172f9c33262",
+    "fdcId": 170148,
+    "dataType": "SR Legacy",
+    "group": "Nut/seed",
+    "diet": {
+      "meatOrFish": false,
+      "animal": false,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 553.0,
+      "protein": 31.56,
+      "carbs": 8.67,
+      "fats": 48.75,
+      "fiber": 4.0,
+      "iron": 7.95,
+      "vitaminB12": null,
+      "vitaminC": 0.5,
+      "vitaminD": null,
+      "vitaminA": 1.0,
+      "vitaminB6": 0.6,
+      "folate": 110.0,
+      "calcium": 70.0,
+      "magnesium": 700.0,
+      "zinc": 9.9,
+      "potassium": 1200.0
+    },
+    "limits100g": {
+      "sodium": 5.0,
+      "selenium": null,
+      "retinol": null
+    }
+  },
+  {
+    "slug": "seeds_flaxseed",
+    "name": "Seeds, flaxseed",
+    "nameRu": "Семена льна",
+    "seedCode": "urn:musclecuties:seed:v1:57c81eff-0172-404a-9ee6-304683ff0bc2",
+    "fdcId": 169414,
+    "dataType": "SR Legacy",
+    "group": "Nut/seed",
+    "diet": {
+      "meatOrFish": false,
+      "animal": false,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 534.0,
+      "protein": 18.29,
+      "carbs": 28.88,
+      "fats": 42.16,
+      "fiber": 27.3,
+      "iron": 5.73,
+      "vitaminB12": 0.0,
+      "vitaminC": 0.6,
+      "vitaminD": 0.0,
+      "vitaminA": 0.0,
+      "vitaminB6": 0.473,
+      "folate": 87.0,
+      "calcium": 255.0,
+      "magnesium": 392.0,
+      "zinc": 4.34,
+      "potassium": 813.0
+    },
+    "limits100g": {
+      "sodium": 30.0,
+      "selenium": 25.4,
+      "retinol": 0.0
+    }
+  },
+  {
+    "slug": "seeds_sunflower_seed_kernels_dried",
+    "name": "Seeds, sunflower seed kernels, dried",
+    "nameRu": "Семечки подсолнечника, сушёные",
+    "seedCode": "urn:musclecuties:seed:v1:a1a2c265-6253-4ad8-8444-07089e85be0b",
+    "fdcId": 170562,
+    "dataType": "SR Legacy",
+    "group": "Nut/seed",
+    "diet": {
+      "meatOrFish": false,
+      "animal": false,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 584.0,
+      "protein": 20.78,
+      "carbs": 20.0,
+      "fats": 51.46,
+      "fiber": 8.6,
+      "iron": 5.25,
+      "vitaminB12": 0.0,
+      "vitaminC": 1.4,
+      "vitaminD": 0.0,
+      "vitaminA": 3.0,
+      "vitaminB6": 1.345,
+      "folate": 227.0,
+      "calcium": 78.0,
+      "magnesium": 325.0,
+      "zinc": 5.0,
+      "potassium": 645.0
+    },
+    "limits100g": {
+      "sodium": 9.0,
+      "selenium": 53.0,
+      "retinol": 0.0
+    }
+  },
+  {
+    "slug": "sesame_seed_paste_tahini",
+    "name": "Sesame seed paste (tahini)",
+    "nameRu": "Тахини (кунжутная паста)",
+    "seedCode": "urn:musclecuties:seed:v1:fed88f67-c322-40e2-ae81-bd4a7ac2f58f",
+    "fdcId": 169410,
+    "dataType": "SR Legacy",
+    "group": "Nut/seed",
+    "diet": {
+      "meatOrFish": false,
+      "animal": false,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 570.0,
+      "protein": 17.81,
+      "carbs": 26.19,
+      "fats": 48.0,
+      "fiber": 9.3,
+      "iron": 2.51,
+      "vitaminB12": 0.0,
+      "vitaminC": 0.0,
+      "vitaminD": 0.0,
+      "vitaminA": 3.0,
+      "vitaminB6": 0.149,
+      "folate": 98.0,
+      "calcium": 420.0,
+      "magnesium": 96.0,
+      "zinc": 4.64,
+      "potassium": 414.0
+    },
+    "limits100g": {
+      "sodium": 74.0,
+      "selenium": null,
+      "retinol": 0.0
+    }
+  },
+  {
+    "slug": "nuts_almond_butter_plain",
+    "name": "Nuts, almond butter, plain",
+    "nameRu": "Миндальная паста",
+    "seedCode": "urn:musclecuties:seed:v1:5b089d02-621c-4849-9bc6-bc7e4149fefa",
+    "fdcId": 168588,
+    "dataType": "SR Legacy",
+    "group": "Nut/seed",
+    "diet": {
+      "meatOrFish": false,
+      "animal": false,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 614.0,
+      "protein": 20.96,
+      "carbs": 18.82,
+      "fats": 55.5,
+      "fiber": 10.3,
+      "iron": 3.49,
+      "vitaminB12": 0.0,
+      "vitaminC": 0.0,
+      "vitaminD": 0.0,
+      "vitaminA": 0.0,
+      "vitaminB6": 0.103,
+      "folate": 53.0,
+      "calcium": 347.0,
+      "magnesium": 279.0,
+      "zinc": 3.29,
+      "potassium": 748.0
+    },
+    "limits100g": {
+      "sodium": 7.0,
+      "selenium": 2.4,
+      "retinol": 0.0
+    }
+  },
+  {
+    "slug": "cocoa_dry_powder_unsweetened",
+    "name": "Cocoa, dry powder, unsweetened",
+    "nameRu": "Какао-порошок без сахара",
+    "seedCode": "urn:musclecuties:seed:v1:cb4b0e19-bd4f-4df6-8fa4-1e59652b4b8e",
+    "fdcId": 169593,
+    "dataType": "SR Legacy",
+    "group": "Cocoa",
+    "diet": {
+      "meatOrFish": false,
+      "animal": false,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 228.0,
+      "protein": 19.6,
+      "carbs": 57.9,
+      "fats": 13.7,
+      "fiber": 37.0,
+      "iron": 13.86,
+      "vitaminB12": 0.0,
+      "vitaminC": 0.0,
+      "vitaminD": 0.0,
+      "vitaminA": 0.0,
+      "vitaminB6": 0.118,
+      "folate": 32.0,
+      "calcium": 128.0,
+      "magnesium": 499.0,
+      "zinc": 6.81,
+      "potassium": 1524.0
+    },
+    "limits100g": {
+      "sodium": 21.0,
+      "selenium": 14.3,
+      "retinol": 0.0
+    }
+  },
+  {
+    "slug": "nuts_coconut_milk_raw_liquid_expressed_from_grated_flesh",
+    "name": "Nuts, coconut milk, raw (liquid expressed from grated flesh)",
+    "nameRu": "Кокосовое молоко",
+    "seedCode": "urn:musclecuties:seed:v1:96c50893-fd6d-4dcc-a125-1ba6df89f1c9",
+    "fdcId": 170172,
+    "dataType": "SR Legacy",
+    "group": "Plant milk",
+    "diet": {
+      "meatOrFish": false,
+      "animal": false,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 230.0,
+      "protein": 2.29,
+      "carbs": 5.54,
+      "fats": 23.84,
+      "fiber": 2.2,
+      "iron": 1.64,
+      "vitaminB12": 0.0,
+      "vitaminC": 2.8,
+      "vitaminD": 0.0,
+      "vitaminA": 0.0,
+      "vitaminB6": 0.033,
+      "folate": 16.0,
+      "calcium": 16.0,
+      "magnesium": 37.0,
+      "zinc": 0.67,
+      "potassium": 263.0
+    },
+    "limits100g": {
+      "sodium": 15.0,
+      "selenium": 6.2,
+      "retinol": 0.0
+    }
+  },
+  {
+    "slug": "pesto_sauce",
+    "name": "Pesto sauce",
+    "nameRu": "Соус песто",
+    "seedCode": "urn:musclecuties:seed:v1:c4320b22-7769-4845-8279-e300705291e0",
+    "fdcId": 171579,
+    "dataType": "SR Legacy",
+    "group": "Sauce",
+    "diet": {
+      "meatOrFish": true,
+      "animal": true,
+      "gluten": false,
+      "lactose": true
+    },
+    "per100g": {
+      "calories": 418.0,
+      "protein": 9.83,
+      "carbs": 10.09,
+      "fats": 37.6,
+      "fiber": 1.8,
+      "iron": 0.57,
+      "vitaminB12": null,
+      "vitaminC": 0.0,
+      "vitaminD": null,
+      "vitaminA": 77.0,
+      "vitaminB6": 0.133,
+      "folate": 16.0,
+      "calcium": 306.0,
+      "magnesium": 47.0,
+      "zinc": 1.33,
+      "potassium": 560.0
+    },
+    "limits100g": {
+      "sodium": 603.0,
+      "selenium": null,
+      "retinol": null
+    }
+  },
+  {
+    "slug": "oil_sesame_salad_or_cooking",
+    "name": "Oil, sesame, salad or cooking",
+    "nameRu": "Кунжутное масло",
+    "seedCode": "urn:musclecuties:seed:v1:f989e7ce-c3a1-4c4e-b3a7-7e58d09eaebe",
+    "fdcId": 171016,
+    "dataType": "SR Legacy",
+    "group": "Fat",
+    "diet": {
+      "meatOrFish": false,
+      "animal": false,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 884.0,
+      "protein": 0.0,
+      "carbs": 0.0,
+      "fats": 100.0,
+      "fiber": 0.0,
+      "iron": 0.0,
+      "vitaminB12": 0.0,
+      "vitaminC": 0.0,
+      "vitaminD": 0.0,
+      "vitaminA": 0.0,
+      "vitaminB6": 0.0,
+      "folate": 0.0,
+      "calcium": 0.0,
+      "magnesium": 0.0,
+      "zinc": 0.0,
+      "potassium": 0.0
+    },
+    "limits100g": {
+      "sodium": 0.0,
+      "selenium": 0.0,
+      "retinol": 0.0
+    }
+  },
+  {
+    "slug": "soy_sauce_made_from_soy_and_wheat_shoyu",
+    "name": "Soy sauce made from soy and wheat (shoyu)",
+    "nameRu": "Соевый соус",
+    "seedCode": "urn:musclecuties:seed:v1:47f0bd89-4089-43eb-80d4-87c075996748",
+    "fdcId": 174277,
+    "dataType": "SR Legacy",
+    "group": "Condiment",
+    "diet": {
+      "meatOrFish": false,
+      "animal": false,
+      "gluten": true,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 53.0,
+      "protein": 8.14,
+      "carbs": 4.93,
+      "fats": 0.57,
+      "fiber": 0.8,
+      "iron": 1.45,
+      "vitaminB12": 0.0,
+      "vitaminC": 0.0,
+      "vitaminD": 0.0,
+      "vitaminA": 0.0,
+      "vitaminB6": 0.148,
+      "folate": 14.0,
+      "calcium": 33.0,
+      "magnesium": 74.0,
+      "zinc": 0.87,
+      "potassium": 435.0
+    },
+    "limits100g": {
+      "sodium": 5493.0,
+      "selenium": 0.5,
+      "retinol": 0.0
+    }
+  },
+  {
+    "slug": "tamari_gluten_free_soy_sauce",
+    "name": "Tamari, gluten-free soy sauce",
+    "nameRu": "Тамари (соевый соус без глютена)",
+    "seedCode": "urn:musclecuties:seed:v1:6350784b-3f1e-495f-9807-f0d1ca42eee5",
+    "fdcId": 174278,
+    "dataType": "SR Legacy",
+    "group": "Condiment",
+    "diet": {
+      "meatOrFish": false,
+      "animal": false,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 60.0,
+      "protein": 10.51,
+      "carbs": 5.57,
+      "fats": 0.1,
+      "fiber": 0.8,
+      "iron": 2.38,
+      "vitaminB12": 0.0,
+      "vitaminC": 0.0,
+      "vitaminD": 0.0,
+      "vitaminA": 0.0,
+      "vitaminB6": 0.2,
+      "folate": 18.0,
+      "calcium": 20.0,
+      "magnesium": 40.0,
+      "zinc": 0.43,
+      "potassium": 212.0
+    },
+    "limits100g": {
+      "sodium": 5586.0,
+      "selenium": 0.8,
+      "retinol": 0.0
+    }
+  },
+  {
+    "slug": "vinegar_balsamic",
+    "name": "Vinegar, balsamic",
+    "nameRu": "Бальзамический уксус",
+    "seedCode": "urn:musclecuties:seed:v1:7d1c9fa5-b31b-49ec-bd3b-78224b01d787",
+    "fdcId": 172241,
+    "dataType": "SR Legacy",
+    "group": "Condiment",
+    "diet": {
+      "meatOrFish": false,
+      "animal": false,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 88.0,
+      "protein": 0.49,
+      "carbs": 17.03,
+      "fats": 0.0,
+      "fiber": null,
+      "iron": 0.72,
+      "vitaminB12": null,
+      "vitaminC": 0.0,
+      "vitaminD": null,
+      "vitaminA": 0.0,
+      "vitaminB6": null,
+      "folate": null,
+      "calcium": 27.0,
+      "magnesium": 12.0,
+      "zinc": 0.08,
+      "potassium": 112.0
+    },
+    "limits100g": {
+      "sodium": 23.0,
+      "selenium": null,
+      "retinol": null
+    }
+  },
+  {
+    "slug": "miso_paste_white",
+    "name": "Miso paste, white",
+    "nameRu": "Мисо-паста белая",
+    "seedCode": "urn:musclecuties:seed:v1:e85c63be-1f7a-4625-bdbc-c7f19d146bf0",
+    "fdcId": 172442,
+    "dataType": "SR Legacy",
+    "group": "Condiment",
+    "diet": {
+      "meatOrFish": false,
+      "animal": false,
+      "gluten": true,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 198.0,
+      "protein": 12.79,
+      "carbs": 25.37,
+      "fats": 6.01,
+      "fiber": 5.4,
+      "iron": 2.49,
+      "vitaminB12": 0.08,
+      "vitaminC": 0.0,
+      "vitaminD": 0.0,
+      "vitaminA": 4.0,
+      "vitaminB6": 0.199,
+      "folate": 19.0,
+      "calcium": 57.0,
+      "magnesium": 48.0,
+      "zinc": 2.56,
+      "potassium": 210.0
+    },
+    "limits100g": {
+      "sodium": 3728.0,
+      "selenium": 7.0,
+      "retinol": 0.0
+    }
+  },
+  {
+    "slug": "coffee_brewed",
+    "name": "Coffee, brewed",
+    "nameRu": "Кофе заваренный",
+    "seedCode": "urn:musclecuties:seed:v1:24459ffc-c3c7-4cad-a405-28907d6c3a7c",
+    "fdcId": 171890,
+    "dataType": "SR Legacy",
+    "group": "Beverage",
+    "diet": {
+      "meatOrFish": false,
+      "animal": false,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 1.0,
+      "protein": 0.12,
+      "carbs": 0.0,
+      "fats": 0.02,
+      "fiber": 0.0,
+      "iron": 0.01,
+      "vitaminB12": 0.0,
+      "vitaminC": 0.0,
+      "vitaminD": 0.0,
+      "vitaminA": 0.0,
+      "vitaminB6": 0.001,
+      "folate": 2.0,
+      "calcium": 2.0,
+      "magnesium": 3.0,
+      "zinc": 0.02,
+      "potassium": 49.0
+    },
+    "limits100g": {
+      "sodium": 2.0,
+      "selenium": 0.0,
+      "retinol": 0.0
+    }
+  },
+  {
+    "slug": "pasta_dry_enriched",
+    "name": "Pasta, dry, enriched",
+    "nameRu": "Паста пшеничная, сухая",
+    "seedCode": "urn:musclecuties:seed:v1:a33ddcad-0c74-46c9-bedb-a0a3bf6c583c",
+    "fdcId": 169736,
+    "dataType": "SR Legacy",
+    "group": "Grain",
+    "diet": {
+      "meatOrFish": false,
+      "animal": false,
+      "gluten": true,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 371.0,
+      "protein": 13.04,
+      "carbs": 74.67,
+      "fats": 1.51,
+      "fiber": 3.2,
+      "iron": 3.3,
+      "vitaminB12": 0.0,
+      "vitaminC": 0.0,
+      "vitaminD": 0.0,
+      "vitaminA": 0.0,
+      "vitaminB6": 0.142,
+      "folate": 391.0,
+      "calcium": 21.0,
+      "magnesium": 53.0,
+      "zinc": 1.41,
+      "potassium": 223.0
+    },
+    "limits100g": {
+      "sodium": 6.0,
+      "selenium": 63.2,
+      "retinol": 0.0
+    }
+  },
+  {
+    "slug": "pasta_whole_wheat_dry",
+    "name": "Pasta, whole-wheat, dry",
+    "nameRu": "Паста цельнозерновая, сухая",
+    "seedCode": "urn:musclecuties:seed:v1:7c20da2d-0de1-4e7b-b7fe-8648844b3766",
+    "fdcId": 169738,
+    "dataType": "SR Legacy",
+    "group": "Grain",
+    "diet": {
+      "meatOrFish": false,
+      "animal": false,
+      "gluten": true,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 352.0,
+      "protein": 13.87,
+      "carbs": 73.37,
+      "fats": 2.93,
+      "fiber": 9.2,
+      "iron": 3.62,
+      "vitaminB12": 0.0,
+      "vitaminC": null,
+      "vitaminD": 0.0,
+      "vitaminA": null,
+      "vitaminB6": 0.283,
+      "folate": 69.0,
+      "calcium": 29.0,
+      "magnesium": 128.0,
+      "zinc": 2.97,
+      "potassium": 434.0
+    },
+    "limits100g": {
+      "sodium": 6.0,
+      "selenium": 77.6,
+      "retinol": 0.0
+    }
+  },
+  {
+    "slug": "noodles_egg_dry_enriched",
+    "name": "Noodles, egg, dry, enriched",
+    "nameRu": "Лапша яичная, сухая",
+    "seedCode": "urn:musclecuties:seed:v1:cfe90cba-e8e0-4d15-a5ef-0208dedf281d",
+    "fdcId": 169731,
+    "dataType": "SR Legacy",
+    "group": "Grain",
+    "diet": {
+      "meatOrFish": false,
+      "animal": true,
+      "gluten": true,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 384.0,
+      "protein": 14.16,
+      "carbs": 71.27,
+      "fats": 4.44,
+      "fiber": 3.3,
+      "iron": 4.01,
+      "vitaminB12": 0.29,
+      "vitaminC": 0.0,
+      "vitaminD": 0.3,
+      "vitaminA": 17.0,
+      "vitaminB6": 0.216,
+      "folate": 370.0,
+      "calcium": 35.0,
+      "magnesium": 58.0,
+      "zinc": 1.92,
+      "potassium": 244.0
+    },
+    "limits100g": {
+      "sodium": 21.0,
+      "selenium": 78.8,
+      "retinol": 17.0
+    }
+  },
+  {
+    "slug": "couscous_dry",
+    "name": "Couscous, dry",
+    "nameRu": "Кускус пшеничный, сухой",
+    "seedCode": "urn:musclecuties:seed:v1:aecac2a4-a7bb-4b65-87e4-abe031c2551c",
+    "fdcId": 169699,
+    "dataType": "SR Legacy",
+    "group": "Grain",
+    "diet": {
+      "meatOrFish": false,
+      "animal": false,
+      "gluten": true,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 376.0,
+      "protein": 12.76,
+      "carbs": 77.43,
+      "fats": 0.64,
+      "fiber": 5.0,
+      "iron": 1.08,
+      "vitaminB12": 0.0,
+      "vitaminC": 0.0,
+      "vitaminD": 0.0,
+      "vitaminA": 0.0,
+      "vitaminB6": 0.11,
+      "folate": 20.0,
+      "calcium": 24.0,
+      "magnesium": 44.0,
+      "zinc": 0.83,
+      "potassium": 166.0
+    },
+    "limits100g": {
+      "sodium": 10.0,
+      "selenium": null,
+      "retinol": 0.0
+    }
+  },
+  {
+    "slug": "tortillas_ready_to_bake_or_fry_flour_shelf_stable",
+    "name": "Tortillas, ready-to-bake or -fry, flour, shelf stable",
+    "nameRu": "Тортилья пшеничная",
+    "seedCode": "urn:musclecuties:seed:v1:41f13f39-3b69-4d22-87fc-8a0677d78435",
+    "fdcId": 167535,
+    "dataType": "SR Legacy",
+    "group": "Grain",
+    "diet": {
+      "meatOrFish": true,
+      "animal": true,
+      "gluten": true,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 297.0,
+      "protein": 8.01,
+      "carbs": 49.27,
+      "fats": 7.58,
+      "fiber": 2.4,
+      "iron": 3.32,
+      "vitaminB12": 0.0,
+      "vitaminC": 0.0,
+      "vitaminD": 0.0,
+      "vitaminA": 0.0,
+      "vitaminB6": 0.028,
+      "folate": 188.0,
+      "calcium": 163.0,
+      "magnesium": 21.0,
+      "zinc": 0.57,
+      "potassium": 133.0
+    },
+    "limits100g": {
+      "sodium": 742.0,
+      "selenium": 21.9,
+      "retinol": 0.0
+    }
+  },
+  {
+    "slug": "bread_wheat_plain",
+    "name": "Bread, wheat, plain",
+    "nameRu": "Хлеб пшеничный простой",
+    "seedCode": "urn:musclecuties:seed:v1:e54c61ed-16a1-4bf1-8897-2520d2bc0b2c",
+    "fdcId": 172686,
+    "dataType": "SR Legacy",
+    "group": "Grain",
+    "diet": {
+      "meatOrFish": false,
+      "animal": true,
+      "gluten": true,
+      "lactose": true
+    },
+    "per100g": {
+      "calories": 274.0,
+      "protein": 10.67,
+      "carbs": 47.54,
+      "fats": 4.53,
+      "fiber": 4.0,
+      "iron": 3.6,
+      "vitaminB12": 0.0,
+      "vitaminC": 0.2,
+      "vitaminD": 0.0,
+      "vitaminA": 0.0,
+      "vitaminB6": 0.111,
+      "folate": 99.0,
+      "calcium": 125.0,
+      "magnesium": 41.0,
+      "zinc": 1.04,
+      "potassium": 141.0
+    },
+    "limits100g": {
+      "sodium": 473.0,
+      "selenium": 28.8,
+      "retinol": 0.0
+    }
+  },
+  {
+    "slug": "bread_pita_white_enriched",
+    "name": "Bread, pita, white, enriched",
+    "nameRu": "Пита белая",
+    "seedCode": "urn:musclecuties:seed:v1:939961c9-3299-4ba8-9088-6fe1fed861f5",
+    "fdcId": 174915,
+    "dataType": "SR Legacy",
+    "group": "Grain",
+    "diet": {
+      "meatOrFish": false,
+      "animal": false,
+      "gluten": true,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 275.0,
+      "protein": 9.1,
+      "carbs": 55.7,
+      "fats": 1.2,
+      "fiber": 2.2,
+      "iron": 2.62,
+      "vitaminB12": 0.0,
+      "vitaminC": 0.0,
+      "vitaminD": 0.0,
+      "vitaminA": 0.0,
+      "vitaminB6": 0.034,
+      "folate": 165.0,
+      "calcium": 86.0,
+      "magnesium": 26.0,
+      "zinc": 0.84,
+      "potassium": 120.0
+    },
+    "limits100g": {
+      "sodium": 536.0,
+      "selenium": 27.1,
+      "retinol": 0.0
+    }
+  },
+  {
+    "slug": "rolls_hamburger_or_hotdog_plain",
+    "name": "Rolls, hamburger or hotdog, plain",
+    "nameRu": "Булочка для бургера простая",
+    "seedCode": "urn:musclecuties:seed:v1:e34a9294-3a9a-4bd2-ad0f-de3762242414",
+    "fdcId": 172796,
+    "dataType": "SR Legacy",
+    "group": "Grain",
+    "diet": {
+      "meatOrFish": false,
+      "animal": true,
+      "gluten": true,
+      "lactose": true
+    },
+    "per100g": {
+      "calories": 279.0,
+      "protein": 9.77,
+      "carbs": 50.12,
+      "fats": 3.91,
+      "fiber": 1.8,
+      "iron": 3.43,
+      "vitaminB12": 0.2,
+      "vitaminC": 1.3,
+      "vitaminD": 0.0,
+      "vitaminA": 29.0,
+      "vitaminB6": 0.063,
+      "folate": 131.0,
+      "calcium": 144.0,
+      "magnesium": 23.0,
+      "zinc": 0.73,
+      "potassium": 122.0
+    },
+    "limits100g": {
+      "sodium": 494.0,
+      "selenium": 27.2,
+      "retinol": 29.0
+    }
+  },
+  {
+    "slug": "wheat_flour_white_all_purpose_enriched_bleached",
+    "name": "Wheat flour, white, all-purpose, enriched, bleached",
+    "nameRu": "Мука пшеничная высшего сорта",
+    "seedCode": "urn:musclecuties:seed:v1:0b5026a9-4855-43ac-880f-cd1976f87edf",
+    "fdcId": 168894,
+    "dataType": "SR Legacy",
+    "group": "Grain",
+    "diet": {
+      "meatOrFish": false,
+      "animal": false,
+      "gluten": true,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 364.0,
+      "protein": 10.33,
+      "carbs": 76.31,
+      "fats": 0.98,
+      "fiber": 2.7,
+      "iron": 4.64,
+      "vitaminB12": 0.0,
+      "vitaminC": 0.0,
+      "vitaminD": 0.0,
+      "vitaminA": 0.0,
+      "vitaminB6": 0.044,
+      "folate": 291.0,
+      "calcium": 15.0,
+      "magnesium": 22.0,
+      "zinc": 0.7,
+      "potassium": 107.0
+    },
+    "limits100g": {
+      "sodium": 2.0,
+      "selenium": 33.9,
+      "retinol": 0.0
+    }
+  },
+  {
+    "slug": "bread_crumbs_dry_grated_plain_panko_substitute",
+    "name": "Bread crumbs, dry, grated, plain (panko substitute)",
+    "nameRu": "Панировочные сухари (панко-аналог)",
+    "seedCode": "urn:musclecuties:seed:v1:50c3e2f9-04fe-4dbe-b40f-0b10104d8f30",
+    "fdcId": 174928,
+    "dataType": "SR Legacy",
+    "group": "Grain",
+    "diet": {
+      "meatOrFish": false,
+      "animal": true,
+      "gluten": true,
+      "lactose": true
+    },
+    "per100g": {
+      "calories": 395.0,
+      "protein": 13.35,
+      "carbs": 71.98,
+      "fats": 5.3,
+      "fiber": 4.5,
+      "iron": 4.83,
+      "vitaminB12": 0.35,
+      "vitaminC": 0.0,
+      "vitaminD": 0.0,
+      "vitaminA": 0.0,
+      "vitaminB6": 0.121,
+      "folate": 164.0,
+      "calcium": 183.0,
+      "magnesium": 43.0,
+      "zinc": 1.45,
+      "potassium": 196.0
+    },
+    "limits100g": {
+      "sodium": 732.0,
+      "selenium": 25.2,
+      "retinol": 0.0
+    }
+  },
+  {
+    "slug": "soy_protein_isolate_unflavoured",
+    "name": "Soy protein isolate, unflavoured",
+    "nameRu": "Соевый протеин изолят, без добавок",
+    "seedCode": "urn:musclecuties:seed:v1:10033eee-95c9-442a-ba9f-4a80c5be37ff",
+    "fdcId": 174276,
+    "dataType": "SR Legacy",
+    "group": "Supplement",
+    "diet": {
+      "meatOrFish": false,
+      "animal": false,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 335.0,
+      "protein": 88.32,
+      "carbs": 0.0,
+      "fats": 3.39,
+      "fiber": 0.0,
+      "iron": 14.5,
+      "vitaminB12": 0.0,
+      "vitaminC": 0.0,
+      "vitaminD": 0.0,
+      "vitaminA": 0.0,
+      "vitaminB6": 0.1,
+      "folate": 176.0,
+      "calcium": 178.0,
+      "magnesium": 39.0,
+      "zinc": 4.03,
+      "potassium": 81.0
+    },
+    "limits100g": {
+      "sodium": 1005.0,
+      "selenium": 0.8,
+      "retinol": 0.0
+    }
+  },
+  {
+    "slug": "whey_protein_powder",
+    "name": "Whey protein powder",
+    "nameRu": "Сывороточный протеин, порошок",
+    "seedCode": "urn:musclecuties:seed:v1:26bde42c-5519-46f0-9d92-e479ad632c4c",
+    "fdcId": 173180,
+    "dataType": "SR Legacy",
+    "group": "Supplement",
+    "diet": {
+      "meatOrFish": false,
+      "animal": true,
+      "gluten": false,
+      "lactose": true
+    },
+    "per100g": {
+      "calories": 352.0,
+      "protein": 78.13,
+      "carbs": 6.25,
+      "fats": 1.56,
+      "fiber": 3.1,
+      "iron": 1.13,
+      "vitaminB12": 2.45,
+      "vitaminC": 0.0,
+      "vitaminD": 0.0,
+      "vitaminA": 0.0,
+      "vitaminB6": 0.607,
+      "folate": 33.0,
+      "calcium": 469.0,
+      "magnesium": 195.0,
+      "zinc": 6.18,
+      "potassium": 500.0
+    },
+    "limits100g": {
+      "sodium": 156.0,
+      "selenium": 26.7,
+      "retinol": 0.0
+    }
+  },
+  {
+    "slug": "light_firm_tofu_fortified_with_vitamins_d_and_b12",
+    "name": "Light firm tofu, fortified with vitamins D and B12",
+    "nameRu": "Лёгкий плотный тофу, обогащённый витаминами D и B12",
+    "seedCode": "urn:musclecuties:seed:v1:04ca4dc1-47a0-4351-ac70-1fbc7765fe76",
+    "fdcId": 172468,
+    "dataType": "SR Legacy",
+    "group": "Plant protein",
+    "diet": {
+      "meatOrFish": false,
+      "animal": false,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 54.0,
+      "protein": 8.3,
+      "carbs": 1.3,
+      "fats": 1.7,
+      "fiber": 0.6,
+      "iron": 1.6,
+      "vitaminB12": 2.36,
+      "vitaminC": null,
+      "vitaminD": 3.9,
+      "vitaminA": 95.0,
+      "vitaminB6": null,
+      "folate": null,
+      "calcium": 184.0,
+      "magnesium": null,
+      "zinc": null,
+      "potassium": null
+    },
+    "limits100g": {
+      "sodium": 34.0,
+      "selenium": null,
+      "retinol": null
+    }
+  },
+  {
+    "slug": "smoked_salmon",
+    "name": "Smoked salmon",
+    "nameRu": "Лосось копчёный",
+    "seedCode": "urn:musclecuties:seed:v1:0229cdfb-f54c-459c-a189-20ad064788d6",
+    "fdcId": 173687,
+    "dataType": "SR Legacy",
+    "group": "Fish",
+    "diet": {
+      "meatOrFish": true,
+      "animal": true,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 117.0,
+      "protein": 18.28,
+      "carbs": 0.0,
+      "fats": 4.32,
+      "fiber": 0.0,
+      "iron": 0.85,
+      "vitaminB12": 3.26,
+      "vitaminC": 0.0,
+      "vitaminD": 17.1,
+      "vitaminA": 26.0,
+      "vitaminB6": 0.278,
+      "folate": 2.0,
+      "calcium": 11.0,
+      "magnesium": 18.0,
+      "zinc": 0.31,
+      "potassium": 175.0
+    },
+    "limits100g": {
+      "sodium": 672.0,
+      "selenium": 32.4,
+      "retinol": 26.0
+    }
+  },
+  {
+    "slug": "lupin_beans_cooked",
+    "name": "Lupin beans, cooked",
+    "nameRu": "Люпин отварной",
+    "seedCode": "urn:musclecuties:seed:v1:9ad5ac3e-f5e5-46d0-a6d4-a253c90f5d54",
+    "fdcId": 172424,
+    "dataType": "SR Legacy",
+    "group": "Legume",
+    "diet": {
+      "meatOrFish": false,
+      "animal": false,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 119.0,
+      "protein": 15.57,
+      "carbs": 9.88,
+      "fats": 2.92,
+      "fiber": 2.8,
+      "iron": 1.2,
+      "vitaminB12": 0.0,
+      "vitaminC": 1.1,
+      "vitaminD": 0.0,
+      "vitaminA": 0.0,
+      "vitaminB6": 0.009,
+      "folate": 59.0,
+      "calcium": 51.0,
+      "magnesium": 54.0,
+      "zinc": 1.38,
+      "potassium": 245.0
+    },
+    "limits100g": {
+      "sodium": 4.0,
+      "selenium": 2.6,
+      "retinol": 0.0
+    }
+  },
+  {
+    "slug": "orange_juice_fortified_with_calcium_and_vitamin_d",
+    "name": "Orange juice, fortified with calcium and vitamin D",
+    "nameRu": "Апельсиновый сок, обогащённый кальцием и витамином D",
+    "seedCode": "urn:musclecuties:seed:v1:87b604ce-b6d0-4ad4-a164-a344eef9a161",
+    "fdcId": 169101,
+    "dataType": "SR Legacy",
+    "group": "Beverage",
+    "diet": {
+      "meatOrFish": false,
+      "animal": true,
+      "gluten": false,
+      "lactose": false
+    },
+    "per100g": {
+      "calories": 47.0,
+      "protein": 0.68,
+      "carbs": 11.27,
+      "fats": 0.12,
+      "fiber": 0.3,
+      "iron": 0.13,
+      "vitaminB12": 0.0,
+      "vitaminC": 33.6,
+      "vitaminD": 1.0,
+      "vitaminA": 2.0,
+      "vitaminB6": 0.076,
+      "folate": 19.0,
+      "calcium": 140.0,
+      "magnesium": 11.0,
+      "zinc": 0.07,
+      "potassium": 178.0
+    },
+    "limits100g": {
+      "sodium": 2.0,
+      "selenium": 0.1,
+      "retinol": 0.0
+    }
+  }
+]

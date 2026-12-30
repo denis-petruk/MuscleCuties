@@ -46,10 +46,8 @@ internal sealed class PostgresPasswordLoginLimiter(
         var postgresTransaction = (NpgsqlTransaction)transaction.GetDbTransaction();
         await LockScopesAsync(connection, postgresTransaction, accountKey, sourceKey, cancellationToken).ConfigureAwait(false);
 
-        var accountAttempts = await CountRecentAsync(connection, postgresTransaction, accountKey,
-            now.AddMinutes(-AccountWindowMinutes), cancellationToken).ConfigureAwait(false);
-        var sourceAttempts = await CountRecentAsync(connection, postgresTransaction, sourceKey,
-            now.AddMinutes(-SourceWindowMinutes), cancellationToken).ConfigureAwait(false);
+        var (accountAttempts, sourceAttempts) = await CountRecentPairAsync(connection, postgresTransaction,
+            accountKey, sourceKey, now, cancellationToken).ConfigureAwait(false);
         if (accountAttempts >= MaximumAccountAttempts || sourceAttempts >= MaximumSourceAttempts)
         {
             await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
@@ -58,8 +56,8 @@ internal sealed class PostgresPasswordLoginLimiter(
 
         await DeleteExpiredAsync(connection, postgresTransaction, now.AddDays(-AttemptRetentionDays), cancellationToken)
             .ConfigureAwait(false);
-        await InsertAttemptAsync(connection, postgresTransaction, accountKey, now, cancellationToken).ConfigureAwait(false);
-        await InsertAttemptAsync(connection, postgresTransaction, sourceKey, now, cancellationToken).ConfigureAwait(false);
+        await InsertAttemptPairAsync(connection, postgresTransaction, accountKey, sourceKey, now, cancellationToken)
+            .ConfigureAwait(false);
         await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
         return true;
     }
@@ -124,13 +122,10 @@ internal sealed class PostgresPasswordLoginLimiter(
         var postgresTransaction = (NpgsqlTransaction)transaction.GetDbTransaction();
         foreach (var lockKey in scopeKeys.Select(AdvisoryLockKey).Distinct().Order())
             await LockScopeAsync(connection, postgresTransaction, lockKey, cancellationToken).ConfigureAwait(false);
-        foreach (var scopeKey in scopeKeys)
-        {
-            await using var command = new NpgsqlCommand(
-                "DELETE FROM app.password_login_attempts WHERE scope_key = @scope_key", connection, postgresTransaction);
-            command.Parameters.AddWithValue("scope_key", scopeKey);
-            await command.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false);
-        }
+        await using var command = new NpgsqlCommand(
+            "DELETE FROM app.password_login_attempts WHERE scope_key = ANY(@scope_keys)", connection, postgresTransaction);
+        command.Parameters.AddWithValue("scope_keys", scopeKeys.ToArray());
+        await command.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false);
         await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
     }
 
@@ -160,7 +155,7 @@ internal sealed class PostgresPasswordLoginLimiter(
                 .ConfigureAwait(false);
     }
 
-    /// <summary>Takes the advisory lock for one scope, synchronous variant.</summary>
+    /// <summary>Takes the advisory lock for one scope by its hashed scope key.</summary>
     private static Task LockScopeAsync(
         NpgsqlConnection connection, NpgsqlTransaction transaction, string scopeKey, CancellationToken cancellationToken) =>
         LockScopeAsync(connection, transaction, AdvisoryLockKey(scopeKey), cancellationToken);
@@ -177,6 +172,44 @@ internal sealed class PostgresPasswordLoginLimiter(
     /// <summary>Advisory lock key derived from the scope hash.</summary>
     private static long AdvisoryLockKey(string scopeKey) =>
         BinaryPrimitives.ReadInt64BigEndian(Convert.FromHexString(scopeKey)[..sizeof(long)]);
+
+    /// <summary>Reads both locked scope budgets in one round trip, using their independent windows.</summary>
+    private static async Task<(long Account, long Source)> CountRecentPairAsync(
+        NpgsqlConnection connection, NpgsqlTransaction transaction, string accountKey,
+        string sourceKey, DateTime now, CancellationToken cancellationToken)
+    {
+        await using var command = new NpgsqlCommand(
+            """
+            SELECT (SELECT count(*) FROM app.password_login_attempts WHERE scope_key = @account_key AND attempted_at_utc > @account_since),
+                   (SELECT count(*) FROM app.password_login_attempts WHERE scope_key = @source_key AND attempted_at_utc > @source_since)
+            """, connection, transaction);
+        command.Parameters.AddWithValue("account_key", accountKey);
+        command.Parameters.AddWithValue("source_key", sourceKey);
+        command.Parameters.AddWithValue("account_since", now.AddMinutes(-AccountWindowMinutes));
+        command.Parameters.AddWithValue("source_since", now.AddMinutes(-SourceWindowMinutes));
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken).ConfigureAwait(false);
+        if (!await reader.ReadAsync(cancellationToken).ConfigureAwait(false))
+            throw new InvalidOperationException("Login attempt counts were unavailable.");
+        return (reader.GetInt64(0), reader.GetInt64(1));
+    }
+
+    /// <summary>Records the accepted attempt against both locked scopes in one write.</summary>
+    private static async Task InsertAttemptPairAsync(
+        NpgsqlConnection connection, NpgsqlTransaction transaction, string accountKey,
+        string sourceKey, DateTime now, CancellationToken cancellationToken)
+    {
+        await using var command = new NpgsqlCommand(
+            """
+            INSERT INTO app.password_login_attempts(id, scope_key, attempted_at_utc)
+            VALUES (@account_id, @account_key, @attempted_at_utc), (@source_id, @source_key, @attempted_at_utc)
+            """, connection, transaction);
+        command.Parameters.AddWithValue("account_id", Guid.CreateVersion7());
+        command.Parameters.AddWithValue("source_id", Guid.CreateVersion7());
+        command.Parameters.AddWithValue("account_key", accountKey);
+        command.Parameters.AddWithValue("source_key", sourceKey);
+        command.Parameters.AddWithValue("attempted_at_utc", now);
+        await command.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false);
+    }
 
     /// <summary>Attempts recorded for the scope inside the window.</summary>
     private static async Task<long> CountRecentAsync(

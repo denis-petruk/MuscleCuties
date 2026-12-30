@@ -1,0 +1,636 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<ContentPage
+    x:Class="MuscleCuties.UI.Pages.Workout.WorkoutHistoryPage"
+    x:Name="WorkoutHistoryRoot"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:loc="clr-namespace:MuscleCuties.UI.Services.Localization"
+    xmlns:converters="clr-namespace:MuscleCuties.UI.Resources.Converters"
+    xmlns:sharedControls="clr-namespace:MuscleCuties.UI.Controls.Shared"
+    xmlns:dashboard="clr-namespace:MuscleCuties.UI.Controls.Dashboard"
+    xmlns:mi="http://www.aathifmahir.com/dotnet/2022/maui/icons"
+    xmlns:uiModels="clr-namespace:MuscleCuties.UI.Models.UI.Workout"
+    xmlns:vm="clr-namespace:MuscleCuties.UI.ViewModels.Workout"
+    xmlns:archive="clr-namespace:MuscleCuties.UseCases.Features.Workout.Archive;assembly=MuscleCuties.UseCases"
+    x:DataType="vm:WorkoutHistoryViewModel"
+    Shell.NavBarIsVisible="False"
+    Shell.TabBarIsVisible="False"
+    >
+
+    <ContentPage.Resources>
+        <converters:WorkoutArchiveRowAccessibilityConverter x:Key="WorkoutArchiveRowAccessibilityConverter" />
+
+    </ContentPage.Resources>
+
+    <Grid x:Name="PageRoot" RowDefinitions="Auto,*,Auto,Auto" ColumnDefinitions="*">
+
+        <!-- B11 top row: a quiet Back link. -->
+        <Grid Grid.Row="0" Padding="20,12,20,0" MaximumWidthRequest="{StaticResource PageContentMaxWidth}" HorizontalOptions="Fill">
+            <sharedControls:BackLink Text="{loc:LocalizedText Common_Back}" Command="{Binding NavigateBackCommand}" />
+        </Grid>
+
+        <!-- Chronological Virtualized Sessions Feed (No nested ScrollView) -->
+        <!-- AH01: one width and one horizontal inset belong to the virtualized list container, so the
+             summary, filters, heading and every session card share the same edges. -->
+        <CollectionView
+            Grid.Row="1"
+            IsVisible="{Binding HasNoSessions, Converter={StaticResource InvertedBoolConverter}}"
+            Margin="{DynamicResource PresentationCollectionHorizontalInset}"
+            MaximumWidthRequest="{StaticResource UiDimension640}"
+            ItemsSource="{Binding Rows}"
+            ItemSizingStrategy="MeasureAllItems"
+            RemainingItemsThreshold="4"
+            RemainingItemsThresholdReachedCommand="{Binding LoadNextPageCommand}"
+            SelectionMode="None">
+            <CollectionView.ItemsLayout>
+                <LinearItemsLayout Orientation="Vertical" ItemSpacing="0" />
+            </CollectionView.ItemsLayout>
+
+            <CollectionView.Header>
+                <!-- A stack, so hidden parts leave no empty bands. -->
+                <VerticalStackLayout Spacing="{StaticResource UiSpaceCompact}" Padding="{DynamicResource PresentationCollectionHeaderPadding}"
+                      HorizontalOptions="Fill">
+                    <!-- B11 hero, six-week minutes chart and stats, all from the loaded archive. -->
+                    <VerticalStackLayout Spacing="{StaticResource UiSpaceCompact}" IsVisible="{Binding ShowHistoryHeader}">
+                        <Border BackgroundColor="{DynamicResource AdaptivePetal}"
+                                StrokeThickness="0"
+                                Padding="20,0,6,0">
+                            <Border.StrokeShape>
+                                <RoundRectangle CornerRadius="{StaticResource BloomCardRadius}" />
+                            </Border.StrokeShape>
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" MinimumHeightRequest="124">
+                                <VerticalStackLayout Spacing="4" Padding="0,16" VerticalOptions="Center">
+                                    <Label Text="{loc:LocalizedText Workout_History_Bloom_Eyebrow}"
+                                           Style="{StaticResource EyebrowLabel}"
+                                           TextColor="{DynamicResource AdaptiveAccent}"
+                                           LineBreakMode="WordWrap" />
+                                    <Label Text="{loc:LocalizedText Workout_History_Bloom_Title}"
+                                           Style="{StaticResource PageTitle}"
+                                           TextColor="{DynamicResource AdaptiveInk}"
+                                           LineBreakMode="WordWrap" />
+                                </VerticalStackLayout>
+                                <sharedControls:AdaptiveKittenArt Grid.Column="1"
+                                                                   Pose="Progress"
+                                                                   WidthRequest="130"
+                                                                   HeightRequest="130"
+                                                                   VerticalOptions="End" Margin="0,8,0,0"
+                                                                   HorizontalOptions="End" />
+                            </Grid>
+                        </Border>
+
+                        <Border Style="{StaticResource CardPrimary}" IsVisible="{Binding BloomHasChart}">
+                            <VerticalStackLayout Spacing="{StaticResource UiSpaceTight}">
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource UiSpaceTight}">
+                                    <Label Text="{loc:LocalizedText Workout_History_Bloom_ChartTitle}"
+                                           Style="{StaticResource EyebrowLabel}"
+                                           TextColor="{DynamicResource AdaptiveAccent}"
+                                           LineBreakMode="WordWrap" />
+                                    <Label Grid.Column="1"
+                                           Text="{loc:LocalizedText Workout_History_Bloom_ChartRange}"
+                                           Style="{StaticResource MutedLabel}"
+                                           VerticalOptions="Center" />
+                                </Grid>
+                                <dashboard:DashboardSparkline Points="{Binding BloomSparkPoints}"
+                                                             IsWeight="True"
+                                                             HeightRequest="78"
+                                                             SemanticProperties.Description="{Binding BloomChartSummaryText}" />
+                                <FlexLayout Direction="Row" BindableLayout.ItemsSource="{Binding BloomWeekLabels}">
+                                    <BindableLayout.ItemTemplate>
+                                        <DataTemplate x:DataType="x:String">
+                                            <Label Text="{Binding .}"
+                                                   Style="{StaticResource CaptionLabel}"
+                                                   FlexLayout.Grow="1"
+                                                   FlexLayout.Basis="0"
+                                                   HorizontalTextAlignment="Center"
+                                                   LineBreakMode="NoWrap" />
+                                        </DataTemplate>
+                                    </BindableLayout.ItemTemplate>
+                                </FlexLayout>
+                            </VerticalStackLayout>
+                        </Border>
+
+                        <!-- A stat that is not known yet is absent, and the others share its room. -->
+                        <Grid ColumnDefinitions="*,*,*" ColumnSpacing="{StaticResource UiSpaceTight}" IsVisible="{Binding ShowHistorySummary}">
+                            <Grid.Triggers>
+                                <DataTrigger TargetType="Grid" Binding="{Binding HasBloomStreak}" Value="False">
+                                    <Setter Property="ColumnDefinitions" Value="*,*,0" />
+                                </DataTrigger>
+                                <DataTrigger TargetType="Grid" Binding="{Binding HasBloomTotalTrained}" Value="False">
+                                    <Setter Property="ColumnDefinitions" Value="*,0,0" />
+                                </DataTrigger>
+                            </Grid.Triggers>
+                            <BoxView WidthRequest="{StaticResource UiDimension1}" HorizontalOptions="End"
+                                     IsVisible="{Binding HasBloomTotalTrained}"
+                                     Color="{DynamicResource AdaptiveHairline}" />
+                            <BoxView Grid.Column="1" WidthRequest="{StaticResource UiDimension1}" HorizontalOptions="End"
+                                     IsVisible="{Binding HasBloomStreak}"
+                                     Color="{DynamicResource AdaptiveHairline}" />
+                            <VerticalStackLayout Spacing="2">
+                                <Label Text="{Binding TotalSessionsCount}"
+                                       Style="{StaticResource BodyStrong}"
+                                       FontSize="{StaticResource BloomFontSizeSection}"
+                                       TextColor="{DynamicResource AdaptiveInk}"
+                                       HorizontalTextAlignment="Center" />
+                                <Label Text="{loc:LocalizedText Workout_History_Bloom_SessionsLabel}"
+                                       Style="{StaticResource CaptionLabel}"
+                                       HorizontalTextAlignment="Center" />
+                            </VerticalStackLayout>
+                            <VerticalStackLayout Grid.Column="1" Spacing="2" IsVisible="{Binding HasBloomTotalTrained}">
+                                <Label Text="{Binding BloomTotalTrainedText}"
+                                       Style="{StaticResource BodyStrong}"
+                                       FontSize="{StaticResource BloomFontSizeSection}"
+                                       TextColor="{DynamicResource AdaptiveInk}"
+                                       HorizontalTextAlignment="Center" />
+                                <Label Text="{loc:LocalizedText Workout_History_Bloom_TrainedLabel}"
+                                       Style="{StaticResource CaptionLabel}"
+                                       HorizontalTextAlignment="Center" />
+                            </VerticalStackLayout>
+                            <VerticalStackLayout Grid.Column="2" Spacing="2" IsVisible="{Binding HasBloomStreak}">
+                                <Label Text="{Binding BloomStreakWeeksText}"
+                                       Style="{StaticResource BodyStrong}"
+                                       FontSize="{StaticResource BloomFontSizeSection}"
+                                       TextColor="{DynamicResource AdaptiveInk}"
+                                       HorizontalTextAlignment="Center" />
+                                <Label Text="{loc:LocalizedText Workout_History_Bloom_StreakLabel}"
+                                       Style="{StaticResource CaptionLabel}"
+                                       HorizontalTextAlignment="Center" />
+                            </VerticalStackLayout>
+                        </Grid>
+                    </VerticalStackLayout>
+
+                    <!-- Monthly Filter Chips -->
+                    <ScrollView Orientation="Horizontal"
+                                IsVisible="{Binding HasMonthChoices}"
+                                Margin="{StaticResource UiInsets0_2_0_0}">
+                        <HorizontalStackLayout Spacing="{StaticResource UiSpaceTight}" BindableLayout.ItemsSource="{Binding AvailableMonths}">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="uiModels:MonthFilterItem">
+                                    <sharedControls:SelectionCell
+                                        Style="{StaticResource ChoiceCell}"
+                                        IsSelected="{Binding IsSelected}"
+                                        SemanticProperties.Description="{Binding DisplayName, Converter={StaticResource LocalizedStringConverter}}">
+                                        <Border.GestureRecognizers>
+                                            <TapGestureRecognizer
+                                                Command="{Binding SelectMonthCommand, Source={RelativeSource AncestorType={x:Type vm:WorkoutHistoryViewModel}}, x:DataType=vm:WorkoutHistoryViewModel}"
+                                                CommandParameter="{Binding .}" />
+                                        </Border.GestureRecognizers>
+                                        <!-- Selection surface, stroke, touch target and spoken state all
+                                             come from the one shared choice style. -->
+                                        <Label Style="{StaticResource ChoiceCellLabel}"
+                                               Text="{Binding DisplayName, Converter={StaticResource LocalizedStringConverter}}" />
+                                    </sharedControls:SelectionCell>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </HorizontalStackLayout>
+                    </ScrollView>
+
+                    <Border
+                        IsVisible="{Binding ShowInitialLoadError}"
+                        MaximumWidthRequest="{StaticResource UiDimension640}"
+                        Style="{StaticResource CardPrimary}">
+                        <VerticalStackLayout Spacing="{StaticResource UiSpaceTight}">
+                            <Label LineBreakMode="WordWrap"
+                                   Text="{Binding ErrorMessage, Converter={StaticResource LocalizedStringConverter}}"
+                                   Style="{StaticResource ErrorLabel}">
+                                <Label.Behaviors>
+                                    <sharedControls:ScreenReaderStatusAnnouncementBehavior />
+                                </Label.Behaviors>
+                            </Label>
+                            <Button Style="{StaticResource ButtonSecondary}"
+                                    Text="{loc:LocalizedText Workout_History_RetryLoadingButton}"
+                                    Command="{Binding RetryCommand}" />
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <!-- The sessions' empty track before the first answer. -->
+                    <Border Style="{StaticResource CardPrimary}" HeightRequest="216"
+                            IsVisible="{Binding IsPageLoading}"
+                            AutomationProperties.IsInAccessibleTree="False" />
+                </VerticalStackLayout>
+            </CollectionView.Header>
+
+            <!-- B11 rows: the rows of one month share one outline; a tap opens the session record. -->
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="vm:HistoryRow">
+                    <VerticalStackLayout Spacing="0">
+                        <Label Text="{Binding MonthHeading}"
+                               IsVisible="{Binding IsFirstInMonth}"
+                               Style="{StaticResource EyebrowLabel}"
+                               Margin="0,12,0,6"
+                               SemanticProperties.HeadingLevel="Level2" />
+                        <Border AutomationId="WorkoutHistorySessionCard" StrokeThickness="0" Padding="0"
+                                BackgroundColor="{DynamicResource AdaptiveHairline}">
+                            <Border.Style>
+                                <Style TargetType="Border">
+                                    <Setter Property="StrokeShape" Value="Rectangle" />
+                                    <Style.Triggers>
+                                        <DataTrigger TargetType="Border" Binding="{Binding Position}" Value="only">
+                                            <Setter Property="StrokeShape" Value="RoundRectangle 22" />
+                                        </DataTrigger>
+                                        <DataTrigger TargetType="Border" Binding="{Binding Position}" Value="first">
+                                            <Setter Property="StrokeShape" Value="RoundRectangle 22,22,0,0" />
+                                        </DataTrigger>
+                                        <DataTrigger TargetType="Border" Binding="{Binding Position}" Value="last">
+                                            <Setter Property="StrokeShape" Value="RoundRectangle 0,0,22,22" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
+                            <Border StrokeThickness="0" Padding="14,8"
+                                    BackgroundColor="{DynamicResource AdaptiveCanvas}">
+                                <Border.Style>
+                                    <Style TargetType="Border">
+                                        <Setter Property="Margin" Value="1,0,1,1" />
+                                        <Setter Property="StrokeShape" Value="Rectangle" />
+                                        <Style.Triggers>
+                                            <DataTrigger TargetType="Border" Binding="{Binding Position}" Value="only">
+                                                <Setter Property="Margin" Value="1" />
+                                                <Setter Property="StrokeShape" Value="RoundRectangle 21" />
+                                            </DataTrigger>
+                                            <DataTrigger TargetType="Border" Binding="{Binding Position}" Value="first">
+                                                <Setter Property="Margin" Value="1" />
+                                                <Setter Property="StrokeShape" Value="RoundRectangle 21,21,0,0" />
+                                            </DataTrigger>
+                                            <DataTrigger TargetType="Border" Binding="{Binding Position}" Value="last">
+                                                <Setter Property="StrokeShape" Value="RoundRectangle 0,0,21,21" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Border.Style>
+                                <Grid ColumnDefinitions="48,*,Auto" ColumnSpacing="12" MinimumHeightRequest="48">
+                                    <Border AutomationId="WorkoutHistoryDateTile"
+                                            WidthRequest="48" MinimumHeightRequest="48"
+                                            StrokeThickness="0" StrokeShape="RoundRectangle 14"
+                                            VerticalOptions="Center"
+                                            BackgroundColor="{DynamicResource AdaptivePetal}">
+                                        <VerticalStackLayout Spacing="0" VerticalOptions="Center">
+                                            <Label Text="{Binding Weekday}" Style="{StaticResource CaptionSmallStrong}"
+                                                   TextColor="{DynamicResource AdaptiveAccent}"
+                                                   HorizontalTextAlignment="Center"
+                                                   AutomationProperties.IsInAccessibleTree="False" />
+                                            <Label Text="{Binding Day}" Style="{StaticResource BodyStrong}"
+                                                   TextColor="{DynamicResource AdaptiveInk}"
+                                                   HorizontalTextAlignment="Center"
+                                                   AutomationProperties.IsInAccessibleTree="False" />
+                                        </VerticalStackLayout>
+                                    </Border>
+                                    <VerticalStackLayout Grid.Column="1" Spacing="1" VerticalOptions="Center">
+                                        <Label Text="{Binding Session.WorkoutName, Converter={StaticResource LocalizedStringConverter}}"
+                                               Style="{StaticResource BodyStrong}" TextColor="{DynamicResource AdaptiveInk}"
+                                               LineBreakMode="WordWrap"
+                                               AutomationProperties.IsInAccessibleTree="False" />
+                                        <Label Text="{Binding Support}" Style="{StaticResource MutedLabel}"
+                                               LineBreakMode="WordWrap"
+                                               AutomationProperties.IsInAccessibleTree="False" />
+                                    </VerticalStackLayout>
+                                    <Path Grid.Column="2" Style="{StaticResource RowChevron}" />
+                                    <sharedControls:CardTapTarget Grid.ColumnSpan="3"
+                                        Command="{Binding OpenSessionDetailCommand, Source={RelativeSource AncestorType={x:Type vm:WorkoutHistoryViewModel}}, x:DataType=vm:WorkoutHistoryViewModel}"
+                                        CommandParameter="{Binding Session}"
+                                        SemanticProperties.Description="{Binding Session, Converter={StaticResource WorkoutArchiveRowAccessibilityConverter}}"
+                                        SemanticProperties.Hint="{loc:LocalizedText Workout_History_OpenSessionHint}" />
+                                </Grid>
+                            </Border>
+                        </Border>
+                    </VerticalStackLayout>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+
+            <CollectionView.Footer>
+                <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto" RowSpacing="{StaticResource UiSpaceTight}" Padding="{StaticResource UiInsets16_12}"
+                      HorizontalOptions="Center">
+                    <ActivityIndicator
+                        Style="{StaticResource StateBusyInline}" Grid.Row="0" IsRunning="{Binding IsLoadingMore}"
+                                       IsVisible="{Binding IsLoadingMore}"
+                                       HeightRequest="{StaticResource UiDimension28}" WidthRequest="{StaticResource UiDimension28}" />
+                    <Label LineBreakMode="WordWrap" Grid.Row="1" Text="{loc:LocalizedText Workout_History_LoadingMore}"
+                           Style="{StaticResource MutedCentered}" IsVisible="{Binding IsLoadingMore}" />
+                    <Label Grid.Row="2" Text="{Binding ErrorMessage, Converter={StaticResource LocalizedStringConverter}}"
+                           IsVisible="{Binding ShowFooterLoadError}" Style="{StaticResource ErrorLabel}">
+                        <Label.Behaviors><sharedControls:ScreenReaderStatusAnnouncementBehavior /></Label.Behaviors>
+                    </Label>
+                    <Button Grid.Row="3" Text="{loc:LocalizedText Workout_History_RetryLoadingButton}" Command="{Binding RetryCommand}"
+                            IsVisible="{Binding ShowFooterLoadError}" Style="{StaticResource ButtonSecondary}" />
+                    <Grid Grid.Row="4" HeightRequest="{StaticResource UiDimension28}" />
+                </Grid>
+            </CollectionView.Footer>
+        </CollectionView>
+
+        <!-- S44 empty archive: title, the kitten in a petal arch, the message and a pinned way to today. -->
+        <ScrollView Grid.Row="1" IsVisible="{Binding HasNoSessions}">
+            <VerticalStackLayout Padding="20,4,20,24" Spacing="{StaticResource UiSpaceCompact}"
+                                 MaximumWidthRequest="{StaticResource PageContentMaxWidth}">
+                <Label Text="{loc:LocalizedText Workout_History_Bloom_EmptyPageTitle}"
+                       Style="{StaticResource PageTitle}" TextColor="{DynamicResource AdaptiveInk}" />
+                <Grid WidthRequest="220" HeightRequest="220" HorizontalOptions="Center" Margin="0,16,0,12">
+                    <Border StrokeThickness="0" WidthRequest="220" HeightRequest="200" VerticalOptions="End"
+                            StrokeShape="RoundRectangle 110,110,24,24"
+                            BackgroundColor="{DynamicResource AdaptivePetal}" />
+                    <sharedControls:AdaptiveKittenArt AutomationId="WorkoutHistoryEmptyVisual"
+                                                       Pose="Calendar"
+                                                       WidthRequest="220" HeightRequest="220"
+                                                       HorizontalOptions="Center" VerticalOptions="End" />
+                </Grid>
+                <Label Text="{loc:LocalizedText Workout_History_Bloom_EmptyTitle}"
+                       Style="{StaticResource StateEmptyTitle}" LineBreakMode="WordWrap"
+                       HorizontalTextAlignment="Center" />
+                <Label Text="{loc:LocalizedText Workout_History_Bloom_EmptyDescription}"
+                       Style="{StaticResource StateEmptyBody}" LineBreakMode="WordWrap"
+                       HorizontalTextAlignment="Center" />
+                <Button Style="{StaticResource ButtonSecondary}"
+                        Text="{loc:LocalizedText Workout_History_ShowAllMonths}"
+                        Command="{Binding ShowAllMonthsCommand}"
+                        IsVisible="{Binding IsFilteredByMonth}" />
+            </VerticalStackLayout>
+        </ScrollView>
+        <!-- A short note takes its own room under the list, so it covers no session. -->
+        <Border Grid.Row="2" Margin="20,8" Style="{StaticResource StatusToastSurface}" HorizontalOptions="Center"
+                IsVisible="{Binding IsPageStatusVisible}">
+            <Label LineBreakMode="WordWrap" Style="{StaticResource BodyStrong}"
+                   Text="{Binding StatusMessage, Converter={StaticResource LocalizedStringConverter}}">
+                <Label.Behaviors>
+                    <sharedControls:ScreenReaderStatusAnnouncementBehavior />
+                </Label.Behaviors>
+            </Label>
+        </Border>
+        <Grid Grid.Row="3" IsVisible="{Binding HasNoSessions}" RowDefinitions="Auto,Auto">
+            <BoxView HeightRequest="{StaticResource UiDimension1}" Color="{DynamicResource AdaptiveHairline}" />
+            <Button Grid.Row="1" Margin="20,12" Style="{StaticResource ButtonPrimary}"
+                    Text="{loc:LocalizedText Workout_History_Bloom_GoToToday}"
+                    Command="{Binding OpenTrainCommand}" />
+        </Grid>
+
+        <!-- Dedicated Session Detail Sheet Modal Overlay -->
+        <!-- A session record, not a form: opening it reads the session back and must not raise the
+             keyboard over the content. -->
+        <sharedControls:AnimatedModalView
+            x:Name="DetailSheet"
+            Grid.RowSpan="4"
+            AutoFocusFirstControl="False"
+            IsOpen="{Binding IsDetailSheetVisible}">
+            <Grid>
+            <BoxView Style="{StaticResource ModalBackdrop}">
+                <BoxView.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding CloseSessionDetailCommand}" />
+                </BoxView.GestureRecognizers>
+            </BoxView>
+
+            <!-- A fixed height, not a maximum: the sheet's own header/body/footer grid otherwise
+                 grew to its content (about 700 pt) and overflowed the 640 max, so the sheet's top
+                 edge sliced the page's "Past Completed Sessions" heading and the pinned footer
+                 ran off the screen. The body scrolls inside the token height instead. -->
+            <Border
+                x:Name="SheetSurface"
+                Style="{StaticResource ModalSurface}" HeightRequest="{StaticResource ModalSheetMaximumHeight}" VerticalOptions="End">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer /> <!-- Absorb taps inside modal -->
+                </Border.GestureRecognizers>
+
+                <!-- The border's height alone does not bound this grid: the grid's Auto header and
+                     Auto footer plus a content-sized body laid themselves out at about 770 pt and
+                     painted past the surface, which clipped the page's heading above and the save
+                     button below. Pinning the grid to the token height makes the body row scroll
+                     inside the surface instead. The page keeps it as tall as the surface leaves, also
+                     above an open keyboard, so Save stays in reach. -->
+                <Grid x:Name="SheetContent" RowDefinitions="Auto,Auto,*,Auto"
+                      HeightRequest="{StaticResource ModalSheetMaximumHeight}">
+                    <!-- Modal Header -->
+                    <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Padding="{DynamicResource PresentationModalHeaderPadding}">
+                        <Grid RowDefinitions="Auto,Auto,Auto" RowSpacing="{StaticResource UiSpaceMicro}">
+                            <Label LineBreakMode="WordWrap"
+                                Grid.Row="0"
+                                Text="{Binding DetailTitle, Converter={StaticResource LocalizedStringConverter}}"
+                                Style="{StaticResource ModalTitle}" />
+                            <Label LineBreakMode="WordWrap"
+                                Grid.Row="1"
+                                Text="{Binding DetailStartedFormatted, Converter={StaticResource LocalizedStringConverter}}"
+                                Style="{StaticResource MutedLabel}" />
+                            <Label LineBreakMode="WordWrap" Grid.Row="2"
+                                   Text="{Binding DetailNote}"
+                                   IsVisible="{Binding DetailNote, Converter={StaticResource StringToBoolConverter}}"
+                                   Style="{StaticResource CaptionLabel}" />
+                        </Grid>
+
+                        <Border Grid.Column="1" Style="{StaticResource ModalIconButton}"
+                                SemanticProperties.Description="{loc:LocalizedText Common_Close}">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding CloseSessionDetailCommand}" />
+                            </Border.GestureRecognizers>
+                            <Path Style="{StaticResource ModalCloseIcon}" />
+                        </Border>
+                    </Grid>
+
+                    <BoxView Grid.Row="1" Style="{StaticResource ModalDivider}" />
+
+                    <!-- The sheet opens on the tap with what the list knows. Its height is fixed by the sheet sizing
+                         policy, so the recorded sets take this place without the sheet resizing. -->
+                    <VerticalStackLayout Grid.Row="2" IsVisible="{Binding IsLoadingDetail}"
+                                         Spacing="{StaticResource UiSpaceControl}"
+                                         Padding="{DynamicResource PresentationModalPagePadding}">
+                        <sharedControls:AdaptiveRow Columns="{Binding DetailMetrics.Count}"
+                                                    BindableLayout.ItemsSource="{Binding DetailMetrics}"
+                                                    BindableLayout.ItemTemplate="{StaticResource WorkoutMetricTile}" />
+                        <VerticalStackLayout Spacing="{StaticResource UiSpaceTight}"
+                                             BindableLayout.ItemsSource="{Binding DetailKnownExercises}">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="x:String">
+                                    <Label Text="{Binding}" Style="{StaticResource BodyLabel}" LineBreakMode="WordWrap" />
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </VerticalStackLayout>
+                    </VerticalStackLayout>
+
+                    <!-- The record scrolls; the strip under it appears only with something to save or to say. -->
+                    <ScrollView x:Name="DetailScroll" Grid.Row="2" IsVisible="{Binding IsDetailLoaded}">
+                        <VerticalStackLayout Spacing="{StaticResource UiSpaceControl}" Padding="{DynamicResource PresentationModalPagePadding}">
+                            <!-- Only known numbers get a tile, and they share the row. -->
+                            <sharedControls:AdaptiveRow Columns="{Binding DetailMetrics.Count}"
+                                                        BindableLayout.ItemsSource="{Binding DetailMetrics}"
+                                                        BindableLayout.ItemTemplate="{StaticResource WorkoutMetricTile}" />
+
+                            <Label LineBreakMode="WordWrap" Text="{loc:LocalizedText Workout_History_BreakdownTitle}"
+                                   Style="{StaticResource SectionTitle}" IsVisible="{Binding HasExerciseGroups}" />
+
+                            <VerticalStackLayout Spacing="{StaticResource UiSpaceCompact}"
+                                                 IsVisible="{Binding HasExerciseGroups}"
+                                                 BindableLayout.ItemsSource="{Binding ExerciseGroups}">
+                                <BindableLayout.ItemTemplate>
+                                    <DataTemplate x:DataType="uiModels:ExerciseSetsUiGroup">
+                                        <Border Style="{StaticResource CardSecondary}" Padding="16,16,16,8">
+                                            <VerticalStackLayout Spacing="{StaticResource UiSpaceTight}">
+                                                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{StaticResource UiSpaceCompact}">
+                                                    <Border WidthRequest="56" HeightRequest="56" VerticalOptions="Center"
+                                                            StrokeThickness="{StaticResource UiStrokeWidth0}"
+                                                            StrokeShape="{StaticResource UiRoundRectangleRadius13}"
+                                                            BackgroundColor="{DynamicResource AdaptiveCanvas}"
+                                                            InputTransparent="True"
+                                                            sharedControls:AccessibilityDecoration.HideAtAccessibilitySize="True"
+                                                            AutomationProperties.IsInAccessibleTree="False">
+                                                        <sharedControls:TileArtView Art="{Binding Picture}" WidthRequest="56" HeightRequest="56" />
+                                                    </Border>
+                                                    <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
+                                                        <Label LineBreakMode="WordWrap" Style="{StaticResource BodyStrong}"
+                                                               Text="{Binding ExerciseName, Converter={StaticResource LocalizedStringConverter}}" />
+                                                        <Label LineBreakMode="WordWrap" Style="{StaticResource CaptionLabel}"
+                                                               Text="{Binding VolumeSummary}"
+                                                               IsVisible="{Binding VolumeSummary, Converter={StaticResource StringToBoolConverter}}" />
+                                                    </VerticalStackLayout>
+                                                </Grid>
+
+                                                <!-- One line per set. The whole line opens its editor. -->
+                                                <VerticalStackLayout Spacing="0" BindableLayout.ItemsSource="{Binding EditableSets}">
+                                                    <BindableLayout.ItemTemplate>
+                                                        <DataTemplate x:DataType="uiModels:EditableExerciseSetItem">
+                                                            <Grid>
+                                                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource UiSpaceTight}"
+                                                                      MinimumHeightRequest="{StaticResource PresentationMinimumTouchSize}"
+                                                                      IsVisible="{Binding IsEditing, Converter={StaticResource InvertedBoolConverter}}">
+                                                                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{StaticResource UiSpaceCompact}"
+                                                                          VerticalOptions="Center"
+                                                                          sharedControls:AccessibilityDecoration.HideAtAccessibilitySize="True">
+                                                                        <Label Text="{Binding SetLabel}" Style="{StaticResource BodyLabel}"
+                                                                               TextColor="{DynamicResource AdaptiveMuted}" MinimumWidthRequest="80"
+                                                                               AutomationProperties.IsInAccessibleTree="False" />
+                                                                        <Label Grid.Column="1" Text="{Binding ValueText}" Style="{StaticResource BodyStrong}"
+                                                                               AutomationProperties.IsInAccessibleTree="False" />
+                                                                    </Grid>
+                                                                    <!-- Accessibility sizes put the value under the set, so neither is squeezed. -->
+                                                                    <VerticalStackLayout VerticalOptions="Center"
+                                                                                         sharedControls:AccessibilityDecoration.ShowAtAccessibilitySize="True">
+                                                                        <Label Text="{Binding SetLabel}" Style="{StaticResource BodyLabel}"
+                                                                               TextColor="{DynamicResource AdaptiveMuted}"
+                                                                               AutomationProperties.IsInAccessibleTree="False" />
+                                                                        <Label Text="{Binding ValueText}" Style="{StaticResource BodyStrong}"
+                                                                               AutomationProperties.IsInAccessibleTree="False" />
+                                                                    </VerticalStackLayout>
+                                                                    <Path Grid.Column="1" Style="{StaticResource RowChevron}"
+                                                                          Data="M4 20h4L19 9l-4-4L4 16v4M13 7l4 4"
+                                                                          WidthRequest="{StaticResource UiDimension16}"
+                                                                          HeightRequest="{StaticResource UiDimension16}" />
+                                                                    <sharedControls:CardTapTarget Grid.ColumnSpan="2"
+                                                                                                  AutomationId="WorkoutHistorySetEditButton"
+                                                                                                  Command="{Binding BeginEditCommand}"
+                                                                                                  SemanticProperties.Description="{Binding AccessibilityText}"
+                                                                                                  SemanticProperties.Hint="{loc:LocalizedText Common_Edit}" />
+                                                                </Grid>
+
+                                                                <!-- Correction fields, only while this set is being corrected. Both rows stack at
+                                                                     accessibility sizes. -->
+                                                                <VerticalStackLayout Spacing="{StaticResource UiSpaceMicro}" Padding="0,8,0,0"
+                                                                                     IsVisible="{Binding IsEditing}">
+                                                                    <Label Text="{Binding SetLabel}" Style="{StaticResource BodyLabel}"
+                                                                           TextColor="{DynamicResource AdaptiveMuted}" />
+                                                                    <sharedControls:AdaptiveRow Columns="2">
+                                                                        <HorizontalStackLayout Spacing="{StaticResource UiSpaceTight}">
+                                                                            <Border Style="{StaticResource InputContainer}"
+                                                                                    WidthRequest="{StaticResource UiDimension88}" Padding="6,0">
+                                                                                <Entry Text="{Binding WeightInput}" Keyboard="Numeric" Style="{StaticResource WorkoutNumberEntry}"
+                                                                                       HorizontalTextAlignment="End" FontAutoScalingEnabled="False"
+                                                                                       SemanticProperties.Description="{loc:LocalizedText Workout_History_WeightInKgAccessibility}" />
+                                                                            </Border>
+                                                                            <Label Text="{loc:LocalizedText Workout_History_KgUnit}"
+                                                                                   Style="{StaticResource CaptionLabel}" VerticalOptions="Center" />
+                                                                        </HorizontalStackLayout>
+                                                                        <HorizontalStackLayout Spacing="{StaticResource UiSpaceTight}">
+                                                                            <Border Style="{StaticResource InputContainer}"
+                                                                                    WidthRequest="{StaticResource UiDimension72}" Padding="6,0">
+                                                                                <Entry Text="{Binding RepsInput}" Keyboard="Numeric" Style="{StaticResource WorkoutNumberEntry}"
+                                                                                       HorizontalTextAlignment="End" FontAutoScalingEnabled="False"
+                                                                                       SemanticProperties.Description="{loc:LocalizedText Workout_History_RepsCompletedAccessibility}" />
+                                                                            </Border>
+                                                                            <Label Text="{loc:LocalizedText Workout_History_RepsUnit}"
+                                                                                   Style="{StaticResource CaptionLabel}" VerticalOptions="Center" />
+                                                                        </HorizontalStackLayout>
+                                                                    </sharedControls:AdaptiveRow>
+                                                                    <sharedControls:AdaptiveRow Columns="2">
+                                                                        <Button Style="{StaticResource ButtonLink}" Text="{loc:LocalizedText Common_Cancel}"
+                                                                                TextColor="{DynamicResource AdaptiveMuted}"
+                                                                                Command="{Binding CancelEditCommand}" />
+                                                                        <Button Style="{StaticResource ButtonLink}" Text="{loc:LocalizedText Common_Save}"
+                                                                                SemanticProperties.Description="{loc:LocalizedText Workout_History_SaveSetEditAccessibility}"
+                                                                                Command="{Binding SaveSetEditCommand, Source={RelativeSource AncestorType={x:Type vm:WorkoutHistoryViewModel}}, x:DataType=vm:WorkoutHistoryViewModel}"
+                                                                                CommandParameter="{Binding .}" />
+                                                                    </sharedControls:AdaptiveRow>
+                                                                </VerticalStackLayout>
+                                                            </Grid>
+                                                        </DataTemplate>
+                                                    </BindableLayout.ItemTemplate>
+                                                </VerticalStackLayout>
+                                            </VerticalStackLayout>
+                                        </Border>
+                                    </DataTemplate>
+                                </BindableLayout.ItemTemplate>
+                            </VerticalStackLayout>
+
+                            <!-- Effort and notes can be added or changed later. -->
+                            <VerticalStackLayout Spacing="{StaticResource UiSpaceMicro}">
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource UiSpaceCompact}">
+                                    <VerticalStackLayout Spacing="2" VerticalOptions="Center">
+                                        <Label LineBreakMode="WordWrap" Style="{StaticResource SectionTitle}"
+                                               Text="{loc:LocalizedText Workout_History_PerceivedExertionTitle}" />
+                                        <Label LineBreakMode="WordWrap" Style="{StaticResource CaptionLabel}"
+                                               Text="{loc:LocalizedText Workout_History_EffortScaleHint}" />
+                                    </VerticalStackLayout>
+                                    <Border Grid.Column="1" Style="{StaticResource InputContainer}" WidthRequest="{StaticResource UiDimension88}"
+                                            Padding="6,0" VerticalOptions="Center">
+                                        <Entry x:Name="EffortEntry"
+                                               Text="{Binding EditingRpeText}"
+                                               Keyboard="Numeric"
+                                               ReturnType="Next"
+                                               HorizontalTextAlignment="Center"
+                                               Placeholder="{loc:LocalizedText Workout_History_RpeHeader}"
+                                               SemanticProperties.Description="{loc:LocalizedText Workout_History_RpeSliderAccessibility}" />
+                                    </Border>
+                                </Grid>
+                                <Label LineBreakMode="WordWrap"
+                                       Text="{Binding RpeValidationError, Converter={StaticResource LocalizedStringConverter}}"
+                                       Style="{StaticResource ErrorLabel}"
+                                       IsVisible="{Binding RpeValidationError, Converter={StaticResource StringToBoolConverter}}">
+                                    <Label.Behaviors>
+                                        <sharedControls:ScreenReaderStatusAnnouncementBehavior />
+                                    </Label.Behaviors>
+                                </Label>
+                            </VerticalStackLayout>
+
+                            <VerticalStackLayout Spacing="{StaticResource UiSpaceTight}">
+                                <Label LineBreakMode="WordWrap" Text="{loc:LocalizedText Workout_History_NotesAndRpeSectionTitle}"
+                                       Style="{StaticResource SectionTitle}" />
+                                <Border Style="{StaticResource EditorContainer}">
+                                    <Editor x:Name="NotesEditor"
+                                            Text="{Binding EditingNotes}"
+                                            Placeholder="{loc:LocalizedText Workout_History_NotesPlaceholder}"
+                                            SemanticProperties.Description="{loc:LocalizedText Workout_History_NotesAndRpeSectionTitle}" />
+                                </Border>
+                            </VerticalStackLayout>
+                        </VerticalStackLayout>
+                    </ScrollView>
+                    <sharedControls:ScrollEdgeFade Grid.Row="2" IsVisible="{Binding HasSheetFooter}" />
+
+                    <VerticalStackLayout x:Name="SheetFooter" Grid.Row="3"
+                                         Spacing="{StaticResource UiSpaceTight}"
+                                         Padding="{DynamicResource PresentationActionFooterPadding}"
+                                         BackgroundColor="{DynamicResource AdaptiveCanvas}"
+                                         IsVisible="{Binding HasSheetFooter}">
+                        <!-- The page toast sits at the page's bottom edge, which this sheet covers: the same message is
+                             shown here while the sheet is open, so saving a correction or the notes is acknowledged. -->
+                        <Border Style="{StaticResource StatusToastSurface}" HorizontalOptions="Center" IsVisible="{Binding IsSheetStatusVisible}">
+                            <Label LineBreakMode="WordWrap" Style="{StaticResource BodyLabel}"
+                                   Text="{Binding StatusMessage, Converter={StaticResource LocalizedStringConverter}}">
+                                <Label.Behaviors><sharedControls:ScreenReaderStatusAnnouncementBehavior /></Label.Behaviors>
+                            </Label>
+                        </Border>
+                        <Button Style="{StaticResource ButtonPrimary}"
+                                AutomationId="WorkoutHistorySaveButton"
+                                Text="{loc:LocalizedText Common_Save}"
+                                IsVisible="{Binding HasDetailChanges}"
+                                IsEnabled="{Binding IsSavingNotes, Converter={StaticResource InvertedBoolConverter}}"
+                                Command="{Binding SaveSessionNotesCommand}" />
+                    </VerticalStackLayout>
+                </Grid>
+            </Border>
+            </Grid>
+        </sharedControls:AnimatedModalView>
+
+    </Grid>
+</ContentPage>

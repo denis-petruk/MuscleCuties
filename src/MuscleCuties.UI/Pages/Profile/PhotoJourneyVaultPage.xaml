@@ -1,0 +1,422 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<ContentPage
+    x:Class="MuscleCuties.UI.Pages.Profile.PhotoJourneyVaultPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:mi="http://www.aathifmahir.com/dotnet/2022/maui/icons"
+    xmlns:loc="clr-namespace:MuscleCuties.UI.Services.Localization"
+    xmlns:profileControls="clr-namespace:MuscleCuties.UI.Controls.Profile"
+    xmlns:profileModels="clr-namespace:MuscleCuties.UI.Models.UI.Profile"
+    xmlns:photoPage="clr-namespace:MuscleCuties.UI.Pages.Profile"
+    xmlns:sharedControls="clr-namespace:MuscleCuties.UI.Controls.Shared"
+    xmlns:vm="clr-namespace:MuscleCuties.UI.ViewModels.Profile"
+    x:DataType="vm:PhotoJourneyVaultViewModel"
+    Shell.NavBarIsVisible="False"
+    Shell.TabBarIsVisible="False"
+    BackgroundColor="{DynamicResource AdaptiveCanvas}">
+
+    <ContentPage.Resources>
+        <Style x:Key="PhotoSampleThumb" TargetType="Border">
+            <Setter Property="StrokeThickness" Value="0" />
+            <Setter Property="StrokeShape" Value="RoundRectangle 16" />
+            <Setter Property="BackgroundColor" Value="{DynamicResource AdaptivePetal}" />
+            <Setter Property="HeightRequest" Value="72" />
+        </Style>
+        <Style x:Key="PhotoSampleThumbArt" TargetType="sharedControls:AdaptiveKittenArt">
+            <Setter Property="WidthRequest" Value="64" />
+            <Setter Property="HeightRequest" Value="64" />
+            <Setter Property="HorizontalOptions" Value="Center" />
+            <Setter Property="VerticalOptions" Value="End" />
+        </Style>
+    </ContentPage.Resources>
+
+    <!-- The scroller runs to the screen edge; the save bar keeps clear of the home indicator itself. -->
+    <Grid SafeAreaEdges="Container,Container,Container,None" RowDefinitions="Auto,*,Auto"
+          BackgroundColor="{DynamicResource AdaptiveCanvas}">
+        <Grid Grid.RowSpan="3" RowDefinitions="Auto,*,Auto"
+              IsVisible="{Binding IsSampleAlbumVisible, Converter={StaticResource InvertedBoolConverter}}">
+        <!-- B24 top row: a quiet Back link. -->
+        <Grid Grid.Row="0" Padding="20,12,20,0" MaximumWidthRequest="{StaticResource PageContentMaxWidth}" HorizontalOptions="Fill">
+            <sharedControls:BackLink Text="{loc:LocalizedText Common_Back}"
+                                     Command="{Binding NavigateBackCommand}" />
+        </Grid>
+
+        <!-- Body (Virtualized CollectionView, zero ScrollViews) -->
+        <CollectionView
+            x:Name="PhotosCollection"
+            Grid.Row="1"
+            IsVisible="{Binding IsUnlocked}"
+            ItemsSource="{Binding Photos}"
+            ItemSizingStrategy="MeasureAllItems"
+            SelectionMode="None"
+            Margin="20,0"
+            MaximumWidthRequest="{StaticResource PageContentMaxWidth}">
+            <CollectionView.ItemsLayout>
+                <LinearItemsLayout Orientation="Vertical" ItemSpacing="{StaticResource UiSpaceControl}" />
+            </CollectionView.ItemsLayout>
+            <CollectionView.Header>
+                <VerticalStackLayout Spacing="{StaticResource UiSpaceControl}" Margin="{StaticResource UiInsets0}">
+                    <Label Text="{loc:LocalizedText Profile_PhotoLock_NoPasscodeBody}"
+                           IsVisible="{Binding ShowNoPasscodeNotice}"
+                           Style="{StaticResource MutedLabel}"
+                           LineBreakMode="WordWrap" />
+
+                    <!-- Comparison selection banner -->
+                    <Border Style="{StaticResource CardSecondary}"
+                            IsVisible="{Binding HasPendingComparisonSelection}">
+                        <VerticalStackLayout Spacing="{StaticResource UiSpaceTight}">
+                            <Label Text="{Binding ComparisonSelectionBannerText}"
+                                   Style="{StaticResource BodyLabel}"
+                                   LineBreakMode="WordWrap" />
+                            <Button Text="{loc:LocalizedText Profile_PhotoVault_CancelCompare}"
+                                    Command="{Binding CloseComparisonCommand}"
+                                    Style="{StaticResource ButtonSecondary}"
+                                    HorizontalOptions="Start" />
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <!-- Status feedback -->
+                    <Label Text="{Binding StatusMessage}"
+                           IsVisible="{Binding HasStatusMessage}"
+                           Style="{StaticResource ErrorLabel}"
+                           LineBreakMode="WordWrap">
+                        <Label.Behaviors>
+                            <sharedControls:ScreenReaderStatusAnnouncementBehavior />
+                        </Label.Behaviors>
+                        <Label.Triggers>
+                            <DataTrigger TargetType="Label" Binding="{Binding IsStatusError}" Value="False">
+                                <Setter Property="Style" Value="{StaticResource AccentLabel}" />
+                            </DataTrigger>
+                        </Label.Triggers>
+                    </Label>
+
+                    <!-- Empty state sits with the action. MAUI centres CollectionView.EmptyView in
+                         the remaining viewport, which opened a large gap below the button. -->
+                    <VerticalStackLayout
+                        IsVisible="{Binding IsEmpty}"
+                        Spacing="{StaticResource UiSpaceControl}"
+                        HorizontalOptions="Fill">
+                        <Label Text="{loc:LocalizedText Profile_Bloom_PhotosTitle}"
+                               Style="{StaticResource PageTitle}"
+                               TextColor="{DynamicResource AdaptiveInk}"
+                               LineBreakMode="WordWrap" />
+                        <Label Text="{loc:LocalizedText Profile_Bloom_PhotosBody}"
+                               Style="{StaticResource BodyLabel}"
+                               TextColor="{DynamicResource AdaptiveMuted}"
+                               LineBreakMode="WordWrap" />
+
+                        <!-- One short reassurance card, so an empty album never looks like a locked door. -->
+                        <Border Style="{StaticResource CardPrimary}" StrokeThickness="0"
+                                BackgroundColor="{DynamicResource AdaptivePetal}">
+                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{StaticResource UiSpaceCompact}">
+                                <mi:MauiIcon Icon="{mi:Fluent ShieldLock24}"
+                                             IconSize="{StaticResource UiDimension20}"
+                                             IconColor="{DynamicResource AdaptiveAccent}"
+                                             WidthRequest="{StaticResource UiDimension20}"
+                                             HeightRequest="{StaticResource UiDimension20}"
+                                             VerticalOptions="Start" />
+                                <VerticalStackLayout Grid.Column="1" Spacing="{StaticResource UiSpaceMicro}">
+                                    <Label Text="{Binding LockCardTitle}"
+                                           Style="{StaticResource BodyStrong}"
+                                           TextColor="{DynamicResource AdaptiveInk}"
+                                           LineBreakMode="WordWrap" />
+                                    <Label Text="{Binding LockCardBody}"
+                                           Style="{StaticResource MutedLabel}"
+                                           LineBreakMode="WordWrap" />
+                                </VerticalStackLayout>
+                            </Grid>
+                        </Border>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </CollectionView.Header>
+            <CollectionView.EmptyView>
+                <!-- The visible empty state is in the header beside the action; this view must stay
+                     zero-content so it adds no centred block or gap of its own. -->
+                <VerticalStackLayout />
+            </CollectionView.EmptyView>
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="profileModels:PhotoVaultItem">
+                    <Border Style="{StaticResource CardPrimary}">
+                        <Grid RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="{StaticResource UiSpacing10}">
+                            <!-- Photo header / meta: AdaptiveRow stacks cleanly at accessibility sizes. -->
+                            <sharedControls:AdaptiveRow Columns="2" ColumnSpacing="{StaticResource UiSpaceTight}" RowSpacing="{StaticResource UiSpaceTight}">
+                                <VerticalStackLayout Spacing="{StaticResource UiSpaceMicro}" VerticalOptions="Center">
+                                    <Label
+                                        Text="{Binding DateFormatted}"
+                                        Style="{StaticResource BodyStrong}"
+                                        LineBreakMode="WordWrap"
+                                        SemanticProperties.HeadingLevel="Level2" />
+                                    <Border
+                                        Style="{StaticResource PillBadge}"
+                                        IsVisible="{Binding HasWeight}"
+                                        Padding="{StaticResource UiInsets8_3}"
+                                        HorizontalOptions="Start">
+                                        <Label
+                                            Text="{Binding WeightFormatted}"
+                                            VerticalOptions="Center"
+                                            Style="{StaticResource CaptionLabel}" />
+                                    </Border>
+                                </VerticalStackLayout>
+
+                                <Button
+                                    VerticalOptions="Start"
+                                    HorizontalOptions="End"
+                                    Text="{loc:LocalizedText Common_Delete}"
+                                    Command="{Binding DeletePhotoCommand, Source={RelativeSource AncestorType={x:Type vm:PhotoJourneyVaultViewModel}}, x:DataType=vm:PhotoJourneyVaultViewModel}"
+                                    CommandParameter="{Binding .}"
+                                    Style="{StaticResource ButtonSecondary}"
+                                    SemanticProperties.Description="{Binding DeleteAccessibilityDescription}" />
+                            </sharedControls:AdaptiveRow>
+
+                            <!-- Photo Image with Tap-to-Reveal Blur -->
+                            <Border
+                                Grid.Row="1"
+                                Padding="0"
+                                StrokeThickness="0"
+                                Style="{StaticResource CardSecondary}">
+                                <!-- Fixed height: the revealed image must not change the cell's measured height
+                                     (a taller cell clipped the notes under the card edge). -->
+                                <Grid HeightRequest="{StaticResource UiDimension240}" IsClippedToBounds="True">
+                                    <!-- Failure fallback, under the image: a photo that loads covers this
+                                         text, and a download that fails leaves a plain "Photo unavailable"
+                                         line instead of an empty panel or a camera icon. -->
+                                    <Grid
+                                        IsVisible="{Binding IsImageShown}"
+                                        HorizontalOptions="Fill"
+                                        VerticalOptions="Fill"
+                                        InputTransparent="True">
+                                        <Label
+                                            Text="{loc:LocalizedText Profile_PhotoJourney_PhotoUnavailable}"
+                                            Style="{StaticResource CaptionCentered}"
+                                            IsVisible="{Binding IsLoading, Source={x:Reference PhotoImage}, Converter={StaticResource InvertedBoolConverter}}"
+                                            AutomationProperties.IsInAccessibleTree="False"
+                                            HorizontalOptions="Center"
+                                            VerticalOptions="Center"
+                                            LineBreakMode="WordWrap" />
+                                    </Grid>
+
+                                    <!-- Revealed Photo Image: the card shows the photo alone. -->
+                                    <Image
+                                        x:Name="PhotoImage"
+                                        Source="{Binding RevealedImagePath}"
+                                        Aspect="AspectFill"
+                                        IsVisible="{Binding IsImageShown}"
+                                        HorizontalOptions="Fill"
+                                        VerticalOptions="Fill"
+                                        InputTransparent="True" />
+
+                                    <!-- Loading spinner only, gated by IsImageShown so it never bleeds
+                                         through the privacy cover. The card carries no camera glyph,
+                                         so no icon can ever sit over an uploaded photo. -->
+                                    <Grid
+                                        IsVisible="{Binding IsImageShown}"
+                                        HorizontalOptions="Fill"
+                                        VerticalOptions="Fill"
+                                        InputTransparent="True">
+                                        <ActivityIndicator
+                                            Style="{StaticResource StateBusyInline}"
+                                            HorizontalOptions="Center"
+                                            VerticalOptions="Center"
+                                            InputTransparent="True"
+                                            IsRunning="{Binding IsLoading, Source={x:Reference PhotoImage}}"
+                                            IsVisible="{Binding IsLoading, Source={x:Reference PhotoImage}}" />
+                                    </Grid>
+
+                                    <!-- Privacy cover: the rounded card surface is the only background so
+                                         hidden photos never show a rectangular patch inside it. -->
+                                    <Grid
+                                        IsVisible="{Binding IsImageHidden}"
+                                        RowDefinitions="Auto,Auto,Auto"
+                                        RowSpacing="{StaticResource UiSpacing6}"
+                                        VerticalOptions="Center"
+                                        HorizontalOptions="Fill"
+                                        InputTransparent="True">
+                                        <mi:MauiIcon
+                                            Icon="{mi:Fluent ShieldLock24}" IconSize="{StaticResource UiDimension32}" IconColor="{AppThemeBinding Light={StaticResource TextPrimary}, Dark={StaticResource TextPrimaryDark}}"
+                                            WidthRequest="{StaticResource UiDimension32}"
+                                            HeightRequest="{StaticResource UiDimension32}"
+                                            HorizontalOptions="Center" />
+                                        <Label
+                                            Grid.Row="1"
+                                            Text="{loc:LocalizedText Profile_PhotoJourney_PhotoHiddenForPrivacy}"
+                                            Style="{StaticResource BodyStrong}"
+                                            IsVisible="{Binding IsImageAvailable}"
+                                            HorizontalTextAlignment="Center"
+                                            LineBreakMode="WordWrap" />
+                                        <Label Grid.Row="2"
+                                               Text="{loc:LocalizedText Profile_PhotoJourney_TapToReveal}"
+                                               Style="{StaticResource CaptionSmallCentered}"
+                                               IsVisible="{Binding IsImageAvailable}"
+                                               LineBreakMode="WordWrap" />
+                                        <Label Grid.Row="{x:Static photoPage:PhotoJourneyVaultPage.PhotoUnavailableOverlayRow}"
+                                               Text="{loc:LocalizedText Profile_PhotoJourney_PhotoUnavailable}"
+                                               Style="{StaticResource CaptionCentered}"
+                                               IsVisible="{Binding IsImageAvailable, Converter={StaticResource InvertedBoolConverter}}"
+                                               LineBreakMode="WordWrap" />
+                                    </Grid>
+
+                                    <sharedControls:CardTapTarget
+                                        Command="{Binding ToggleItemRevealCommand, Source={RelativeSource AncestorType={x:Type vm:PhotoJourneyVaultViewModel}}, x:DataType=vm:PhotoJourneyVaultViewModel}"
+                                        CommandParameter="{Binding .}"
+                                        SemanticProperties.Description="{Binding AccessibilityDescription}"
+                                        SemanticProperties.Hint="{loc:LocalizedText Profile_PhotoJourney_RevealOrHideHint}" />
+                                </Grid>
+                            </Border>
+
+                            <!-- Notes if any -->
+                            <Label
+                                Grid.Row="2"
+                                Text="{Binding Notes}"
+                                IsVisible="{Binding HasNotes}"
+                                Style="{StaticResource CaptionLabel}"
+                                LineBreakMode="WordWrap" />
+                            <!-- Comparison selection stacks full width: two side-by-side halves
+                                 truncated "Use as first/second photo" at narrow widths, large text and RU. -->
+                            <VerticalStackLayout Grid.Row="{x:Static photoPage:PhotoJourneyVaultPage.ComparisonSelectionRow}"
+                                                 Spacing="{StaticResource UiSpaceTight}"
+                                                 IsVisible="{Binding CanComparePhotos, Source={RelativeSource AncestorType={x:Type vm:PhotoJourneyVaultViewModel}}, x:DataType=vm:PhotoJourneyVaultViewModel}">
+                                <Button Text="{loc:LocalizedText Profile_PhotoJourney_FirstPhoto}"
+                                        Command="{Binding SelectFirstComparisonPhotoCommand, Source={RelativeSource AncestorType={x:Type vm:PhotoJourneyVaultViewModel}}, x:DataType=vm:PhotoJourneyVaultViewModel}"
+                                        CommandParameter="{Binding .}"
+                                        IsVisible="{Binding IsImageAvailable}"
+                                        LineBreakMode="WordWrap"
+                                        Style="{StaticResource ButtonSecondary}" />
+                                <Button Text="{loc:LocalizedText Profile_PhotoJourney_SecondPhoto}"
+                                        Command="{Binding SelectSecondComparisonPhotoCommand, Source={RelativeSource AncestorType={x:Type vm:PhotoJourneyVaultViewModel}}, x:DataType=vm:PhotoJourneyVaultViewModel}"
+                                        CommandParameter="{Binding .}"
+                                        IsVisible="{Binding IsImageAvailable}"
+                                        LineBreakMode="WordWrap"
+                                        Style="{StaticResource ButtonSecondary}" />
+                            </VerticalStackLayout>
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+            <CollectionView.Footer>
+                <BoxView HeightRequest="{StaticResource UiDimension28}" BackgroundColor="{StaticResource Transparent}" />
+            </CollectionView.Footer>
+        </CollectionView>
+
+        <!-- B24 pinned actions, only when unlocked. -->
+        <sharedControls:ScrollEdgeFade Grid.Row="1" IsVisible="{Binding IsUnlocked}" />
+        <VerticalStackLayout Grid.Row="2" IsVisible="{Binding IsUnlocked}" Padding="20,8" Spacing="{StaticResource UiSpaceTight}"
+                             MaximumWidthRequest="{StaticResource PageContentMaxWidth}">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="0">
+                <Button x:Name="AddPhotoButton"
+                        Style="{StaticResource ButtonPrimary}"
+                        Text="{loc:LocalizedText Profile_PhotoJourney_PlusAddProgressPhoto}"
+                        Clicked="OnAddPhotoClicked" />
+                <Button Grid.Column="1"
+                        Text="{Binding PrivacyBlurButtonText}"
+                        Command="{Binding TogglePrivacyBlurCommand}"
+                        IsVisible="{Binding IsEmpty, Converter={StaticResource InvertedBoolConverter}}"
+                        Margin="8,0,0,0"
+                        LineBreakMode="NoWrap"
+                        Style="{StaticResource ButtonSecondary}" />
+            </Grid>
+            <Button Style="{StaticResource ButtonSecondary}" AutomationId="PhotoSampleAlbumButton"
+                    Text="{loc:LocalizedText Profile_Bloom_SampleAlbumLink}"
+                    IsVisible="{Binding IsEmpty}"
+                    Command="{Binding OpenSampleAlbumCommand}" />
+            <Button Style="{StaticResource ButtonLink}"
+                    Text="{loc:LocalizedText Profile_Bloom_PhotosPrivacyLink}"
+                    Command="{Binding OpenPrivacySettingsCommand}" />
+        </VerticalStackLayout>
+
+        <!-- Locked: no photo, date or count; one action to unlock. -->
+        <ScrollView Grid.Row="1" Grid.RowSpan="2" IsVisible="{Binding ShowLockPanel}">
+            <VerticalStackLayout Padding="16,24" Spacing="{StaticResource UiSpaceControl}"
+                                 MaximumWidthRequest="{StaticResource PageContentMaxWidth}">
+                <Border StrokeThickness="0" WidthRequest="190" HeightRequest="172" HorizontalOptions="Center"
+                        StrokeShape="RoundRectangle 95,95,24,24"
+                        BackgroundColor="{DynamicResource AdaptivePetal}">
+                    <sharedControls:AdaptiveKittenArt Pose="Lock" WidthRequest="160" HeightRequest="160"
+                                                       HorizontalOptions="Center" VerticalOptions="End" />
+                </Border>
+                <Label Text="{loc:LocalizedText Profile_PhotoLock_LockedTitle}" Style="{StaticResource PageTitle}"
+                       HorizontalTextAlignment="Center" LineBreakMode="WordWrap"
+                       SemanticProperties.HeadingLevel="Level1" />
+                <Label Text="{loc:LocalizedText Profile_PhotoLock_LockedBody}" Style="{StaticResource MutedLabel}"
+                       HorizontalTextAlignment="Center" LineBreakMode="WordWrap" />
+                <Button AutomationId="PhotoUnlockButton" Style="{StaticResource ButtonPrimary}"
+                        Text="{loc:LocalizedText Profile_PhotoLock_Unlock}" Command="{Binding UnlockCommand}" />
+            </VerticalStackLayout>
+        </ScrollView>
+
+        </Grid>
+
+        <!-- B38 sample album: four illustrations as decoration. It reads and writes no photos or albums. -->
+        <Grid Grid.RowSpan="3" IsVisible="{Binding IsSampleAlbumVisible}"
+              RowDefinitions="Auto,*,Auto" BackgroundColor="{DynamicResource AdaptiveCanvas}">
+            <Grid Padding="20,12,20,0">
+                <sharedControls:BackLink Text="{loc:LocalizedText Common_Back}" Command="{Binding CloseSampleAlbumCommand}" />
+            </Grid>
+            <ScrollView Grid.Row="1">
+                <VerticalStackLayout Padding="20,8,20,16" Spacing="14" MaximumWidthRequest="{StaticResource PageContentMaxWidth}">
+                    <Label Text="{loc:LocalizedText Profile_Bloom_SampleAlbumTitle}" Style="{StaticResource PageTitle}"
+                           TextColor="{DynamicResource AdaptiveInk}"
+                           SemanticProperties.HeadingLevel="Level1" LineBreakMode="WordWrap" />
+                    <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="12">
+                        <Border Style="{StaticResource CardPrimary}" Padding="0" Grid.Row="0" Grid.Column="0">
+                            <VerticalStackLayout Spacing="6">
+                                <Border BackgroundColor="{DynamicResource AdaptivePetal}" StrokeThickness="0" HeightRequest="150">
+                                    <Border.StrokeShape><RoundRectangle CornerRadius="22" /></Border.StrokeShape>
+                                    <sharedControls:AdaptiveKittenArt Pose="Strength" WidthRequest="130" HeightRequest="130" Margin="0,0,0,-6"
+                                                                       VerticalOptions="End" HorizontalOptions="Center" />
+                                </Border>
+                                <Label Text="{Binding SampleTileLabels[0]}" Style="{StaticResource BodyStrong}" Margin="14,0,14,12" />
+                            </VerticalStackLayout>
+                        </Border>
+                        <Border Style="{StaticResource CardPrimary}" Padding="0" Grid.Row="0" Grid.Column="1">
+                            <VerticalStackLayout Spacing="6">
+                                <Border BackgroundColor="{DynamicResource AdaptivePetal}" StrokeThickness="0" HeightRequest="150">
+                                    <Border.StrokeShape><RoundRectangle CornerRadius="22" /></Border.StrokeShape>
+                                    <sharedControls:AdaptiveKittenArt Pose="Calendar" WidthRequest="130" HeightRequest="130"
+                                                                       VerticalOptions="End" HorizontalOptions="Center" />
+                                </Border>
+                                <Label Text="{Binding SampleTileLabels[1]}" Style="{StaticResource BodyStrong}" Margin="14,0,14,12" />
+                            </VerticalStackLayout>
+                        </Border>
+                        <Border Style="{StaticResource CardPrimary}" Padding="0" Grid.Row="1" Grid.Column="0">
+                            <VerticalStackLayout Spacing="6">
+                                <Border BackgroundColor="{DynamicResource AdaptivePetal}" StrokeThickness="0" HeightRequest="150">
+                                    <Border.StrokeShape><RoundRectangle CornerRadius="22" /></Border.StrokeShape>
+                                    <sharedControls:AdaptiveKittenArt Pose="Progress" WidthRequest="130" HeightRequest="130"
+                                                                       VerticalOptions="End" HorizontalOptions="Center" />
+                                </Border>
+                                <Label Text="{Binding SampleTileLabels[2]}" Style="{StaticResource BodyStrong}" Margin="14,0,14,12" />
+                            </VerticalStackLayout>
+                        </Border>
+                        <Border Style="{StaticResource CardPrimary}" Padding="0" Grid.Row="1" Grid.Column="1">
+                            <VerticalStackLayout Spacing="6">
+                                <Border BackgroundColor="{DynamicResource AdaptivePetal}" StrokeThickness="0" HeightRequest="150">
+                                    <Border.StrokeShape><RoundRectangle CornerRadius="22" /></Border.StrokeShape>
+                                    <sharedControls:AdaptiveKittenArt Pose="Rest" WidthRequest="130" HeightRequest="130"
+                                                                       VerticalOptions="End" HorizontalOptions="Center" />
+                                </Border>
+                                <Label Text="{Binding SampleTileLabels[3]}" Style="{StaticResource BodyStrong}" Margin="14,0,14,12" />
+                            </VerticalStackLayout>
+                        </Border>
+                    </Grid>
+                    <Label Text="{loc:LocalizedText Profile_Bloom_SampleAlbumNote}" Style="{StaticResource MutedLabel}" LineBreakMode="WordWrap" />
+                </VerticalStackLayout>
+            </ScrollView>
+            <sharedControls:ScrollEdgeFade Grid.Row="1" />
+            <VerticalStackLayout Grid.Row="2" Padding="20,12" BackgroundColor="{DynamicResource AdaptiveCanvas}">
+                <Button Style="{StaticResource ButtonPrimary}" AutomationId="PhotoSampleAlbumBackButton"
+                        Text="{loc:LocalizedText Profile_Bloom_SampleAlbumBack}" Command="{Binding CloseSampleAlbumCommand}" />
+            </VerticalStackLayout>
+        </Grid>
+
+        <profileControls:PhotoComparisonModal Grid.RowSpan="3" />
+
+        <!-- Optional weight and note for a new photo, asked in the app rather than by a native
+             prompt that the keyboard covered. -->
+        <profileControls:ProgressPhotoSheet x:Name="PhotoDetailsSheet" Grid.RowSpan="3" />
+
+        <sharedControls:PageLoadingOverlay Grid.RowSpan="3"
+                                          BackCommand="{Binding NavigateBackCommand}"
+                                          MessageText="{loc:LocalizedText Profile_PhotoVault_LoadFailed}" />
+    </Grid>
+</ContentPage>

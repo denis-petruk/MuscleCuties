@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<ContentView
+    x:Class="MuscleCuties.UI.Controls.Cycle.CyclePhaseChoiceCell"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:cycleModels="clr-namespace:MuscleCuties.UI.Models.UI.Cycle"
+    xmlns:loc="clr-namespace:MuscleCuties.UI.Services.Localization"
+    xmlns:sharedControls="clr-namespace:MuscleCuties.UI.Controls.Shared"
+    x:DataType="cycleModels:CyclePhaseChoiceItem">
+
+    <!-- One phase to look at, drawn like the phase row of the Cycle tab: the ring marks the one on screen. -->
+    <Grid>
+        <Border
+            Padding="0,10,0,8"
+            MinimumHeightRequest="{StaticResource BloomTargetSize}"
+            BackgroundColor="Transparent"
+            Stroke="{StaticResource Transparent}"
+            StrokeThickness="1.5"
+            AutomationProperties.IsInAccessibleTree="False">
+            <Border.StrokeShape>
+                <RoundRectangle CornerRadius="18" />
+            </Border.StrokeShape>
+            <Border.Triggers>
+                <DataTrigger TargetType="Border" Binding="{Binding IsSelected}" Value="True">
+                    <Setter Property="Stroke" Value="{DynamicResource AdaptiveAccent}" />
+                </DataTrigger>
+            </Border.Triggers>
+            <VerticalStackLayout Spacing="4">
+                <Image
+                    Source="{Binding IconSource}"
+                    WidthRequest="26"
+                    HeightRequest="26"
+                    Aspect="AspectFit"
+                    HorizontalOptions="Center"
+                    AutomationProperties.IsInAccessibleTree="False" />
+                <Label
+                    Text="{Binding Name}"
+                    Style="{StaticResource BodyStrong}"
+                    FontSize="{StaticResource BloomFontSizeCaption}"
+                    HorizontalTextAlignment="Center"
+                    LineBreakMode="WordWrap"
+                    AutomationProperties.IsInAccessibleTree="False"
+                    sharedControls:WordFit.IsEnabled="True" />
+            </VerticalStackLayout>
+        </Border>
+        <sharedControls:CardTapTarget
+            Command="{Binding SelectCommand}"
+            SemanticProperties.Description="{Binding Name}"
+            SemanticProperties.Hint="{loc:LocalizedText Common_NotSelected}">
+            <sharedControls:CardTapTarget.Triggers>
+                <DataTrigger TargetType="sharedControls:CardTapTarget" Binding="{Binding IsSelected}" Value="True">
+                    <Setter Property="SemanticProperties.Hint" Value="{loc:LocalizedText Common_Selected}" />
+                </DataTrigger>
+            </sharedControls:CardTapTarget.Triggers>
+        </sharedControls:CardTapTarget>
+    </Grid>
+</ContentView>

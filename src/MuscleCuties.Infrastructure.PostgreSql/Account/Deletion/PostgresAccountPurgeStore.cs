@@ -7,7 +7,8 @@ namespace MuscleCuties.Infrastructure.PostgreSql.Account.Deletion;
 
 /// <summary>Deletes every row an account owns, in dependency order, and proves afterwards that nothing remains.</summary>
 public sealed class PostgresAccountPurgeStore(
-    PostgresDbContext dbContext) : IServerAccountPurgeStore
+    PostgresDbContext dbContext,
+    TimeProvider timeProvider) : IServerAccountPurgeStore
 {
     private static readonly HashSet<Type> PurgedTenantRecordTypes =
     [
@@ -24,7 +25,8 @@ public sealed class PostgresAccountPurgeStore(
         typeof(HiitEvidenceCaptureChallengeRecord),
         typeof(WorkoutInjuryLogRecord), typeof(WorkoutInjuryEpisodeRecord), typeof(WorkoutInjuryPrescriptionRecord),
         typeof(WorkoutAccountPlanningStateRecord), typeof(WorkoutCompletionDayCreditRecord), typeof(WorkoutCycleReadinessOccurrenceRecord),
-        typeof(WorkoutPlanRecord), typeof(WorkoutPlanProposalV02Record),
+        typeof(WorkoutPlanRecord), typeof(WorkoutPlanResolveCommandRecord), typeof(WorkoutPlanSnapshotRecord),
+        typeof(WorkoutPlanOccurrenceOverrideRecord), typeof(WorkoutPlanProposalV02Record),
         typeof(WorkoutInjuryPrescriptionLinkRecord), typeof(WorkoutInjuryOmittedSlotRecord), typeof(StrengthStyleOfferRecord),
         typeof(WorkoutPlanRevisionV02Record),
         typeof(WorkoutDayRecord),
@@ -74,7 +76,9 @@ public sealed class PostgresAccountPurgeStore(
                 .ConfigureAwait(false);
 
             // Phase 1: Logical Revocation & Media Inventory
-            var now = DateTime.UtcNow;
+            // One clock sample is the purge cutoff for both the revocation and the staged
+            // media deadlines, so a purge that spans UTC midnight cannot split its cutoff.
+            var now = timeProvider.GetUtcNow().UtcDateTime;
             await dbContext.RefreshSessions
                 .Where(r => r.UserId == userId && r.RevokedAtUtc == null)
                 .ExecuteUpdateAsync(s => s.SetProperty(r => r.RevokedAtUtc, now), cancellationToken)
@@ -136,7 +140,7 @@ public sealed class PostgresAccountPurgeStore(
                 .ExecuteDeleteAsync(cancellationToken)
                 .ConfigureAwait(false);
 
-            purgedCount += await dbContext.CycleLogs
+            purgedCount += await dbContext.CycleLogs.IgnoreQueryFilters()
                 .Where(x => x.UserId == userId)
                 .ExecuteDeleteAsync(cancellationToken)
                 .ConfigureAwait(false);
@@ -192,6 +196,21 @@ public sealed class PostgresAccountPurgeStore(
                 .ConfigureAwait(false);
 
             // 5. Workout Plans and Days
+            purgedCount += await dbContext.WorkoutPlanResolveCommands
+                .Where(x => x.UserId == userId)
+                .ExecuteDeleteAsync(cancellationToken)
+                .ConfigureAwait(false);
+
+            purgedCount += await dbContext.WorkoutPlanSnapshots
+                .Where(x => x.UserId == userId)
+                .ExecuteDeleteAsync(cancellationToken)
+                .ConfigureAwait(false);
+
+            purgedCount += await dbContext.WorkoutPlanOccurrenceOverrides
+                .Where(x => x.UserId == userId)
+                .ExecuteDeleteAsync(cancellationToken)
+                .ConfigureAwait(false);
+
             purgedCount += await dbContext.WorkoutDayExercises
                 .Where(x => x.UserId == userId)
                 .ExecuteDeleteAsync(cancellationToken)
@@ -260,6 +279,12 @@ public sealed class PostgresAccountPurgeStore(
                 .Where(x => x.UserId == userId)
                 .ExecuteDeleteAsync(cancellationToken)
                 .ConfigureAwait(false);
+
+            // The shared copy of a food names nobody and stays; only her link to it and her reports go.
+            purgedCount += await dbContext.Database.ExecuteSqlAsync(
+                $"DELETE FROM app.shared_food_links WHERE user_id = {userId}", cancellationToken).ConfigureAwait(false);
+            purgedCount += await dbContext.Database.ExecuteSqlAsync(
+                $"DELETE FROM app.shared_food_reports WHERE user_id = {userId}", cancellationToken).ConfigureAwait(false);
 
             purgedCount += await dbContext.UserFoodItems
                 .Where(x => x.UserId == userId)
@@ -374,7 +399,7 @@ public sealed class PostgresAccountPurgeStore(
             || await dbContext.NutritionDiaryCommandEvents.AnyAsync(x => x.UserId == userId, cancellationToken)
             || await dbContext.UserProfileSnapshots.AnyAsync(x => x.UserId == userId, cancellationToken)
             || await dbContext.UserQuizResponses.AnyAsync(x => x.UserId == userId, cancellationToken)
-            || await dbContext.CycleLogs.AnyAsync(x => x.UserId == userId, cancellationToken)
+            || await dbContext.CycleLogs.IgnoreQueryFilters().AnyAsync(x => x.UserId == userId, cancellationToken)
             || await dbContext.CyclePhaseLogs.AnyAsync(x => x.UserId == userId, cancellationToken)
             || await dbContext.SymptomLogs.AnyAsync(x => x.UserId == userId, cancellationToken)
             || await dbContext.DailyReadinessLogs.AnyAsync(x => x.UserId == userId, cancellationToken)
@@ -384,6 +409,9 @@ public sealed class PostgresAccountPurgeStore(
             || await dbContext.WorkoutInjuryPrescriptionLinks.AnyAsync(x => x.UserId == userId, cancellationToken)
             || await dbContext.WorkoutInjuryPrescriptions.AnyAsync(x => x.UserId == userId, cancellationToken)
             || await dbContext.WorkoutPlans.AnyAsync(x => x.UserId == userId, cancellationToken)
+            || await dbContext.WorkoutPlanResolveCommands.AnyAsync(x => x.UserId == userId, cancellationToken)
+            || await dbContext.WorkoutPlanSnapshots.AnyAsync(x => x.UserId == userId, cancellationToken)
+            || await dbContext.WorkoutPlanOccurrenceOverrides.AnyAsync(x => x.UserId == userId, cancellationToken)
             || await dbContext.WorkoutCompletionDayCredits.AnyAsync(x => x.UserId == userId, cancellationToken)
             || await dbContext.WorkoutAccountPlanningStates.AnyAsync(x => x.UserId == userId, cancellationToken)
             || await dbContext.Set<WorkoutInjuryOmittedSlotRecord>().AnyAsync(x => x.UserId == userId, cancellationToken)
@@ -415,6 +443,10 @@ public sealed class PostgresAccountPurgeStore(
             || await dbContext.RevokedAccessTokens.AnyAsync(x => x.UserId == userId, cancellationToken)
             || await dbContext.SourceAccountMappings.AnyAsync(x => x.DestinationUserId == userId, cancellationToken)
             || await dbContext.SourceAccountClaimNonces.AnyAsync(x => x.DestinationUserId == userId, cancellationToken)
+            || await dbContext.Database.SqlQuery<Guid>($"""
+                SELECT user_id AS "Value" FROM app.shared_food_links WHERE user_id = {userId}
+                UNION ALL SELECT user_id FROM app.shared_food_reports WHERE user_id = {userId}
+                """).AnyAsync(cancellationToken)
             || await dbContext.Users.AnyAsync(x => x.Id == userId, cancellationToken);
         if (remaining)
             throw new InvalidOperationException("Account purge left tenant-owned rows behind.");

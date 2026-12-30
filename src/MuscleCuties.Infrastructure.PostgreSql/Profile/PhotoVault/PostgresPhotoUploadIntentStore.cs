@@ -9,8 +9,8 @@ namespace MuscleCuties.Infrastructure.PostgreSql.Profile.PhotoVault;
 /// <summary>Stores upload intents, unique per account and idempotency key so a retried request reuses one row.</summary>
 public sealed class PostgresPhotoUploadIntentStore(PostgresDbContext dbContext) : IPhotoUploadIntentStore
 {
-    // The signer caps POST grants at 15 minutes; this five-minute margin covers issuer/worker clock skew.
-    private static readonly TimeSpan UploadGrantClockSkewMargin = TimeSpan.FromMinutes(5);
+    // The signer caps POST grants at 15 minutes; the shared margin covers issuer/worker clock skew, so this
+    // lazy expiry and the cleanup processor's sweep queue the object at the same moment.
     private const long MaximumDeclaredSizeBytes = 15 * 1024 * 1024;
     private static readonly Regex Sha256Pattern = new("\\A[0-9a-fA-F]{64}\\z", RegexOptions.Compiled);
 
@@ -158,7 +158,7 @@ public sealed class PostgresPhotoUploadIntentStore(PostgresDbContext dbContext) 
         }
 
         if (targetState == PhotoUploadIntentState.Cancelled)
-            await EnqueueCleanupAsync(record, "CancelledUpload", record.ExpiresAtUtc + UploadGrantClockSkewMargin, nowUtc, cancellationToken);
+            await EnqueueCleanupAsync(record, "CancelledUpload", record.ExpiresAtUtc + PhotoCleanupProcessor.UploadGrantClockSkewMargin, nowUtc, cancellationToken);
 
         await transaction.CommitAsync(cancellationToken);
         return ToDto(record);
@@ -204,7 +204,7 @@ public sealed class PostgresPhotoUploadIntentStore(PostgresDbContext dbContext) 
                 cancellationToken);
 
         if (expired != 0)
-            await EnqueueCleanupAsync(record, "ExpiredUpload", record.ExpiresAtUtc + UploadGrantClockSkewMargin, nowUtc, cancellationToken);
+            await EnqueueCleanupAsync(record, "ExpiredUpload", record.ExpiresAtUtc + PhotoCleanupProcessor.UploadGrantClockSkewMargin, nowUtc, cancellationToken);
 
         dbContext.ChangeTracker.Clear();
         return await dbContext.PhotoUploadIntents.SingleAsync(
@@ -226,7 +226,7 @@ public sealed class PostgresPhotoUploadIntentStore(PostgresDbContext dbContext) 
                  lease_generation, created_at_utc)
             VALUES ({Guid.NewGuid()}, {intent.UserId}, {intent.Id}, {intent.S3Key}, {reason},
                     {notBeforeUtc}, 'Pending', 0, 0, {nowUtc})
-            ON CONFLICT (user_id, photo_id, reason) DO NOTHING
+            ON CONFLICT (user_id, photo_id, s3_key) DO NOTHING
             """, cancellationToken);
     }
 

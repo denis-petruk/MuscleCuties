@@ -1,0 +1,184 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<ContentPage
+    x:Class="MuscleCuties.UI.Pages.Auth.LoginPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:loc="clr-namespace:MuscleCuties.UI.Services.Localization"
+    xmlns:sharedControls="clr-namespace:MuscleCuties.UI.Controls.Shared"
+    xmlns:vm="clr-namespace:MuscleCuties.UI.ViewModels.Auth"
+    x:DataType="vm:LoginViewModel"
+    Shell.NavBarIsVisible="False">
+
+    <!-- B02 Log in: quiet Back link, petal hero with the wave companion, the form on the canvas,
+         and the account switch pinned to the bottom. -->
+    <Grid x:Name="PageRoot" RowDefinitions="*,Auto">
+        <ScrollView x:Name="LoginScroll" Grid.Row="0">
+            <VerticalStackLayout
+                Padding="{DynamicResource PresentationAuthPagePadding}"
+                Spacing="{StaticResource UiSpaceControl}"
+                MaximumWidthRequest="{StaticResource PageContentMaxWidth}"
+                HorizontalOptions="Fill">
+                <sharedControls:BackLink x:Name="WelcomeBackLink" Text="{loc:LocalizedText Common_Back}" />
+
+                <Border BackgroundColor="{DynamicResource AdaptivePetal}"
+                        Stroke="{DynamicResource AdaptiveHairline}"
+                        StrokeThickness="{StaticResource UiStrokeWidth1}"
+                        Padding="0">
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="{StaticResource BloomCardRadius}" />
+                    </Border.StrokeShape>
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" Padding="20,0,12,0">
+                        <VerticalStackLayout Spacing="4" Padding="0,20" VerticalOptions="Center">
+                            <Label
+                                Text="{loc:LocalizedText Auth_Login_WelcomeBack}"
+                                Style="{StaticResource PageTitle}"
+                                TextColor="{DynamicResource AdaptiveInk}"
+                                LineBreakMode="WordWrap"
+                                SemanticProperties.HeadingLevel="Level1" />
+                        </VerticalStackLayout>
+                        <sharedControls:AdaptiveKittenArt
+                            Grid.Column="1"
+                            Pose="Wave"
+                            WidthRequest="132"
+                            HeightRequest="132"
+                            Margin="0,10,0,0"
+                            VerticalOptions="End"
+                            HorizontalOptions="End" />
+                    </Grid>
+                </Border>
+
+                <Label
+                    Text="{Binding InfoMessage, Converter={StaticResource LocalizedStringConverter}}"
+                    Style="{StaticResource AccentLabel}"
+                    LineBreakMode="WordWrap"
+                    IsVisible="{Binding InfoMessage, Converter={StaticResource StringToBoolConverter}}"
+                    SemanticProperties.Description="{Binding InfoMessage, Converter={StaticResource LocalizedStringConverter}}">
+                    <Label.Behaviors>
+                        <sharedControls:ScreenReaderStatusAnnouncementBehavior />
+                    </Label.Behaviors>
+                </Label>
+
+                <Grid RowDefinitions="Auto,Auto" RowSpacing="{StaticResource PresentationFieldSpacing}">
+                    <Label Text="{loc:LocalizedText Auth_EmailOrUsername}" Style="{StaticResource FormFieldLabel}" LineBreakMode="WordWrap" />
+                    <Border Grid.Row="1" Style="{StaticResource InputContainer}">
+                        <Entry
+                            x:Name="LoginEmail"
+                            AutomationId="LoginEmail"
+                            Placeholder="{loc:LocalizedText Auth_EmailOrUsernamePlaceholder}"
+                            Text="{Binding Email}"
+                            Keyboard="Email"
+                            IsSpellCheckEnabled="False"
+                            ClearButtonVisibility="WhileEditing"
+                            InputTransparent="{Binding IsBusy}"
+                            ReturnType="Next"
+                            Completed="OnLoginEmailCompleted"
+                            SemanticProperties.Description="{loc:LocalizedText Auth_Login_EmailAddressOrUsername}"
+                            SemanticProperties.Hint="{loc:LocalizedText Auth_Login_EnterYourEmailOrUsernameThen}" />
+                    </Border>
+                </Grid>
+
+                <Grid RowDefinitions="Auto,Auto,Auto" RowSpacing="{StaticResource PresentationFieldSpacing}">
+                    <Label Text="{loc:LocalizedText Auth_Password}" Style="{StaticResource FormFieldLabel}" LineBreakMode="WordWrap" />
+                    <Border Grid.Row="1" Style="{StaticResource InputContainer}">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource UiSpaceTight}">
+                            <Entry
+                                x:Name="LoginPassword"
+                                AutomationId="LoginPassword"
+                                Placeholder="{loc:LocalizedText Auth_Password}"
+                                Text="{Binding Password}"
+                                IsPassword="True"
+                                InputTransparent="{Binding IsBusy}"
+                                ReturnType="Done"
+                                ReturnCommand="{Binding LoginCommand}"
+                                SemanticProperties.Description="{loc:LocalizedText Auth_Password}"
+                                SemanticProperties.Hint="{loc:LocalizedText Auth_Login_EnterYourPasswordThenPressDone}" />
+                            <sharedControls:PasswordRevealButton AutomationId="LoginPasswordReveal" Grid.Column="1"
+                                    Style="{StaticResource ButtonLink}" IsConfirmation="False"
+                                    Field="{x:Reference LoginPassword}"
+                                    InputTransparent="{Binding IsBusy}" />
+                        </Grid>
+                    </Border>
+                    <Label
+                        Grid.Row="2"
+                        Text="{loc:LocalizedText Auth_Login_ForgotPasswordLink}"
+                        Style="{StaticResource AccentLabel}"
+                        HorizontalOptions="End"
+                        HorizontalTextAlignment="End"
+                        VerticalTextAlignment="Center"
+                        MinimumWidthRequest="{StaticResource PresentationMinimumTouchSize}"
+                        MinimumHeightRequest="{StaticResource PresentationMinimumTouchSize}"
+                        InputTransparent="{Binding IsBusy}"
+                        LineBreakMode="WordWrap"
+                        Margin="{StaticResource UiInsets0_4_0_0}"
+                        sharedControls:AccessibleButton.IsButton="True"
+                        SemanticProperties.Description="{loc:LocalizedText Auth_Login_ForgotPasswordDescription}"
+                        SemanticProperties.Hint="{loc:LocalizedText Auth_Login_DoubleTapToOpenPasswordRecovery}">
+                        <Label.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding GoToRecoveryCommand}" />
+                        </Label.GestureRecognizers>
+                    </Label>
+                </Grid>
+
+                <Label
+                    Text="{Binding ErrorMessage, Converter={StaticResource LocalizedStringConverter}}"
+                    Style="{StaticResource ErrorLabel}"
+                    LineBreakMode="WordWrap"
+                    IsVisible="{Binding ErrorMessage, Converter={StaticResource StringToBoolConverter}}"
+                    SemanticProperties.Description="{Binding ErrorMessage, Converter={StaticResource LocalizedStringConverter}}">
+                    <Label.Behaviors>
+                        <sharedControls:ScreenReaderStatusAnnouncementBehavior />
+                    </Label.Behaviors>
+                </Label>
+
+                <VerticalStackLayout Spacing="{StaticResource UiSpaceTight}">
+                    <sharedControls:ProgressButton Style="{StaticResource ButtonPrimary}"
+                        IdleText="{loc:LocalizedText Auth_LogIn}"
+                        BusyText="{loc:LocalizedText Auth_Login_Busy}"
+                        BusyAnnouncement="{loc:LocalizedText Auth_Login_SigningInPleaseWait}"
+                        IsBusy="{Binding LoginCommand.IsRunning}"
+                        AutomationId="LoginButton" Command="{Binding LoginCommand}"
+                        IsEnabled="{Binding IsBusy, Converter={StaticResource InvertedBoolConverter}}"
+                        SemanticProperties.Description="{loc:LocalizedText Auth_Login_LogInToYourAccount}" />
+                    <Button
+                        AutomationId="LoginAppleButton"
+                        Style="{StaticResource ButtonApple}"
+                        Text="{loc:LocalizedText Auth_SignInWithApple}"
+                        ImageSource="icon_apple.png"
+                        Command="{Binding SignInWithAppleCommand}"
+                        IsVisible="{Binding IsAppleSignInAvailable}"
+                        IsEnabled="{Binding IsBusy, Converter={StaticResource InvertedBoolConverter}}"
+                        SemanticProperties.Description="{loc:LocalizedText Auth_SignInWithApple}" />
+                </VerticalStackLayout>
+            </VerticalStackLayout>
+        </ScrollView>
+        <sharedControls:ScrollEdgeFade Grid.Row="0" />
+        <FlexLayout Grid.Row="1"
+                    AutomationId="LoginCreateAccountRow"
+                    Direction="Row"
+                    Wrap="Wrap"
+                    JustifyContent="Center"
+                    AlignItems="Center"
+                    HorizontalOptions="Fill"
+                    Margin="20,12,20,36"
+                    MinimumHeightRequest="{StaticResource PresentationMinimumTouchSize}"
+                    IsEnabled="{Binding IsBusy, Converter={StaticResource InvertedBoolConverter}}"
+                    SemanticProperties.Description="{loc:LocalizedText Auth_Login_CreateAnAccount}"
+                    SemanticProperties.Hint="{loc:LocalizedText Auth_Login_DoubleTapToGoToThe}">
+            <FlexLayout.GestureRecognizers>
+                <TapGestureRecognizer Command="{Binding GoToRegisterCommand}" />
+            </FlexLayout.GestureRecognizers>
+            <Label Text="{loc:LocalizedText Auth_Login_NewToMusclecuties}" Style="{StaticResource CaptionLabel}"
+                   LineBreakMode="WordWrap"
+                   Margin="{StaticResource UiInsets0_0_8_0}"
+                   VerticalOptions="Center"
+                   VerticalTextAlignment="Center"
+                   AutomationProperties.IsInAccessibleTree="False" />
+            <Label Text="{loc:LocalizedText Auth_CreateAccount}" Style="{StaticResource AccentLabel}"
+                   LineBreakMode="WordWrap"
+                   VerticalOptions="Center"
+                   VerticalTextAlignment="Center"
+                   AutomationProperties.IsInAccessibleTree="False" />
+        </FlexLayout>
+    </Grid>
+</ContentPage>

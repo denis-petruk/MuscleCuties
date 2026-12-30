@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<!-- The quiet Back link of a sub-page: a drawn arrow, its label and a full-size touch target. -->
+<ContentView
+    x:Class="MuscleCuties.UI.Controls.Shared.BackLink"
+    x:Name="Root"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:shared="clr-namespace:MuscleCuties.UI.Controls.Shared"
+    x:DataType="shared:BackLink"
+    HorizontalOptions="Start"
+    VerticalOptions="Start">
+
+    <Grid ColumnDefinitions="Auto,Auto" ColumnSpacing="4">
+        <Path Data="M15 19l-7-7 7-7"
+              Stroke="{DynamicResource AdaptiveAccentBrush}"
+              StrokeThickness="{StaticResource UiStrokeWidth2}"
+              StrokeLineCap="Round" StrokeLineJoin="Round" Aspect="Uniform"
+              WidthRequest="{StaticResource UiDimension16}"
+              HeightRequest="{StaticResource UiDimension16}"
+              VerticalOptions="Center" />
+        <Label Grid.Column="1"
+               Text="{Binding Text, Source={x:Reference Root}}"
+               Style="{StaticResource AccentLabel}"
+               FontSize="{StaticResource BloomFontSizeBody}"
+               VerticalOptions="Center"
+               AutomationProperties.IsInAccessibleTree="False" />
+        <!-- The minimum stands on the button itself. On a grid that is centred by its page the row kept the height of
+             the label, so only 18 pt of the 44 took the tap. -->
+        <shared:CardTapTarget Grid.ColumnSpan="2"
+                              MinimumHeightRequest="{StaticResource BloomTargetSize}"
+                              MinimumWidthRequest="{StaticResource BloomTargetSize}"
+                              Command="{Binding Command, Source={x:Reference Root}}"
+                              SemanticProperties.Description="{Binding Text, Source={x:Reference Root}}"
+                              SemanticProperties.Hint="{Binding Hint, Source={x:Reference Root}}" />
+    </Grid>
+</ContentView>

@@ -1,3 +1,5 @@
+using MuscleCuties.Core.Models.Enums.Nutrition;
+
 namespace MuscleCuties.Core.Domain.Nutrition;
 
 /// <summary>Validation rules for nutrition log requests shared by app and server use cases.</summary>
@@ -16,7 +18,11 @@ public static class NutritionLogRule
         MealIngredientWeightRule.HasIngredients(ingredientGrams.Count) &&
         ingredientGrams.All(MealIngredientWeightRule.IsValidGrams);
 
+    /// <summary>The stored spelling of a meal type written in any letter case, or nothing when it is unknown.</summary>
+    public static string? CanonicalMealType(string? mealType) =>
+        Enum.GetNames<MealType>().FirstOrDefault(name => string.Equals(name, mealType, StringComparison.OrdinalIgnoreCase));
+
     /// <summary>True when the meal type is known and its ingredients are usable.</summary>
     public static bool IsValidMeal(string? mealType, IReadOnlyList<float>? ingredientGrams) =>
-        !string.IsNullOrWhiteSpace(mealType) && HasValidIngredients(ingredientGrams);
+        CanonicalMealType(mealType) is not null && HasValidIngredients(ingredientGrams);
 }

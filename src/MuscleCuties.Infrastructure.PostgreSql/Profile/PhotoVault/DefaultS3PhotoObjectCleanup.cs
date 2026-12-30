@@ -100,7 +100,8 @@ public sealed class DefaultS3PhotoObjectCleanup : IS3PhotoObjectCleanup
             ["versions"] = ""
         };
         if (versionMarker is not null) query["version-id-marker"] = versionMarker;
-        using var response = await SendWithRetryAsync(HttpMethod.Get, key, query, null, token).ConfigureAwait(false);
+        // ListObjectVersions is a bucket-level request: its path is the bucket root, and the key is a prefix.
+        using var response = await SendWithRetryAsync(HttpMethod.Get, key, query, null, token, bucketLevel: true).ConfigureAwait(false);
         if (!response.IsSuccessStatusCode) throw Classify(response.StatusCode);
         using var bodyTimeout = CancellationTokenSource.CreateLinkedTokenSource(token);
         bodyTimeout.CancelAfter(RequestTimeout);
@@ -123,11 +124,11 @@ public sealed class DefaultS3PhotoObjectCleanup : IS3PhotoObjectCleanup
     }
 
     /// <summary>Sends a signed request with bounded backoff, treating 5xx and throttling as retryable and 4xx as final.</summary>
-    private async Task<HttpResponseMessage> SendWithRetryAsync(HttpMethod method, string key, SortedDictionary<string, string> query, int? attemptOverride, CancellationToken token)
+    private async Task<HttpResponseMessage> SendWithRetryAsync(HttpMethod method, string key, SortedDictionary<string, string> query, int? attemptOverride, CancellationToken token, bool bucketLevel = false)
     {
         for (var attempt = 1; attempt <= (attemptOverride ?? MaxAttempts); attempt++)
         {
-            using var request = CreateRequest(method, key, query);
+            using var request = CreateRequest(method, key, query, bucketLevel);
             using var requestTimeout = CancellationTokenSource.CreateLinkedTokenSource(token);
             requestTimeout.CancelAfter(RequestTimeout);
             try
@@ -150,9 +151,9 @@ public sealed class DefaultS3PhotoObjectCleanup : IS3PhotoObjectCleanup
     }
 
     /// <summary>Builds a signed request, so the signature and the request it covers are produced together.</summary>
-    private HttpRequestMessage CreateRequest(HttpMethod method, string key, SortedDictionary<string, string> query)
+    private HttpRequestMessage CreateRequest(HttpMethod method, string key, SortedDictionary<string, string> query, bool bucketLevel)
     {
-        var uri = BuildUri(key, query);
+        var uri = BuildUri(key, query, bucketLevel);
         var timestamp = _timeProvider.GetUtcNow().UtcDateTime;
         var amzDate = timestamp.ToString("yyyyMMdd'T'HHmmss'Z'", CultureInfo.InvariantCulture);
         var dateStamp = timestamp.ToString("yyyyMMdd", CultureInfo.InvariantCulture);
@@ -183,9 +184,9 @@ public sealed class DefaultS3PhotoObjectCleanup : IS3PhotoObjectCleanup
     }
 
     /// <summary>The canonical URI for a request, with the key encoded the way the signature expects.</summary>
-    private Uri BuildUri(string key, SortedDictionary<string, string> query)
+    private Uri BuildUri(string key, SortedDictionary<string, string> query, bool bucketLevel)
     {
-        var path = string.Join('/', key.Split('/').Select(Encode));
+        var path = bucketLevel ? string.Empty : string.Join('/', key.Split('/').Select(Encode));
         var queryString = string.Join('&', query.Select(item => $"{Encode(item.Key)}={Encode(item.Value)}"));
         return new Uri($"https://{_bucket}.s3.{_region}.amazonaws.com/{path}?{queryString}", UriKind.Absolute);
     }

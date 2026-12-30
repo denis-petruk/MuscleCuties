@@ -4,6 +4,12 @@ using MuscleCuties.UseCases.Features.Workout.Session.Contracts;
 
 namespace MuscleCuties.UseCases.Features.Workout.Session;
 
+/// <summary>A separate capability for reading a day from an exact accepted rolling revision.</summary>
+public interface IRollingSessionInspection
+{
+    Task<WorkoutSessionDetailDto> InspectAsync(int dayId, Guid planId, Guid revisionId, CancellationToken ct = default);
+}
+
 /// <summary>Session actions: skip, swap and complete, each answering the session's new state.</summary>
 public interface IWorkoutSessionActionUseCase
 {
@@ -32,8 +38,14 @@ public interface IWorkoutSessionActionUseCase
 }
 
 /// <summary>Applies a session action, refusing one for a session that is no longer open.</summary>
-public sealed class WorkoutSessionActionUseCase(IWorkoutSessionActionStore store) : IWorkoutSessionActionUseCase
+public sealed class WorkoutSessionActionUseCase(IWorkoutSessionActionStore store) : IWorkoutSessionActionUseCase, IRollingSessionInspection
 {
+    /// <summary>Never falls back to the legacy detail read, which may reconcile pending readiness.</summary>
+    public Task<WorkoutSessionDetailDto> InspectAsync(int dayId, Guid planId, Guid revisionId, CancellationToken ct = default) =>
+        store is IRollingSessionInspection reader && dayId > 0 && planId != Guid.Empty && revisionId != Guid.Empty
+            ? reader.InspectAsync(dayId, planId, revisionId, ct)
+            : throw new InvalidOperationException("An accepted rolling day is required.");
+
     /// <summary>The planned session's history for one workout day.</summary>
     public Task<IReadOnlyList<PlannedWorkoutSessionHistoryEntry>> GetPlannedSessionHistoryAsync(int workoutDayId, CancellationToken cancellationToken = default) => store.GetPlannedSessionHistoryAsync(workoutDayId, cancellationToken);
     /// <summary>The active session of a planned workout day.</summary>

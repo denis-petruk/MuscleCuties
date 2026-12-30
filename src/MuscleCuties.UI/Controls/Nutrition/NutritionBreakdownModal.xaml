@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<sharedControls:AnimatedModalView
+    x:Class="MuscleCuties.UI.Controls.Nutrition.NutritionBreakdownModal"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:loc="clr-namespace:MuscleCuties.UI.Services.Localization"
+    xmlns:nutritionControls="clr-namespace:MuscleCuties.UI.Controls.Nutrition"
+    xmlns:nutritionModels="clr-namespace:MuscleCuties.UI.Models.UI.Nutrition"
+    xmlns:sharedControls="clr-namespace:MuscleCuties.UI.Controls.Shared"
+    xmlns:presenter="clr-namespace:MuscleCuties.UI.Services.Nutrition"
+    x:DataType="presenter:NutritionBreakdownPresenter"
+    IsOpen="{Binding IsVisible}">
+
+    <Grid Padding="{StaticResource UiInsets0}">
+        <BoxView Style="{StaticResource ModalBackdrop}">
+            <BoxView.GestureRecognizers>
+                <TapGestureRecognizer Command="{Binding CloseCommand}" />
+            </BoxView.GestureRecognizers>
+        </BoxView>
+        <Border
+            x:Name="SheetSurface"
+            Style="{StaticResource ModalSurface}" MaximumHeightRequest="{StaticResource ModalSheetMaximumHeight}"
+            HorizontalOptions="Fill"
+            VerticalOptions="End">
+
+            <Grid RowDefinitions="Auto, Auto, *">
+                <sharedControls:ModalSheetHeader
+                    Grid.Row="0"
+                    Title="{Binding Title, Converter={StaticResource LocalizedStringConverter}}"
+                    Subtitle="{Binding NutrientSummaryText, Converter={StaticResource LocalizedStringConverter}}"
+                    CloseCommand="{Binding CloseCommand}"
+                    CloseDescription="{loc:LocalizedText Nutrition_Breakdown_CloseNutritionBreakdown}" />
+
+                <BoxView Grid.Row="1" Style="{StaticResource ModalDivider}" />
+
+                <ScrollView x:Name="NutrientScroll" Grid.Row="2" Style="{StaticResource ModalSheetBody}">
+                    <VerticalStackLayout Spacing="{StaticResource UiSpaceContent}" Padding="{DynamicResource PresentationModalBodyPadding}">
+                        <ActivityIndicator
+                            Style="{StaticResource StateBusyInline}"
+                            IsRunning="{Binding IsLoading}"
+                            IsVisible="{Binding IsLoading}"
+                            SemanticProperties.Description="{loc:LocalizedText Nutrition_Breakdown_Loading}" />
+                        <Label
+                            Text="{Binding ErrorText}"
+                            IsVisible="{Binding HasError}"
+                            Style="{StaticResource ErrorLabel}"
+                            LineBreakMode="WordWrap">
+                            <Label.Behaviors>
+                                <sharedControls:ScreenReaderStatusAnnouncementBehavior />
+                            </Label.Behaviors>
+                        </Label>
+                        <Label
+                            Text="{Binding NothingLoggedText}"
+                            IsVisible="{Binding HasNothingLogged}"
+                            Style="{StaticResource MutedLabel}"
+                            LineBreakMode="WordWrap" />
+                        <VerticalStackLayout BindableLayout.ItemsSource="{Binding MacroRows}" Spacing="{StaticResource UiSpaceCompact}">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="nutritionModels:DayCoverageRow">
+                                    <nutritionControls:NutrientRowView />
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </VerticalStackLayout>
+                        <!-- The same shared edit action the meal cards use: one control, one identity, on the
+                             day page and here. -->
+                        <sharedControls:MealEditAction
+                            Text="{loc:LocalizedText Nutrition_Breakdown_EditMeal}"
+                            Command="{Binding EditMealCommand}"
+                            IsVisible="{Binding CanEditMeal}"
+                            HorizontalOptions="Start"
+                            SemanticProperties.Description="{loc:LocalizedText Nutrition_Breakdown_EditMeal}" />
+                        <VerticalStackLayout IsVisible="{Binding HasNutrientRows}" Spacing="{StaticResource UiSpaceCompact}">
+                            <Label
+                                Text="{loc:LocalizedText Nutrition_DaySheet_Nutrients}"
+                                Style="{StaticResource SectionTitle}"
+                                LineBreakMode="WordWrap" />
+                            <Label
+                                Text="{Binding CoverageText}"
+                                IsVisible="{Binding HasCoverageText}"
+                                Style="{StaticResource MutedLabel}"
+                                LineBreakMode="WordWrap" />
+                            <VerticalStackLayout BindableLayout.ItemsSource="{Binding NutrientRows}" Spacing="{StaticResource UiSpaceCompact}">
+                                <BindableLayout.ItemTemplate>
+                                    <DataTemplate x:DataType="nutritionModels:DayCoverageRow">
+                                        <nutritionControls:NutrientRowView />
+                                    </DataTemplate>
+                                </BindableLayout.ItemTemplate>
+                            </VerticalStackLayout>
+                        </VerticalStackLayout>
+                    </VerticalStackLayout>
+                </ScrollView>
+                <sharedControls:ScrollEdgeFade Grid.Row="2" IsAtTop="True" Scroller="{x:Reference NutrientScroll}" />
+                <sharedControls:ScrollEdgeFade Grid.Row="2" Scroller="{x:Reference NutrientScroll}" />
+            </Grid>
+        </Border>
+    </Grid>
+</sharedControls:AnimatedModalView>

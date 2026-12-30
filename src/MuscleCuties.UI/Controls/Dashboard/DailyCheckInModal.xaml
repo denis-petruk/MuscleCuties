@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<sharedControls:AnimatedModalView
+    x:Class="MuscleCuties.UI.Controls.Dashboard.DailyCheckInModal"
+    x:Name="Root"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:loc="clr-namespace:MuscleCuties.UI.Services.Localization"
+    xmlns:dashboardControls="clr-namespace:MuscleCuties.UI.Controls.Dashboard"
+    xmlns:sharedControls="clr-namespace:MuscleCuties.UI.Controls.Shared"
+    xmlns:vm="clr-namespace:MuscleCuties.UI.ViewModels.Dashboard"
+    x:DataType="vm:DailyCheckInViewModel">
+    <Grid>
+        <BoxView Style="{StaticResource ModalBackdrop}">
+            <BoxView.GestureRecognizers>
+                <TapGestureRecognizer
+                    Command="{Binding CloseCommand, Source={x:Reference Root}, x:DataType=dashboardControls:DailyCheckInModal}" />
+            </BoxView.GestureRecognizers>
+        </BoxView>
+        <Border x:Name="SheetSurface" Style="{StaticResource ModalSurface}" VerticalOptions="End">
+            <Grid RowDefinitions="Auto,*,Auto">
+                <sharedControls:ModalSheetHeader
+                    Title="{loc:LocalizedText Dashboard_CheckIn_Title}"
+                    CloseCommand="{Binding CloseCommand, Source={x:Reference Root}, x:DataType=dashboardControls:DailyCheckInModal}"
+                    CloseDescription="{loc:LocalizedText Common_Close}" />
+                <dashboardControls:DailyCheckInContent Grid.Row="1" />
+                <!-- The one action. A saved day has none: the row at the top goes back. -->
+                <Grid Grid.Row="2"
+                      RowDefinitions="Auto,Auto"
+                      Padding="20,8,20,24"
+                      BackgroundColor="{DynamicResource AdaptiveCanvas}"
+                      IsVisible="{Binding IsCompleted, Converter={StaticResource InvertedBoolConverter}}">
+                    <ActivityIndicator
+                        Style="{StaticResource StateBusyInline}"
+                        IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}"
+                        HorizontalOptions="Center"
+                        SemanticProperties.Description="{loc:LocalizedText Dashboard_CheckIn_SavingA11y}" />
+                    <Button Grid.Row="1"
+                            Style="{StaticResource ButtonPrimary}"
+                            Text="{loc:LocalizedText Dashboard_CheckIn_SubmitButton}"
+                            AutomationId="CheckInSaveButton"
+                            Command="{Binding SubmitCommand}"
+                            IsEnabled="{Binding CanSubmit}"
+                            SemanticProperties.Hint="{Binding SubmitHint}" />
+                </Grid>
+            </Grid>
+        </Border>
+    </Grid>
+</sharedControls:AnimatedModalView>

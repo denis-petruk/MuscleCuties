@@ -62,6 +62,8 @@ public static class WorkoutActiveSessionEndpointMappings
                     body.MeasuredSeconds, body.Pause), cancellationToken).ConfigureAwait(false);
                 return result is null ? Results.NotFound() : Results.Ok(result);
             }
+            catch (WorkoutActivityNoLongerSafeException exception)
+            { return Results.Conflict(new { code = "WorkoutActivityNoLongerSafe", message = exception.Message }); }
             catch (WorkoutTimingIntervalExpiredException exception)
             { return Results.Conflict(new { code = "WorkoutTimingIntervalExpired", message = exception.Message }); }
             catch (WorkoutSessionStartBlockedException exception)
@@ -83,11 +85,15 @@ public static class WorkoutActiveSessionEndpointMappings
             return snapshot is null ? Results.NotFound() : Results.Ok(snapshot);
         });
 
-        group.MapPost("/start", async (
-            StartWorkoutSessionBody body,
-            HttpContext context,
-            [FromServices] WorkoutActiveSessionUseCase useCase,
-            CancellationToken cancellationToken) =>
+        group.MapPost("/start", StartSession);
+        group.MapPost("/ready/start", (StartWorkoutSessionBody body, HttpContext context,
+            [FromServices] WorkoutActiveSessionUseCase useCase, CancellationToken cancellationToken) =>
+            body.ReadyBinding is null ? Task.FromResult<IResult>(Results.BadRequest()) :
+                StartSession(body, context, useCase, cancellationToken));
+
+        static async Task<IResult> StartSession(
+            StartWorkoutSessionBody body, HttpContext context,
+            [FromServices] WorkoutActiveSessionUseCase useCase, CancellationToken cancellationToken)
         {
             if (!ApiApplication.TryGetUserId(context.User, out var userId))
                 return Results.Unauthorized();
@@ -103,9 +109,13 @@ public static class WorkoutActiveSessionEndpointMappings
                         body.StartedAtUtc,
                         body.Notes,
                         body.PlannedWorkoutDayId,
-                        body.UnplannedActivity),
+                        body.UnplannedActivity, body.ReadyBinding),
                     cancellationToken).ConfigureAwait(false);
                 return Results.Ok(snapshot);
+            }
+            catch (WorkoutRollingSourceUnavailableException)
+            {
+                return Results.Json(new { code = "PreviewSourceUnavailable" }, statusCode: 503);
             }
             catch (WorkoutHiitHistoryConfirmationRequiredException exception)
             {
@@ -135,7 +145,7 @@ public static class WorkoutActiveSessionEndpointMappings
             {
                 return Results.BadRequest();
             }
-        });
+        }
 
         group.MapPut("/{sessionId:guid}/sets", async (
             Guid sessionId,
@@ -154,6 +164,10 @@ public static class WorkoutActiveSessionEndpointMappings
                     new UpsertWorkoutSessionSetCommand(idempotencyKey, sessionId, body.Set),
                     cancellationToken).ConfigureAwait(false);
                 return snapshot is null ? Results.NotFound() : Results.Ok(snapshot);
+            }
+            catch (WorkoutActivityNoLongerSafeException exception)
+            {
+                return Results.Conflict(new { code = "WorkoutActivityNoLongerSafe", message = exception.Message });
             }
             catch (PostgresIdempotencyConflictException)
             {
@@ -194,6 +208,10 @@ public static class WorkoutActiveSessionEndpointMappings
                         body.DistanceKm),
                     cancellationToken).ConfigureAwait(false);
                 return snapshot is null ? Results.NotFound() : Results.Ok(snapshot);
+            }
+            catch (WorkoutActivityNoLongerSafeException exception)
+            {
+                return Results.Conflict(new { code = "WorkoutActivityNoLongerSafe", message = exception.Message });
             }
             catch (PostgresIdempotencyConflictException)
             {
@@ -253,10 +271,10 @@ public static class WorkoutActiveSessionEndpointMappings
         DateTime StartedAtUtc,
         string? Notes = null,
         int? PlannedWorkoutDayId = null,
-        WorkoutActivityDto? UnplannedActivity = null);
+        WorkoutActivityDto? UnplannedActivity = null,
+        ReadySessionBinding? ReadyBinding = null);
 
-    /// <summary>One logged set: its exercise, the reps and weight actually done, and the key that makes a re-send the same</summary>
-    /// set.</summary>
+    /// <summary>One logged set: its exercise, the reps and weight actually done, and the key that makes a re-send the same set.</summary>
     public sealed record UpsertWorkoutSessionSetBody(
         string? IdempotencyKey,
         ActiveExerciseSetInput Set);

@@ -33,7 +33,10 @@ public static class PromotionSameDayBoundaryRule
         var referenced = existing.Where(item => item.Completed || item.InProgress).ToArray();
         if (referenced.Length == 0) return null;
         var lastOrder = referenced.Max(item => item.DayOrder!.Value);
-        return existing.Where(item => item.DayOrder > lastOrder && !item.Completed && !item.InProgress)
-            .Select(item => item.DayOrder).OrderBy(order => order).FirstOrDefault();
+        var successors = existing.Where(item => item.DayOrder > lastOrder && !item.Completed && !item.InProgress)
+            .Select(item => item.DayOrder!.Value).OrderBy(order => order).ToArray();
+        // No session left after the completed one means the new plan starts on a later date.
+        // Returning the default 0 made the caller keep every session on the trained day.
+        return successors.Length == 0 ? null : successors[0];
     }
 }
